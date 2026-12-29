@@ -7,32 +7,37 @@ const lista = () => Object.values(RP.casos).sort((a, b) => a.ordem - b.ordem);
 const PACIENCIA = 3;
 
 // Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
-const EDICOES = 2;
+const EDICOES = 3;
 const feitos = new Map();
 function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
   if (!mem || !base.continuacao) return base;
-  const chave = id + JSON.stringify(mem);
-  if (!feitos.has(chave)) feitos.set(chave, { ...base, ...base.continuacao(mem) });
+  const chave = id + S.edicao + JSON.stringify(mem);
+  if (!feitos.has(chave)) feitos.set(chave, { ...base, ...base.continuacao(mem, S.edicao) });
   return feitos.get(chave);
 }
-// A paciência também lembra: capítulo que esgotou dá folga; mexer no estilo azeda.
-const folego = (mem) => !mem ? PACIENCIA : mem.estilo ? PACIENCIA - 1 : mem.passo > 0 ? PACIENCIA + 1 : PACIENCIA;
+// A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
+const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
 function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
-const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, memoria: {}, casos: {} });
+const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, casos: {} });
 function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
+// A capa se escolhe antes de publicar o primeiro capítulo da edição; o que ela vender ou encalhar conta em dobro.
+const podeCapa = (S) => !lista().some((c) => S.casos[c.id]?.resultado);
+function escolherCapa(S, id) { if (!podeCapa(S)) return false; S.capa = id; return true; }
 function proximaEdicao(S) {
   if (S.edicao >= EDICOES || !fechada(S) || S.pilha <= 0) return false;
   // Publicação salva por uma versão sem memória: refaz a conta sem mexer na pilha.
   const pilha = S.pilha;
+  const nova = {};
   for (const c of lista()) {
     const s = S.casos[c.id];
     if (!s.resultado.memoria) { S.atual = c.id; s.resultado = null; publicar(S); }
-    S.memoria[c.id] = s.resultado.memoria;
+    // O que já era cânone continua valendo, a menos que este capítulo tenha mudado.
+    nova[c.id] = { ...caso(S, c.id).canon, ...s.resultado.memoria };
   }
-  S.pilha = pilha;
-  S.casos = {}; S.atual = null; S.edicao += 1;
+  S.memoria = nova; S.pilha = pilha;
+  S.casos = {}; S.atual = null; S.capa = null; S.edicao += 1;
   return true;
 }
 
@@ -184,9 +189,10 @@ function publicar(S) {
   const fim = c.estilo && s.edits[c.estilo.quadro];
   if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
-  S.pilha = Math.max(0, Math.min(5, S.pilha + passo));
-  s.resultado = { memoria: { ...mem, passo }, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  const capa = S.capa === S.atual;
+  S.pilha = Math.max(0, Math.min(5, S.pilha + passo * (capa ? 2 : 1)));
+  s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, proximaEdicao, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
 })();

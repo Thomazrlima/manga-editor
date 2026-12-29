@@ -163,7 +163,39 @@ const quadros = {
 const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H)(estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
 
 // Capítulo 13: o que saiu impresso vale. Se o Tora apareceu com o vidro, agora o vidro é dele também.
-function continuacao(mem) {
+const RACHADURAS = () => [1, 2, 3].map((r) => op('r' + r, ['Uma rachadura', 'Duas rachaduras', 'Três rachaduras'][r - 1], { rachas: r }, [['uma rachadura', 'so uma'], ['duas'], ['tres']][r - 1]));
+// Capítulo 14: erros de contagem e de cara.
+function terceiro(mem) {
+  const dono = mem.erradas.includes('2-1') ? (mem.dono === 'tora' ? 'daigo' : 'tora') : mem.dono || 'daigo';
+  const rachas = ['rachas', RACHADURAS];
+  const conta = (e, n, erro, fala) => {
+    const x = q('meio', 'O punho de vidro', erro ? 'Segunda. O leitor conta junto.' : 'Primeira rachadura do novo.', { dono, vidro: true, rachas: n }, [rachas], { fala, erro });
+    if (!erro) x.opcoes = x.opcoes.map((o) => o.muda.rachas !== n ? { ...o, quebra: ['Kenta', 'A conta das rachaduras embolou.'] } : o);
+    return x;
+  };
+  const Q = {
+    '1-1': q('alto', 'A piscina, última vez', mem.ideias.length ? 'Aquilo voltou. O público manda.' : 'Última luta.', { dono, vidro: true, ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [punho], { titulo: 'Punho de Vidro', sub: 'Capítulo 14: A última conta' }),
+    '1-2': conta(1, 1, false, [['Daigo', 'Uma.', 'te']]),
+    '1-3': conta(2, 1, true, [['Daigo', 'Duas.', 'te']]),
+    '2-1': q('cheio', 'O soco', 'O último soco.', { dono, vidro: true, som: true }, [punho, som]),
+    '2-2': q('meio', 'Os olhos de Tora', 'O olho dele antes de cair.', { cara: 'sorriso' }, [cara], { erro: true, fala: [['Narração', 'Tora teve medo.', 'te']] }),
+    '2-3': q('meio', 'O punho explode', 'Três. Acabou.', {}, [], {})
+  };
+  return {
+    capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null,
+    desenhar: (id, estado, W, H) => {
+      const d = id === '1-1' ? DESENHOS['1-1'](W, H)(estado) : id === '2-1' ? DESENHOS['4-4'](W, H)({ ...estado, rachas: 2 }) : id === '2-2' ? DESENHOS['1-3'](W, H)(estado) : id === '2-3' ? DESENHOS['5-1'](W, H)(estado) : close(W, H, estado, estado.rachas);
+      return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+    },
+    autor: { ...RP.casos.punho.autor, saudacao: mem.passo > 0 ? 'Fim do arco. Conta as rachaduras comigo.' : 'Último capítulo. Olha os detalhes desta vez.' },
+    erros: [
+      { quadro: '1-3', certo: (e, fala) => e.rachas === 2 || !fala.some((f) => /duas/i.test(f[1])), ok: ['Kiyo', 'Uma, duas... eu contei junto.'], ruim: ['Kiyo', 'Ele diz “duas” e só tem uma rachadura.'] },
+      { quadro: '2-2', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Mei', 'O medo dele me arrepiou.'], ruim: ['Mei', '“Teve medo” sorrindo desse jeito?'] }
+    ]
+  };
+}
+function continuacao(mem, edicao) {
+  if (edicao > 2) return terceiro(mem);
   const doTora = mem.erradas.includes('2-3'), ganhou = mem.erradas.includes('5-2');
   const dono = doTora ? 'tora' : 'daigo', outro = doTora ? 'daigo' : 'tora';
   const BASE = { '1-1': '1-1', '1-2': '1-2', '1-3': '1-3', '2-1': '4-4', '2-2': '5-2' };
@@ -175,7 +207,7 @@ function continuacao(mem) {
     '2-2': q('alto', 'Tora depois do soco', 'E cai. Fim.', { pose: 'comemora' }, [pose], { erro: true, fala: [['Narração', 'E o gigante caiu.', 'te']] })
   };
   return {
-    capitulo: 'Capítulo 13: Vidro novo', quadros: Q, estilo: null,
+    capitulo: 'Capítulo 13: Vidro novo', canon: { dono }, quadros: Q, estilo: null,
     // O vidro é novo: sem as rachaduras do capítulo anterior.
     desenhar: (id, estado, W, H) => svg(W, H, (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },

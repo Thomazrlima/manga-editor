@@ -1,6 +1,6 @@
 # Red Pen: prévia jogável
 
-Você é o editor-chefe. Três autores e duas edições: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
+Você é o editor-chefe. Três autores e três edições: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
 
 | Arquivo | O que tem |
 |---|---|
@@ -13,12 +13,13 @@ Você é o editor-chefe. Três autores e duas edições: toque num quadro, conve
 
 ## Regras da prévia
 
-- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; na edição 2, 2 erros.
+- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; nas edições 2 e 3, 2 erros.
 - O jogo não conta os erros nem diz se você acertou antes de publicar.
+- A série escolhida para a capa vende ou encalha em dobro.
 - A autora tem 3 de paciência. O que for publicado muda o capítulo seguinte.
 
 As regras completas estão no [documento de design](../docs/design/game-design.md).
 
 ## Limites
 
-A arte é provisória, há só duas edições e falta testar num Android real.
+A arte é provisória, as edições 2 e 3 são curtas e falta testar num Android real.

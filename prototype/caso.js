@@ -5,7 +5,7 @@ const SEM_BARBA = { rosto: 'quadrado', olho: 'estreito', cabelo: 'careca', cor: 
 // fala: [quem, texto, canto]. Cantos: te td be bd.
 const QUADROS = {
   '1-1': { t: 'alto', cena: 'abertura', titulo: 'O Farol de Sal', sub: 'Capítulo 4: A lanterna apagada', alt: 'O farol na maré baixa' },
-  '1-2': { cena: 'escada', gente: [g('shiho', .3, 1, 'serio')], fala: [['Shiho', 'Foi aqui que a luz morreu.', 'td']], alt: 'Shiho sobe a escada' },
+  '1-2': { cena: 'escada', gente: [g('shiho', .3, 1, 'serio')], fala: [['Shiho', 'Aqui a luz morreu. E o Shun também.', 'td']], alt: 'Shiho sobe a escada' },
   '2-1': { cena: 'lente', alt: 'A lente do farol coberta de sal' },
   '2-2': { t: 'meio', cena: 'lente', obj: 'dedo', fala: [['Shiho', 'Sal do lado de dentro. Com as janelas fechadas.', 'te']], alt: 'Um dedo no cristal salgado' },
   '2-3': { t: 'meio', cena: 'porta', gente: [g('tetsu', .5, .95, 'serio')], fala: [['Tetsu', 'Você não devia subir sozinha.', 'te']], alt: 'O pescador Tetsu à porta' },
@@ -13,7 +13,7 @@ const QUADROS = {
   '3-1': { cena: 'liso', obj: 'maos', fala: [['Tetsu', 'A porta estava aberta.', 'te']], alt: 'Tetsu mostra as mãos vazias' },
   '3-2': { cena: 'trama', gente: [g('shiho', .28, 1, 'serio')], fala: [['Shiho', 'Só existe uma chave. Meu avô dormia com ela no pescoço.', 'td']], alt: 'Shiho pensa no avô' },
   '3-3': { t: 'meio', cena: 'prateleira', alt: 'Prateleira com uma lata de óleo e um lenço bordado com uma onda' },
-  '3-4': { t: 'meio', cena: 'sala', gente: [g('tetsu', .5, .95, 'triste')], fala: [['Shiho', 'O que você viu naquela noite?', 'te']], alt: 'Tetsu olha para a prateleira' },
+  '3-4': { t: 'meio', cena: 'sala', gente: [g('tetsu', .5, .95, 'triste')], fala: [['Shiho', 'O que você viu quando meu irmão sumiu?', 'te']], alt: 'Tetsu olha para a prateleira' },
   '4-1': { cena: 'cais', gente: [g('tetsu', .26, .95, 'serio')], fala: [['Tetsu', 'Eu estava no cais naquela noite.', 'td']], alt: 'Lembrança: Tetsu no cais, sob chuva' },
   '4-2': { cena: 'feixe', fala: [['Tetsu', 'Vi o feixe bater na água.', 'te']], alt: 'O farol aceso corta o mar' },
   '4-3': { t: 'meio', cena: 'feixe', fala: [['Tetsu', 'Aí ele apagou.', 'te']], alt: 'O farol com o feixe aceso' },
@@ -24,13 +24,13 @@ const QUADROS = {
   '5-4': { cena: 'porta', gente: [g('oku', .5, 1, 'neutro')], alt: 'À porta, o rosto nítido da Sra. Oku' },
   '6-1': { t: 'alto', cena: 'sala', gente: [g('oku', .64, 1.4, 'serio')], fala: [['Oku', 'Vim buscar o meu lenço.', 'te']], alt: 'Quadro grande: a Sra. Oku aparece e olha para a prateleira' },
   '6-2': { t: 'meio', cena: 'liso', gente: [g('shiho', .5, .95, 'assustado')], fala: [['Shiho', 'Sra. Oku...', 'te']], alt: 'Shiho surpresa' },
-  '6-3': { t: 'meio', cena: 'noite', gente: [g('oku', .5, .64, 'triste')], fala: [['Oku', 'Apaguei a luz para o Genzo descer. Vinte anos, e ele nunca desceu.', 'te']], alt: 'Oku confessa' },
+  '6-3': { t: 'meio', cena: 'noite', gente: [g('oku', .5, .64, 'triste')], fala: [['Oku', 'Apaguei para o seu avô descer até mim. Ele não desceu.', 'te']], alt: 'Oku confessa' },
   '6-4': { cena: 'salaDia', gente: [g('shiho', .74, 1, 'serio')], fala: [['Shiho', 'Então o Tetsu disse a verdade.', 'be']], alt: 'Shiho conclui, com sol na janela' },
-  '7-1': { cena: 'trama', gente: [g('oku', .28, 1, 'triste')], fala: [['Oku', 'Eu não sabia que havia um barco.', 'td']], alt: 'Oku abatida' },
-  '7-2': { t: 'meio', cena: 'liso', obj: 'chaveMao', fala: [['Oku', 'Ele me deu naquela tarde.', 'te']], alt: 'Oku entrega a chave' },
+  '7-1': { cena: 'trama', gente: [g('oku', .28, 1, 'triste')], fala: [['Oku', 'Só soube do barco de manhã. Era o seu irmão.', 'td']], alt: 'Oku abatida' },
+  '7-2': { t: 'meio', cena: 'liso', obj: 'chaveMao', fala: [['Oku', 'Seu avô me deu a chave naquela tarde.', 'te']], alt: 'Oku entrega a chave' },
   '7-3': { t: 'meio', cena: 'trama', obj: 'punho', alt: 'A mão de Shiho se fecha sobre a chave' },
-  '7-4': { cena: 'sala', gente: [g('shiho', .72, 1, 'sorriso')], fala: [['Shiho', 'Eu perdoo a senhora.', 'te']], alt: 'Shiho sorri' },
-  '8-1': { cena: 'acender', gente: [g('shiho', .2, .8, 'sorriso'), g('oku', .82, .8, 'sorriso')], alt: 'As duas acendem a lâmpada' },
+  '7-4': { cena: 'sala', gente: [g('shiho', .72, 1, 'serio')], fala: [['Shiho', 'Perdoar, ainda não sei. Venha acender.', 'te']], alt: 'Shiho sorri' },
+  '8-1': { cena: 'acender', gente: [g('shiho', .2, .8, 'serio'), g('oku', .82, .8, 'triste')], alt: 'As duas acendem a lâmpada' },
   '8-2': { t: 'alto', cena: 'pedras', alt: 'O feixe cruza as pedras' },
   '8-3': { cena: 'rocha', obj: 'luva', fala: [['Shiho', 'A luva do meu avô. A da mão esquerda.', 'te']], alt: 'Uma luva sobre a rocha' }
 };

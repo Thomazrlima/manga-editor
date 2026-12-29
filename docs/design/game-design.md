@@ -16,7 +16,11 @@
 
 Capa → **mesa** (um envelope por autor, em qualquer ordem) → **leitura** (da direita para a esquerda) → **conversa** sobre os quadros → **publicar** (com confirmação e carimbo) → **banca** (uma reação de leitor por vez, depois o veredito) → mesa.
 
-Com os três publicados, abre a edição seguinte. A prévia tem **duas edições**.
+Com os três publicados, abre a edição seguinte. A prévia tem **três edições**.
+
+### A capa
+
+Antes de publicar o primeiro capítulo de cada edição, o editor escolhe qual série vai na capa. O resultado dela **conta em dobro**: +2 ou −2 exemplares. O autor da capa começa a edição seguinte com 1 de paciência a mais.
 
 ## 3. A conversa
 
@@ -42,7 +46,7 @@ Sem paciência, o autor para de redesenhar: "vai como está".
 
 ## 4. O que há num capítulo
 
-- **Erros de montagem** (3 na edição 1, 2 na edição 2). Cada um se resolve num quadro só. Alguns aceitam um **conserto ousado**: em vez de apagar o farol, fazer o personagem mentir.
+- **Erros de montagem** (3 na edição 1, 2 nas outras). Na edição 3 são de detalhe: uma cara que não combina com a fala, uma rachadura a menos, um par de hashi a mais. Cada um se resolve num quadro só. Alguns aceitam um **conserto ousado**: em vez de apagar o farol, fazer o personagem mentir.
 - **Um quadro de estilo** (edição 1): parece erro, mas é de propósito. O autor defende; insistir publica um quadro pior.
 - **Quadros certos**, que podem ser estragados.
 
@@ -66,17 +70,17 @@ A revista começa com **3** exemplares, vai até 5 e fecha em 0.
 | Um erro saiu impresso | Vira fato: o Tetsu "raspou" a barba; o punho de vidro passa a ser de Tora; o visitante pede desculpa pela tigela |
 | Conserto ousado | A trama segue por ele ("alguém mentiu") |
 | O estilo do autor foi violado | Ele reclama e começa com 2 de paciência |
-| O capítulo esgotou | Ele chega animado, com 4 de paciência |
+| O capítulo esgotou | Ele chega animado, com 1 de paciência a mais |
 
 O erro que virou fato também muda o que é erro: se o Tetsu raspou, agora o errado é desenhá-lo de barba.
 
 ## 7. Autores
 
-| Autor | Série | Gênero e traço | Como reage | Edição 1 | Edição 2 |
-|---|---|---|---|---|---|
-| Ibuki Natsume | *O Farol de Sal* | Mistério costeiro; noite e sal | Explica pela culpa dos personagens; guarda mágoa | cap. 4, 29 quadros | cap. 5, 6 quadros |
-| Goro Asakawa | *Punho de Vidro* | Ação; traço anguloso, preto chapado, vermelho e vidro | Seco; defende o impacto | cap. 12, 17 quadros | cap. 13, 5 quadros |
-| Rin Tachibana e Saku Morioka | *Cozinha das Nove Luas* | Drama culinário; linha fina, cores quentes | Rin enumera; Saku desvia para comida | cap. 7, 14 quadros | cap. 8, 5 quadros |
+| Autor | Série | Gênero e traço | Como reage | Edição 1 | Edição 2 | Edição 3 |
+|---|---|---|---|---|---|---|
+| Ibuki Natsume | *O Farol de Sal* | Mistério costeiro; noite e sal | Explica pela culpa dos personagens; guarda mágoa | cap. 4, 29 quadros | cap. 5, 6 quadros | cap. 6, 6 quadros |
+| Goro Asakawa | *Punho de Vidro* | Ação; traço anguloso, preto chapado, vermelho e vidro | Seco; defende o impacto | cap. 12, 17 quadros | cap. 13, 5 quadros | cap. 14, 6 quadros |
+| Rin Tachibana e Saku Morioka | *Cozinha das Nove Luas* | Drama culinário; linha fina, cores quentes | Rin enumera; Saku desvia para comida | cap. 7, 14 quadros | cap. 8, 5 quadros | cap. 9, 6 quadros |
 
 Nomes e mundo: [canon](canon.md) e [narrativa](narrative.md). Os capítulos jogáveis são os do código, não os casos da primeira proposta.
 
@@ -99,4 +103,4 @@ Problemas de horário ou de narrativa longa, cartão de efeito, ficha da série,
 
 ## 11. Próximas ideias, sem compromisso
 
-Escolha da capa da revista; mais edições, com erros mais sutis; autores que cobram decisões antigas; um segundo quadro como argumento para convencer o autor.
+Mais edições e capítulos mais longos nas edições 2 e 3; autores que cobram decisões antigas; um segundo quadro como argumento para convencer o autor.

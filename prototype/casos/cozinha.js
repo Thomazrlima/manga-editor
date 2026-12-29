@@ -129,7 +129,30 @@ const quadros = {
 };
 const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
 // Capítulo 8: o que saiu impresso vale. A sombra só volta se você a deixou lá.
-function continuacao(mem) {
+// Capítulo 9: erros pequenos, escondidos nos objetos.
+function terceiro(mem) {
+  const semSombra = !!mem.semSombra;
+  const BASE = { '1-1': '1-1', '1-2': '1-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-3', '2-3': '4-4' };
+  const Q = {
+    '1-1': q('alto', 'O balcão, quase sem lua', mem.ideias.length ? 'Saku: aquilo agora é da casa.' : 'Rin: nona noite. A última.', { lua: 'minguante', ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 9: A nona lua' }),
+    '1-2': q('meio', 'O caderno de receitas', 'Rin: ela reescreveu a página.', { mancha: true }, [['mancha', MANCHA]], { erro: true, fala: [['Hana', 'Passei a limpo.', 'te']] }),
+    '1-3': q('meio', 'O visitante', 'Saku: o último cliente.', { cara: 'sorriso' }, [['cara', CARA]], { fala: [['Visitante', 'É a nona.', 'te']] }),
+    '2-1': q('cheio', 'A tigela servida', 'Rin: a receita completa, enfim.', { nivel: 'cheia' }, [['nivel', NIVEL]]),
+    '2-2': q('meio', 'Os hashi', 'Saku: a despedida.', { par: true }, [['par', PAR]], { erro: true, fala: [['Hana', 'Hoje, só o meu.', 'te']] }),
+    '2-3': { t: 'meio', alt: 'A cadeira da mãe', comento: 'Rin: a cadeira, pela última vez.', fala: [], estado: { sombra: !semSombra, lua: 'minguante' }, opcoes: LUA.map((o) => o.muda.lua === 'minguante' ? o : { ...o, quebra: QUEBRA.lua }) }
+  };
+  return {
+    capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null,
+    desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
+    erros: [
+      { quadro: '1-2', certo: (e, fala) => !e.mancha || !fala.some((f) => /limpo/i.test(f[1])), ok: ['Kenta', 'A página limpa. Ela conseguiu.'], ruim: ['Kenta', '“Passei a limpo” e a mancha continua lá.'] },
+      { quadro: '2-2', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] }
+    ]
+  };
+}
+function continuacao(mem, edicao) {
+  if (edicao > 2) return terceiro(mem);
   const semSombra = mem.estilo, cheia = mem.erradas.includes('4-2');
   const BASE = { '1-1': '1-1', '1-2': '4-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-4' };
   const Q = {
@@ -142,7 +165,7 @@ function continuacao(mem) {
     ] }
   };
   return {
-    capitulo: 'Capítulo 8: A oitava lua', quadros: Q, estilo: null,
+    capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null,
     desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [

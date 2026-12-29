@@ -7,7 +7,7 @@ const ABRE = {
   '3-1': 'As mãos vazias: ele não tem nada a esconder. Será?', '3-2': 'A chave do avô. Essa fala é importante.', '3-3': 'O lenço na prateleira, ao lado do retrato do Shun.', '3-4': 'O Tetsu pensando se conta ou não.', '4-1': 'A lembrança começa aqui, na chuva.', '4-2': 'O feixe na água. Meu quadro favorito.',
   '4-3': 'Aqui ele conta o fim daquela noite.', '4-4': 'O barco. Foi difícil desenhar isso.', '5-1': 'De volta à sala.', '5-2': 'A Shiho querendo saber quem era.', '5-3': 'O Tetsu lembrando do lenço.', '5-4': 'Uma mão no batente. Quem é, só na próxima página.',
   '6-1': 'Ela entra para buscar o que é dela.', '6-2': 'A cara de quem não acredita.', '6-3': 'A confissão. Desenhei ela bem pequena.', '6-4': 'A Shiho ligando os pontos.', '7-1': 'O arrependimento da Oku.', '7-2': 'A chave mudando de mãos.',
-  '7-3': 'A mão fechando. Sem falar nada.', '7-4': 'O perdão. Não sei se ficou cedo demais.', '8-1': 'As duas acendendo a lâmpada.', '8-2': 'A luz voltando!', '8-3': 'O gancho para o próximo: a luva.'
+  '7-3': 'A mão fechando. Sem falar nada.', '7-4': 'Ainda não é perdão. Achei mais honesto.', '8-1': 'As duas acendendo a lâmpada.', '8-2': 'A luz voltando!', '8-3': 'O gancho para o próximo: a luva.'
 };
 const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz']]];
 function opcoesDe(id, q) {
@@ -55,19 +55,29 @@ quadros['6-3'].opcoes.unshift({ id: 'perto', rotulo: 'Chegar perto', muda: { zoo
 quadros['6-3'].porque = 'Ela está pequena porque é assim que se sente. Se eu chegar perto, vira discurso.';
 const er = (quadro, certo, ok, ruim) => ({ quadro, certo, ok, ruim });
 // Capítulo 5: o que saiu impresso vale. Se o Tetsu saiu sem barba, ele raspou.
-function continuacao(mem) {
-  const raspou = mem.erradas.includes('5-3'), mentira = mem.ousou.includes('4-3'), aceso = mem.erradas.includes('4-3');
-  const [g1] = K.QUADROS['4-3'].gente || [], tetsu = (b) => [[b ? 'tetsu' : K.SEM_BARBA, .5, .8, 'neutro']];
-  const shiho = [['shiho', .66, .78, 'assustado']];
+// Capítulo 6: os erros agora são de detalhe (uma cara que não combina com a fala).
+function terceiro(mem) {
+  const raspou = mem.erradas.includes('2-1') ? !mem.raspou : !!mem.raspou;
+  const tetsu = (b) => [[b ? 'tetsu' : K.SEM_BARBA, .5, .8, 'triste']];
   const Q = {
-    '1-1': { t: 'alto', cena: 'feixe', alt: 'O farol aceso de novo', titulo: 'O Farol de Sal', sub: 'Capítulo 5: A luva', fala: [], comento: mem.ideias.length ? 'Você pôs aquilo no meu farol e os leitores escreveram. Então ficou.' : 'O farol aceso, um dia depois.' },
-    '1-2': { t: 'meio', cena: 'noite', gente: [['shiho', .5, .7, 'triste']], alt: 'Shiho na chuva', comento: 'A Shiho sem dormir.', fala: [['Shiho', mentira ? 'Alguém mentiu. A luz não apagou.' : aceso ? 'Apagou ou não apagou? Ninguém entendeu.' : 'A luz voltou. A luva também.', 'te']] },
-    '1-3': { t: 'meio', cena: 'sala', gente: tetsu(!raspou), alt: raspou ? 'Tetsu de barba feita' : 'Tetsu com a barba de sempre', comento: raspou ? 'Saiu sem barba na revista. Agora ele raspou. Não posso voltar atrás.' : 'O Tetsu de sempre, com a barba.', fala: [['Tetsu', raspou ? 'Raspei. Saiu até no jornal.' : 'Essa luva não é daqui.', 'te']] },
-    '2-1': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu olha a luva', comento: 'Ele reconhecendo a luva.', fala: [['Tetsu', 'Eu já vi essa costura.', 'td']] },
-    '2-2': { t: 'cheio', cena: 'feixe', alt: 'O farol ainda aceso', comento: 'O susto: apagou de novo.', fala: [['Narração', 'E a lâmpada apagou.', 'be']] },
-    '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'Fim do capítulo.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] }
+    '1-1': { t: 'alto', cena: 'feixe', alt: 'O farol aceso', titulo: 'O Farol de Sal', sub: 'Capítulo 6: O barco', fala: [], comento: mem.ideias.length ? 'Aquilo ainda ronda o farol. Os leitores não largam.' : 'O farol, inteiro. Último capítulo do arco.' },
+    '1-2': { t: 'meio', cena: 'sala', gente: tetsu(!raspou), alt: 'Tetsu', comento: 'O Tetsu carregando a culpa dele também.', fala: [['Tetsu', 'Eu devia ter falado antes.', 'te']] },
+    '1-3': { t: 'meio', cena: 'prateleira', alt: 'A prateleira com o retrato de Shun', comento: 'O retrato do Shun. Desenhei devagar.', fala: [['Shiho', 'Ele faria trinta.', 'te']] },
+    '2-1': { t: 'cheio', cena: 'noite', gente: [['oku', .66, .8, 'sorriso']], alt: 'Oku na chuva', comento: 'A Oku sozinha depois de tudo.', fala: [['Narração', 'Oku chorou a noite inteira.', 'be']] },
+    '2-2': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu de novo', comento: 'Ele se despedindo.', fala: [['Tetsu', 'Vou buscar o barco.', 'td']] },
+    '2-3': { t: 'cheio', cena: 'acender', gente: [['shiho', .2, .8, 'serio'], ['oku', .82, .8, 'triste']], alt: 'As duas acendem a lâmpada', comento: 'As duas de novo. Fim do arco.', fala: [] }
   };
-  const erradas = ['2-1', '2-2'], quadros = {};
+  return capituloDe(Q, mem, ['2-1', '2-2'], raspou, {
+    capitulo: 'Capítulo 6: O barco', canon: { raspou },
+    saudacao: mem.estilo ? 'Último do arco. Desta vez confia em mim.' : mem.passo > 0 ? 'Fim do arco, chefe. Lê com calma, os detalhes importam.' : 'Capítulo 6. Os leitores estão de olho em tudo.',
+    erros: [
+      er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?']),
+      er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!'])
+    ]
+  });
+}
+function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros }) {
+  const quadros = {};
   for (const [id, q] of Object.entries(Q)) {
     const estado = { cena: q.cena, ...(q.gente ? { gente: q.gente } : {}), ...(id === '1-1' && mem.ideias.length ? { ideia: mem.ideias[0] } : {}) };
     // Num quadro certo, mudar o cenário ou a barba estraga; num quadro com erro, não.
@@ -80,14 +90,32 @@ function continuacao(mem) {
     quadros[id] = { t: q.t, alt: q.alt, fala: q.fala, titulo: q.titulo, sub: q.sub, comento: q.comento, estado, opcoes };
   }
   return {
-    capitulo: 'Capítulo 5: A luva', quadros, estilo: null,
+    capitulo, canon, quadros, erros, estilo: null,
     desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...estado, escala: .62, dim: [W, H] }),
-    autor: { ...RP.casos.farol.autor, saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.' },
+    autor: { ...RP.casos.farol.autor, saudacao }
+  };
+}
+function continuacao(mem, edicao) {
+  if (edicao > 2) return terceiro(mem);
+  const raspou = mem.erradas.includes('5-3'), mentira = mem.ousou.includes('4-3'), aceso = mem.erradas.includes('4-3');
+  const [g1] = K.QUADROS['4-3'].gente || [], tetsu = (b) => [[b ? 'tetsu' : K.SEM_BARBA, .5, .8, 'neutro']];
+  const shiho = [['shiho', .66, .78, 'assustado']];
+  const Q = {
+    '1-1': { t: 'alto', cena: 'feixe', alt: 'O farol aceso de novo', titulo: 'O Farol de Sal', sub: 'Capítulo 5: A luva', fala: [], comento: mem.ideias.length ? 'Você pôs aquilo no meu farol e os leitores escreveram. Então ficou.' : 'O farol aceso, um dia depois.' },
+    '1-2': { t: 'meio', cena: 'noite', gente: [['shiho', .5, .7, 'triste']], alt: 'Shiho na chuva', comento: 'A Shiho sem dormir.', fala: [['Shiho', mentira ? 'Alguém mentiu. A luz não apagou.' : aceso ? 'Apagou ou não apagou? Ninguém entendeu.' : 'A luz voltou. A luva também.', 'te']] },
+    '1-3': { t: 'meio', cena: 'sala', gente: tetsu(!raspou), alt: raspou ? 'Tetsu de barba feita' : 'Tetsu com a barba de sempre', comento: raspou ? 'Saiu sem barba na revista. Agora ele raspou. Não posso voltar atrás.' : 'O Tetsu de sempre, com a barba.', fala: [['Tetsu', raspou ? 'Raspei. Saiu até no jornal.' : 'Essa luva não é daqui.', 'te']] },
+    '2-1': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu olha a luva', comento: 'Ele reconhecendo a luva.', fala: [['Tetsu', 'Eu já vi essa costura.', 'td']] },
+    '2-2': { t: 'cheio', cena: 'feixe', alt: 'O farol ainda aceso', comento: 'O susto: apagou de novo.', fala: [['Narração', 'E a lâmpada apagou.', 'be']] },
+    '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'Fim do capítulo.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] }
+  };
+  return capituloDe(Q, mem, ['2-1', '2-2'], raspou, {
+    capitulo: 'Capítulo 5: A luva', canon: { raspou },
+    saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.',
     erros: [
       er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!']),
       er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?'])
     ]
-  };
+  });
 }
 RP.casos.farol = {
   continuacao,

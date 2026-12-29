@@ -210,3 +210,9 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 @keyframes chama{50%{box-shadow:0 0 0 5px var(--v);transform:scale(.97)}}
 .publicar.pronto{animation:pula .7s steps(3) infinite}
 @media(max-width:899px){button.opcao{width:calc((100% - 36px)/4.4);min-width:70px}.mini{width:100%}}
+
+.capas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.capas button{flex-direction:column;justify-content:flex-start;gap:4px;padding:4px;font-size:11px;line-height:1.15}
+.capas svg{display:block;width:100%;aspect-ratio:320/250}
+.na-capa{display:inline-block;background:var(--y);border:2px solid var(--i);padding:0 8px;font-style:normal;font-weight:700;font-size:12px}
+.dobro{background:var(--y);border:2px solid var(--i);padding:0 10px;font-weight:700;margin:0}

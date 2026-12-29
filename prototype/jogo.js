@@ -224,7 +224,7 @@ const TELAS = {
     return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>Edição ${S.edicao}</h2></div>
     <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
-      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
+      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
     ${tudo && ultima ? `<span class="carimbao p0">Temporada fechada: ${S.pilha} de 5</span><button type="button" class="forte" data-a="reiniciar">Nova temporada</button>` : ''}
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
   },
@@ -258,7 +258,7 @@ function banca() {
     <span class="carimbao p${r.passo}">${esc(r.veredito)}</span>
     <div class="na-banca">${c.capa()}</div>
     ${pilhaHTML(r.pilha, 'grande' + (r.passo > 0 ? ' subiu' : r.passo < 0 ? ' caiu' : ''))}
-    <p><b>${passaram ? `${passaram} ${passaram > 1 ? 'tropeços passaram' : 'tropeço passou'}` : 'Edição limpa'}</b></p></div>
+    ${r.capa && r.passo ? '<p class="dobro">★ Capa: conta em dobro</p>' : r.capa ? '<p class="dobro">★ Capa</p>' : ''}<p><b>${passaram ? `${passaram} ${passaram > 1 ? 'tropeços passaram' : 'tropeço passou'}` : 'Edição limpa'}</b></p></div>
     <div class="botoes"><button type="button" data-a="reler">Ver impresso</button><button type="button" class="forte grande" data-a="mesa">Mesa</button></div></div>`;
 }
 
@@ -286,7 +286,8 @@ function desenha() {
 function desenhaModal() {
   const m = $('#modal');
   m.hidden = !modal;
-  m.innerHTML = modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
+  m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Vende em dobro. Ou encalha em dobro.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
+    : modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
     : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
 }
 
@@ -319,7 +320,8 @@ const ACOES = {
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
   insistir: (v) => falar(() => M.insistir(S, v === '1')),
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
-  publicar: () => { modal = 'publicar'; som('folha'); desenhaModal(); },
+  capa: (id) => { M.escolherCapa(S, id); modal = 'publicar'; som('carimbo'); salvar(); desenhaModal(); },
+  publicar: () => { modal = !S.capa && M.podeCapa(S) ? 'capa' : 'publicar'; som('folha'); desenhaModal(); },
   carimbar: () => {
     const r = M.publicar(S); E().visto = 0; salvar();
     modal = 'carimbo'; aberta = false; desenhaModal(); som('carimbo'); vibra(70);

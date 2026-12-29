@@ -4,7 +4,7 @@
 
 **Você é editor-chefe de uma revista de mangás à beira do cancelamento.** Leia as páginas, marque o que não funciona, convença quem as desenhou e veja a edição impressa mudar. Ou escreva "você deveria desenhar um monstro gigante" e veja o que o autor rabisca.
 
-> **Estado atual:** há uma [prévia jogável](prototype/README.md) com três autores e duas edições. A arte é provisória.
+> **Estado atual:** há uma [prévia jogável](prototype/README.md) com três autores e três edições. A arte é provisória.
 
 ## Como se joga
 
