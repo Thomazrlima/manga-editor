@@ -19,9 +19,10 @@ Todas seguem a direção A e o mesmo percurso do Caso A.
 |---|---|---|
 | [![Abertura](ux-01-abertura.png)](ux-01-abertura.svg) **01: Abertura** | Menu como objetos e conforto de leitura logo na entrada | O título ou o começo não forem óbvios |
 | [![Mesa editorial](ux-02-mesa-editorial.png)](ux-02-mesa-editorial.svg) **02: Mesa editorial** | Quantidade de objetos e um só destino em destaque | Parecer painel de gestão |
-| [![Leitura e anotação](ux-03-leitura-anotacao.png)](ux-03-leitura-anotacao.svg) **03: Leitura e anotação** | O verbo central: marca, fio entre páginas e sete cartões | A página perder a atenção para as bordas |
-| [![Reunião](ux-04-pauta-reuniao.png)](ux-04-pauta-reuniao.svg) **04: Pauta e reunião** | Presença da autora; perguntar ou prescrever; promessa futura avisada antes da escolha | Parecer escolha de resposta certa |
-| [![Comparar versões](ux-05-comparar-versoes.png)](ux-05-comparar-versoes.svg) **05: Comparar versões** | Julgar pela página, com custo e sem previsão | A melhor opção parecer indicada pela tela |
+| [![Leitura e anotação](ux-03-leitura-anotacao.png)](ux-03-leitura-anotacao.svg) **03: Leitura e anotação** | O verbo central: marca, fio entre páginas e quatro cartões | A página perder a atenção para as bordas |
+| [![Reunião](ux-04-pauta-reuniao.png)](ux-04-pauta-reuniao.svg) **04: Pauta e reunião** | Pergunta neutra, resposta da autora e recado digitado à espera de confirmação | Parecer conversa com um robô, ou a pergunta entregar a solução |
+| [![Saídas](ux-04b-saidas.png)](ux-04b-saidas.svg) **04b: Saídas da autora** | Ouvir ou impor; promessa futura avisada antes da escolha | Parecer escolha de resposta certa |
+| [![Comparar versões](ux-05-comparar-versoes.png)](ux-05-comparar-versoes.svg) **05: Comparar versões** | Julgar pela página, com custo e aviso de imposição, sem prever leitores | A melhor opção parecer indicada pela tela |
 | [![Prazo e produção](ux-06-prazo-producao.png)](ux-06-prazo-producao.svg) **06: Prazo e produção** | Dias como folhas em um varal; promessa e trava dos pedidos à vista | Lembrar um cronograma de escritório |
 | [![Espelho da edição](ux-07-espelho-edicao.png)](ux-07-espelho-edicao.svg) **07: Espelho da edição** | Fechar 32 páginas e colar a carta do editor | A ordem da direita para a esquerda confundir |
 | [![Banca e resultados](ux-08-banca-resultados.png)](ux-08-banca-resultados.svg) **08: Banca e resultados** | Consequência como rastro no papel e três vozes | Faltar entender por que a luminária mudou |
