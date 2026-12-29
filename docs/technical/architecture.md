@@ -227,7 +227,7 @@ Estimativa de pacote, com 3 MiB por página (base 2,0, recortes 0,7, storyboard 
 
 Os 60 esboços do pedido livre (20 coisas × 3 traços) somam cerca de 6 MiB, a 0,1 MiB cada `[HIPÓTESE]`, e carregam sob demanda.
 
-O disco não é gargalo. O gargalo é desenhar. As quantidades vêm do [GDD §12](../design/game-design.md#12-mvp-e-ativos) e do [roadmap](../production/roadmap.md).
+O disco não é gargalo. O gargalo é desenhar. As quantidades vêm do [GDD §12](../design/game-design-v1.md#12-mvp-e-ativos) e do [roadmap](../production/roadmap.md).
 
 ### 5.4 Política de carga
 
@@ -287,7 +287,7 @@ flowchart LR
 
 ### 6.3 Modelo de dados de um caso
 
-São três arquivos com ritmos de mudança diferentes: **páginas** (geometria), **caso** (regras) e **textos** (PO). O exemplo cobre as regras do Caso A inteiro, conforme o [GDD §8](../design/game-design.md#8-caso-a-o-farol-de-sal). Falas e arte ficam fora. Se houver diferença, vale o GDD.
+São três arquivos com ritmos de mudança diferentes: **páginas** (geometria), **caso** (regras) e **textos** (PO). O exemplo cobre as regras do Caso A inteiro, conforme o [GDD §8](../design/game-design-v1.md#8-caso-a-o-farol-de-sal). Falas e arte ficam fora. Se houver diferença, vale o GDD.
 
 **Páginas:** cada quadro e balão é um alvo com ID. Trecho:
 

@@ -13,7 +13,7 @@ let mudo = guarda.ler(CHAVE + '-mudo') === '1';
 let aberta = false; // conversa por cima do mangá (celular)
 let modal = null;
 const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
-const C = () => casos[S.atual];
+const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
 
 // ---------- Som e vibração: tudo sintetizado, nada para baixar.
@@ -155,8 +155,9 @@ function atualizaChat() {
   const cara = $('.cara', chat);
   if (cara.dataset.h !== humor) { cara.dataset.h = humor; cara.innerHTML = c.autor.retrato(humor); }
   const p = $('.paciencia', chat);
-  p.innerHTML = Array.from({ length: M.PACIENCIA }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
-  p.setAttribute('aria-label', `Paciência: ${e.paciencia} de ${M.PACIENCIA}`);
+  const max = e.max || M.PACIENCIA;
+  p.innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
+  p.setAttribute('aria-label', `Paciência: ${e.paciencia} de ${max}`);
   chat.classList.toggle('sem-foco', !qid);
   const sig = qid ? S.atual + qid + JSON.stringify(e.edits[qid] || {}) : '';
   if (sig !== assinatura || !$('.foco-arte', chat).firstChild === !!qid) {
@@ -219,13 +220,13 @@ const TELAS = {
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button></div>`,
   mesa: () => {
     if (S.pilha <= 0) return `<div class="fechou"><span class="carimbao">Fechou</span>${pilhaHTML(0, 'grande')}<h2>A revista fechou.</h2><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`;
-    const l = M.lista(), tudo = l.every((c) => S.casos[c.id]?.resultado);
-    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>A mesa</h2></div>
+    const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = S.edicao >= M.EDICOES;
+    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>Edição ${S.edicao}</h2></div>
     <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
-      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small>${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
-    ${tudo ? `<span class="carimbao p0">Temporada fechada: ${S.pilha} de 5</span>` : ''}
-    ${tudo ? '<button type="button" class="forte" data-a="reiniciar">Nova temporada</button>' : ''}</div>`;
+      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
+    ${tudo && ultima ? `<span class="carimbao p0">Temporada fechada: ${S.pilha} de 5</span><button type="button" class="forte" data-a="reiniciar">Nova temporada</button>` : ''}
+    ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -336,6 +337,7 @@ const ACOES = {
   veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); desenha(); },
   reler: () => { E().relendo = true; E().pg = 0; som('folha'); desenha(); },
   banca: () => voltar(),
+  proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); desenha(); window.scrollTo(0, 0); } },
   reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); desenha(); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };

@@ -1,6 +1,6 @@
 # Red Pen: prévia jogável
 
-Você é o editor-chefe. Três autores, um capítulo cada: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
+Você é o editor-chefe. Três autores e duas edições: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
 
 | Arquivo | O que tem |
 |---|---|
@@ -13,11 +13,12 @@ Você é o editor-chefe. Três autores, um capítulo cada: toque num quadro, con
 
 ## Regras da prévia
 
-- Cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito.
+- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; na edição 2, 2 erros.
 - O jogo não conta os erros nem diz se você acertou antes de publicar.
-- A autora tem 3 de paciência. Pedir algo que estraga um quadro custa 1; insistir contra o estilo dela também.
-- A revista começa com 3 exemplares (de 0 a 5). Capítulo limpo sobe um; 2 ou mais tropeços descem um; em 0, fecha.
+- A autora tem 3 de paciência. O que for publicado muda o capítulo seguinte.
 
-## O que difere do desenho atual
+As regras completas estão no [documento de design](../docs/design/game-design.md).
 
-O [GDD](../docs/design/game-design.md) ainda descreve o jogo anterior (provas com duas pontas, cartões de efeito, reunião). Os capítulos de Goro e de Rin e Saku são propostas novas, diferentes dos casos B e C de lá. A arte é provisória e não há consequência de um capítulo para o outro.
+## Limites
+
+A arte é provisória, há só duas edições e falta testar num Android real.

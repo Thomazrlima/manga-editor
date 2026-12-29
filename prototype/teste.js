@@ -20,11 +20,26 @@ for (const c of M.lista()) {
     assert(i >= 0, `${c.id} ${er.quadro} sem conserto`); M.abrirQuadro(S, er.quadro); M.escolher(S, i);
   }
   const r = M.publicar(S); assert.equal(r.restantes, 0, c.id); assert.equal(r.estragos, 0, c.id); assert.equal(r.passo, 1);
+  // Edição 2: o capítulo seguinte monta, desenha e dá para consertar, com qualquer memória
+  for (const mem of [{ erradas: [], ousou: [], ideias: [], estilo: false, passo: 1 }, { erradas: c.erros.map((e) => e.quadro), ousou: [], ideias: ['kaiju'], estilo: true, passo: -1 }, { erradas: [], ousou: ['4-3'], ideias: [], estilo: false, passo: 0 }]) {
+    const E = M.novo(); E.edicao = 2; E.memoria[c.id] = mem;
+    const d = M.caso(E, c.id); assert.notEqual(d.capitulo, c.capitulo);
+    for (const [id, q] of Object.entries(d.quadros)) { assert(q.comento, `${c.id} ed2 ${id}`); const dim = q.t === 'meio' ? [156, 195] : [320, 200]; for (const e of [{}, ...q.opcoes.map((o) => ({ estado: o.muda }))]) ok(M.desenho(d, id, e, dim).svg, `${c.id} ed2 ${id}`); }
+    M.abrirCaso(E, c.id); assert.equal(M.publicar(E).restantes, d.erros.length, `${c.id} ed2 sem mexer`);
+    delete E.casos[c.id]; M.abrirCaso(E, c.id);
+    for (const er of d.erros) {
+      const q = d.quadros[er.quadro], i = q.opcoes.findIndex((o) => !o.quebra && er.certo({ ...q.estado, ...o.muda }, o.fala ?? q.fala));
+      assert(i >= 0, `${c.id} ed2 ${er.quadro} sem conserto`); M.abrirQuadro(E, er.quadro); M.escolher(E, i);
+    }
+    const res = M.publicar(E); assert.equal(res.restantes + res.estragos, 0, `${c.id} ed2`);
+  }
   // Estilo: a autora defende, e insistir custa paciência
   S = M.novo(); const s = M.abrirCaso(S, c.id); M.abrirQuadro(S, c.estilo.quadro); M.escolher(S, 0); assert(s.duvida, c.id + ' estilo');
   M.insistir(S, true); assert.equal(s.paciencia, M.PACIENCIA - 1); assert.equal(M.publicar(S).estragos, 1);
   console.log(`${c.serie}: ${Object.keys(c.quadros).length} quadros, ${c.erros.length} erros. Certo.`);
 }
+// Só passa de edição com os três publicados, e o que foi publicado vai junto
+{ const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; } assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

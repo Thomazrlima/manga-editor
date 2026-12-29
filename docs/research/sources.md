@@ -111,7 +111,7 @@ Origem: [02-publico.md](agents/02-publico.md). 18 fontes.
 
 ## G: Game design (Agente 3)
 
-Origem: [game-design.md](../design/game-design.md). 9 fontes.
+Origem: [game-design-v1.md](../design/game-design-v1.md). 9 fontes.
 
 | ID | Título | URL | Acesso | Profundidade |
 |---|---|---|---|---|

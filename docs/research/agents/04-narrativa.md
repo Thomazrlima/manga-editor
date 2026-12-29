@@ -4,7 +4,7 @@
 
 ## Método
 
-1. Leitura de `PLAN.md` e `canon.md`. A primeira versão foi escrita antes do GDD. A segunda foi conciliada com `game-design.md` e com a decisão D-05 do coordenador.
+1. Leitura de `PLAN.md` e `canon.md`. A primeira versão foi escrita antes do GDD. A segunda foi conciliada com `game-design-v1.md` e com a decisão D-05 do coordenador.
 2. Buscas em inglês e japonês sobre redação, *name*, enquetes, pausas, condições de trabalho, assédio, direitos morais, localização e colisão de nomes.
 3. Tentativa de abrir oito páginas (Google Arts & Culture, Web Japan, Anime News Network, KAI-YOU, Automaton, Clip Studio, Kodansha Manga Academy e AdverTimes). **Todas falharam por restrição de rede.** Nenhuma fonte foi lida na íntegra; não se tentou contornar.
 4. Escrita do elenco a partir de desacordos sobre a página e cálculo do volume de texto por blocos.

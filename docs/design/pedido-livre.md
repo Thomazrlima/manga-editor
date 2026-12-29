@@ -1,6 +1,6 @@
 # Pedido livre: o jogador escreve, o jogo entende
 
-Pedido do responsável em 2026-12-29: além de escolher opções, o editor pode **digitar** o que quer ("você deveria desenhar um monstro gigante") e o jogo responde de acordo. Isto é proposta de design; nada foi implementado ou testado. Substitui a exclusão de "texto livre" do [GDD](game-design.md#12-mvp-e-ativos).
+Pedido do responsável em 2026-12-29: além de escolher opções, o editor pode **digitar** o que quer ("você deveria desenhar um monstro gigante") e o jogo responde de acordo. Isto é proposta de design; nada foi implementado ou testado. Substitui a exclusão de "texto livre" do [GDD](game-design-v1.md#12-mvp-e-ativos).
 
 ## Como aparece para o jogador
 
@@ -46,7 +46,7 @@ Exemplo: "você deveria desenhar um monstro gigante" vira `ação=adicionar, coi
 
 Goro e o kaiju: "Um monstro? No meio da piscina? ...Deixa eu rabiscar." Natsume: "Se aparece um monstro, ninguém mais pergunta quem apagou a luz."
 
-Uma ideia fora do caso que o autor aceite vira só esboço: não é publicada, não custa quadro nem gera carta (D-11, como no [GDD](game-design.md)). O pedido livre **não dá ponto por si**. Só pontua quando coincide com uma solução prevista para o problema provado.
+Uma ideia fora do caso que o autor aceite vira só esboço: não é publicada, não custa quadro nem gera carta (D-11, como no [GDD](game-design-v1.md)). O pedido livre **não dá ponto por si**. Só pontua quando coincide com uma solução prevista para o problema provado.
 
 ## Decisão em aberto: publicar a ideia
 

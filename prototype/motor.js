@@ -6,9 +6,28 @@ const sem = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 const lista = () => Object.values(RP.casos).sort((a, b) => a.ordem - b.ordem);
 const PACIENCIA = 3;
 
-const novoCaso = (c) => ({ edits: {}, paciencia: PACIENCIA, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null });
-const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, casos: {} });
-function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(RP.casos[id]); return S.casos[id]; }
+// Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
+const EDICOES = 2;
+const feitos = new Map();
+function caso(S, id) {
+  const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
+  if (!mem || !base.continuacao) return base;
+  const chave = id + JSON.stringify(mem);
+  if (!feitos.has(chave)) feitos.set(chave, { ...base, ...base.continuacao(mem) });
+  return feitos.get(chave);
+}
+// A paciência também lembra: capítulo que esgotou dá folga; mexer no estilo azeda.
+const folego = (mem) => !mem ? PACIENCIA : mem.estilo ? PACIENCIA - 1 : mem.passo > 0 ? PACIENCIA + 1 : PACIENCIA;
+function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
+const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, memoria: {}, casos: {} });
+function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
+const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
+function proximaEdicao(S) {
+  if (S.edicao >= EDICOES || !fechada(S) || S.pilha <= 0) return false;
+  for (const c of lista()) S.memoria[c.id] = S.casos[c.id].resultado.memoria;
+  S.casos = {}; S.atual = null; S.edicao += 1;
+  return true;
+}
 
 function montar(c, qid, e = {}) {
   const q = c.quadros[qid];
@@ -27,7 +46,7 @@ function juntar(c, qid, e = {}, op) {
 }
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.paciencia <= 0) return [];
   return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}));
@@ -38,19 +57,19 @@ const eu = (s, texto) => s.chat.push({ de: 'eu', texto });
 const foto = (s, de, qid) => s.chat.push({ de, quadro: qid, edit: JSON.parse(JSON.stringify(s.edits[qid] || {})) });
 
 function abrirQuadro(S, qid) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.foco === qid) return;
   s.foco = qid; s.duvida = null;
   foto(s, 'eu', qid);
   diz(s, c.quadros[qid].comento);
 }
 function porque(S) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual]; if (!s.foco) return;
+  const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
   s.duvida = null; eu(s, 'Por quê?');
   diz(s, c.quadros[s.foco].porque || c.autor.porque, 'serio');
 }
 function gostei(S) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual]; if (!s.foco) return;
+  const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
   s.duvida = null; eu(s, 'Gostei.');
   diz(s, c.autor.gostei, 'sorriso');
 }
@@ -79,12 +98,12 @@ function pedir(c, s, qid, op) {
   aplicar(c, s, qid, op, 0);
 }
 function escolher(S, i) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
+  const c = caso(S, S.atual), s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
   if (!op) return;
   s.duvida = null; eu(s, op.rotulo); pedir(c, s, qid, op);
 }
 function insistir(S, sim) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual], d = s.duvida; if (!d) return;
+  const c = caso(S, S.atual), s = S.casos[S.atual], d = s.duvida; if (!d) return;
   s.duvida = null; eu(s, sim ? 'Faz assim mesmo.' : 'Deixa como está.');
   if (!sim) return diz(s, 'Ufa. Fica como estava.', 'sorriso');
   aplicar(c, s, d.qid, c.quadros[d.qid].opcoes[d.i], d.custo);
@@ -101,7 +120,7 @@ function ideia(c, s, qid, k) {
   diz(s, k ? c.autor.ideia : c.autor.refiz, k ? 'assustado' : 'neutro'); foto(s, 'ela', qid);
 }
 function enviar(S, texto) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  const c = caso(S, S.atual), s = S.casos[S.atual];
   texto = texto.trim(); if (!texto) return;
   const t = sem(texto), qid = s.foco;
   if (s.duvida) {
@@ -136,30 +155,31 @@ function enviar(S, texto) {
 }
 // O resultado só aparece aqui.
 function publicar(S) {
-  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.resultado) return s.resultado;
   const cartas = [], carta = ([leitor, texto], quadro, tipo) => cartas.push({ leitor, texto, quadro, tipo });
   let restantes = 0, estragos = 0;
+  const mem = { erradas: [], ousou: [], ideias: [], estilo: false };
   for (const er of c.erros) {
     const m = montar(c, er.quadro, s.edits[er.quadro]), bom = er.certo(m.estado, m.fala);
-    if (!bom) restantes++;
+    if (!bom) { restantes++; mem.erradas.push(er.quadro); }
     carta(bom ? er.ok : er.ruim, er.quadro, bom ? 'bom' : 'ruim');
   }
   for (const qid in s.edits) {
     const m = montar(c, qid, s.edits[qid]), e = s.edits[qid], q = c.quadros[qid];
     const vale = (op) => e.estado && op.muda && Object.keys(op.muda).every((k) => mesmo(m.estado[k], op.muda[k])) && Object.keys(op.muda).some((k) => k in e.estado) || (op.fala !== undefined && mesmo(e.fala, op.fala));
     const quebrou = (q.opcoes || []).find((op) => op.quebra && vale(op)), ousou = (q.opcoes || []).find((op) => op.ousada && vale(op));
-    if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
+    if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { mem.estilo = true; estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
     else if (quebrou) { estragos++; carta(quebrou.quebra, qid, 'ruim'); }
-    else if (ousou) carta(ousou.ousada, qid, 'bom');
-    if (m.estado.ideia) carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
+    else if (ousou) mem.ousou.push(qid), carta(ousou.ousada, qid, 'bom');
+    if (m.estado.ideia) mem.ideias.push(m.estado.ideia), carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
   }
   const fim = c.estilo && s.edits[c.estilo.quadro];
   if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   S.pilha = Math.max(0, Math.min(5, S.pilha + passo));
-  s.resultado = { cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  s.resultado = { memoria: { ...mem, passo }, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, sem, lista, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, proximaEdicao, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
 })();

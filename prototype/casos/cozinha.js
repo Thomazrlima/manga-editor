@@ -128,7 +128,31 @@ const quadros = {
   ] }
 };
 const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+// Capítulo 8: o que saiu impresso vale. A sombra só volta se você a deixou lá.
+function continuacao(mem) {
+  const semSombra = mem.estilo, cheia = mem.erradas.includes('4-2');
+  const BASE = { '1-1': '1-1', '1-2': '4-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-4' };
+  const Q = {
+    '1-1': q('alto', 'O balcão sob a lua minguante', mem.ideias.length ? 'Rin: os leitores adotaram aquilo. Saku: então ficou.' : 'Rin: oitava noite. A lua já começou a sumir.', { lua: 'minguante', ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 8: A oitava lua' }),
+    '1-2': q('meio', 'Os hashi no balcão', semSombra ? 'Rin: sem a sombra, ela só põe um par.' : 'Rin: ela já põe dois sem pensar.', { par: !semSombra }, [['par', PAR]], { fala: [['Hana', semSombra ? 'Ontem ela não veio.' : 'Um pra mim, um pra ela.', 'te']] }),
+    '1-3': q('meio', 'O visitante de volta', 'Saku: ele voltou. Acho que gostou.', { cara: cheia ? 'chorando' : 'sorriso' }, [['cara', CARA]], { fala: [['Visitante', cheia ? 'Deixei a tigela cheia. Desculpa.' : 'Aquela tigela...', 'te']] }),
+    '2-1': q('cheio', 'Hana serve outra tigela', 'Rin: e ela enche até a borda.', { nivel: 'vazia' }, [['nivel', NIVEL]], { erro: true, fala: [['Hana', 'Bem cheia, como você gosta.', 'te']] }),
+    '2-2': { t: 'alto', alt: 'A cadeira da mãe', comento: 'Saku: a cadeira de novo.', fala: [['Narração', 'A lua tinha minguado.', 'te']], estado: { sombra: !semSombra, lua: 'cheia' }, opcoes: [
+      ...LUA, op('semsombra', 'Tirar a sombra', { sombra: false }, ['tira a sombra', 'sem sombra'], !semSombra ? { quebra: ['Sr. Ueda', 'A sombra sumiu de um capítulo para o outro.'] } : {}), op('comsombra', 'Com a sombra', { sombra: true }, ['com sombra', 'com a sombra'], semSombra ? { quebra: ['Sr. Ueda', 'A sombra voltou sem motivo.'] } : {})
+    ] }
+  };
+  return {
+    capitulo: 'Capítulo 8: A oitava lua', quadros: Q, estilo: null,
+    desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
+    erros: [
+      { quadro: '2-1', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
+      { quadro: '2-2', certo: (e) => e.lua !== 'cheia', ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] }
+    ]
+  };
+}
 RP.casos.cozinha = {
+  continuacao,
   id: 'cozinha', ordem: 3, serie: 'Cozinha das Nove Luas', capitulo: 'Capítulo 7: A sétima lua', tema: { papel: AM, tinta: T, destaque: CB },
   autor: {
     nome: 'Rin Tachibana e Saku Morioka', papel: 'roteiro e arte de Cozinha das Nove Luas', retrato,

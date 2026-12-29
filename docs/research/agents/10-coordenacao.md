@@ -30,7 +30,7 @@ A matriz de escopo não sustenta sozinha D-05 (três edições): ver [relatório
 
 | Arquivo | Mudança |
 |---|---|
-| [game-design.md](../../design/game-design.md) | Ideia fora do caso: deixa de ocupar pedido e 1 quadro; só esboço, sem custo nem carta (D-11) |
+| [game-design-v1.md](../../design/game-design-v1.md) | Ideia fora do caso: deixa de ocupar pedido e 1 quadro; só esboço, sem custo nem carta (D-11) |
 | [pedido-livre.md](../../design/pedido-livre.md) | Mesmo ajuste; removida a frase sobre rastro de leitura e cartas |
 | [ux.md](../../design/ux.md) | Nota "A conciliar": custo resolvido por D-11; ficou só a diferença de cartões |
 | [architecture.md](../../technical/architecture.md) | "Lacuna de regra" virou regra conforme D-11 |
@@ -51,8 +51,8 @@ O texto do pedido original não foi entregue a este agente nem o localizei nos d
 | Plano mestre | Entregue | [PLAN.md](../../PLAN.md) |
 | Mercado e concorrentes | Entregue, com lacunas | [market.md](../market.md), [CSV](../competitors.csv) (63 itens); itch.io, consoles e celular só por busca |
 | Público e demanda | Entregue, sem jogadores | [audience.md](../audience.md) |
-| Game design com três casos | Entregue, não testado | [GDD](../../design/game-design.md) §8 a §10 |
-| Gameplay em 30 s, 10 min e uma edição | Entregue | [GDD §3](../../design/game-design.md#3-gameplay-em-três-escalas) |
+| Game design com três casos | Entregue, não testado | [GDD](../../design/game-design-v1.md) §8 a §10 |
+| Gameplay em 30 s, 10 min e uma edição | Entregue | [GDD §3](../../design/game-design-v1.md#3-gameplay-em-três-escalas) |
 | Diferencial | Proposto, não demonstrado com jogadores | [mercado §6](../market.md#6-ameaças-ao-diferencial) |
 | Narrativa | Entregue | [narrative.md](../../design/narrative.md) |
 | Direção de arte e mockups | Entregue, sem arte final | [direção](../../design/visual-direction.md), [mockups](../../design/mockups/README.md) |

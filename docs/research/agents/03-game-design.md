@@ -1,6 +1,6 @@
 # Agente 3: game design e mecânicas
 
-Relatório independente. Entregável: [game-design.md](../../design/game-design.md). Data: 2026-12-29.
+Relatório independente. Entregável: [game-design-v1.md](../../design/game-design-v1.md). Data: 2026-12-29.
 
 ## Método
 

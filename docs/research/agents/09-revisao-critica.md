@@ -15,7 +15,7 @@ Data: 2026-12-29. Revisão de `docs/PLAN.md`, `research/`, `design/` (com PNGs),
 ### Bloqueiam
 
 **R-01. "Prescrever" elimina o "provar".**
-- Evidência: `design/game-design.md` §2.1: "**Prescrever:** basta uma marca. O autor cumpre, mesmo que a ideia seja ruim. Se tocar no seu ponto de honra, a confiança cai um nível." `design/ux.md` §7.3: "Ou leve só a marca, para prescrever."
+- Evidência: `design/game-design-v1.md` §2.1: "**Prescrever:** basta uma marca. O autor cumpre, mesmo que a ideia seja ruim. Se tocar no seu ponto de honra, a confiança cai um nível." `design/ux.md` §7.3: "Ou leve só a marca, para prescrever."
 - Jogada: no Caso B, marcar três quadros e prescrever B1a, B4a e B3b dá +3, com 3 dias e 0 vale (tabela "Sem a travessia"). Nenhuma toca o preto chapado ou a deformação de Goro. Não há segunda ponta nem cartão. No Caso A, A1a, A2a e A3a por prescrição também dão +3.
 - O menu de opções aparecer para uma marca solitária ainda confirma que ali há problema: é um detector de erros por chute.
 - Do outro lado, com prova completa não há razão para prescrever: perguntar nunca baixa a confiança e ainda permite escolher qualquer saída. A escolha de postura não tem troca.
@@ -61,7 +61,7 @@ Data: 2026-12-29. Revisão de `docs/PLAN.md`, `research/`, `design/` (com PNGs),
 - Quem: Agentes 5 e 6.
 
 **R-07. Dependência de IA sem plano para o texto.**
-- Evidência: `visual-direction.md` §10 e `risks.md` §4 tratam da **arte**. Mas roteiros, falas, cartas, nomes e frases da carta do editor em `game-design.md` e `narrative.md` também foram escritos com IA, e o orçamento os trata como base (`narrative.md` §6.3). O GDD §12 exclui "Páginas, falas ou casos gerados por IA": contradiz o uso dessas falas.
+- Evidência: `visual-direction.md` §10 e `risks.md` §4 tratam da **arte**. Mas roteiros, falas, cartas, nomes e frases da carta do editor em `game-design-v1.md` e `narrative.md` também foram escritos com IA, e o orçamento os trata como base (`narrative.md` §6.3). O GDD §12 exclui "Páginas, falas ou casos gerados por IA": contradiz o uso dessas falas.
 - Implicação (só fontes secundárias, R-F04 a R-F06): o que foi feito com IA e chega ao jogador, no jogo, na loja ou na divulgação, entra na declaração de IA da Steam, com texto público na página. Ferramentas de eficiência, como assistente de código, em geral não. Fontes divergem sobre conceito refeito à mão. Texto ou desenho muito próximo de saída de IA também pode ter proteção autoral fraca (consultar advogado).
 - O público observa: `audience.md` §3.4 registra rejeição a imagens atribuídas a IA.
 - Correção: decidir agora entre (a) reescrever todo texto jogável por roteirista humano, com registro, e não publicar mockups; ou (b) declarar. Orçar a reescrita como escrita, não revisão. Mockups usados em V0b e V4 não vão para loja. Liberar `partner.steamgames.com` e ler a regra oficial.

@@ -77,14 +77,14 @@ const DESENHOS = {
   '4-1': (W, H) => (e) => R(0, 0, W, H, W0) + pontos(W, H, 0, V, .5) + foco(W, H, W * .5, H * .4, K, 30) + G(W * .5, H * (e.pose === 'caindo' ? .9 : .99), Math.min(H / 235, W / 200), lutador('tora', { pose: e.pose, cara: e.pose === 'comemora' ? 'sorriso' : e.pose === 'caindo' ? 'assustado' : 'bravo' })),
   '4-2': (W, H) => (e) => olhos(W, H, 'daigo', e.cara),
   '4-3': (W, H) => (e) => e.preto ? R(0, 0, W, H, K) + L(`M8,8H${W - 8}V${H - 8}H8Z`, 1.5, W0, .25) : R(0, 0, W, H, RSC) + foco(W, H, W * .5, H * .55) + G(W * .5, H * .6, Math.min(W, H) / 100, vidro(2)) + onoma('VUUM', W * .5, H * .2, Math.min(30, W / 5)),
-  '4-4': (W, H) => (e) => { const s = Math.min(H / 190, W / 300); return R(0, 0, W, H, V) + foco(W, H, W * .46, H * .42, K, 46) + G(W * .2, H + 40 * s, s * 1.15, lutador('tora', { cara: 'assustado', vidro: e.dono === 'tora' && e.vidro })) + G(W * .84, H + 36 * s, s * 1.1, lutador('daigo', { pose: 'soco', vidro: e.dono === 'daigo' && e.vidro, rachas: 2 }), ' scale(-1,1)') + (e.som ? onoma('CRAC!', W * .45, H * .95, Math.min(46, W / 6), -8, K) : ''); },
+  '4-4': (W, H) => (e) => { const s = Math.min(H / 190, W / 300); return R(0, 0, W, H, V) + foco(W, H, W * .46, H * .42, K, 46) + G(W * .2, H + 40 * s, s * 1.15, lutador('tora', { cara: 'assustado', vidro: e.dono === 'tora' && e.vidro })) + G(W * .84, H + 36 * s, s * 1.1, lutador('daigo', { pose: 'soco', vidro: e.dono === 'daigo' && e.vidro, rachas: e.rachas ?? 2 }), ' scale(-1,1)') + (e.som ? onoma('CRAC!', W * .45, H * .95, Math.min(46, W / 6), -8, K) : ''); },
   '5-1': (W, H) => () => { const x = W * .5, y = H * .5, s = Math.min(W, H) / 200; return R(0, 0, W, H, K) + foco(W, H, x, y, W0, 52, .9) + rep(22, (i) => { const a = i * 2.4, r = (26 + (i * 17) % 80) * s; return G(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r, s * (.5 + (i % 4) * .35), F('M-10,-4L4,-14L13,3L-2,10Z', i % 3 ? VID : '#c8f6fb', 3) + L('M-3,-6L5,-9', 2, W0), ` rotate(${i * 49})`); }) + G(x, y, s * .9, vidro(3)) + onoma('PAAAM', W * .5, H * .92, Math.min(46, W / 6), -4, VID); },
   '5-2': (W, H) => (e) => R(0, 0, W, H, RSC) + (e.pose === 'comemora' ? foco(W, H, W * .5, H * .45, '#f3b13c', 30, .8) : velozes(W, H, V)) + G(W * .5, H * (e.pose === 'caindo' ? .82 : .96), Math.min(H / 250, W / 160), lutador('tora', { pose: e.pose, cara: e.pose === 'comemora' ? 'sorriso' : e.pose === 'caindo' ? 'chorando' : 'bravo' })) + (e.pose === 'caindo' ? onoma('DOOM', W * .5, H * .93, Math.min(34, W / 4), -4, K) : e.pose === 'comemora' ? onoma('É!!', W * .5, H * .2, Math.min(38, W / 3.6), -10) : ''),
   '5-3': (W, H) => (e) => piscina(W, H) + G(W * .42, H * .97, Math.min(H / 230, W / 170), lutador('daigo', { pose: 'guarda', cara: e.cara, quebrado: true }))
 };
 function close(W, H, e, rachas) {
   const d = LUT[e.dono], s = Math.min(W, H) / 92, x = W * .5, y = H * .5;
-  return R(0, 0, W, H, e.dono === 'tora' ? '#f6c86a' : RS) + foco(W, H, x, y, K, 34, .9) + G(x, y, s, membro('M-8,70L-2,14', 30 * d.larg, d.pele) + L('M-20,42L14,48M-22,52L12,58M-24,62L10,68', 6, d.faixa === V ? K : d.faixa) + (e.vidro ? G(0, 0, 1, vidro(rachas)) : G(0, 0, 1, carne(d.pele)))) + onoma(rachas === 1 ? 'TRINC' : 'TRAC!', W * .68, H * .92, Math.min(26, W / 7), -8, K);
+  return R(0, 0, W, H, e.dono === 'tora' ? '#f6c86a' : RS) + foco(W, H, x, y, K, 34, .9) + G(x, y, s, membro('M-8,70L-2,14', 30 * d.larg, d.pele) + L('M-20,42L14,48M-22,52L12,58M-24,62L10,68', 6, d.faixa === V ? K : d.faixa) + (e.vidro ? G(0, 0, 1, vidro(rachas)) : G(0, 0, 1, carne(d.pele)))) + (rachas ? onoma(rachas === 1 ? 'TRINC' : 'TRAC!', W * .68, H * .92, Math.min(26, W / 7), -8, K) : '');
 }
 function punhoNaCara(x, y, s, e) { return G(x, y, s, membro('M-40,60L0,10', 24, LUT[e.dono].pele) + (e.vidro ? vidro(2) : carne(LUT[e.dono].pele))); }
 
@@ -161,7 +161,32 @@ const quadros = {
   '5-3': q('meio', 'Daigo olha o pulso sem punho', 'O preço. Ganhou e ficou sem a mão.', { cara: 'neutro' }, [cara], { fala: [['Daigo', 'Valeu.', 'te']] })
 };
 const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H)(estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+
+// Capítulo 13: o que saiu impresso vale. Se o Tora apareceu com o vidro, agora o vidro é dele também.
+function continuacao(mem) {
+  const doTora = mem.erradas.includes('2-3'), ganhou = mem.erradas.includes('5-2');
+  const dono = doTora ? 'tora' : 'daigo', outro = doTora ? 'daigo' : 'tora';
+  const BASE = { '1-1': '1-1', '1-2': '1-2', '1-3': '1-3', '2-1': '4-4', '2-2': '5-2' };
+  const Q = {
+    '1-1': q('alto', 'A piscina outra vez', mem.ideias.length ? 'Os leitores pediram aquilo de volta. Toma.' : 'Mesma piscina. Semana seguinte.', { dono, vidro: true, ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [punho], { titulo: 'Punho de Vidro', sub: 'Capítulo 13: Vidro novo' }),
+    '1-2': q('meio', 'O punho de vidro novo', doTora ? 'Vocês deram vidro pro Tora. Então é dele. Aguentem.' : 'Vidro novo no Daigo. Sem rachadura.', { dono, vidro: true }, [punho], { fala: [[doTora ? 'Tora' : 'Daigo', doTora ? 'Agora é meu.' : 'Novo em folha.', 'te']] }),
+    '1-3': q('meio', 'Os olhos de Tora', ganhou ? 'Ele acha que ganhou. Saiu na revista, né.' : 'Ele perdeu. Olha a cara.', { cara: ganhou ? 'sorriso' : 'bravo' }, [cara], { fala: [['Tora', ganhou ? 'Eu ganhei.' : 'Revanche.', 'te']] }),
+    '2-1': q('cheio', 'O primeiro soco da revanche', 'O soco novo.', { dono: outro, vidro: true, som: true }, [punho, som], { erro: true }),
+    '2-2': q('alto', 'Tora depois do soco', 'E cai. Fim.', { pose: 'comemora' }, [pose], { erro: true, fala: [['Narração', 'E o gigante caiu.', 'te']] })
+  };
+  return {
+    capitulo: 'Capítulo 13: Vidro novo', quadros: Q, estilo: null,
+    // O vidro é novo: sem as rachaduras do capítulo anterior.
+    desenhar: (id, estado, W, H) => svg(W, H, (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },
+    erros: [
+      { quadro: '2-1', certo: (e) => e.dono === dono && e.vidro, ok: ['Kenta', 'O vidro continuou com o mesmo dono. Que soco.'], ruim: ['Kenta', doTora ? 'O vidro não era do Tora agora?' : 'De novo o punho de vidro trocando de braço!'] },
+      { quadro: '2-2', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /caiu/i.test(f[1])), ok: ['Mei', 'Caiu de verdade. Ouvi o chão.'], ruim: ['Mei', '“O gigante caiu” e ele está comemorando?'] }
+    ]
+  };
+}
 RP.casos.punho = {
+  continuacao,
   id: 'punho', ordem: 2, serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
   autor: {
     nome: 'Goro Asakawa', papel: 'autor de Punho de Vidro', retrato,

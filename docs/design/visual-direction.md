@@ -17,7 +17,7 @@ O jogador passa a maior parte do tempo olhando uma página em preto e branco e d
 
 As três propostas mostram a mesma página de *O Farol de Sal*. No quadro 1 o farol está aceso, "às nove e meia". No quadro 2 Shiho diz que a luz morreu às nove e dez. O editor liga os dois pontos e pergunta: "Erro ou mentira?" Ibuki Natsume devolve a pergunta: "Quer que eu corrija ou quer que alguém na história repare?"
 
-A página, os textos, a lupa, a mão com lápis, a revista, a xícara e Natsume se repetem nas três. Mudam material, luz, linha, cor e enquadramento. A contradição vem do problema A1 do [documento de design](game-design.md#8-caso-a-o-farol-de-sal), onde ocupa páginas diferentes. Aqui ela foi condensada numa só página para demonstração, que não substitui as oito páginas do caso.
+A página, os textos, a lupa, a mão com lápis, a revista, a xícara e Natsume se repetem nas três. Mudam material, luz, linha, cor e enquadramento. A contradição vem do problema A1 do [documento de design](game-design-v1.md#8-caso-a-o-farol-de-sal), onde ocupa páginas diferentes. Aqui ela foi condensada numa só página para demonstração, que não substitui as oito páginas do caso.
 
 ## 2. Referências como princípios
 
@@ -214,7 +214,7 @@ Como referência externa, **[FATO]** a quadrinista Colleen Doran relata cerca de
 | **Total da cesta** | | **517,5 h** | **755,5 h** | **693,5 h** |
 | **Total sem as páginas** | | **186 h** | **424 h** | **362 h** |
 
-As quantidades de páginas, versões a lápis e quadros vêm do [documento de design](game-design.md) em sua versão atual. As demais são suposições para comparar direções. As páginas consomem 331,5 horas em qualquer opção e, em cada direção, custam mais que qualquer outro item da tabela. Se cada página finalizada custar 17 horas em vez de 10, a cesta sobe 203 horas, mais que a diferença entre A e C. Isso reforça a hipótese H-04 do plano: o gargalo é a página, não a mesa.
+As quantidades de páginas, versões a lápis e quadros vêm do [documento de design](game-design-v1.md) em sua versão atual. As demais são suposições para comparar direções. As páginas consomem 331,5 horas em qualquer opção e, em cada direção, custam mais que qualquer outro item da tabela. Se cada página finalizada custar 17 horas em vez de 10, a cesta sobe 203 horas, mais que a diferença entre A e C. Isso reforça a hipótese H-04 do plano: o gargalo é a página, não a mesa.
 
 ## 9. Avaliação para a matriz
 

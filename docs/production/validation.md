@@ -4,7 +4,7 @@
 
 ## 1. Hipóteses consolidadas
 
-Reúnem as do [plano](../PLAN.md) (H), [GDD](../design/game-design.md#13-hipóteses-a-testar) (GH), [público](../research/audience.md#9-hipóteses-e-testes-baratos) (PH), [mercado](../research/market.md#9-o-que-faria-mudar-o-veredito), [UX](../design/ux.md#13-aceite-e-teste), [narrativa](../design/narrative.md#11-critérios-de-aceite-da-narrativa), [direção visual](../design/visual-direction.md#10-recomendação) e [arquitetura](../technical/architecture.md#16-provas-de-conceito-após-aprovação).
+Reúnem as do [plano](../PLAN.md) (H), [GDD](../design/game-design-v1.md#13-hipóteses-a-testar) (GH), [público](../research/audience.md#9-hipóteses-e-testes-baratos) (PH), [mercado](../research/market.md#9-o-que-faria-mudar-o-veredito), [UX](../design/ux.md#13-aceite-e-teste), [narrativa](../design/narrative.md#11-critérios-de-aceite-da-narrativa), [direção visual](../design/visual-direction.md#10-recomendação) e [arquitetura](../technical/architecture.md#16-provas-de-conceito-após-aprovação).
 
 | ID | Hipótese | Origem | Teste |
 |---|---|---|---|

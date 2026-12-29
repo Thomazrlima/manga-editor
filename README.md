@@ -4,19 +4,15 @@
 
 **Você é editor-chefe de uma revista de mangás à beira do cancelamento.** Leia as páginas, marque o que não funciona, convença quem as desenhou e veja a edição impressa mudar. Ou escreva "você deveria desenhar um monstro gigante" e veja o que o autor rabisca.
 
-> **Estado atual:** pesquisa e planejamento. Não há código de jogo aqui, e nenhuma implementação começa sem aprovação humana.
+> **Estado atual:** há uma [prévia jogável](prototype/README.md) com três autores e duas edições. A arte é provisória.
 
 ## Como se joga
 
 1. **Leia** o capítulo que o autor trouxe.
-2. **Marque** um quadro com o lápis vermelho.
-3. **Prove:** ligue a marca a outro ponto da obra que mostre o problema.
-4. **Peça:** escolha uma opção ou escreva a sua. O autor aceita, adapta ou discorda.
-5. **Publique** e veja a reação dos leitores quadro a quadro.
-
-[![Um pedido digitado vira um kaiju na página](docs/design/mockups/ux-10-pedido-escrito.png)](docs/design/pedido-livre.md)
-
-*O jogador digita e confere o que foi entendido. A imagem mostra uma variante ainda não aprovada, em que a ideia é publicada; na regra atual, ela vira só um esboço. [Como funciona](docs/design/pedido-livre.md).*
+2. **Toque** no quadro que não convence.
+3. **Converse** com o autor: escolha uma opção ou escreva a sua. Ele redesenha, pergunta se você tem certeza ou defende o que fez.
+4. **Publique** e veja os leitores reagirem.
+5. O que saiu impresso **vale no capítulo seguinte**.
 
 ## Identidade visual: Duas Tintas
 
@@ -53,9 +49,9 @@ As imagens são arte conceitual feita por código com assistência de IA. Não s
 |---|---|
 | Resumo executivo | [Relatório de pré-produção](docs/research/README.md) |
 | Situação e decisões | [Plano mestre](docs/PLAN.md) |
-| Jogar | [Prévia jogável do Caso A](prototype/README.md) |
+| Jogar | [Prévia jogável](prototype/README.md) |
 | Próximo passo | [Plano de ação](docs/production/plano-primeira-versao.md) |
-| Regras e casos completos | [Game design](docs/design/game-design.md) |
+| Regras do jogo | [Game design](docs/design/game-design.md) · [primeira proposta, antiga](docs/design/game-design-v1.md) |
 | Pedido digitado e algoritmo | [Pedido livre](docs/design/pedido-livre.md) |
 | Arte e telas | [Direção visual](docs/design/visual-direction.md) · [UX](docs/design/ux.md) |
 | Mundo e personagens | [Narrativa](docs/design/narrative.md) |

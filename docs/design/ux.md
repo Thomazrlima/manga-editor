@@ -1,6 +1,6 @@
 # Experiência de uso e interface
 
-> Proposta do Agente 6. As regras vêm do [GDD](game-design.md); a aparência, da direção A em [visual-direction.md](visual-direction.md). As telas são **wireframes estáticos**. Nada aqui é software nem foi testado com jogadores.
+> Proposta do Agente 6. As regras vêm do [GDD](game-design-v1.md); a aparência, da direção A em [visual-direction.md](visual-direction.md). As telas são **wireframes estáticos**. Nada aqui é software nem foi testado com jogadores.
 > Rótulos: `[FATO]` tem fonte `U-xx` na [seção 14](#14-fontes); `[INFERÊNCIA]` é dedução; `[HIPÓTESE]` precisa de teste. Regras de interface sem rótulo são decisões propostas.
 
 ## 1. O que a interface precisa conseguir

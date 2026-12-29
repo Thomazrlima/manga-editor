@@ -54,7 +54,43 @@ quadros['4-3'].opcoes.push({ id: 'mentira', rotulo: 'Fala: “Mas não apagou.�
 quadros['6-3'].opcoes.unshift({ id: 'perto', rotulo: 'Chegar perto', muda: { zoom: [2.1, .5, .62] }, palavras: ['chega perto', 'chegar perto', 'aproxim', 'maior', 'close', 'zoom'] });
 quadros['6-3'].porque = 'Ela está pequena porque é assim que se sente. Se eu chegar perto, vira discurso.';
 const er = (quadro, certo, ok, ruim) => ({ quadro, certo, ok, ruim });
+// Capítulo 5: o que saiu impresso vale. Se o Tetsu saiu sem barba, ele raspou.
+function continuacao(mem) {
+  const raspou = mem.erradas.includes('5-3'), mentira = mem.ousou.includes('4-3'), aceso = mem.erradas.includes('4-3');
+  const [g1] = K.QUADROS['4-3'].gente || [], tetsu = (b) => [[b ? 'tetsu' : K.SEM_BARBA, .5, .8, 'neutro']];
+  const shiho = [['shiho', .66, .78, 'assustado']];
+  const Q = {
+    '1-1': { t: 'alto', cena: 'feixe', alt: 'O farol aceso de novo', titulo: 'O Farol de Sal', sub: 'Capítulo 5: A luva', fala: [], comento: mem.ideias.length ? 'Você pôs aquilo no meu farol e os leitores escreveram. Então ficou.' : 'O farol aceso, um dia depois.' },
+    '1-2': { t: 'meio', cena: 'noite', gente: [['shiho', .5, .7, 'triste']], alt: 'Shiho na chuva', comento: 'A Shiho sem dormir.', fala: [['Shiho', mentira ? 'Alguém mentiu. A luz não apagou.' : aceso ? 'Apagou ou não apagou? Ninguém entendeu.' : 'A luz voltou. A luva também.', 'te']] },
+    '1-3': { t: 'meio', cena: 'sala', gente: tetsu(!raspou), alt: raspou ? 'Tetsu de barba feita' : 'Tetsu com a barba de sempre', comento: raspou ? 'Saiu sem barba na revista. Agora ele raspou. Não posso voltar atrás.' : 'O Tetsu de sempre, com a barba.', fala: [['Tetsu', raspou ? 'Raspei. Saiu até no jornal.' : 'Essa luva não é daqui.', 'te']] },
+    '2-1': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu olha a luva', comento: 'Ele reconhecendo a luva.', fala: [['Tetsu', 'Eu já vi essa costura.', 'td']] },
+    '2-2': { t: 'cheio', cena: 'feixe', alt: 'O farol ainda aceso', comento: 'O susto: apagou de novo.', fala: [['Narração', 'E a lâmpada apagou.', 'be']] },
+    '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'Fim do capítulo.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] }
+  };
+  const erradas = ['2-1', '2-2'], quadros = {};
+  for (const [id, q] of Object.entries(Q)) {
+    const estado = { cena: q.cena, ...(q.gente ? { gente: q.gente } : {}), ...(id === '1-1' && mem.ideias.length ? { ideia: mem.ideias[0] } : {}) };
+    // Num quadro certo, mudar o cenário ou a barba estraga; num quadro com erro, não.
+    const opcoes = opcoesDe(id, q).map((o) => {
+      const barba = o.id === 'combarba' || o.id === 'sembarba';
+      const difere = barba ? (o.id === 'sembarba') !== K.semBarba(q) : o.muda.cena && o.muda.cena !== q.cena;
+      const quebra = erradas.includes(id) || !difere ? undefined : barba ? ['Kenta', 'O pescador mudou de cara no meio do capítulo?'] : ['Mei', 'O céu e a luz mudaram sozinhos?'];
+      return { ...o, quebra };
+    });
+    quadros[id] = { t: q.t, alt: q.alt, fala: q.fala, titulo: q.titulo, sub: q.sub, comento: q.comento, estado, opcoes };
+  }
+  return {
+    capitulo: 'Capítulo 5: A luva', quadros, estilo: null,
+    desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...estado, escala: .62, dim: [W, H] }),
+    autor: { ...RP.casos.farol.autor, saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.' },
+    erros: [
+      er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!']),
+      er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?'])
+    ]
+  };
+}
 RP.casos.farol = {
+  continuacao,
   id: 'farol', ordem: 1, serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
   autor: {
     nome: 'Ibuki Natsume', papel: 'autora de O Farol de Sal', retrato: (h) => A().retrato('ibuki', h),

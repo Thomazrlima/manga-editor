@@ -60,7 +60,7 @@
 - Quase todas as páginas externas estavam bloqueadas. Só os arquivos do Google Fonts foram lidos diretamente; o resto veio de resumos de busca.
 - Notas da matriz e custos partem de um único avaliador.
 - As propostas são estáticas. Animação, som e ritmo não foram demonstrados.
-- A cena condensa o problema A1 do Caso A numa só página. Os roteiros completos estão em [game-design.md](../../design/game-design.md), e o detalhamento foi escrito em paralelo.
+- A cena condensa o problema A1 do Caso A numa só página. Os roteiros completos estão em [game-design-v1.md](../../design/game-design-v1.md), e o detalhamento foi escrito em paralelo.
 - Nomes não passaram por verificação de marca. Não foi feita simulação de daltonismo.
 
 ## Fontes

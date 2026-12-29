@@ -20,7 +20,7 @@ Vale **testar barato** se é divertido achar um problema numa página de mangá,
 
 1. **Ler** o capítulo. 2. **Marcar** um quadro. 3. **Provar**, ligando duas pontas e um efeito no leitor. 4. **Pedir**: ouvir o autor ou impor (custa confiança). 5. **Publicar** e ver a página e os leitores mudarem.
 
-A pauta tem três linhas e o calendário é curto. O pedido digitado usa dicionário, sem IA generativa; é opcional, sempre confirmado, e não pontua por si. Ideia fora do previsto vira só esboço, sem custo nem publicação (D-11). Detalhes: [GDD](../design/game-design.md), [pedido livre](../design/pedido-livre.md).
+A pauta tem três linhas e o calendário é curto. O pedido digitado usa dicionário, sem IA generativa; é opcional, sempre confirmado, e não pontua por si. Ideia fora do previsto vira só esboço, sem custo nem publicação (D-11). Detalhes: [GDD](../design/game-design-v1.md), [pedido livre](../design/pedido-livre.md).
 
 ## 3. Direção visual
 
@@ -61,7 +61,7 @@ Registro completo: [riscos](../production/risks.md).
 
 Notas de 1 a 5 (maior é melhor; custo e risco menores recebem nota maior). **Notas e pesos são julgamentos, não medições.** As notas vêm dos documentos citados; os pesos da mecânica são deste agente (a origem só somava). Sensibilidade por script: pesos iguais, cada critério triplicado, e 100 mil sorteios de pesos (uniforme e ±50% do proposto), com % de vezes em 1º. Ela testa os pesos, não as notas.
 
-### 7.1 Mecânica ([notas do GDD](../design/game-design.md))
+### 7.1 Mecânica ([notas do GDD](../design/game-design-v1.md))
 
 M1 marcar e provar; M2 carimbar contra regras; M3 mesa de montagem. Pesos: olhar editorial 20, clareza 15, profundidade 15, custo de conteúdo 15, rejogabilidade 5, risco técnico 10, diferencial 15, prazer tátil 5.
 
@@ -132,7 +132,7 @@ Estável frente a pesos; um teste de legibilidade ruim em A mudaria as notas e a
 | Plano mestre | [PLAN.md](../PLAN.md) |
 | Mercado e público | [market.md](market.md) · [competitors.csv](competitors.csv) · [audience.md](audience.md) |
 | Fontes | [sources.md](sources.md) |
-| Design | [canon](../design/canon.md) · [GDD](../design/game-design.md) · [pedido livre](../design/pedido-livre.md) · [narrativa](../design/narrative.md) |
+| Design | [canon](../design/canon.md) · [GDD](../design/game-design-v1.md) · [pedido livre](../design/pedido-livre.md) · [narrativa](../design/narrative.md) |
 | Arte e UX | [direção visual](../design/visual-direction.md) · [UX](../design/ux.md) · [mockups](../design/mockups/README.md) |
 | Técnica e produção | [arquitetura](../technical/architecture.md) · [roteiro](../production/roadmap.md) · [validação](../production/validation.md) · [riscos](../production/risks.md) · [primeira versão](../production/plano-primeira-versao.md) |
-| Relatórios | [1 mercado](agents/01-mercado.md) · [2 público](agents/02-publico.md) · [3 game design](agents/03-game-design.md) · [4 narrativa](agents/04-narrativa.md) · [5 arte](agents/05-direcao-de-arte.md) · [6 UX](agents/06-ux-ui.md) · [7 técnica](agents/07-viabilidade-tecnica.md) · [8 produção](agents/08-producao-negocio.md) · [9 crítica](agents/09-revisao-critica.md) · [10 coordenação](agents/10-coordenacao.md) |
+| Relatórios | [1 mercado](agents/01-mercado.md) · [2 público](agents/02-publico.md) · [3 game design](agents/03-game-design-v1.md) · [4 narrativa](agents/04-narrativa.md) · [5 arte](agents/05-direcao-de-arte.md) · [6 UX](agents/06-ux-ui.md) · [7 técnica](agents/07-viabilidade-tecnica.md) · [8 produção](agents/08-producao-negocio.md) · [9 crítica](agents/09-revisao-critica.md) · [10 coordenação](agents/10-coordenacao.md) |

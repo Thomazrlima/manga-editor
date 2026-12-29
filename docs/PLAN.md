@@ -29,7 +29,7 @@
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
 | 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ✅ | [Mercado](research/market.md), [matriz de concorrentes](research/competitors.csv) e [relatório](research/agents/01-mercado.md). itch.io, consoles e celular só por busca |
 | 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ✅ | [Público](research/audience.md) e [relatório](research/agents/02-publico.md). Avaliações da Steam, sem testes com jogadores |
-| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
+| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design-v1.md` | ✅ | [GDD](design/game-design-v1.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design-v1.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliada com o GDD |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ✅ | [Direção visual](design/visual-direction.md), quatro imagens em [mockups](design/mockups/) e [relatório](research/agents/05-direcao-de-arte.md). Imagens inspecionadas também pelo coordenador |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/ux.md`, `docs/design/mockups/` | ✅ | [UX](design/ux.md), nove wireframes no [índice visual](design/mockups/README.md) e [relatório](research/agents/06-ux-ui.md). Sem teste com jogadores |
@@ -70,6 +70,8 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-16 | Na prévia, o jogador toca num quadro e edita ali mesmo (botões ou anotação escrita). Saem as duas pontas, a pauta e a reunião | Pedido do responsável: o jogo precisa ser entendido de primeira, sem textos explicativos | Sim |
 | D-17 | A edição acontece numa conversa em formato de bate-papo com a autora, que responde mostrando o quadro redesenhado. Substitui os botões de edição do D-16 | Pedido do responsável: manter a conversa com a autora, melhor do que estava | Sim |
 | D-18 | Três autores (Natsume, Asakawa, Tachibana e Morioka), mesa com envelopes, paciência, um quadro de estilo por capítulo e resultado só na banca | Pedido do responsável: jogo menos cru e com outros autores, com críticas de front-end, mangá e game design | Sim |
+| D-19 | O que é publicado muda o capítulo seguinte (edição 2) | Pedido do responsável: próximo passo 1 | Sim |
+| D-20 | O documento de design passa a descrever o jogo atual; a primeira proposta vira `game-design-v1.md` | Pedido do responsável: próximo passo 6 | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -120,3 +122,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | Extra | Prévia 4: edição direta no quadro. O GDD precisa ser reescrito em torno disso depois que o responsável confirmar |
 | 2026-12-29 | Extra | Prévia 5: conversa com a autora em bate-papo |
 | 2026-12-29 | Extra | Prévia 6: motor separado dos casos, telas novas, dois autores novos. Falta teste em Android real e reescrever o GDD |
+| 2026-12-29 | Extra | Edição 2 com capítulos que lembram o que foi publicado; documento de design reescrito |

@@ -45,7 +45,7 @@ Três casos no MVP (A, B, C) e epílogo; dez na campanha completa `[HIPÓTESE]`.
 
 | Item (MVP) | Qtd. | Origem | Conferência |
 |---|---:|---|---|
-| Páginas-base finalizadas | 24 | [GDD §12](../design/game-design.md#12-mvp-e-ativos) | 8 + 8 + 8 ✓ |
+| Páginas-base finalizadas | 24 | [GDD §12](../design/game-design-v1.md#12-mvp-e-ativos) | 8 + 8 + 8 ✓ |
 | Quadros nas páginas-base | 80 | GDD | 29 + 27 + 24 ✓ |
 | Páginas inteiras refeitas | 1 | GDD | 0 + 1 + 0; total finalizado **25** ✓ |
 | Páginas a lápis | 3 | GDD | ✓ |
@@ -129,7 +129,7 @@ Estimativas em dias-pessoa (programação) ou horas (conteúdo), faixas `[HIPÓT
 | ID | Tarefa | Quem | Dias | Depende de | Aceite | Teste |
 |---|---|---|---|---|---|---|
 | T-01 | PoC-1, 2 e 3 (descartáveis) | P | 15–25 | B-04 | Critérios de [arquitetura §16](../technical/architecture.md#16-provas-de-conceito-após-aprovação) | Medição no Deck e PC mínimo; 10 erros plantados |
-| T-02 | Domínio e carga de conteúdo | P | 15–25 | G1 | Mesmas decisões dão o mesmo resultado | Unitários; os 6 percursos de [GDD §11](../design/game-design.md#11-conferência-das-contas) |
+| T-02 | Domínio e carga de conteúdo | P | 15–25 | G1 | Mesmas decisões dão o mesmo resultado | Unitários; os 6 percursos de [GDD §11](../design/game-design-v1.md#11-conferência-das-contas) |
 | T-03 | Visor de página (zoom, camadas, memória) | P | 15–25 | G1 | Quadro < 16,7 ms; texturas < 512 MiB; UX-3 | Perfil na pior cena; capturas em 3 resoluções |
 | T-04 | Marcação, ligação e pauta | P | 17,5–30 | T-02, T-03 | UX-1, UX-2, UX-9, UX-11 | Automatizado + percurso por controle |
 | T-05 | Comparador antes e depois | P | 5–10 | T-03 | Zoom sincronizado, sem carregamento | Captura comparada |

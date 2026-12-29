@@ -1,6 +1,6 @@
 # Narrativa e universo: Red Pen
 
-> Proposta do Agente 4. Nomes e limites seguem [`canon.md`](canon.md). Conciliado com [`game-design.md`](game-design.md) (GDD), que prevalece em regras, páginas e solução dos casos. Códigos como A1b ou C3a são as opções de lá.
+> Proposta do Agente 4. Nomes e limites seguem [`canon.md`](canon.md). Conciliado com [`game-design-v1.md`](game-design-v1.md) (GDD), que prevalece em regras, páginas e solução dos casos. Códigos como A1b ou C3a são as opções de lá.
 >
 > **Dois recortes:** o **MVP** tem três edições (nº 312 a 314), um caso em cada, e epílogo (D-05). A **campanha completa**, de seis edições, é visão pós-MVP e só será escrita se o MVP passar na validação. Trechos marcados **[pós-MVP]** não entram no primeiro escopo.
 >
