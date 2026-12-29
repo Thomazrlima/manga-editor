@@ -9,6 +9,24 @@ const PACIENCIA = 3;
 // Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
 const EDICOES = 3;
 const feitos = new Map();
+// A cada edição o editor ganha mais jeitos de mexer num quadro. Nenhum conserta tropeço: é gosto.
+const ENQUADRES = [
+  { id: 'perto', de: 2, rotulo: 'Chegar perto', muda: { enquadra: 'perto' }, palavras: ['chega perto', 'chegar perto', 'aproxim', 'zoom', 'close'] },
+  { id: 'espelho', de: 2, rotulo: 'Espelhar', muda: { enquadra: 'espelho' }, palavras: ['espelh', 'inverte'] },
+  { id: 'inclinado', de: 3, rotulo: 'Inclinar', muda: { enquadra: 'inclinado' }, palavras: ['inclin', 'entorta'] },
+  { id: 'cinza', de: 3, rotulo: 'Preto e branco', muda: { enquadra: 'cinza' }, palavras: ['preto e branco', 'sem cor', 'tira a cor'] },
+  { id: 'normal', de: 2, rotulo: 'Enquadramento normal', muda: { enquadra: null }, palavras: ['enquadramento normal', 'sem efeito', 'tira o efeito'] }
+];
+// Recorta, espelha ou inclina o desenho pronto, sem saber o que há nele.
+function enquadrar(svg, como) {
+  const m = /viewBox="([^"]+)"/.exec(svg);
+  if (!m) return svg;
+  const [x, y, w, h] = m[1].split(' ').map(Number), dentro = (t) => svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => `${a}<g transform="${t}">${b}</g>${c}`);
+  if (como === 'perto') return svg.replace(m[0], `viewBox="${x + w * .16} ${y + h * .13} ${w * .68} ${h * .68}"`);
+  if (como === 'espelho') return dentro(`translate(${2 * x + w},0) scale(-1,1)`);
+  if (como === 'inclinado') return dentro(`translate(${x + w / 2},${y + h / 2}) rotate(-9) scale(1.25) translate(${-x - w / 2},${-y - h / 2})`);
+  return como === 'cinza' ? svg.replace('<svg', '<svg style="filter:grayscale(1) contrast(1.1)"') : svg;
+}
 function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
   if (!mem || !base.continuacao) return base;
@@ -18,6 +36,8 @@ function caso(S, id) {
     // O autor lembra como foi a última revisão: chega desconfiado ou confiando.
     const postura = mem.estilo || mem.erradas.length >= 2 ? 'receio' : mem.passo > 0 ? 'confia' : null, t = postura && base.tom?.[postura];
     if (t) novo.autor = { ...novo.autor, ...t, postura, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
+    const extras = ENQUADRES.filter((o) => o.de <= S.edicao);
+    novo.quadros = Object.fromEntries(Object.entries(novo.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...extras.filter((x) => !q.opcoes.some((o) => o.id === x.id))] }]));
     feitos.set(chave, novo);
   }
   return feitos.get(chave);
@@ -86,6 +106,8 @@ function proximaEdicao(S) {
   }
   if (faliu(S)) return false;
   S.ecos = Object.fromEntries(lista().map((c) => [c.id, ecos(caso(S, c.id), S.casos[c.id].resultado.memoria)]));
+  // O que saiu impresso, para abrir o próximo capítulo com "Anteriormente".
+  S.antes = Object.fromEntries(lista().map((c) => { const d = caso(S, c.id); return [c.id, d.erros.slice(0, 3).map((er) => desenho(d, er.quadro, S.casos[c.id].edits[er.quadro], [320, 220]))]; }));
   S.memoria = nova;
   S.casos = {}; S.atual = null; S.capa = null; S.edicao += 1;
   return true;
@@ -96,7 +118,10 @@ function montar(c, qid, e = {}) {
   return { estado: { ...q.estado, ...e.estado }, fala: e.fala !== undefined ? e.fala : q.fala || [], nota: e.nota };
 }
 // SVG e falas de um quadro, com as edições dadas. dim = [largura, altura].
-function desenho(c, qid, e, dim) { const m = montar(c, qid, e); return { svg: c.desenhar(qid, m.estado, dim[0], dim[1]), fala: m.fala, nota: m.nota }; }
+function desenho(c, qid, e, dim) {
+  const m = montar(c, qid, e), svg = c.desenhar(qid, m.estado, dim[0], dim[1]);
+  return { svg: m.estado.enquadra ? enquadrar(svg, m.estado.enquadra) : svg, fala: m.fala, nota: m.nota };
+}
 
 const mesmo = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function juntar(c, qid, e = {}, op) {
@@ -106,12 +131,15 @@ function juntar(c, qid, e = {}, op) {
   if (op.fala !== undefined) { if (mesmo(op.fala, q.fala || [])) delete n.fala; else n.fala = op.fala; }
   return n;
 }
+const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 16777619) >>> 0, 2166136261);
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.paciencia <= 0) return [];
   return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, edit: juntar(c, qid, s.edits[qid], op) }))
-    .filter((o) => !mesmo(o.edit, s.edits[qid] || {}));
+    .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
+    // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
+    .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`));
 }
 
 const diz = (s, texto, humor = 'neutro') => s.chat.push({ de: 'ela', texto, humor });
@@ -267,6 +295,8 @@ function publicar(S) {
     if (m.estado.ideia) mem.ideias.push(m.estado.ideia), carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
   }
   const fim = c.estilo && s.edits[c.estilo.quadro];
+  const enfeitados = Object.keys(s.edits).filter((id) => s.edits[id].estado?.enquadra);
+  if (enfeitados.length >= 3) estragos++, carta(['Kiyo', 'Tanto efeito nos quadros que me perdi na história.'], enfeitados[0], 'ruim');
   if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;

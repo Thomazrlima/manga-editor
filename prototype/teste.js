@@ -71,6 +71,13 @@ for (const c of M.lista()) {
   M.enviar(S, 'deixa de noite'); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
   M.desfazer(S); M.enviar(S, 'sei lá, tá estranho isso'); assert(!s.edits['1-1'], 'não pode colar no quadro'); assert(/Não entendi/.test(ult()));
   M.enviar(S, 'não deixa de noite'); assert(!s.edits['1-1']); }
+// Nas edições seguintes há mais ações, a ordem varia e o que foi impresso volta no "anteriormente"
+{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); }
+  M.abrirCaso; S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.antes.farol.length, 3);
+  const d = M.caso(S, 'punho'), n = d.quadros['1-1'].opcoes.length; assert(n > casos.punho.quadros['1-1'].opcoes.length); assert.equal(Object.keys(d.quadros).length, 11);
+  M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '1-1'); M.enviar(S, 'chega perto'); assert.equal(S.casos.punho.edits['1-1'].estado.enquadra, 'perto');
+  let primeiro = 0, total = 0; for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); for (const er of M.caso(S, c.id).erros) { M.abrirQuadro(S, er.quadro); const q = M.caso(S, c.id).quadros[er.quadro], ops = M.opcoes(S, er.quadro); total++; if (er.certo({ ...q.estado, ...q.opcoes[ops[0].i].muda }, q.opcoes[ops[0].i].fala ?? q.fala)) primeiro++; } }
+  assert(primeiro < total * .6, `a certa vem primeiro em ${primeiro}/${total}`); console.log(`Edição 2: a certa vem primeiro em ${primeiro} de ${total}.`); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

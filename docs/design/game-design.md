@@ -89,6 +89,16 @@ O mural mostra cada erro (consertado ou não), cada estrago e cada ideia publica
 
 O veredito muda o humor do autor; quem mede a revista é a nota da edição (seção acima).
 
+### O que cresce a cada edição
+
+| Edição | Páginas nos capítulos novos | Ações novas |
+|---|---|---|
+| 1 | a estreia de cada série | as do quadro |
+| 2 | 4 (4 tropeços por série) | chegar perto, espelhar |
+| 3 | 5 (5 tropeços por série) | inclinar, preto e branco |
+
+As ações novas são de gosto e não consertam tropeço; três ou mais quadros enfeitados num capítulo viram reclamação. A ordem das opções é embaralhada. Ao abrir um capítulo novo, "Anteriormente" mostra três quadros como saíram impressos. Enquanto o autor responde, o texto aparece aos poucos e a boca mexe.
+
 ## 6. Consequência entre edições
 
 | O que aconteceu | Na edição seguinte |

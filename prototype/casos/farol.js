@@ -74,16 +74,24 @@ function terceiro(mem) {
     '2-3': { t: 'cheio', cena: 'acender', gente: [['shiho', .2, .8, 'serio', 0, 'perfil'], ['oku', .82, .8, 'triste', 1, 'perfil']], alt: 'As duas acendem a lâmpada', comento: 'As duas de novo.', fala: [] },
     '3-1': { t: 'alto', cena: 'cais', gente: [['shiho', .3, .9, 'serio', 0, 'costas'], [raspou ? K.SEM_BARBA : 'tetsu', .68, 1, 'serio', 0, 'costas']], alt: 'Os dois olham o mar do cais', comento: 'De costas. Não precisa de cara.', fala: [['Tetsu', 'A maré está baixa.', 'te']] },
     '3-2': { t: 'meio', cena: 'salaDia', gente: [['shiho', .66, .85, 'triste', 0, 'perfil']], alt: 'Shiho espera junto à janela', comento: 'Ela esperando.', fala: [['Narração', 'Ainda era noite fechada.', 'be']] },
-    '3-3': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A luva deixada na pedra', comento: 'A luva fica. Fim.', fala: [] }
+    '3-3': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A luva deixada na pedra', comento: 'A luva fica. E ainda tem mais.', fala: [] },
+    '4-1': { t: 'cheio', cena: 'sala', gente: [['oku', .5, .8, 'triste']], alt: 'Oku sozinha na sala', comento: 'A Oku sem a chave.', fala: [['Oku', 'A chave não é mais minha.', 'te']] },
+    '4-2': { t: 'cheio', cena: 'feixe', alt: 'O farol aceso', comento: 'Aceso como no primeiro capítulo.', fala: [] },
+    '4-3': { t: 'cheio', cena: 'sala', gente: [['shiho', .66, .8, 'sorriso']], alt: 'Shiho junto à janela', comento: 'A Shiho, enfim, desabando.', fala: [['Narração', 'Shiho chorou em silêncio.', 'be']] },
+    '5-1': { t: 'alto', cena: 'abertura', alt: 'O mar do primeiro capítulo', comento: 'O mesmo mar da abertura do arco.', fala: [['Narração', 'Anoiteceu sobre o mar.', 'be']] },
+    '5-2': { t: 'meio', cena: 'cais', gente: [['shiho', .5, .9, 'serio', 0, 'perfil']], alt: 'Shiho no cais', comento: 'O cais onde tudo começou.', fala: [] },
+    '5-3': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A luva na pedra, pela última vez', comento: 'Agora sim. Fim.', fala: [] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
+  return capituloDe(Q, mem, ['2-1', '2-2', '3-2', '4-3', '5-1'], raspou, {
     capitulo: 'Capítulo 6: O barco', canon: { raspou },
     eco: () => [],
     saudacao: mem.estilo ? 'Último do arco. Desta vez confia em mim.' : mem.passo > 0 ? 'Fim do arco, chefe. Lê com calma, os detalhes importam.' : 'Capítulo 6. Os leitores estão de olho em tudo.',
     erros: [
       er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?']),
       er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!']),
-      er('3-2', (e, fala) => e.cena === 'sala' || !fala.some((f) => /noite/i.test(f[1])), ['Mei', 'A noite não acabava nunca.'], ['Mei', '“Noite fechada” com o sol na janela?'])
+      er('3-2', (e, fala) => e.cena === 'sala' || !fala.some((f) => /noite/i.test(f[1])), ['Mei', 'A noite não acabava nunca.'], ['Mei', '“Noite fechada” com o sol na janela?']),
+      er('4-3', (e, fala) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]) || !fala.some((f) => /chorou/i.test(f[1])), ['Mei', 'A Shiho chorando me quebrou.'], ['Mei', '“Chorou em silêncio” sorrindo?']),
+      er('5-1', (e, fala) => e.ceu === 'noite' || !fala.some((f) => /anoiteceu/i.test(f[1])), ['Kiyo', 'O mar da abertura, agora de noite. Que fecho.'], ['Kiyo', '“Anoiteceu” com o sol brilhando?'])
     ]
   });
 }
@@ -120,16 +128,20 @@ function continuacao(mem, edicao) {
     '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'A dúvida.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] },
     '3-1': { t: 'alto', cena: 'escada', gente: [['shiho', .28, .9, 'serio', 0, 'perfil']], alt: 'Shiho sobe de novo', comento: 'Ela sobe mesmo assim.', fala: [['Shiho', 'Vou ver.', 'td']] },
     '3-2': { t: 'meio', cena: 'trama', gente: [['shiho', .5, .9, 'sorriso']], alt: 'O rosto de Shiho', comento: 'O rosto dela lá em cima.', fala: [['Narração', 'Shiho estava apavorada.', 'be']] },
-    '3-3': { t: 'meio', cena: 'porta', gente: [[raspou ? K.SEM_BARBA : 'tetsu', .5, .9, 'serio', 0, 'tres', 'erguida']], alt: 'Tetsu à porta', comento: 'Ele não deixa ela ir só.', fala: [['Tetsu', 'Espera por mim.', 'te']] }
+    '3-3': { t: 'meio', cena: 'porta', gente: [[raspou ? K.SEM_BARBA : 'tetsu', .5, .9, 'serio', 0, 'tres', 'erguida']], alt: 'Tetsu à porta', comento: 'Ele não deixa ela ir só.', fala: [['Tetsu', 'Espera por mim.', 'te']] },
+    '4-1': { t: 'alto', cena: 'cais', gente: [['shiho', .4, .9, 'serio', 0, 'costas']], alt: 'Shiho volta ao cais', comento: 'O cais de novo, como na lembrança dele.', fala: [] },
+    '4-2': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A marca da luva na pedra', comento: 'Onde a luva apareceu.', fala: [['Narração', 'Foi aqui.', 'be']] },
+    '4-3': { t: 'meio', cena: 'salaDia', gente: [['shiho', .66, .8, 'serio']], alt: 'Shiho pensa junto à janela', comento: 'Ela juntando as peças.', fala: [['Narração', 'Já passava da meia-noite.', 'be']] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
+  return capituloDe(Q, mem, ['2-1', '2-2', '3-2', '4-3'], raspou, {
     capitulo: 'Capítulo 5: A luva', canon: { raspou },
     eco: (m) => m.erradas.includes('2-1') ? [raspou ? 'A barba do Tetsu voltou na revista: agora é a barba que vale.' : 'O Tetsu saiu sem barba: agora ele raspou.'] : [],
     saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.',
     erros: [
       er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!']),
       er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?']),
-      er('3-2', (e, fala) => e.gente?.[0]?.[3] === 'assustado' || !fala.some((f) => /apavorada/i.test(f[1])), ['Mei', 'O medo dela subiu a escada comigo.'], ['Mei', '“Apavorada” com esse sorriso?'])
+      er('3-2', (e, fala) => e.gente?.[0]?.[3] === 'assustado' || !fala.some((f) => /apavorada/i.test(f[1])), ['Mei', 'O medo dela subiu a escada comigo.'], ['Mei', '“Apavorada” com esse sorriso?']),
+      er('4-3', (e, fala) => e.cena === 'sala' || !fala.some((f) => /meia-noite/i.test(f[1])), ['Kiyo', 'Ela acordada de madrugada, pensando. Senti.'], ['Kiyo', '“Meia-noite” com esse sol todo?'])
     ]
   });
 }
@@ -141,7 +153,7 @@ function comEspaco(q, estado) {
 }
 RP.casos.farol = {
   continuacao,
-  id: 'farol', ordem: 1, arroba: '@ibuki_n', tag: '#FarolDeSal',
+  id: 'farol', ordem: 1, bocas: [[0, 37]], arroba: '@ibuki_n', tag: '#FarolDeSal',
   tom: {
     receio: { saudacao: 'Chefe... antes de ler: desta vez me avisa antes de mexer, tá?', duvida: 'De novo? Da última vez não ficou bom. Tem certeza mesmo?', refiz: 'Refiz. Espero que dessa vez seja isso:', gostei: 'Jura? Depois da última, eu precisava ouvir.' },
     confia: { saudacao: 'Chefe! Depois da última, pode riscar à vontade.', duvida: 'Se é você falando, eu escuto... mas tem certeza?', refiz: 'Na hora. Você tem olho:', gostei: 'Eu sabia que você ia ver!' }

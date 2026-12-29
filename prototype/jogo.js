@@ -132,7 +132,7 @@ let chatCaso = null, mostradas = 0, digitando = null;
 
 function montaChat() {
   const c = C();
-  chatCaso = S.atual; mostradas = 0; clearTimeout(digitando); digitando = null;
+  chatCaso = S.atual; mostradas = 0; clearTimeout(digitando); digitando = null; calar();
   chat.innerHTML = `<div class="em-foco"><div class="foco-arte"></div><button type="button" class="redondo fechar" data-a="fechar" aria-label="Voltar ao mangá">✕</button></div>
     <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
@@ -147,15 +147,40 @@ function bolha(m, nova) {
   return li;
 }
 const rolaFio = () => { const f = $('.fio', chat); f.scrollTop = f.scrollHeight; };
+// O texto dela aparece aos poucos, com a boca mexendo. Um toque na conversa mostra tudo.
+let falando = null;
+function calar() {
+  if (!falando) return;
+  clearInterval(falando.t);
+  for (const [p, texto] of falando.fila) p.textContent = texto;
+  falando = null; delete $('.cara', chat)?.dataset.fala;
+}
+function dizer(novas) {
+  calar();
+  if (calmo.matches || !novas.length) return;
+  // O que ainda não foi dito fica invisível, para o balão já nascer do tamanho certo.
+  const pinta = (p, t, n) => { p.innerHTML = `${esc(t.slice(0, n))}<span class="por-dizer">${esc(t.slice(n))}</span>`; };
+  const fila = novas.map((li) => { const p = $('p', li); return [p, p.textContent]; });
+  fila.forEach(([p, t]) => pinta(p, t, 0));
+  let i = 0, n = 0;
+  falando = { fila, t: setInterval(() => {
+    const [p, t] = fila[i];
+    n += 1; pinta(p, t, n);
+    const cara = $('.cara', chat), quem = t.slice(0, n).match(/(Rin|Saku):(?![\s\S]*(Rin|Saku):)/)?.[1];
+    if (cara) cara.dataset.fala = (quem || '1').toLowerCase();
+    if (n >= t.length) { n = 0; if (++i >= fila.length) calar(); }
+  }, 24) };
+}
 // Coloca as mensagens que faltam. A resposta dela espera um instante, com "digitando…".
 function revelar(depois) {
   const e = E(), fio = $('.fio', chat);
-  clearTimeout(digitando); digitando = null; $('.digitando', fio)?.remove();
+  clearTimeout(digitando); digitando = null; calar(); $('.digitando', fio)?.remove();
   while (mostradas < e.chat.length && e.chat[mostradas].de === 'eu') fio.append(bolha(e.chat[mostradas++], true));
   const fim = () => {
     digitando = null; $('.digitando', fio)?.remove();
-    while (mostradas < e.chat.length) fio.append(bolha(e.chat[mostradas++], true));
-    chat.classList.remove('ocupado'); atualizaChat(); rolaFio(); depois?.();
+    const dela = [];
+    while (mostradas < e.chat.length) { const m = e.chat[mostradas++], li = bolha(m, true); fio.append(li); if (m.de === 'ela' && m.texto) dela.push(li); }
+    chat.classList.remove('ocupado'); atualizaChat(); rolaFio(); dizer(dela); depois?.();
   };
   if (mostradas >= e.chat.length) return fim();
   chat.classList.add('ocupado');
@@ -167,7 +192,11 @@ function atualizaChat() {
   const c = C(), e = E(), qid = e.foco;
   const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
   const cara = $('.cara', chat);
-  if (cara.dataset.h !== humor) { cara.dataset.h = humor; cara.innerHTML = c.autor.retrato(humor); }
+  if (cara.dataset.h !== humor) {
+    cara.dataset.h = humor;
+    // A boca que mexe vai por cima do retrato e só aparece enquanto o autor fala.
+    cara.innerHTML = c.autor.retrato(humor).replace(/<\/svg>$/, () => (c.bocas || []).map(([x, y, quem]) => `<ellipse class="labio${quem ? ' de-' + quem.toLowerCase() : ''}" cx="${x}" cy="${y}" rx="8" ry="7"/>`).join('') + '</svg>');
+  }
   const p = $('.paciencia', chat);
   const max = e.max || M.PACIENCIA;
   p.innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
@@ -343,7 +372,7 @@ function desenhaModal() {
   m.hidden = !modal;
   m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Os tropeços dele contam em dobro na nota.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
     : modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
-    : modal === 'eco' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Por causa de você">${ecoHTML('Por causa de você', S.ecos[S.atual])}<div class="botoes"><button type="button" class="forte" data-a="voltar">Ler o capítulo</button></div></div>`
+    : modal === 'eco' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Anteriormente"><h2>Anteriormente...</h2><div class="antes">${(S.antes?.[S.atual] || []).map((d) => `<figure><span class="impresso">${d.svg}</span><figcaption>${d.fala.length ? esc(d.fala.at(-1)[1]) : ''}</figcaption></figure>`).join('')}</div>${ecoHTML('Por causa de você', S.ecos?.[S.atual] || [])}<div class="botoes"><button type="button" class="forte" data-a="voltar">Ler o capítulo</button></div></div>`
     : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
 }
 
@@ -370,7 +399,7 @@ const ACOES = {
   caso: (id) => {
     const novo = !S.casos[id];
     M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha');
-    modal = novo && S.ecos?.[id]?.length ? 'eco' : null; vai();
+    modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; vai();
   },
   mesa: () => voltar(),
   voltar,
@@ -408,6 +437,7 @@ const ACOES = {
 };
 
 document.addEventListener('click', (ev) => {
+  if (ev.target.closest('.fio')) calar();
   const q = ev.target.closest('[data-q]');
   if (q) {
     const id = q.dataset.q;

@@ -76,6 +76,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-22 | Personagens ganham perfil, costas e gestos; edições 2 e 3 com 3 páginas e 3 erros; música gerada em código | Pedido do responsável para atacar os pontos fracos do protótipo | Sim |
 | D-23 | Nota por edição (erros pegos, acréscimos, mexidas ruins e um pouco de sorte); abaixo de 3 a revista vai à falência; layout próprio para celular deitado | Pedido do responsável; os pesos são escolha do Claude e devem ser calibrados no teste | Sim |
 | D-24 | Logo com lápis vermelho; nota de 10 como única medida (sai a pilha); reações num mural de rede social próprio; consequências ditas ao jogador; pista paga na nota; autor desconfiado ou confiante | Pedidos do responsável; os pesos e as falas são escolha do Claude | Sim |
+| D-25 | Capítulos 2 e 3 com 4 e 5 páginas; mais ações por edição; opções embaralhadas; "Anteriormente" com o que foi impresso; autor fala com a boca | Pedidos do responsável; o conteúdo das páginas é do Claude | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar

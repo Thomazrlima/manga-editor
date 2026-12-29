@@ -122,7 +122,7 @@ button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform
 .fechar{position:absolute;right:8px;top:8px;z-index:3}
 .sem-foco .em-foco{display:none}
 .conversa header{flex:none;display:flex;align-items:center;gap:10px;background:var(--p);border-top:2px solid var(--i);border-bottom:6px solid var(--b);padding:4px 10px}
-.cara{width:46px;height:46px;flex:none;border:2px solid var(--i);border-radius:50%;background:var(--p);overflow:hidden}
+.cara{width:64px;height:64px;flex:none;border:2px solid var(--i);border-radius:50%;background:var(--p);overflow:hidden}
 .cara svg{display:block;width:100%;height:100%}
 .conversa header>div{margin-right:auto;line-height:1.2}
 .conversa header b,.conversa header small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -331,3 +331,18 @@ body[data-fase=banca]{background:#fff}
 .boletim .valor span{font:700 18px var(--k)}
 .regua-nota{height:10px;border:2px solid var(--i);margin:6px 0}
 .regua-nota i{display:block;height:100%;background:var(--v)}
+
+/* Autor falando: boca que abre e fecha, e um balanço de cabeça. */
+.labio{fill:#7c2f45;stroke:#1c2340;stroke-width:2;opacity:0}
+.cara[data-fala] .labio:not(.de-rin):not(.de-saku),.cara[data-fala=rin] .de-rin,.cara[data-fala=saku] .de-saku{animation:boca .26s steps(1) infinite}
+.cara[data-fala] svg{animation:balanca .7s ease-in-out infinite}
+.por-dizer{visibility:hidden}
+@keyframes boca{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes balanca{50%{transform:translateY(2px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.cara svg,.labio{animation:none!important}}
+.antes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.antes figure{margin:0;display:flex;flex-direction:column;gap:3px;animation:sobe .3s ease-out both}
+.antes figure:nth-child(2){animation-delay:.15s}.antes figure:nth-child(3){animation-delay:.3s}
+.antes .impresso{display:block;aspect-ratio:320/220;border:2px solid var(--i);overflow:hidden}
+.antes svg{display:block;width:100%;height:100%}
+.antes figcaption{font:600 11px/1.25 var(--k);text-align:center}
