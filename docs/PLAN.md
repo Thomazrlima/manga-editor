@@ -32,7 +32,7 @@
 | 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliada com o GDD |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ✅ | [Direção visual](design/visual-direction.md), quatro imagens em [mockups](design/mockups/) e [relatório](research/agents/05-direcao-de-arte.md). Imagens inspecionadas também pelo coordenador |
-| 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | 🔄 | |
+| 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/ux.md`, `docs/design/mockups/` | ✅ | [UX](design/ux.md), nove wireframes no [índice visual](design/mockups/README.md) e [relatório](research/agents/06-ux-ui.md). Sem teste com jogadores |
 | 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ✅ | [Arquitetura](technical/architecture.md) e [relatório](research/agents/07-viabilidade-tecnica.md). Engine quase empatada; exemplo de dados a revisar contra o GDD na etapa 10 |
 | 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ⬜ | |
 | 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ⬜ | |
@@ -87,3 +87,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 4 | Narrativa conciliada com D-05: MVP com cerca de 10,5 mil palavras; campanha completa com 10 casos, condicionada à validação. Quatro lacunas devolvidas ao GDD |
 | 2026-12-29 | 5 | Três direções na mesma cena e estilos dos três mangás. Recomendada a direção A |
 | 2026-12-29 | 3 | Quatro lacunas do GDD fechadas (confiança de Goro, pista de Tetsu, fim da revista, carta do editor) e contas refeitas |
+| 2026-12-29 | 6 | Nove wireframes do Caso A e documento de UX. PC como referência, Steam Deck adaptado, celular fora. Regras em aberto devolvidas ao GDD |

@@ -56,7 +56,7 @@ A página, os textos, a lupa, a mão com lápis, a revista, a xícara e Natsume 
 | Animação | Poses com poucos quadros, 8 a 12 por segundo. A marca nasce pelo traçado |
 | Tom | Ágil, gráfico, bem-humorado, com urgência de gráfica |
 
-**Regra de cor.** O documento de design fala em lápis azul; esta proposta usa vermelho. Sobre a página índigo, o vermelho se separa por matiz, enquanto o azul se confunde com a tinta. Se o lápis azul for mantido por fidelidade ao ofício, a página precisa voltar ao preto neutro. É uma decisão pendente entre design e arte. Dentro da página do autor, vermelho pertence somente ao editor. Na proposta, ele também aparece na capa, na xícara e nas chapas de sombra. Em produção, esse uso externo deve cair durante a análise para não disputar atenção com as marcas.
+**Regra de cor.** O lápis do jogador é vermelho (decisão D-07 do [plano](../PLAN.md)). Sobre a página índigo, o vermelho se separa por matiz, enquanto o azul se confunde com a tinta. Dentro da página do autor, vermelho pertence somente ao editor. Na proposta, ele também aparece na capa, na xícara e nas chapas de sombra. Em produção, esse uso externo deve cair durante a análise para não disputar atenção com as marcas.
 
 **Limite do conceito.** "Duas tintas" descreve o desenho. Os papéis tingidos e a base de corte acrescentam tons chapados, sem simular um processo gráfico real.
 
