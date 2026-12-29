@@ -35,7 +35,7 @@
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/ux.md`, `docs/design/mockups/` | ✅ | [UX](design/ux.md), nove wireframes no [índice visual](design/mockups/README.md) e [relatório](research/agents/06-ux-ui.md). Sem teste com jogadores |
 | 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ✅ | [Arquitetura](technical/architecture.md) e [relatório](research/agents/07-viabilidade-tecnica.md). Engine quase empatada; exemplo de dados a revisar contra o GDD na etapa 10 |
 | 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ✅ | [Roteiro](production/roadmap.md), [validação](production/validation.md), [riscos](production/risks.md) e [relatório](research/agents/08-producao-negocio.md). Custos e receitas são hipóteses |
-| 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | 🔄 | |
+| 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ✅ | [Revisão crítica](research/agents/09-revisao-critica.md): não aprovar produção; só teste em papel após corrigir R-01 a R-03 |
 | 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
 | 11 | Revisão final independente | Agente 10 | 10 | `docs/research/agents/10-coordenacao.md` | ⬜ | |
 
@@ -97,3 +97,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 2 | Demanda por dedução e documentos comprovada; por editor de mangá, não. H-02 parcialmente apoiada. MVP de ~125 min próximo do limite de reembolso |
 | 2026-12-29 | 1 | 63 itens comparados. Nenhum concorrente igual encontrado. Veredito: protótipo barato, não produção. Nome público a rever |
 | 2026-12-29 | 8 | Portões: papel, um caso, três edições, campanha. Proposta: não vender o MVP. Custo base do MVP estimado em R$ 407 mil (R$ 146 mil sem remunerar fundadores) [HIPÓTESE] |
+| 2026-12-29 | 9 | 14 achados. Correções R-01 a R-06 e R-08 (design) e R-02 (portões) em andamento; R-07 e R-11 dependem do responsável |
