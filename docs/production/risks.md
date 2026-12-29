@@ -32,11 +32,13 @@
 | R-24 | Texto jogável, nomes e frases atuais foram escritos com IA: rejeição do público, proteção autoral fraca, obrigação de declarar na Steam | A | A | Texto dos documentos copiado para o jogo | Ver 1.1; registro de autoria; mockups fora da loja | Direção |
 | R-25 | Pedido livre frustra: o jogador espera que o jogo entenda tudo | A | A | Acerto < 80% no V0c; muitos "não entendi" | Confirmar a leitura; cartões sempre; cortar se < 60% | Design |
 | R-26 | Pedido livre infla arte, texto e tradução (cada coisa × estilo × idioma) | M | A | Lista passa de 20 coisas | Teto de 20; desenhos reutilizáveis; é o primeiro corte | Design e arte |
+| R-28 | Personagens confundidos na silhueta, sobretudo nas duas pontas de A1 | M | A | Testador troca Shiho por Tetsu | Guia de silhuetas e teste com cinco pessoas antes da arte; leitura cega | Arte |
+| R-29 | Narrativa, UX, wireframes e cesta de arte ainda com regras antigas; estimativa sobre modelo não provado | M | M | Texto ou tela cita vales ou prescrever | Alinhar antes de G0; recalibrar após PoCs | Design |
 | R-27 | Frase ofensiva digitada gera desenho ou resposta indevida | M | M | Teste com entradas hostis falha | Não repetir o texto; vocabulário fechado | Programação |
 
 ### 1.1 Decisão sobre texto feito com IA (do responsável)
 
-- **(a) Recomendada:** um roteirista humano reescreve do zero todo texto jogável e de loja, usando os documentos só como especificação, com registro. Está orçado como escrita (160/240/340 h, mais 30/50/80 h do pedido livre), não como revisão.
+- **(a) Recomendada:** um roteirista humano reescreve do zero todo texto jogável e de loja, usando os documentos só como especificação, com registro. Está orçado como escrita (160/240/340 h de base, incluindo 30/50/80 h do pedido livre (total 190/290/420 h)), não como revisão.
 - **(b)** Manter texto de IA e **declarar** na Steam. Reduz horas, mas expõe aos riscos de R-24.
 
 Nos dois casos, ler a regra oficial antes de publicar (não foi possível acessá-la).

@@ -20,13 +20,16 @@ Reúnem as do [plano](../PLAN.md) (H), [GDD](../design/game-design.md#13-hipóte
 | VH-10 | A consequência é compreendida: a pessoa cita o quadro | GH-5 | V2 |
 | VH-11 | A direção A é legível e não parece aplicativo de design | visual §10 | V0b |
 | VH-12 | Os autores são pessoas, não obstáculos | narrativa §11 | V2, V3 |
-| VH-13 | Escolhas do Caso C, omissões e 4 vales geram decisão real | GH-7, GH-8, GH-9 | V3 |
+| VH-13 | Escolhas do Caso C e omissões no B geram decisão sentida | GH-7, GH-9 | V0, V3 |
 | VH-14 | Duração e preço são aceitos | H-03, PH-6 | V3 |
 | VH-15 | A lógica sobrevive à tradução | PH-8 | V3 |
 | VH-16 | A página é o gargalo de custo e cabe no orçamento | H-04 | B-04, F2 |
 | VH-17 | A página é nítida e fluida no PC e no Deck | PoC-1 | F1 |
 | VH-18 | Há procura fora do círculo de conhecidos | PH-7 | V4 |
-| VH-19 | Jogadores querem digitar pedidos e um dicionário finito os entende | [pedido livre](../design/pedido-livre.md) | V0, V0c |
+| VH-19 | Escrever o pedido acrescenta algo e um dicionário finito o entende | GH-11, [pedido livre](../design/pedido-livre.md) | V0, V0c |
+| VH-21 | Impor é uma escolha real | GH-8 | V0, V3 |
+| VH-22 | Quatro cartões bastam no Caso A | GH-10 | V1 |
+| VH-23 | Personagens se distinguem pela silhueta | GDD §12 | antes da arte final |
 | VH-20 | Um artista entrega três estilos dentro do custo | revisão R-09 | F1 |
 
 ## 2. Testes por fase
@@ -78,9 +81,13 @@ Facilitador não defende o jogo. Quando possível, uma segunda pessoa codifica a
 | Chamam pista de pegadinha ou a saída de arbitrária | justiça | < 8 de 16 | ≥ 8 | — |
 | Encontram a relação entre os quadros na arte A | legibilidade | ≥ 7 de 10 | < 7: rever arte | — |
 | Preferem montar a provar | verbo | < 11 de 16 | ≥ 11: adotar mais M3 | — |
-| Usabilidade: forma nota / liga página distante / explica perguntar e prescrever | usabilidade | ≥ 6 de 8 em cada | < 6 | — |
+| Usabilidade: forma nota / liga página distante / explica ouvir e impor | usabilidade | ≥ 6 de 8 em cada | < 6 | — |
 | Chamam de formulário, planilha ou aplicativo | usabilidade | ≤ 2 de 8 | ≥ 3 | — |
-| Consideram a mentira de Tetsu | descoberta | ≥ 3 de 8 | 1 ou 2 | 0: tirar A1b como solução central |
+| Explicam os vinte minutos com a mentira **antes da reunião** (registrar antes de mostrar saídas) | descoberta | ≥ 3 de 8 | 1 ou 2 | 0: tirar A1b como solução central |
+
+| Impor (GH-8, V0): há quem imponha e saiba o custo | escolha | entre 2 e 12 de 16 impõem e citam o custo | 0, 1, ou > 12 sem notar: rever a regra | — |
+| Cartões (GH-10, V1): 4 pessoas com quatro, 4 com três | interface | com quatro, ≥ 3 de 4 acham palavra sem eliminar | senão: ajustar cartões | — |
+| Silhuetas: cinco pessoas novas nomeiam ou descrevem cada quadro | legibilidade | nenhuma confusão entre dois personagens | qualquer confusão: redesenhar | — |
 
 Se PH-2 falhar e PH-1 passar (só o grupo de dedução quer mais), **continuar** com mangá como cenário, não promessa. Se os dois grupos falharem, não há público primário: é o ★ da primeira linha.
 
@@ -100,7 +107,7 @@ Pela conta binomial, com interesse real de 30%, 50% e 70%, "≥ 5 em um dos dois
 | ★ Começam o segundo caso na hora | ≥ 10 de 16 | 7 a 9 | ≤ 6 |
 | Terminam o caso sem ajuda da equipe | ≥ 14 de 16 | 11 a 13 | ≤ 10 |
 | Nota de diversão (mediana, 1 a 7) | ≥ 5 | 4 | ≤ 3 |
-| ★ Custo real por página (média, e uma de cada estilo) | ≤ 13 h | 13 a 17 h: cortar A3b e B3c | algum estilo > 17 h: um estilo só |
+| ★ Custo real por página (média, e uma de cada estilo) | ≤ 13 h | 13 a 17 h: cortar quadros de B (GDD §12) | algum estilo > 17 h: um estilo só |
 
 ### G3 e G4 (MVP)
 
@@ -112,7 +119,7 @@ Pela conta binomial, com interesse real de 30%, 50% e 70%, "≥ 5 em um dos dois
 | Chamam autores de obstáculos | < 12 de 24 | ≥ 12: reescrever | — |
 | Escolha mais comum no Caso C | ≤ 80% | > 80% | — |
 | Omissão igual entre quem viu os quatro problemas | ≤ 70% e a maioria explica | > 70% ou não explica | — |
-| Terminam com 2 ou mais vales sem ver uso | < 12 de 24 | ≥ 12: testar 3 vales | — |
+| Impõem ao menos uma vez e citam o custo | 2 a 18 de 24 | fora disso: rever a regra | — |
 | Inglês: provas continuam dedutíveis | 4 de 4 completam | ≥ 1 trava por tradução | — |
 | Duração medida (hipótese: 60 a 125 min) | informativo: se > 1/3 termina em menos de 120 min, não cobrar pelo MVP | — | — |
 
@@ -122,8 +129,8 @@ Pela conta binomial, com interesse real de 30%, 50% e 70%, "≥ 5 em um dos dois
 |---|---|
 | < 2.000 | Publicar como obra curta e parar |
 | 2.000 a 6.999 | Publicar como obra curta; só seguir com dinheiro externo |
-| 7.000 a 31.999 | Pode produzir o MVP como **projeto autoral com prejuízo esperado**, dentro do teto |
-| ≥ 32.000 | Compatível com recuperar o desembolso da campanha (não o custo econômico, que pede ≥ 69.000) |
+| 7.000 a 29.999 | Pode produzir o MVP como **projeto autoral com prejuízo esperado**, dentro do teto |
+| ≥ 30.000 | Compatível com recuperar o desembolso da campanha (não o custo econômico, que pede ≥ 69.000) |
 
 | Métrica da demo | Continuar | Reformular | Abandonar |
 |---|---|---|---|
@@ -145,7 +152,7 @@ Incentivo + horas de facilitação e análise a R$ 90/h + materiais. Cálculo po
 | V4 (arte de loja) | — | 30 | R$ 1.500 | R$ 4.200 |
 | **Total (sem pedido livre)** | **R$ 6.320** | **190 h** | **R$ 1.800** | **R$ 25.220** |
 
-O pedido livre soma R$ 1,5 / 2 / 3 mil (V0c e frases), já na linha própria do [orçamento](roadmap.md#92-mvp-completo-f0-a-f5). O custo de construir o material (arte e programação) está no [backlog](roadmap.md#6-backlog-do-mvp).
+O pedido livre (V0c e frases) soma R$ 1,5 / 2 / 3 mil e o teste de silhuetas ~R$ 300, ambos na linha de testes do [orçamento](roadmap.md#9-orçamento). O custo de construir o material (arte e programação) está no [backlog](roadmap.md#6-backlog-do-mvp).
 
 ## 7. O que as amostras não provam
 
