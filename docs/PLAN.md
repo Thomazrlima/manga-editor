@@ -91,3 +91,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 3 | Quatro lacunas do GDD fechadas (confiança de Goro, pista de Tetsu, fim da revista, carta do editor) e contas refeitas |
 | 2026-12-29 | 6 | Nove wireframes do Caso A e documento de UX. PC como referência, Steam Deck adaptado, celular fora. Regras em aberto devolvidas ao GDD |
 | 2026-12-29 | 3 | Seis regras em aberto decididas; quarto problema nos casos B e C, sem desenho novo, para que a pauta obrigue a escolher |
+| 2026-12-29 | 4, 6 | Narrativa e UX alinhadas às regras finais. Três ajustes finos no GDD (carta sobre o sal, hora do naufrágio, entrega da chave) ficam para a rodada de correções após a etapa 9 |

@@ -23,7 +23,7 @@ Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 | Leitores | Um leitor recorrente | Kiyo, Kenta e Mei |
 | Memória | 14 variáveis | MVP: 6 estados (4 autorais) e 4 ecos. Campanha completa: 11 (9 autorais), além dos ecos |
 | Campanha completa | 13 casos e 78 páginas-base | 10 casos e 76 páginas-base, pós-MVP e condicionada |
-| Texto com margem | 38.350 na campanha; 7.770 no MVP | cerca de 33.000 na campanha; 10.530 no MVP |
+| Texto com margem | 38.350 na campanha; 7.770 no MVP | cerca de 35.800 na campanha; 11.370 no MVP (valores após a segunda revisão) |
 
 O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinco fechos conforme o estado.
 
@@ -81,18 +81,21 @@ O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinc
 - **Agente 5 (arte):** textos dentro do desenho (PORTA, ESCADA, *ANDORINHA*) podem ficar em camada trocável por idioma?
 - **Agente 6 (UX):** como avisar o custo de C3a antes da escolha sem dizer qual opção é melhor?
 - **Agente 7 (técnica):** o formato de dados comporta camadas de fala, texto por idioma e escrita vertical?
-- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 10,5 mil palavras por idioma no MVP (33 mil na campanha completa) e leitura sensível?
+- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 11,4 mil palavras por idioma no MVP (36 mil na campanha completa) e leitura sensível?
 - **Agentes 1 e 2 (mercado e público):** inglês antes de japonês se confirma pelos dados?
 - **Responsável pelo projeto:** se houver campanha completa, o assédio de leitores deve permanecer no nº 315? O jogador deve ter identidade indefinida?
 
-## Pontos do GDD a resolver
+## Segunda revisão, após mudanças no GDD
 
-Encontrados na conciliação; o GDD não foi editado.
+As quatro lacunas apontadas na conciliação foram resolvidas no GDD: confiança de Goro, pista de Tetsu, encerramento pelo epílogo e carta do editor. A narrativa agora inclui B4, C4, as perguntas-chave, o aviso antes de fechar o calendário e as nove tiras (seis escritas aqui). O texto do MVP subiu de 10.530 para 11.370 palavras com margem.
 
-1. **Confiança de Goro.** A seção 6 diz que perguntar com prova completa sobe um nível. Assim, perguntar sobre B1 já o deixaria *Aberto*. Mas a tabela do Caso B liga *Aberto* a B2b e diz que ele "segue *Cauteloso*" em B2c. Falta dizer se a subida vale por qualquer prova, uma vez por reunião, ou só por certos problemas. A ajuda ao Caso C depende disso.
-2. **Pista de Tetsu sem ativo.** Pagar 1 vale na nº 313 publica uma pista, mas *Farol* está fora de foco nessa edição e a lista de ativos não prevê quadro para ela. A narrativa resolve por cartas e chamada, o que serve se não houver arte nova.
-3. **Encerramento pelo epílogo.** Com a revista em *Última chance* após a nº 314 e eco negativo, a regra a faz cair abaixo do último estado. O GDD não diz se isso encerra a revista. A narrativa assumiu que sim.
-4. **Carta do editor.** O espelho reserva espaço para ela, mas o GDD não descreve interação. As três frases de abertura são proposta da narrativa, sem efeito nas contas.
+**Lanterna de Tetsu: validada, com condições.** Não contradiz o Caso A, porque o feixe de P4 passa a ser a imagem de uma mentira e Oku confirma o resto do relato. Convém à solução proposta: Genzo saiu de bote com a lanterna e, ao voltar molhado, deixou o sal na lente. Como a cena depende de A1b paga, ela não pode ser pista indispensável.
+
+**Pontos ainda abertos para o Agente 3**
+
+1. A ficha promete a resposta do sal no capítulo 6, que sai na nº 314, fora de foco. Sem ajuste, a pergunta central se resolve sem que o jogador veja. Proposta: uma carta de Kiyo na nº 314 conta como o sal entrou; quem o deixou fica em aberto.
+2. Não fixar a hora do naufrágio nem a ordem entre escuridão e barco partido em nenhum texto novo.
+3. Oku diz ter recebido a chave "naquela tarde", mas a ficha diz que Genzo dormia com ela no pescoço. Se "naquela tarde" é a do naufrágio, ele passou três anos sem a chave verdadeira. Pode ser proposital, mas convém uma linha na ficha para que não pareça um erro não previsto.
 
 ## Fontes
 
