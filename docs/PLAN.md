@@ -30,7 +30,7 @@
 | 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ⬜ | |
 | 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ⬜ | |
 | 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | 🔄 | |
-| 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | 🔄 | |
+| 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliação com o GDD na etapa 10 |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | 🔄 | |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | ⬜ | |
 | 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | 🔄 | |
@@ -78,3 +78,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | Data | Etapa | Resultado |
 |---|---|---|
 | 2026-12-29 | 0 | Repositório inspecionado, plano criado, limitações de rede registradas |
+| 2026-12-29 | 4 | Universo, 8 personagens, campanha de 6 edições e recorte de MVP. Pendente: conciliar 13 casos e 78 páginas-base com o GDD |
