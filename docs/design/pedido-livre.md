@@ -11,6 +11,10 @@ Pedido do responsável em 2026-12-29: além de escolher opções, o editor pode 
 
 Digitar nunca é obrigatório: os cartões continuam, inclusive no Steam Deck e por leitor de tela.
 
+[![O pedido digitado, o que a autora entendeu e a prévia com o kaiju](mockups/ux-10-pedido-escrito.png)](mockups/ux-10-pedido-escrito.svg)
+
+A tela mostra uma **variante ainda não aprovada**, em que a ideia pode ser publicada (ver [decisão em aberto](#decisão-em-aberto-publicar-a-ideia)). Os três cartões, *fazer*, *o quê* e *onde*, servem para corrigir a leitura com um toque ou para montar o pedido sem teclado.
+
 ## Algoritmo
 
 Sem IA generativa e sem internet, como pede a [base comum](canon.md). O jogo não inventa resposta: reconhece a intenção e escolhe conteúdo feito à mão.
@@ -43,6 +47,35 @@ Exemplo: "você deveria desenhar um monstro gigante" vira `ação=adicionar, coi
 Goro e o kaiju: "Um monstro? No meio da piscina? ...Deixa eu rabiscar." Natsume: "Se aparece um monstro, ninguém mais pergunta quem apagou a luz."
 
 Uma ideia fora do caso que o autor aceite ocupa o trabalho de 1 quadro, conforme o [GDD](game-design.md). O pedido livre **não dá ponto por si**. Só pontua quando coincide com uma solução prevista para o problema provado. Uma ideia aceita que atrapalha a história aparece no rastro de leitura e nas cartas.
+
+## Decisão em aberto: publicar a ideia
+
+A regra atual (D-11) é que uma ideia fora do previsto vira **só esboço**. A alternativa é deixar o kaiju chegar à revista:
+
+| | Só esboço (atual) | Ideia publicada (variante) |
+|---|---|---|
+| O jogador vê | O rabisco do autor na reunião | O quadro impresso e a reação dos leitores |
+| Custa no jogo | Nada | Uma linha da pauta e um dia de desenho; no máximo uma por edição |
+| Vale | Nada | Não conserta problema. Se combina com a série, pode render eco +1 na edição seguinte; se quebra, −1 `[HIPÓTESE]` |
+| Produção | Desenhos já previstos abaixo | Acabamento final e encaixe por quadro: mais horas, não orçadas |
+
+A resposta continua sendo do autor. Na variante, Natsume só aceitaria adaptando: "Na névoa, coberto de sal. E ninguém na cena comenta."
+
+## Teste do algoritmo
+
+Um script descartável, fora do repositório, leu frases em português. Os números são da primeira vez em que viu cada frase; as regras foram corrigidas entre as rodadas.
+
+| Rodada | Frases | Certas | Viraram pergunta | Entendidas errado |
+|---|:--:|:--:|:--:|:--:|
+| 1 | 34 | 21 | 5 | 8 |
+| 2 | 36 | 24 | 4 | 8 |
+
+- "Você deveria desenhar um monstro gigante" funciona, e também "moonstro gigamte", "kaijuu" e "um lagarto do tamanho de um prédio".
+- **Cerca de dois terços de acerto, abaixo dos 80% exigidos.** Entender errado é comum, então a confirmação do passo 5 é indispensável. Vários erros da rodada 2 foram só de tamanho e se resolvem trocando um cartão.
+- Regras que o teste pediu: vírgula, ponto e "mas" separam trechos, e a negação vale só no seu ("sem monstro, quero um tsunami"); comparação não é pedido ("o farol parece um monstro"); som parecido conta como erro de digitação ("jigante").
+- Ainda falha com gíria: "um monstro de bom" virou pedido.
+
+A mesma IA escreveu as regras e as frases, então isto não substitui o teste com jogadores.
 
 ## Limites
 

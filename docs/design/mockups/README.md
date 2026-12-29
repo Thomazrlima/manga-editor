@@ -26,6 +26,11 @@ Todas seguem a direção A e o mesmo percurso do Caso A.
 | [![Espelho da edição](ux-07-espelho-edicao.png)](ux-07-espelho-edicao.svg) **07: Espelho da edição** | Fechar 32 páginas e colar a carta do editor | A ordem da direita para a esquerda confundir |
 | [![Banca e resultados](ux-08-banca-resultados.png)](ux-08-banca-resultados.svg) **08: Banca e resultados** | Consequência como rastro no papel e três vozes | Faltar entender por que a luminária mudou |
 | [![Steam Deck](ux-09-steam-deck.png)](ux-09-steam-deck.svg) **09: Steam Deck** | Anotação em 1280 × 800 com quadro ampliado | A leitura exigir zoom constante e cansativo |
+| [![Pedido escrito](ux-10-pedido-escrito.png)](ux-10-pedido-escrito.svg) **10: Pedido escrito** | Digitar uma ideia, conferir o que foi entendido e ver o autor adaptá-la | Parecer conversa com um robô ou prometer liberdade total. Mostra a variante em que a ideia é publicada, ainda não aprovada |
+
+## Marca
+
+[Banner](../brand/red-pen-banner.svg) e [paleta](../brand/red-pen-paleta.svg) usados no README do projeto.
 
 ## O que ainda é provisório
 

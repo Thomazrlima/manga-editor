@@ -1,53 +1,61 @@
+[![Red Pen](docs/design/brand/red-pen-banner.png)](docs/design/brand/red-pen-banner.svg)
+
 # Red Pen
 
-Você é o editor-chefe de *Maré*, uma revista de mangás à beira do cancelamento. Leia as páginas, **marque** o que falha, **prove** com outro ponto da obra e **peça** a mudança ao autor, escolhendo um cartão ou escrevendo.
+**Você é editor-chefe de uma revista de mangás à beira do cancelamento.** Leia as páginas, marque o que não funciona, convença quem as desenhou e veja a edição impressa mudar. Ou escreva "você deveria desenhar um monstro gigante" e veja o que o autor rabisca.
 
-**Estado:** pré-produção. Não há código de jogo, e nada é implementado sem aprovação humana.
+> **Estado atual:** pesquisa e planejamento. Não há código de jogo aqui, e nenhuma implementação começa sem aprovação humana.
 
-![Tela de abertura de Red Pen](docs/design/mockups/ux-01-abertura.png)
+## Como se joga
+
+1. **Leia** o capítulo que o autor trouxe.
+2. **Marque** um quadro com o lápis vermelho.
+3. **Prove:** ligue a marca a outro ponto da obra que mostre o problema.
+4. **Peça:** escolha uma opção ou escreva a sua. O autor aceita, adapta ou discorda.
+5. **Publique** e veja a reação dos leitores quadro a quadro.
+
+[![Um pedido digitado vira um kaiju na página](docs/design/mockups/ux-10-pedido-escrito.png)](docs/design/pedido-livre.md)
+
+*O jogador digita, confere o que foi entendido e o autor adapta a ideia à própria história. [Como funciona](docs/design/pedido-livre.md).*
 
 ## Identidade visual: Duas Tintas
 
-O jogo inteiro parece impresso, e o vermelho do editor é a única cor que entra na página do autor.
+O jogo inteiro parece impresso em uma gráfica. A página é índigo sobre papel, e **o vermelho pertence ao editor**: é a cor de quem lê, marca e pergunta.
 
-![Mesa editorial em duas tintas](docs/design/mockups/arte-a-duas-tintas.png)
+[![Paleta](docs/design/brand/red-pen-paleta.png)](docs/design/brand/red-pen-paleta.svg)
 
-### Cores
-
-| Cor | HEX | Uso |
-|---|---|---|
-| Índigo | `#1C2340` | Tinta principal, contornos, texto |
-| Vermelho | `#E2402B` | Lápis do editor |
-| Vermelho de texto | `#B3261A` | Anotações escritas |
-| Papel | `#FDFCF7` | Páginas e cartões |
-| Verde-água | `#BFDDD3` | Mesa; série *O Farol de Sal* |
-| Base de corte | `#8DBDB3` | Apoio da página |
-| Rosa | `#F2B8B5` | Série *Punho de Vidro* |
-| Amarelo | `#F3D98B` | Série *Cozinha das Nove Luas*; foco |
-
-### Tipografia
-
-| Fonte | Uso |
+| Elemento | Definição |
 |---|---|
-| Dela Gothic One | Títulos |
-| Zen Kaku Gothic New | Interface |
-| Klee One | Falas e recados |
+| **Material** | Papel-jornal tingido, tinta chapada e retícula. A sombra é uma segunda chapa deslocada |
+| **Cor por série** | Verde-água, rosa e amarelo identificam cada mangá |
+| **Títulos** | Dela Gothic One |
+| **Interface** | Zen Kaku Gothic New |
+| **Falas e recados** | Klee One |
+| **Linha** | Contorno índigo firme; a marca do editor é mais grossa e tem forma própria |
+| **Movimento** | Poucos quadros por segundo; a tela troca como folha na prensa |
+| **Tom** | Ágil, gráfico e bem-humorado, com urgência de gráfica |
 
-### Traço e movimento
-
-- Cores chapadas, retícula para volume e sombra em chapa deslocada; sem fonte de luz.
-- Contorno índigo firme; a marca do editor é uma pincelada vermelha, sobre um contorno claro quando cai no preto.
-- Animação em poucas poses; a marca nasce pelo traçado.
+[![Mesa editorial em duas tintas](docs/design/mockups/arte-a-duas-tintas.png)](docs/design/visual-direction.md)
 
 ### Três mangás, três traços
 
-![Uma página de cada mangá fictício](docs/design/mockups/estilos-mangas.png)
+[![O Farol de Sal, Punho de Vidro e Cozinha das Nove Luas](docs/design/mockups/estilos-mangas.png)](docs/design/visual-direction.md#6-três-mangás-uma-revista)
 
-Especificação completa: [direção visual](docs/design/visual-direction.md). As imagens são propostas conceituais, produzidas com IA.
+- ***O Farol de Sal*,** de Ibuki Natsume: mistério costeiro, pincel e grandes massas de noite.
+- ***Punho de Vidro*,** de Goro Asakawa: ação, traço anguloso e pesado.
+- ***Cozinha das Nove Luas*,** de Rin Tachibana e Saku Morioka: drama culinário, linha fina e curva.
+
+As imagens são arte conceitual feita por código com assistência de IA. Não são telas do jogo nem arte final. Veja o [índice visual](docs/design/mockups/README.md).
 
 ## Documentos
 
-- [Plano mestre](docs/PLAN.md)
-- [Game design](docs/design/game-design.md) · [pedido livre](docs/design/pedido-livre.md) · [narrativa](docs/design/narrative.md) · [UX e telas](docs/design/ux.md)
-- [Mercado](docs/research/market.md) · [público](docs/research/audience.md) · [revisão crítica](docs/research/agents/09-revisao-critica.md)
-- [Arquitetura](docs/technical/architecture.md) · [roteiro de produção](docs/production/roadmap.md) · [validação](docs/production/validation.md) · [riscos](docs/production/risks.md)
+| Para entender | Leia |
+|---|---|
+| Situação e decisões | [Plano mestre](docs/PLAN.md) |
+| Regras e casos completos | [Game design](docs/design/game-design.md) |
+| Pedido digitado e algoritmo | [Pedido livre](docs/design/pedido-livre.md) |
+| Arte e telas | [Direção visual](docs/design/visual-direction.md) · [UX](docs/design/ux.md) |
+| Mundo e personagens | [Narrativa](docs/design/narrative.md) |
+| Mercado e público | [Mercado](docs/research/market.md) · [Público](docs/research/audience.md) |
+| Tecnologia e produção | [Arquitetura](docs/technical/architecture.md) · [Roteiro](docs/production/roadmap.md) · [Validação](docs/production/validation.md) · [Riscos](docs/production/risks.md) |
+| O que ainda está errado | [Revisão crítica](docs/research/agents/09-revisao-critica.md) |
