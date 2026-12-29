@@ -1,16 +1,14 @@
 // node prototype/teste.js
 require('./arte.js'); require('./caso.js'); require('./interprete.js');
 const assert = require('node:assert'); const { caso: K, arte, ler } = globalThis.RP;
-// 1. Totais do GDD, seção 8 (pacotes conferidos)
+// 1. Totais
 const pac = (l) => { const r = K.apurar(l.map((o) => ({ tema: o.slice(0, 2), opcao: o }))); return [r.total, r.conf, r.estado]; };
 assert.deepEqual(pac([]), [-3, 'Cautelosa', 'Última chance']);
-assert.deepEqual(pac(['A1a', 'A2b', 'A3c']), [1, 'Fechada', 'Por um fio']);
-assert.deepEqual(pac(['A1b', 'A2b', 'A3a']), [2, 'Aberta', 'Respirando']);
-assert.deepEqual(pac(['A1b', 'A2a', 'A3a']), [3, 'Cautelosa', 'Respirando']);
-assert.deepEqual(pac(['A1a', 'A2a', 'A3a']), [3, 'Fechada', 'Respirando']);
-// 2. Provas: todo par aceito funciona nas duas ordens; cartão errado sai de foco
-for (const id in K.TEMAS) { const t = K.TEMAS[id]; for (const a of t.a) for (const b of t.b) if (a !== b) { for (const [x, y] of [[a, b], [b, a]]) assert.equal(K.julgar({ a: x, b: y, cartao: (t.cartoes || ['forca'])[0] }).tema, id, a + b); if (t.cartoes) assert.equal(K.julgar({ a, b, cartao: t.cartoes.includes('cedo') ? 'convence' : 'cedo' }).estado, 'foco'); } }
-assert.equal(K.julgar({ a: '1-1', b: '8-2', cartao: 'contradiz' }).estado, 'fraca');
+assert.deepEqual(pac(['A1a', 'A2a', 'A3a']), [3, 'Cautelosa', 'Respirando']);
+assert.deepEqual(pac(['A1b', 'A2b', 'A3b']), [0, 'Fechada', 'Por um fio']);
+// 2. Todo par aceito funciona nas duas ordens
+for (const id in K.TEMAS) { const t = K.TEMAS[id]; for (const a of t.a) for (const b of t.b) for (const [x, y] of [[a, b], [b, a]]) assert.equal(K.julgar({ a: x, b: y }).tema, id, a + b); }
+assert.equal(K.julgar({ a: '1-1', b: '8-2' }).estado, 'fraca');
 // 3. Todo quadro, variante e ideia desenha sem erro
 const ok = (q) => { const s = arte.quadro(q); assert(s.length > 200 && !/NaN|undefined/.test(s)); };
 assert.equal(Object.keys(K.QUADROS).length, 29);

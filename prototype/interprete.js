@@ -1,7 +1,7 @@
 // Lê o pedido digitado. Dicionário e regras; sem rede e sem IA. Ver docs/design/pedido-livre.md.
 (() => {
 const LEX = {
-  acrescentar: ['acao', 'desenhar desenhe desenha colocar coloque coloca pôr ponha põe botar bote bota adicionar adicione adiciona acrescentar acrescente incluir inclua criar crie cria inserir aparecer apareça aparece surgir surja surge invadir invade meter mete quero queria faltou falta|que tal|imagina|cabia|merecia'],
+  acrescentar: ['acao', 'devolver devolve devolva volta voltar volte cade desenhar desenhe desenha colocar coloque coloca pôr ponha põe botar bote bota adicionar adicione adiciona acrescentar acrescente incluir inclua criar crie cria inserir aparecer apareça aparece surgir surja surge invadir invade meter mete quero queria faltou falta|que tal|imagina|cabia|merecia'],
   remover: ['acao', 'tirar tire tira remover remova remove cortar corte corta apagar apague apaga eliminar elimina excluir sumir some deletar'],
   ampliar: ['acao', 'aumentar aumente aumenta ampliar amplie amplia destacar destaque maior crescer'],
   reescrever: ['acao', 'reescrever reescreva trocar troque troca mudar mude muda corrigir corrija corrige alterar altere acertar acerta acerte ajustar ajuste ajusta arrumar arruma arrume consertar conserta conserte'],
@@ -11,10 +11,11 @@ const LEX = {
   animal: ['coisa', 'gato gata gatinho cachorro pássaro gaivota coelho rato'], bichogrande: ['coisa', 'lagarto lagartão dinossauro polvo lula caranguejo baleia tubarão macaco gorila cobra serpente'],
   fantasma: ['coisa', 'fantasma fantasminha assombração espírito alma espectro'], maquina: ['coisa', 'robô robôs robozão máquina mecha androide ciborgue'],
   desastre: ['coisa', 'tempestade tsunami terremoto furacão tornado temporal onda maremoto'], explosao: ['coisa', 'explosão explodir explode exploda explodindo bomba bum'],
+  barba: ['alvo', 'barba barbudo'], luz: ['alvo', 'luz farol lanterna feixe lampada'], noite: ['alvo', 'noite noturno noturna lua escuro escura escurece escurecer escureça|de noite'], sol: ['alvo', 'sol ensolarado amanheceu amanhecer manha|de dia'], desligar: ['acao', 'desligar desliga desligue'],
   balao: ['alvo', 'fala falas balão balões texto textos diálogo frase falar responder responde'], rosto: ['alvo', 'rosto cara'], sorriso: ['alvo', 'sorriso sorrir sorri sorrindo sorria rindo'], oku: ['alvo', 'oku senhora mulher velha'],
   mao: ['alvo', 'mão mãos dedos'], lenco: ['alvo', 'lenço'], hora: ['alvo', 'hora horário horas relógio|nove e meia|nove e dez|às nove|21h10|21h'], sal: ['alvo', 'sal'], chave: ['alvo', 'chave'], quadro: ['alvo', 'quadro quadrinho cena'],
   grande: ['qual', 'gigante gigantesco gigantesca enorme enormes imenso imensa colossal descomunal grande grandão titânico|tamanho de um prédio|tamanho do farol|metros|andares'],
-  triste: ['expr', 'triste tristeza abatida séria sério calada silêncio silenciosa muda|sem falar|não responde|não responder|não diz nada|não dizer nada|não fala nada'], chorando: ['expr', 'chorar chore chora chorando choro lágrima lágrimas'],
+  triste: ['expr', 'triste tristeza abatida séria sério calada silêncio silenciosa|sem falar|não responde|não responder|não diz nada|não dizer nada|não fala nada'], chorando: ['expr', 'chorar chore chora chorando choro lágrima lágrimas'],
   bravo: ['expr', 'raiva brava bravo furiosa furioso irritada irritado ódio|com raiva'], assustado: ['expr', 'medo assustada assustado assustar susto apavorada'],
   mentira: ['ideia', 'mentira mentiu mentindo mentir mente mentiroso inventou inventando inventar enganou enganando enganar falso falsa desconfiar desconfia desconfie desconfiada|não viu'],
   duvida: ['ideia', 'dúvida hesita hesitar hesite|não sabe se perdoa|não sei se perdoo|ainda não perdoa|talvez perdoe'], perdao: ['ideia', 'perdoar perdoa perdoe perdão perdoo']
@@ -78,22 +79,23 @@ function ler(texto, tema, ctx = {}) {
   return { tipo: 'pergunta', motivo: 'metade' };
 }
 function doCaso(x, tema) {
-  const { tem, acao, neg } = x, caso = (opcao) => ({ tipo: 'caso', opcao }), tira = acao === 'remover' || (neg && acao !== 'remover');
-  if (tema === 'A1') { if (tem('mentira') && !neg) return caso('A1b'); if (tem('hora') && !neg && (acao === 'reescrever' || !acao)) return caso('A1a'); }
+  const { tem, acao, neg, coisa } = x, caso = (opcao) => ({ tipo: 'caso', opcao });
+  if (coisa) return null;
+  const conserta = acao === 'reescrever' && !tem('balao'), tira = acao === 'remover' || acao === 'desligar';
+  if (tema === 'A1') {
+    if (acao === 'reescrever' && tem('balao')) return caso('A1b');
+    if (tira || tem('noite') || (tem('luz') && neg) || (conserta && (tem('luz') || x.alvo.every((a) => a === 'quadro')))) return caso('A1a');
+  }
   if (tema === 'A2') {
-    if (tem('mao')) return neg ? null : caso('A2a');
-    if (tem('lenco') && !neg) return caso('A2b');
-    if (acao === 'esconder' && !x.coisa) return caso('A2a');
-    if (tira && (tem('oku') || tem('rosto') || tem('quadro'))) return caso('A2b');
+    if (acao === 'reescrever' && tem('balao')) return caso('A2b');
+    if (tem('barba')) return caso(neg || tira || tem('balao') ? 'A2b' : 'A2a');
+    if (conserta && x.alvo.every((a) => a === 'quadro')) return caso('A2a');
   }
   if (tema === 'A3') {
-    if (tem('duvida')) return caso('A3c');
-    if (acao === 'reescrever' && tem('balao')) return caso('A3c');
-    if (tem('triste')) return caso('A3a');
-    if (tira && !x.coisa && (tem('sorriso') || tem('balao') || tem('perdao'))) return caso('A3a');
+    if (tem('sol')) return caso(tira || neg ? 'A3a' : 'A3b');
+    if (tem('noite') || (conserta && x.alvo.every((a) => a === 'quadro'))) return caso('A3a');
   }
   if (tema === 'S' && tem('explicar')) return caso('Sx');
-  if (tema === 'C' && tira && (tem('balao') || tem('chave'))) return caso('Cx');
   return null;
 }
 function daIdeia(x, ctx) {

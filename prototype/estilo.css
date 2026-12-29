@@ -224,3 +224,7 @@ input{width:100%;font:600 19px var(--k);color:var(--vt);background:transparent;m
   .efeitos{margin-top:6px}
   .passo{font-size:14px}
 }
+
+.anotar{width:calc(100% - 8px);justify-content:center;gap:14px;margin:10px 0 6px;font-size:17px}
+@media(min-width:900px){.anotar{width:auto;min-width:300px;display:flex;margin:10px auto 6px}.anotar kbd{margin-left:0}}
+.provas .quadro.meio{max-width:240px}

@@ -5,12 +5,14 @@ Caso A, *O Farol de Sal*, do começo ao fim. Abra `index.html` num navegador (ce
 | Arquivo | O que tem |
 |---|---|
 | `arte.js` | Motor de arte: monta personagens, cenários e objetos a partir de peças em SVG |
-| `caso.js` | Quadros, falas, provas, saídas, leitores e contas do [GDD](../docs/design/game-design.md#8-caso-a-o-farol-de-sal) |
+| `caso.js` | Quadros, falas, os três erros de montagem, saídas e leitores |
 | `interprete.js` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
 | `jogo.js`, `estilo.css` | Telas |
 | `teste.js`, `frases.json` | `node prototype/teste.js -v` |
 
 ## O que difere do desenho atual
+
+- Os problemas são **erros de montagem visíveis** (farol aceso quando a fala diz que apagou, barba que some, sol no meio da noite), no lugar dos problemas de horário e de narrativa do [GDD](../docs/design/game-design.md#8-caso-a-o-farol-de-sal). O cartão de efeito e a ficha da série saíram.
 
 - Uma ideia fora do previsto, como o kaiju, **é publicada**. A decisão D-11 dizia "só esboço"; a prévia testa a variante. Ela não soma nem tira ponto.
 - Não há dias de desenho nem custo.

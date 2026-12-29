@@ -2,93 +2,78 @@
 "afinacao": [
 [
 "A1",
-"você deveria desenhar um monstro gigante",
-"kaiju"
+"apaga o farol",
+"A1a"
 ],
 [
 "A1",
-"o Tetsu mentiu",
+"o farol tem que estar apagado, escurece isso",
+"A1a"
+],
+[
+"A1",
+"conserta esse quadro",
+"A1a"
+],
+[
+"A1",
+"muda a fala dele",
 "A1b"
 ],
 [
 "A1",
-"muda para às nove",
-"A1a"
-],
-[
-"A1",
-"acerta o horário",
-"A1a"
-],
-[
-"A1",
-"moonstro gigamte",
+"você deveria desenhar um monstro gigante",
 "kaiju"
 ],
 [
-"A1",
-"sem monstro, quero um tsunami",
-"desastre"
-],
-[
-"A1",
-"o farol parece um monstro",
-"?"
-],
-[
 "A2",
-"mostra só a mão dela",
+"devolve a barba dele",
 "A2a"
 ],
 [
 "A2",
-"tira esse quadro",
-"A2b"
-],
-[
-"A2",
-"esconde o rosto dela",
+"cadê a barba?",
 "A2a"
 ],
 [
 "A2",
-"aumenta o lenço",
-"A2b"
+"falta a barba",
+"A2a"
 ],
 [
 "A2",
-"ela não devia aparecer ainda",
-"?"
+"coloca a barba de volta",
+"A2a"
+],
+[
+"A2",
+"deixa ele sem barba",
+"A2b"
 ],
 [
 "A3",
-"tira o sorriso",
+"volta a ser de noite",
 "A3a"
 ],
 [
 "A3",
-"ela não devia sorrir",
+"tira o sol",
 "A3a"
 ],
 [
 "A3",
-"corta essa fala",
+"escurece a janela",
 "A3a"
 ],
 [
 "A3",
-"ela ainda não sabe se perdoa",
-"A3c"
+"fala que amanheceu",
+"A3b"
 ],
 [
 "A3",
-"faz ela chorar",
-"chorando"
-],
-[
-"A3",
-"deixa ela com raiva",
-"bravo"
+"põe um fantasma",
+"fantasma"
 ],
 [
 "S",
@@ -96,206 +81,19 @@
 "Sx"
 ],
 [
-"C",
-"corta essa fala",
-"Cx"
-],
-[
 "A1",
 "ficou ruim",
 "?"
 ],
 [
-"A1",
-"asdfgh",
-"?"
+"A2",
+"faz ele chorar",
+"chorando"
 ],
 [
 "A3",
 "coloca um gatinho",
 "animal"
-]
-],
-"extras": [
-[
-"A1",
-"acho que esse pescador está enganando a menina",
-"A1b"
-],
-[
-"A1",
-"e se ele inventou essa história?",
-"A1b"
-],
-[
-"A1",
-"ela tinha que desconfiar dele",
-"A1b"
-],
-[
-"A1",
-"troca nove e meia por nove",
-"A1a"
-],
-[
-"A1",
-"conserta a hora que ele fala",
-"A1a"
-],
-[
-"A1",
-"era pra ser 21h10",
-"A1a"
-],
-[
-"A1",
-"o Tetsu não mentiu",
-"?"
-],
-[
-"A1",
-"bota um dragão saindo do mar",
-"kaiju"
-],
-[
-"A1",
-"queria uma baleia colossal",
-"kaiju"
-],
-[
-"A1",
-"um terremoto derruba o farol",
-"desastre"
-],
-[
-"A1",
-"coloca uns robô lutando",
-"maquina"
-],
-[
-"A1",
-"não entendi",
-"?"
-],
-[
-"A1",
-"gostei do monstro do mês passado",
-"?"
-],
-[
-"A1",
-"faz um kaijuu ai",
-"kaiju"
-],
-[
-"A2",
-"não mostra a cara dela agora",
-"A2a"
-],
-[
-"A2",
-"deixa a senhora aparecer só na outra página",
-"A2a"
-],
-[
-"A2",
-"tira a Oku daqui",
-"A2b"
-],
-[
-"A2",
-"só uma mão na porta",
-"A2a"
-],
-[
-"A2",
-"corta o último quadro",
-"A2b"
-],
-[
-"A2",
-"dá mais destaque pro lenço",
-"A2b"
-],
-[
-"A2",
-"deixa ela de costas",
-"?"
-],
-[
-"A2",
-"coloca um fantasma atrás dela",
-"fantasma"
-],
-[
-"A2",
-"explode a porta",
-"explosao"
-],
-[
-"A3",
-"ela não pode perdoar tão rápido",
-"A3a"
-],
-[
-"A3",
-"deixa ela em silêncio",
-"A3a"
-],
-[
-"A3",
-"sem sorriso por favor",
-"A3a"
-],
-[
-"A3",
-"ela fica calada",
-"A3a"
-],
-[
-"A3",
-"muda a fala dela",
-"A3c"
-],
-[
-"A3",
-"ela devia estar furiosa",
-"bravo"
-],
-[
-"A3",
-"queria ver lágrimas",
-"chorando"
-],
-[
-"A3",
-"coloca dúvida na resposta",
-"A3c"
-],
-[
-"A3",
-"o perdão veio cedo demais",
-"A3a"
-],
-[
-"A3",
-"desenha um gato no colo dela",
-"animal"
-],
-[
-"A3",
-"faz ela dar um soco",
-"?"
-],
-[
-"S",
-"esclarece de onde vem isso",
-"Sx"
-],
-[
-"C",
-"tira a parte da chave",
-"Cx"
 ]
 ]
 }
