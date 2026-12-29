@@ -299,6 +299,12 @@ O cansaço não é recurso a otimizar em silêncio. O jogo avisa antes da escolh
 - Cap. 2: Genzo usa luva na mão esquerda. Ele desapareceu no mês passado.
 - Nota de Natsume: "O sal dentro da lente é a pergunta da série. Resposta no cap. 6."
 
+**Notas de roteiro, que o jogador não vê:**
+
+- "Naquela tarde" (P7-Q2) é a tarde do naufrágio: a chave que Genzo passou a usar no pescoço desde então não abre a porta. É proposital e deve ser retomado em um capítulo futuro.
+- Nenhum texto novo fixa a hora do naufrágio nem a ordem entre a escuridão e o barco partido.
+- O capítulo 6 sai na nº 314, fora de foco. Para que a resposta do sal não passe em branco, uma carta de Dona Kiyo nessa edição conta como o sal entrou na lente e deixa em aberto quem o levou. A carta não muda contas nem exige arte.
+
 ### Página a página
 
 `Q` indica o quadro na ordem de leitura.
