@@ -62,6 +62,26 @@ Nenhum jogador participou. Nenhuma página-fonte foi lida integralmente: sete te
 
 Os percursos do GDD foram recalculados. Os totais anteriores não mudaram; entrou um sexto percurso, que termina em encerramento. O formato de três edições e as divergências de nomes, páginas e pistas já foram conciliados na narrativa.
 
+## Revisão após os wireframes
+
+| Ponto do Agente 6 | Decisão |
+|---|---|
+| Primeira leitura | Só dobrar o canto, como proposto em `ux.md` |
+| Prescrever A1a após perguntar | Permitido; a confiança só sobe ao acolher a resposta do autor |
+| Mudar pedidos | Entre opções de notas aceitas, até fechar o calendário |
+| Custo futuro de A1b | Avisado na reunião e na tira do pedido, com o valor de 1 vale |
+| Imprevisto | Retirado do MVP |
+| Três linhas, três problemas | Quarto problema em B (B4, fala que sobra) e C (C4, nome dito cedo). A continua com três. O pior dos não centrais é descartado, e os totais anteriores se mantêm |
+
+A primeira versão do quarto problema poderia ter virado atalho barato para fugir do mais caro. Por isso B3 e C3 são o "coração" e sempre contam. Falta testar se a omissão é sentida (GH-9): em C, as três combinações têm o mesmo total e a diferença está só na página e nas cartas.
+
+**Divergências que restam nos wireframes e em `ux.md`:**
+
+- `ux-04` e `ux-06`: falta a etiqueta da promessa de A1b, com 1 vale.
+- `ux.md`, seção 3: "voltar é livre até a assinatura" deve virar "alterar é livre até fechar o calendário; depois, só consultar".
+- A pauta 3 de 3 em `ux-04` continua correta, pois mostra o Caso A.
+- `narrative.md`: incluir B4 e C4 nas tabelas de casos e reações, a fala "Três anos, mãe?" e, onde houver, o aviso do epílogo antes de fechar o calendário.
+
 ## Dúvidas e pendências para outros agentes
 
 | Para | Assunto |
@@ -70,7 +90,7 @@ Os percursos do GDD foram recalculados. Os totais anteriores não mudaram; entro
 | **5, arte** | Porta e escada devem ser distinguíveis em preto e branco. Medir o custo de P6–P7 em página dupla |
 | **6, UX** | A linha entre provas precisa funcionar entre páginas distantes, com mouse, toque e controle |
 | **7, técnica** | Suportar troca de quadro, balão e página inteira, além de espelhamento e recomposição pré-definidos |
-| **8, produção** | Estimar 24 páginas-base, 5 páginas extras, 3 a lápis, 13 quadros alterados, 4 recomposições, 12 variantes de balões e 1 página de rosto |
+| **8, produção** | Estimar 24 páginas-base, 5 páginas extras, 3 a lápis, 13 quadros alterados, 4 recomposições, 15 variantes de balões e 1 página de rosto |
 | **9, crítica** | Testar o risco de o Caso B parecer aula e o do Caso C soar manipulador |
 
 ## Fontes

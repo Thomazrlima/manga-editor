@@ -53,11 +53,15 @@ O jogador não desenha nem escreve a obra. O poder dele é ler bem, escolher o q
    - **Perguntar:** exige as duas pontas da prova. O autor encontra a solução e a confiança sobe ou se mantém. Com prova fraca, ele defende a página e a linha da pauta é gasta.
    - **Prescrever:** basta uma marca. O autor cumpre, mesmo que a ideia seja ruim. Se tocar no seu ponto de honra, a confiança cai um nível. Em nenhuma postura a página muda sem ciência do autor.
 
-A **pauta tem três linhas**. Em cada reunião, uma única nota pode voltar à mesa sem custo. Essa folga existe para um engano honesto, não para tentativa e erro.
+A **pauta tem três linhas**. O Caso A tem três problemas, para ensinar o verbo; B e C têm **quatro**, e quem enxerga todos precisa deixar um de fora. A pauta nunca diz quantos existem. Em cada reunião, uma única nota pode voltar à mesa sem custo. Essa folga existe para um engano honesto, não para tentativa e erro.
 
 **Exemplo:** o jogador marca "Nove e dez. Foi a essa hora que a luz morreu" (Caso A, P1-Q2), liga a linha ao farol aceso "às nove e meia" (P4-Q1), escolhe *contradiz* e pergunta: "Tetsu errou ou mentiu?"
 
 **Por que exigir prova.** `[FATO]` Os criadores de *The Case of the Golden Idol* relatam que avaliar o quebra-cabeça inteiro só como certo ou errado frustrava, que entradas limitadas facilitavam a força bruta, e que o aviso de "dois ou menos erros" ajudou, mas deixou o jogo mais fácil e curto (G-05). `[FATO]` A equipe de *Lacuna* usou um espaço grande de combinações e consequências posteriores em vez de fim de jogo imediato (G-06). `[INFERÊNCIA]` Duas pontas, um efeito e uma pauta curta devem desencorajar o chute sem punição severa.
+
+**Quando um pedido fica definitivo.** O jogador pode trocar a opção de uma nota já aceita, ouvir de novo a resposta e redistribuir vales até **fechar o calendário**. Não pode criar notas novas depois da reunião. Ao fechar, os vales são gastos, a confiança se move e os pedidos travam; na assinatura da edição só se escolhe a carta.
+
+**Perguntar não obriga a aceitar.** Depois da pergunta sobre A1, Ibuki põe as duas saídas na mesa, e o jogador ainda pode prescrever A1a. A confiança só sobe se ele acolher a resposta do autor. Perguntar e escolher outra saída mantém o nível, sem queda. O mesmo vale para B2.
 
 **Resposta ao jogador.** Na reunião, o autor diz se *enxerga a relação*, não se a solução é ótima: "Vejo. São vinte minutos de diferença" ou "Essas duas coisas não se tocam". A qualidade da solução só aparece na revista.
 
@@ -83,6 +87,15 @@ Notas de 1 a 5, em que 5 é sempre melhor (custo e risco menores recebem nota ma
 
 **Recomendação: M1, com uma dose de M3.** A montagem aparece apenas como intervenção com prévia pronta (remover, ampliar ou espelhar um quadro específico). A distância entre 30 e 28 é pequena: pesos altos para prazer tátil e diferencial colocam M3 na frente. O protótipo deve comparar as duas em uma página cada.
 
+### 2.3 Por que quatro problemas em três linhas
+
+| Solução | Arte | Efeito | Decisão |
+|---|---|---|---|
+| Duas linhas, três problemas | Nenhuma | Limita o melhor total a +1, exige novas faixas de estado e pune a primeira descoberta | Rejeitada |
+| Quarto problema em todos os casos | Só balões | Complica a primeira lição | Rejeitada |
+| **Quarto problema em B e C** | **3 variantes de balões, sem desenho** | Ensina em A e obriga a escolher depois; mantém os totais | **Adotada** |
+| Manter três e contar com pistas falsas | Nenhuma | Quem lê melhor nunca escolhe | Rejeitada |
+
 ## 3. Gameplay em três escalas
 
 ### 30 segundos
@@ -91,9 +104,9 @@ O jogador vira a página e algo soa errado. Volta duas páginas, compara os quad
 
 ### 10 minutos
 
-1. **Leitura limpa (2 min):** o capítulo em página dupla, sem ferramentas. A primeira impressão importa.
+1. **Leitura limpa (2 min):** o capítulo em página dupla. A única ação é dobrar o canto de uma folha para lembrar o lugar; não há marca, cartão nem pauta. A primeira impressão importa.
 2. **Releitura com lápis (4 min):** marcas, comparações e consulta à ficha da série.
-3. **Pauta (1 min):** restam três linhas; o que fica de fora?
+3. **Pauta (1 min):** três linhas; em B e C, o que fica de fora?
 4. **Reunião (2 min):** o autor contesta, explica uma intenção ou propõe algo.
 5. **Prévia (1 min):** a página revisada e os dias ocupados na parede.
 
@@ -102,11 +115,13 @@ O jogador vira a página e algo soa errado. Volta duas páginas, compara os quad
 | Momento | Dias | O que o jogador faz |
 |---|:--:|---|
 | Chegada | 1 | Abre o envelope, lê e faz a reunião |
-| Produção | 8 | Distribui os trabalhos; acompanha provas e um imprevisto |
+| Produção | 8 | Fecha o calendário e vê as provas chegarem |
 | Fechamento | 1 | Percorre o espelho da revista e assina |
 | Banca | fora da conta | Vê a revista impressa, o rastro de leitura e as cartas |
 
-Os dez dias são só a reta final da edição mensal. Dos oito dias de produção, o autor já tem alguns comprometidos; o que sobra é o tempo real do caso.
+Os dez dias são só a reta final da edição mensal. Não há imprevisto sorteado no MVP: ele acrescentaria uma regra sem prova na página e poderia desfazer um plano correto.
+
+Dos oito dias de produção, o autor já tem alguns comprometidos; o que sobra é o tempo real do caso.
 
 O espelho jogável é o **caderno central de 32 páginas**, que fica sob responsabilidade direta da chefia. O restante da revista, descrito em [narrative.md](narrative.md), chega fechado e não entra nas contas.
 
@@ -176,14 +191,14 @@ A frase **não altera valor, eco, confiança, vale nem estado**, e a interface d
 
 ### O que o jogo calcula
 
-Cada caso tem três problemas centrais:
+O Caso A tem três problemas. B e C têm quatro, dos quais um é o **coração do caso**: B3, o golpe que o título promete, e C3, o fechamento. O coração sempre conta. Entre os outros três, **o pior resultado é descartado**. Assim, deixar um de fora é uma escolha, não uma punição, e ignorar o coração sempre pesa. O leitor afetado ainda comenta o problema deixado na página.
 
 | Tratamento | Valor |
 |---|:--:|
 | Resolvido na página | +1 |
 | Atenuado, ou trocado por uma perda equivalente | 0 |
 | Ignorado | −1 |
-| Pedido que estraga algo que funcionava | −1 adicional |
+| Pedido que estraga algo que funcionava | −1 adicional, nunca descartado |
 
 A soma, mais os **ecos** de decisões anteriores, move o estado da revista:
 
@@ -195,7 +210,7 @@ A soma, mais os **ecos** de decisões anteriores, move o estado da revista:
 
 O MVP começa em *Por um fio*. Cair abaixo de *Última chance* encerra a revista. No epílogo não há caso: só resta o eco de C3: positivo sobe um estado, negativo desce um.
 
-**O eco pode encerrar a revista.** Se ela termina a nº 314 em *Última chance*, um eco negativo a encerra no epílogo. Quando as escolhas em curso levam a isso, o jogo avisa antes da assinatura: "Sem a *Cozinha* no mês que vem, não há mês que vem." O jogador ainda pode trocar a decisão.
+**O eco pode encerrar a revista.** Se ela termina a nº 314 em *Última chance*, um eco negativo a encerra no epílogo. Quando as escolhas em curso levam a isso, o jogo avisa antes de fechar o calendário: "Sem a *Cozinha* no mês que vem, não há mês que vem." O jogador ainda pode trocar a decisão.
 
 O jogador não vê os valores. Vê a causa: "Voltei da página 4 para a 1 e a hora não bate." **Teste de aceite proposto:** ao fim da edição, o jogador consegue explicar por que o estado mudou, citando um quadro.
 
@@ -233,7 +248,7 @@ Três níveis: **Aberto**, **Cauteloso**, **Fechado**. O jogador percebe pela po
 
 **Regra única.** Cada autor tem uma **pergunta-chave**: a dúvida sobre intenção que só ele pode responder. Somente três coisas movem a confiança:
 
-1. Perguntar sobre a questão-chave, com prova completa, sobe um nível, até *Aberto*.
+1. Perguntar sobre a questão-chave, com prova completa, **e acolher a resposta** sobe um nível, até *Aberto*. O efeito vale ao fechar o calendário.
 2. Prescrever contra o ponto de honra desce um.
 3. Esgotar ou expor o autor desce: em C, três dias de desenho levam Saku a *Cauteloso*; quatro, ou publicar seu trabalho inacabado, a *Fechado*.
 
@@ -330,6 +345,8 @@ Total: 29 quadros (2+4+4+4+4+4+4+3).
 | **A3c** Fala vira "Eu ainda não sei se perdoo." | 1 op. de letra | O texto hesita, mas Shiho sorri | 0; Kenta nem nota, Kiyo estranha | Nenhum |
 | Ignorar qualquer um | 0 | Página segue igual | −1 por problema | Cartas citam o quadro |
 
+**Aviso antes de escolher A1b.** Na reunião, Ibuki diz: "Se ele mentiu, a Shiho vai precisar perguntar por quê. No próximo número." A tira do pedido recebe a etiqueta **"Promessa: 1 vale na nº 313, ou fica sem resposta"**, que permanece visível até fechar o calendário. O custo é informado inteiro; a reação dos leitores, não.
+
 **A promessa de Tetsu na nº 313.** Se A1b foi publicada, uma prova de meia página do capítulo 5 chega no envelope, antes do Caso B. Ela remonta dois quadros já desenhados: o cais sob chuva (P4-Q1) e a escuridão (P4-Q3), com balões novos.
 
 - SHIHO: "Às nove e meia não havia farol. O que você viu?"
@@ -363,7 +380,7 @@ Se sobram dois dias ou mais, Natsume descansa e escreve um bilhete no epílogo. 
 ### Análise
 
 **Por que deve divertir:** o mesmo erro vira correção ou mentira, e as duas saídas funcionam. O lenço premia quem olhou a prateleira. O sal ensina a respeitar uma lacuna.
-**Onde pode entediar:** ler oito páginas duas vezes antes da primeira ação; caçar horários parece revisão de texto. **Resposta:** permitir uma marca já na primeira leitura e destacar A2, visual, como primeiro acerto provável.
+**Onde pode entediar:** ler oito páginas duas vezes antes da primeira ação; caçar horários parece revisão de texto. **Resposta:** permitir dobrar o canto na primeira leitura, para guardar o tropeço, e tratar A2, visual, como primeiro acerto provável.
 **Fraqueza conhecida:** o pacote preciso custa pouco e domina o rápido para quem achou tudo. É aceitável em um caso inicial; a tensão vem dos ecos e dos vales guardados.
 
 **Correções avaliadas e recusadas:**
@@ -398,7 +415,7 @@ Se sobram dois dias ou mais, Natsume descansa e escreve um bilhete no epílogo. 
 | **P4** direita | **Q1** Daigo corre. **Q2** Sem fundo: Daigo agora à esquerda, Tora à direita. **Q3** Close de um punho no abdômen; não se vê de quem. **Q4** Um corpo de costas bate na PORTA. |
 | **P5** esquerda | **Q1** Punho com duas rachaduras. DAIGO: "Duas." **Q2** Tora se levanta. TORA: "Minha vez." **Q3** Tora salta, braço enorme em perspectiva. **Q4** Daigo ergue os olhos. |
 | **P6** direita | **Q1** Quadro todo preto. **Q2** **Quadro minúsculo:** o punho acerta e estilhaça. **Q3** **Quadro enorme:** espectador grita "Ele acertou!" **Q4** Tora cai. |
-| **P7** esquerda | **Q1** Cacos no ar refletem Daigo, sem cenário. **Q2** Tora no chão. TORA: "Você quebrou... por isso?" **Q3** Daigo sem o punho. DAIGO: "Por isso." |
+| **P7** esquerda | **Q1** Cacos no ar refletem Daigo, sem cenário. DAIGO: "Acertei. E o punho quebrou." **Q2** Tora no chão. TORA: "Você quebrou... por isso?" **Q3** Daigo sem o punho. DAIGO: "Por isso." |
 | **P8** direita | **Q1** Piscina vazia. **Q2** Mestra Ume recolhe um caco. **Q3** No reflexo, um rosto desconhecido. UME: "Este reflexo não é dele." |
 
 Total: 27 quadros (2+4+3+4+4+4+3+3).
@@ -410,6 +427,7 @@ Total: 27 quadros (2+4+3+4+4+4+3+3).
 | **B1** | A resposta é lida antes da ameaça | P3-Q1, balão da direita | P3-Q1, balão da esquerda ou rabichos cruzados | Confunde |
 | **B2** | Os lados se invertem sem travessia; parece que Daigo voou até a porta | P4-Q2/Q4 | P1-Q1 ou P2-Q4 | Confunde |
 | **B3** | O golpe prometido ocupa o menor quadro; o espectador, o maior | P6-Q2 | P6-Q3, P5-Q4 ou o título | Perde força |
+| **B4** | A fala narra o que o golpe e os cacos já mostraram | P7-Q1, fala | P6-Q2 ou P7-Q3 | Sobra |
 
 **Pistas falsas**
 
@@ -432,7 +450,8 @@ Total: 27 quadros (2+4+3+4+4+4+3+3).
 | **B3a** Ampliar Q2 e reduzir Q3 sem redesenho | 1 op. de montagem | O traço ampliado fica grosseiro | 0; o golpe aparece, mas sem detalhe | Nenhum |
 | **B3b** Refazer a P6: preto, golpe grande, queda | 2 dias | Goro rabisca a página na hora | +1; polegar no golpe | Nenhum |
 | **B3c** Página dupla P6–P7 | 4 dias | "Por isso." passa para a P8 e o diálogo diminui | +1; Kenta arranca a página para a parede | Eco +1 na nº 314 |
-| Ignorar qualquer um | 0 | Página segue igual | −1 por problema | Cartas perguntam quem venceu |
+| **B4a** Cortar a fala de P7-Q1 | 1 op. de letra | Goro: "Os cacos falam melhor que eu." | +1; Kenta para nos reflexos | Nenhum |
+| Ignorar qualquer um | 0 | Página segue igual | −1 por problema; o pior entre B1, B2 e B4 é descartado | Cartas perguntam quem venceu |
 
 P6 fica à direita e P7 à esquerda: as duas formam uma abertura real. O custo de B3c inclui duas páginas e o ajuste do quadro da P8.
 
@@ -445,8 +464,13 @@ P6 fica à direita e P7 à esquerda: as duas formam uma abertura real. O custo d
 | Claro e barato: B1a + B2b + B3a | 1 + 1 = 2 | 0 | +2 |
 | Impacto: B1a + B2b + B3b | 1 + 1 + 2 − 1 = 3 | 1 | +3 |
 | Espetáculo: B1a + B2b + B3c | 1 + 1 + 4 − 3 = 3 | 3 | +3 e eco +1 |
+| Sem a travessia: B1a + B4a + B3b | 1 + 2 = 3 | 0 | +3, sem ajuda de Goro |
+| Sem a ordem dos balões: B2b + B4a + B3b | 1 + 1 + 2 − 1 = 3 | 1 | +3 |
+| Sem o coração: B1a + B2b + B4a | 1 + 1 = 2 | 0 | +1 |
 
-Os três pacotes com B2b supõem a pergunta-chave: deixam Goro *Aberto* e garantem a ajuda, salvo queda por um pedido contra o preto ou a deformação. Trocar B2b por B2c mantém dias, vales e total da nº 313, mas perde o vale grátis na nº 314.
+**O que se deixa de fora.** B1 e B4 custam o mesmo: a escolha é entre ajudar Mei a seguir a conversa e confiar no silêncio para Kenta. Deixar B2 poupa 1 vale agora, mas mantém a dúvida sobre quem apanhou e perde a ajuda que vale 1 no Caso C.
+
+Os pacotes com B2b supõem a pergunta-chave: deixam Goro *Aberto* e garantem a ajuda, salvo queda por um pedido contra o preto ou a deformação. Trocar B2b por B2c mantém dias, vales e total da nº 313, mas perde o vale grátis na nº 314.
 
 O pacote claro e barato alcança +3 se a promessa sobre Tetsu (A1b) for paga: 1 vale leva a dívida narrativa em vez de comprar o golpe.
 
@@ -456,12 +480,13 @@ O pacote claro e barato alcança +3 se a promessa sobre Tetsu (A1b) for paga: 1 
 - **Goro, prova fraca:** "É preto porque é preto."
 - **Kenta, B2 ignorado:** "Achei que o Daigo tinha apanhado. Aí ele diz 'Duas' e eu voltei."
 - **Mei, B3 ignorado:** "O moço gritando é importante? Ele ganhou o maior quadro."
+- **Kenta, B4 ignorado:** "Ele me explicou o quadro que eu tinha acabado de ver."
 - **Kiyo, B2a:** "Desde quando o punho de vidro é o esquerdo?"
 
 ### Análise
 
 **Por que deve divertir:** a leitura errada é sentida antes de ser explicada, e a correção se vê no ato. Espelhar parece esperto e cria um erro que a própria ficha revela.
-**Onde pode entediar:** quem não lê mangá pode não distinguir direção, convenção e erro; três problemas de clareza seguidos podem parecer aula. **Resposta:** guia opcional de leitura e prévia animada do caminho do olho *depois* da prova.
+**Onde pode entediar:** quem não lê mangá pode não distinguir direção, convenção e erro; três dos quatro problemas são de clareza e podem parecer aula. **Resposta:** guia opcional de leitura e prévia animada do caminho do olho *depois* da prova.
 **Risco sério:** se a arte não for muito precisa, um defeito acidental será indistinguível do plantado. Cada página precisa de leitura cega antes de entrar no jogo.
 
 ## 10. Caso C: Cozinha das Nove Luas
@@ -484,7 +509,7 @@ O pacote claro e barato alcança +3 se a promessa sobre Tetsu (A1b) for paga: 1 
 | **P2** direita, final | **Q1** A porta abre. **Q2** Fumi se senta, chapéu baixo. FUMI: "Ainda serve caldo?" **Q3** A faca de Hana para no meio do corte. |
 | **P3** esquerda, final | **Q1** HANA: "Para quem paga." **Q2** Fumi pousa uma moeda furada. **Q3** Ossos, gengibre e alho-poró vistos de cima; o pote de sal está fechado. **Q4** Hana prova. HANA: "Falta sal." |
 | **P4** direita, final | **Q1** Panela com caldo **quase preto**. NARRAÇÃO: "O caldo ficou claro como água." **Q2** Vapor. NARRAÇÃO: "Claro o bastante para ver o fundo." **Q3** Os rostos das duas **refletidos** na superfície escura. |
-| **P5** esquerda, final com falha | **Q1** Fumi bebe. **Q2** FUMI: "Não sinto gosto de nada há três anos." **Q3** Close de Hana. **Q4** A mão na concha, sem retícula e com dedos inacabados. SAKU, a lápis: "Travou aqui. Termino amanhã." |
+| **P5** esquerda, final com falha | **Q1** Fumi bebe. **Q2** FUMI: "Não sinto gosto de nada há três anos." **Q3** Close de Hana. HANA: "Três anos, mãe?" **Q4** A mão na concha, sem retícula e com dedos inacabados. SAKU, a lápis: "Travou aqui. Termino amanhã." |
 | **P6** direita, a lápis | **Q1** Hana afasta o sal. **Q2** Ela põe as mãos de Fumi em volta da tigela. HANA: "Então sinta o calor." **Q3** Fumi fecha os olhos. |
 | **P7** esquerda, a lápis | **Q1** Plano aberto: as duas ao balcão. Três balões de HANA: "Passei anos com raiva de você." / "Mas o calor também é um sabor." / "Enfim, tudo ficou claro." **Q2** Uma lágrima cai no caldo. |
 | **P8** direita, a lápis | **Q1** Banco vazio, tigela vazia. **Q2** Sob a tigela, a moeda e uma receita antiga: "Oitava lua". **Q3** HANA: "Mãe." |
@@ -498,6 +523,7 @@ Total: 24 quadros (2+3+4+3+4+3+2+3), sendo 16 em P1–P5 e 8 a lápis.
 | **C1** | O texto chama de claro um caldo escuro | P4-Q1/Q2, narração | P4-Q1 ou reflexo em P4-Q3 | Contradiz |
 | **C2** | Três falas explicam o gesto já mostrado | P7-Q1 | P6-Q2/Q3 ou margem da P7 | Sobra |
 | **C3** | O trabalho restante não cabe sem escolha | P5-Q4 | P6–P8 ou bilhete de Saku | Não dá tempo |
+| **C4** | O nome dito cedo esvazia a última palavra do capítulo | P5-Q3, fala | P8-Q3 | Entrega cedo |
 
 **Pistas falsas**
 
@@ -518,11 +544,13 @@ Saku precisa finalizar P6, P7 e P8 (3 dias) e concluir P5-Q4 (1 dia): **4 dias**
 | **C1b** Clarear P4-Q1 a Q3 | Saku, 3 quadros: +1 dia | Texto bate, mas o reflexo desaparece | 0 | Mais cansaço |
 | **C2a** Remover as três falas | Rin, 3 ops. | Perguntando com P6: "Eu já disse isso, não disse?" Prescrevendo: Rin cai um nível | +1; polegar em P7. Mei: "Demorei, mas entendi" | Nenhum |
 | **C2b** Manter só "O calor também é um sabor." | Rin, 3 ops. (1 ajuste, 2 cortes) | Os dois aceitam, ninguém vibra | 0; bonito e um pouco explicado | Nenhum |
+| **C4a** Remover a fala de P5-Q3 | Rin, 1 op. | Quem é Fumi fica suspenso | +1; polegar em "Mãe." | Nenhum |
+| **C4b** Manter P5-Q3 e trocar P8-Q3 por "Eu acendo o fogo na oitava." | Rin, 1 op. | O fim deixa de revelar e passa a convidar | +1; Kiyo espera a volta, Mei prefere saber cedo | Nenhum |
 | **C3a** Saku faz tudo | 4 dias | A luminária dele fica acesa | +1; capítulo completo | Eco −1 no epílogo; pausa da série e Saku *Fechado* |
 | **C3b** Assistência com 1 vale | 3 dias | Saku entrega cansado | +1 | Saku *Cauteloso*, sem eco |
 | **C3c** Assistência com 2 vales | 2 dias | Saku supervisiona e descansa | +1 | Saku *Aberto*, sem eco |
-| **C3d** Terminar em P6, com receita de Rin nas 2 páginas livres | Saku 2 dias; Rin 1 dia | "Então sinta o calor" vira o final | 0; Kenta quer a continuação | C2 é adiado e vale 0. Eco +1: P7–P8 abrem o próximo capítulo |
-| **C3e** Adiar e publicar a reserva | 1 vale | Sala em silêncio, depois alívio | −1 pela ausência; C1 e C2 adiados valem 0 | Eco +1: volta inteiro; Saku *Aberto* |
+| **C3d** Terminar em P6, com receita de Rin nas 2 páginas livres | Saku 2 dias; Rin 1 dia | "Então sinta o calor" vira o final | 0; Kenta quer a continuação | C2 e C4 são adiados e valem 0. Eco +1: P7–P8 abrem o próximo capítulo |
+| **C3e** Adiar e publicar a reserva | 1 vale | Sala em silêncio, depois alívio | −1 pela ausência; C1, C2 e C4 adiados valem 0 | Eco +1: volta inteiro; Saku *Aberto* |
 | **Não decidir** | 0 | P5-Q4 incompleto e P6–P8 a lápis vão à gráfica | −1 | Saku *Fechado* |
 
 A assistência de Goro substitui 1 vale em C3b ou C3c. C1b pode ser combinado com as finalizações, mas soma 1 dia e precisa caber nos 4: os 4 quadros exigem dois lotes de desenho. Combinado com C3b, leva a 4 dias e gera o eco −1.
@@ -537,6 +565,10 @@ A assistência de Goro substitui 1 vale em C3b ou C3c. C1b pode ser combinado co
 | Paz na dupla: C1a + C2b + C3b | 2 | 3 | 1 (0 com Goro) | +2 |
 | Capítulo curto: C1a + C3d | 1 + 1 = 2 | 2 | 0 | +1 e eco +1 |
 | Reserva: C3e | 0 | 0 | 1 | −1 e eco +1 |
+| Guardar "mãe" e a explicação: C1a + C4a + C3c | 1 | 2 | 2 (1 com Goro) | +3 |
+| Silêncio e fim: C2a + C4a + C3c | 1 | 2 | 2 (1 com Goro) | +3 |
+
+**O que se deixa de fora.** C3 ocupa uma linha; restam duas para C1, C2 e C4. O total permite as três combinações, mas a página não fica igual: sem C1, Kiyo tropeça no caldo; sem C2, Rin fala por cima do desenho de Saku; sem C4, a última fala repete o que já se sabe. Se nenhuma nota tratar C3, vale "não decidir".
 
 C1a e C2a somam 5 operações e por isso ocupam dois lotes, ou 2 dias de Rin.
 
@@ -545,13 +577,14 @@ C1a e C2a somam 5 operações e por isso ocupam dois lotes, ou 2 dias de Rin.
 - **Rin, prova boa:** "Então a P6 já fez o meu trabalho. Que ódio. Corta."
 - **Saku, C3c:** "Dormi. Os vapores de fundo são de outra mão. Você notou? Que bom que não."
 - **Kiyo, C1 ignorado:** "Claro onde? O caldo é preto."
+- **Mei, C4 ignorado:** "No fim ela diz 'mãe'. Mas ela já tinha dito."
 - **Kenta, C3d:** "Acabou no calor. Fiquei com fome e com raiva."
 - **Epílogo, C3a:** cartão na porta: "*Cozinha das Nove Luas* faz uma pausa por saúde."
 
 ### Análise
 
 **Por que deve divertir:** a restrição muda a obra. Cortar em P6 não é só economizar; cria outro final. O argumento entre Rin e Saku se resolve olhando a página.
-**Onde pode entediar:** a tabela de dias pode engolir a leitura, e a doença pode soar manipuladora. **Resposta:** mostrar três versões do fechamento como maquetes, com os dias desenhados na parede, e deixar claras as consequências antes da assinatura.
+**Onde pode entediar:** a tabela de dias pode engolir a leitura, e a doença pode soar manipuladora. **Resposta:** mostrar três versões do fechamento como maquetes, com os dias desenhados na parede, e deixar claras as consequências antes de fechar o calendário.
 **Fraqueza conhecida:** quem guardou vales e ganhou a ajuda de Goro tem uma saída quase ideal. Ela premia planejamento, mas precisa de teste para não virar a única escolha lembrada.
 
 ## 11. Conferência das contas
@@ -578,14 +611,14 @@ C1a e C2a somam 5 operações e por isso ocupam dois lotes, ou 2 dias de Rin.
 | Começo ruim: A ignorado; B1a+B2b+B3a; C1a+C2a+C3c com Goro | 0/0/1 = 1 | −3/+2/+3 | Última chance, Última chance, Por um fio | Por um fio |
 | Atalhos: A1a+A2b+A3c; B1b+B2a+B3a; C1 e C2 ignorados+C3a | 0/0/0 = 0 | +1/0/−1 | Por um fio nas três | Última chance |
 
-Os ecos das edições 313 e 314 já estão somados aos totais. As contas foram enumeradas por um script descartável de conferência de regras, sem pistas falsas e sem jogadores. Ele confirma que há mais de um caminho para *Firme* e que ignorar o primeiro caso não encerra a campanha. **Não prova equilíbrio, diversão nem frequência de escolhas.** O percurso preciso deixa 2 vales sem uso por escolha: trocar A3a por A3b leva o gasto a 2/1/1 = 4. A verba de 3 fica como variante de teste, com a perda descrita no Caso A.
+Os ecos das edições 313 e 314 já estão somados aos totais. Os pacotes dos seis percursos deixam B4 e C4 de fora; esse −1 é o descartado, e por isso os totais não mudam. As contas foram enumeradas por um script descartável de conferência de regras, sem pistas falsas e sem jogadores. Ele confirma que há mais de um caminho para *Firme* e que ignorar o primeiro caso não encerra a campanha. **Não prova equilíbrio, diversão nem frequência de escolhas.** O percurso preciso deixa 2 vales sem uso por escolha: trocar A3a por A3b leva o gasto a 2/1/1 = 4. A verba de 3 fica como variante de teste, com a perda descrita no Caso A.
 
 ## 12. MVP e ativos
 
 ### Inclui
 
 - Três edições (nº 312 a 314) com A, B e C, e epílogo curto (nº 315) sem caso novo.
-- Marcar, provar, pedir; perguntar ou prescrever; pauta de três linhas.
+- Marcar, provar, pedir; perguntar ou prescrever; pauta de três linhas, com quatro problemas em B e C.
 - Prévia de intervenções prontas, espelho da revista, 4 vales, dias, confiança em três níveis.
 - Carta do editor com três frases por edição, sem efeito nas contas.
 - Rastro de leitura, três leitores, quatro estados da revista, salvar entre edições.
@@ -598,6 +631,7 @@ Duração estimada: 35 + 35 + 45 + 10 = **125 minutos** na primeira partida `[HI
 - Editor livre de quadros, desenho pelo jogador, texto livre interpretado pelo jogo.
 - Páginas, falas ou casos gerados por IA; casos aleatórios; modo infinito.
 - Gestão de salários, impressão, preço, funcionários ou mercado.
+- Imprevistos de produção.
 - Contratação de séries, capas, encerramento de séries (tarefas 10 a 13).
 - Animação de personagens, dublagem, multijogador, criação de casos por usuários.
 
@@ -611,14 +645,14 @@ Duração estimada: 35 + 35 + 45 + 10 = **125 minutos** na primeira partida `[HI
 | Páginas inteiras novas ou refeitas | 2 | 3 | 0 | **5** |
 | Quadros isolados alterados | 2 | 7 | 4 | **13** |
 | Recomposições sem desenho novo | 2 | 2 | 0 | **4** |
-| Variantes de balões | 6 | 2 | 4 | **12** |
+| Variantes de balões | 6 | 3 | 6 | **15** |
 | Página de apoio | 0 | 0 | 1 | **1** |
 
 **Detalhe para orçamento**
 
 - **A:** páginas P8–P9 novas (5 quadros); P5-Q4 e P7-Q4 redesenhados; P5 recomposta. A pista de Tetsu remonta P4-Q1 e P4-Q3. Balões: P4-Q1, P6-Q4, P7-Q4, P2-Q2, P3-Q2 e pista de Tetsu.
-- **B:** P6 refeita (3 quadros) e página dupla P6–P7. Isolados: P4-Q2 de cima; P4-Q2 a Q4 sem troca; quadro da P8; P6-Q1 preenchido; P5-Q3 encolhido. P4 espelhada e P6 reescalada. Balões: P3 trocada e P3 sem as falas. O cenário indevido em P7-Q1 usa uma sobreposição de fundo existente.
-- **C:** P4-Q1 a Q3 clareados e P5-Q4 incompleto. Balões: P4 corrigida, P7 sem falas, P7 com uma, P3-Q4 ou P6-Q1 com sal. A receita reaproveita um quadro. A história de reserva mostra apenas a página de rosto.
+- **B:** P6 refeita (3 quadros) e página dupla P6–P7. Isolados: P4-Q2 de cima; P4-Q2 a Q4 sem troca; quadro da P8; P6-Q1 preenchido; P5-Q3 encolhido. P4 espelhada e P6 reescalada. Balões: P3 trocada, P3 sem as falas e P7 sem a fala de Q1; a página dupla usa a mesma camada de texto. O cenário indevido em P7-Q1 usa uma sobreposição de fundo existente.
+- **C:** P4-Q1 a Q3 clareados e P5-Q4 incompleto. Balões: P4 corrigida, P7 sem falas, P7 com uma, P3-Q4 ou P6-Q1 com sal, P5 sem "Três anos, mãe?" e P8 com a fala nova. A receita reaproveita um quadro. A história de reserva mostra apenas a página de rosto.
 
 No total, são **29 páginas finalizadas** (24 + 5), 3 a lápis, 13 quadros isolados e 1 página de rosto. Retratos, mesa, miniaturas dos capítulos fora de foco e interface não estão contados.
 
@@ -642,6 +676,7 @@ Metas são propostas, não resultados.
 | GH-6 | M1 supera M3 em uma página | Mesma página nas duas mecânicas | Preferência clara por montar |
 | GH-7 | As escolhas do Caso C se dividem | Registrar opção e motivo | Mais de 80% escolhem a mesma |
 | GH-8 | A verba de 4 vales gera escolha | Comparar 4 e 3 vales; anotar sobras e motivo | A maioria termina com 2 ou mais vales por não ver uso para eles |
+| GH-9 | Deixar um problema de fora é uma escolha sentida | Em B e C, pedir que a pessoa conte o que omitiu e por quê | Entre quem viu os quatro, mais de 70% omitem o mesmo, ou a maioria não sabe explicar |
 
 **Protótipo recomendado:** papel ou páginas clicáveis do Caso B, antes de qualquer sistema de revista. Se GH-1 falhar, gestão não salva a ideia.
 
