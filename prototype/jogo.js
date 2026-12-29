@@ -118,13 +118,18 @@ function atualizaLivro(virada, refeito) {
   const r = $('#regua'); if (r) r.value = ps.indexOf(v[0]);
   const n = $('#pagnum'); if (n) n.textContent = `${v.join('–')} / ${ps.length}`;
   const ant = $('[data-a=ant]'), prox = $('[data-a=prox]');
-  if (ant) ant.disabled = v[0] === ps[0];
-  if (prox) prox.disabled = v.at(-1) === ps.at(-1);
+  // Na primeira página não há para onde voltar: o botão some, em vez de ficar ali apagado.
+  if (ant) ant.disabled = ant.hidden = v[0] === ps[0];
+  if (prox) prox.disabled = prox.hidden = v.at(-1) === ps.at(-1);
+  $('[data-a=publicar]')?.classList.toggle('fim', v.at(-1) === ps.at(-1));
+  const meta = $('#meta');
+  if (meta) { const k = Object.keys(E().edits).length; meta.textContent = `Ache ${C().erros.length} erros${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
 }
 function virar(passo) {
   const e = E(), antes = visiveis()[0];
   e.pg = largo.matches ? e.pg - (e.pg % 2) + passo * 2 : e.pg + passo;
   if (visiveis()[0] === antes) return;
+  S.virou = true; $('.avancar')?.classList.remove('chama-botao');
   som('folha'); salvar();
   // Como no mangá, avançar empurra a página para a direita.
   anima(passo > 0 ? 'pag-prox' : 'pag-ant', () => { atualizaLivro(); const area = $('.area'); if (area) area.scrollTop = 0; });
@@ -142,7 +147,7 @@ function montaChat() {
   chat.innerHTML = `<div class="em-foco"><div class="foco-arte"></div><button type="button" class="redondo fechar" data-a="fechar" aria-label="Voltar ao mangá">✕</button></div>
     <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
-    <footer><div class="opcoes"></div><div class="rapidas"></div>
+    <footer><p class="pergunta"></p><div class="opcoes"></div><div class="rapidas"></div>
       <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer>`;
 }
 function bolha(m, nova) {
@@ -215,6 +220,7 @@ function atualizaChat() {
     $('.foco-arte', chat).innerHTML = qid ? quadro(c, qid, e.edits[qid], { classe: trocou ? 'refeito' : 'marcando', foco: true }) : '';
   }
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
+  $('.pergunta', chat).innerHTML = !qid ? '' : e.duvida ? 'Confirma?' : e.paciencia <= 0 ? 'O autor cansou. Publique quando quiser.' : M.opcoes(S, qid).length ? 'Algo errado neste quadro? Escolha a mudança:' : 'Este quadro não tem o que mudar. Volte e procure em outro.';
   if (e.duvida) {
     ops.innerHTML = `<div class="duvida"><button type="button" data-a="insistir" data-v="0">${e.duvida.pergunta ? 'Não, deixa' : 'Deixa como está'}</button><button type="button" class="vermelho" data-a="insistir" data-v="1">${e.duvida.pergunta ? 'Isso, faz' : 'Faz assim mesmo'}</button></div>`;
     rap.innerHTML = '';
@@ -224,7 +230,7 @@ function atualizaChat() {
       const d = M.desenho(c, qid, o.edit, dim), mudaFala = o.edit.fala !== undefined;
       return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
     }).join('') : '';
-    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" data-a="gostei">Gostei</button>${e.edits[qid] ? '<button type="button" data-a="desfazer">↺ Desfaz</button>' : ''}` : '';
+    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Está certo</button>${e.edits[qid] ? '<button type="button" data-a="desfazer">↺ Desfaz</button>' : ''}` : '';
   }
   $('[data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
   $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
@@ -306,7 +312,7 @@ const TELAS = {
     const n = paginas(c).length;
     return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>
       <nav class="barra" aria-label="Páginas">
-        <button type="button" class="redondo" data-a="prox" aria-label="Próxima página">◀</button>
+        <button type="button" class="avancar${S.virou ? '' : ' chama-botao'}" data-a="prox" aria-label="Próxima página">◀ Próxima</button>
         <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
         <button type="button" class="redondo" data-a="ant" aria-label="Página anterior">▶</button>
         ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pista: mostra um quadro com problema, custa 0,3 da nota">🔍</button><button type="button" class="forte publicar" data-a="publicar">Publicar</button>'}
@@ -363,7 +369,7 @@ function desenha() {
   document.body.dataset.fase = S.fase === 'caso' && E().resultado && !E().relendo ? 'banca' : S.fase;
   const topo = $('#topo');
   topo.hidden = S.fase === 'capa';
-  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}</b>` : marca}${botaoSom()}`;
+  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${E().resultado ? '' : '<small id="meta"></small>'}</b>` : marca}${botaoSom()}`;
   if (chat.isConnected) chat.remove();
   $('#tela').innerHTML = TELAS[S.fase]();
   if (S.fase === 'caso' && $('#livro')) {
@@ -379,6 +385,7 @@ function desenhaModal() {
   m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Os tropeços dele contam em dobro na nota.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
     : modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
     : modal === 'eco' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Anteriormente"><h2>Anteriormente...</h2><div class="antes">${(S.antes?.[S.atual] || []).map((d) => `<figure><span class="impresso">${d.svg}</span><figcaption>${d.fala.length ? esc(d.fala.at(-1)[1]) : ''}</figcaption></figure>`).join('')}</div>${ecoHTML('Por causa de você', S.ecos?.[S.atual] || [])}<div class="botoes"><button type="button" class="forte" data-a="voltar">Ler o capítulo</button></div></div>`
+    : modal === 'missao' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Como jogar"><h2>Você é o editor</h2><p>Este capítulo tem <b>${C().erros.length} erros</b>. Ache antes de imprimir.</p><ol class="passos"><li><i class="vira">◀</i><span><b>Leia</b> virando para a esquerda, como num mangá.</span></li><li><i>✎</i><span><b>Toque</b> no quadro errado e peça o conserto.</span></li><li><i>✓</i><span><b>Publique</b> e veja o que os leitores acham.</span></li></ol><div class="botoes"><button type="button" class="forte grande" data-a="voltar">Ler</button></div></div>`
     : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
 }
 
@@ -405,11 +412,13 @@ const ACOES = {
   caso: (id) => {
     const novo = !S.casos[id];
     M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha');
-    modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; vai();
+    modal = !S.aprendeu ? 'missao' : novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; S.aprendeu = true; vai();
   },
   mesa: () => voltar(),
   voltar,
   fechar: () => { som('folha'); voltar(); },
+  // No celular volta para a página; no PC a conversa fica ao lado e o autor responde.
+  certo: () => { if (largo.matches) return falar(() => M.gostei(S)); som('folha'); voltar(); },
   prox: () => virar(1), ant: () => virar(-1),
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
   insistir: (v) => falar(() => M.insistir(S, v === '1')),
@@ -484,7 +493,8 @@ document.addEventListener('touchend', (ev) => {
   if (!dedo) return;
   const dx = ev.changedTouches[0].clientX - dedo[0], dy = ev.changedTouches[0].clientY - dedo[1]; dedo = null;
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  ev.preventDefault(); virar(dx > 0 ? 1 : -1);
+  // Na primeira página, quem arrasta "do jeito ocidental" também avança.
+  ev.preventDefault(); virar(dx > 0 || visiveis()[0] === paginas(C())[0] ? 1 : -1);
 });
 largo.addEventListener('change', () => { modal = null; desenha(); });
 

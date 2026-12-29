@@ -346,3 +346,26 @@ body[data-fase=banca]{background:#fff}
 .antes .impresso{display:block;aspect-ratio:320/220;border:2px solid var(--i);overflow:hidden}
 .antes svg{display:block;width:100%;height:100%}
 .antes figcaption{font:600 11px/1.25 var(--k);text-align:center}
+
+/* Objetivo à vista, virada com nome e pergunta no quadro aberto. */
+.marca small{display:block;font:600 12px/1.2 var(--k);white-space:nowrap;text-align:center}
+.avancar{min-height:44px;padding:4px 10px;white-space:nowrap;font-weight:700}
+.chama-botao{background:var(--y);animation:anel 1.2s ease-out infinite}
+@keyframes anel{from{box-shadow:0 0 0 0 var(--v)}to{box-shadow:0 0 0 12px transparent}}
+.publicar.fim{animation:pulsa 1.1s ease-in-out 3}
+.barra [hidden]{display:none}
+.pergunta{margin:0;padding:4px 2px;font:600 13px/1.3 var(--k)}
+.pergunta:empty{display:none}
+.passos{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.passos li{display:flex;align-items:center;gap:10px}
+.passos i{flex:none;width:38px;height:38px;display:grid;place-items:center;border:2px solid var(--i);border-radius:50%;background:var(--y);font-style:normal;font-size:18px}
+.passos .vira{animation:paraesquerda 1s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.08)}}
+@keyframes paraesquerda{50%{transform:translateX(-8px)}}
+@media(prefers-reduced-motion:reduce){.chama-botao,.publicar.fim,.passos .vira{animation:none}}
+/* Telas pequenas: o objetivo não pode deixar o cabeçalho mais alto. */
+@media(max-width:359px){.marca small{font-size:10px;line-height:1}.marca{padding-block:0!important}}
+/* Barra estreita: sai o controle deslizante e fica o número da página. */
+.trilho{min-width:0}
+@media(max-width:400px) and (orientation:portrait){.barra #regua{display:none}.barra #pagnum{white-space:nowrap;text-align:center}.barra .trilho{flex:1;display:flex;justify-content:center}}
+@media(max-width:359px){.barra #pagnum{display:none}}
