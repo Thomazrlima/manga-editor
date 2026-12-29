@@ -86,3 +86,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 3 | Verbo central "marcar, provar, pedir", três casos completos e orçamento de ativos. Divergência com a narrativa sobre o MVP resolvida em D-05; narrativa em ajuste |
 | 2026-12-29 | 4 | Narrativa conciliada com D-05: MVP com cerca de 10,5 mil palavras; campanha completa com 10 casos, condicionada à validação. Quatro lacunas devolvidas ao GDD |
 | 2026-12-29 | 5 | Três direções na mesma cena e estilos dos três mangás. Recomendada a direção A |
+| 2026-12-29 | 3 | Quatro lacunas do GDD fechadas (confiança de Goro, pista de Tetsu, fim da revista, carta do editor) e contas refeitas |

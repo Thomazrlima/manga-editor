@@ -44,23 +44,33 @@ Nenhum jogador participou. Nenhuma página-fonte foi lida integralmente: sete te
 ## Pontos fracos conhecidos
 
 - O Caso A tem um pacote barato e dominante para quem encontra tudo.
-- O percurso mais preciso deixa 2 vales sem uso; a verba pode estar folgada.
+- O percurso mais preciso deixa 2 vales sem uso, o preço exato de trocar A3a por A3b. Mantido: encarecer o Caso A ou cortar a verba piora o primeiro caso (GH-8).
 - Com um caso por autor, a confiança tem pouco efeito mecânico no MVP.
 - A descoberta não se repete: a segunda partida vale pelas alternativas, não pelo mistério.
 - Um erro de desenho não intencional pode arruinar um caso. É preciso leitura cega de cada página.
+
+## Revisão após a conciliação com a narrativa
+
+| Lacuna | Resolução |
+|---|---|
+| Confiança de Goro | Uma pergunta-chave por autor. Só B2 perguntada (B2b) deixa Goro *Aberto* e dá o vale do Caso C; B1, B2a e B2c não |
+| Pista de Tetsu | Prova de meia página que remonta P4-Q1 e P4-Q3. Soma 1 recomposição e 1 variante de balões, sem desenho novo |
+| Eco negativo no epílogo | Encerra a revista se ela estiver em *Última chance*, com aviso antes da assinatura |
+| Carta do editor | Três frases por edição, sem efeito nas contas |
+| Folga de vales | Três correções avaliadas e recusadas, com motivo no Caso A |
+| Cor do lápis | Vermelho, conforme D-07 |
+
+Os percursos do GDD foram recalculados. Os totais anteriores não mudaram; entrou um sexto percurso, que termina em encerramento. O formato de três edições e as divergências de nomes, páginas e pistas já foram conciliados na narrativa.
 
 ## Dúvidas e pendências para outros agentes
 
 | Para | Assunto |
 |---|---|
-| **4, narrativa** | **MVP diverge.** A narrativa propõe uma edição com três casos; o GDD, três edições com um caso cada e epílogo, para mostrar consequências. A recomendação é a segunda, mas requer decisão do coordenador |
-| **4, narrativa** | O Caso A usa horário impossível e revelação antecipada, não a enseada submersa. A série mantém Shiho e o irmão desaparecido. Atualizar as falas de exemplo |
-| **4, narrativa** | O GDD trata 32 páginas como caderno central; a narrativa descreve 192 páginas e séries de 20. Ajustar para capítulos curtos de 8 no caderno |
-| **4, narrativa** | Verificar os cinco finais e a proposta de fechos curtos contra os quatro estados da revista. Confirmar os três leitores: Kiyo, Kenta e Mei |
+| **4, narrativa** | Conferir se o relato da lanterna na água, usado na pista de Tetsu, convém à solução futura do mistério |
 | **5, arte** | Porta e escada devem ser distinguíveis em preto e branco. Medir o custo de P6–P7 em página dupla |
 | **6, UX** | A linha entre provas precisa funcionar entre páginas distantes, com mouse, toque e controle |
 | **7, técnica** | Suportar troca de quadro, balão e página inteira, além de espelhamento e recomposição pré-definidos |
-| **8, produção** | Estimar 24 páginas-base, 5 páginas extras, 3 a lápis, 13 quadros alterados e 1 página de rosto |
+| **8, produção** | Estimar 24 páginas-base, 5 páginas extras, 3 a lápis, 13 quadros alterados, 4 recomposições, 12 variantes de balões e 1 página de rosto |
 | **9, crítica** | Testar o risco de o Caso B parecer aula e o do Caso C soar manipulador |
 
 ## Fontes
