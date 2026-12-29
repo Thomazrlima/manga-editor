@@ -4,7 +4,7 @@
 
 ## Método
 
-1. Leitura do plano, da base comum, do GDD, da narrativa, da direção visual e da arquitetura. O GDD mudou durante o trabalho; as diferenças foram comparadas e incorporadas (pergunta-chave, carta do editor, lápis vermelho).
+1. Leitura do plano, da base comum, do GDD, da narrativa, da direção visual e da arquitetura. O GDD mudou durante o trabalho; as diferenças foram comparadas e incorporadas (pergunta-chave, carta do editor, lápis vermelho e, em uma segunda rodada, promessa de A1b, trava do calendário e quarto problema).
 2. Oito buscas sobre Steam Deck, acessibilidade em jogos, WCAG, leitura guiada, leitor de tela em Godot e daltonismo. Quatro sites foram tentados diretamente e bloqueados.
 3. Desenho das oito páginas do Caso A em esboço, com falas e quadros do GDD, mais as variantes A1a, A1b, A2a, A2b e A3a. As telas reutilizam essas páginas.
 4. Renderização em Chromium, inspeção de cada PNG e correção de texto cortado, texto sobre retícula, fio sobre fala e números.
@@ -48,22 +48,29 @@ Não houve teste com pessoas, leitor de tela, controle ou Steam Deck.
 - O recorte preso basta para ligar páginas distantes.
 - Sete cartões não parecem múltipla escolha.
 - A pessoa lê primeiro a página, e não a pauta.
+- Deixar uma nota à margem é sentido como escolha (GH-9 do GDD).
 
 ## Conflitos e lacunas
 
+**Resolvidos pelo GDD e já refletidos aqui**
+
+| Ponto | Decisão do GDD | Onde aparece |
+|---|---|---|
+| Primeira leitura | Só dobrar o canto | `ux.md`, seção 5 |
+| Prescrever A1a depois de perguntar | Permitido; a confiança só sobe ao acolher a resposta | `ux-04` e seção 4.4 |
+| Mudar pedidos | Entre opções de notas aceitas, até fechar o calendário | `ux-06` e seção 3 |
+| Custo futuro de A1b | Etiqueta com 1 vale na nº 313 | `ux-04` e `ux-06` |
+| Imprevisto na produção | Fora do MVP | Nada a desenhar |
+| Três linhas para três problemas | Quarto problema em B e C; A continua com três | Seção 7.4 |
+
+**Ainda abertos**
+
 | Ponto | Onde | Tratamento aqui |
 |---|---|---|
-| Primeira leitura sem ferramentas, mas com uma marca permitida | GDD, seções 3 e 8 | Só dobrar o canto. O GDD precisa confirmar |
-| Três linhas de pauta e exatamente três problemas centrais | GDD, Caso A | Quem acha tudo não precisa deixar nada de fora. "O que fica de fora?" só surge com pista falsa |
-| Após perguntar sobre A1, ainda se pode prescrever A1a? | GDD, seção 6 | A tela mostra as duas saídas, com origens distintas. Definir se a confiança já subiu |
-| Quando o jogador sabe que A1b pode cobrar 1 vale na nº 313 | GDD, Caso A | Não aparece no wireframe. Proposta: avisar que a mentira "pedirá resposta no próximo número", sem valor |
-| Pode-se mudar pedidos depois da reunião? | GDD, seção 3 | Suposto que sim, entre opções das notas já aceitas, até fechar o calendário |
-| "Um imprevisto" na produção | GDD, seção 3 | Sem conteúdo definido; não foi desenhado |
 | Ordem entre os dias livres e os do capítulo 5 | GDD, seção 8 | Livres primeiro, para leitura mais simples |
 | Lenço azul em página sem cor | GDD, P3 e P5 | Identificado pelo bordado de onda e pela fala |
 | Recados para A1b (Kiyo) e A3a (Mei) | GDD, textos de feedback | Escritos como provisórios |
-| Página do capítulo e do caderno têm números diferentes | GDD, seção 3 | O espelho mostra as duas |
-| Direção visual ainda trata a cor do lápis como pendente | visual-direction, seção 3 | Seguido o vermelho do GDD e de D-07 |
+| Tela de troca da quarta nota | `ux.md`, seção 7.4 | Descrita em texto; não há wireframe de B ou C |
 
 ## Dúvidas para o responsável
 

@@ -9,7 +9,7 @@
 2. **Marcar é apontar, não mirar.** A unidade é o quadro ou o balão. Clicar em qualquer parte dele basta.
 3. **Ler é sempre possível.** Toda fala pode ser ampliada ou lida em texto de interface.
 4. **Os objetos explicam o estado.** Dias são folhas no varal; vales são papéis contados; a pauta tem três linhas impressas. Não há barra, porcentagem nem nota.
-5. **Consequência visível antes da assinatura; surpresa só na banca.** Custo em dias e risco humano aparecem antes. Reação de leitores, não.
+5. **Custo visível antes de fechar o calendário; surpresa só na banca.** Custo em dias e risco humano aparecem antes. Reação de leitores, não.
 
 ## 2. Jornada: da abertura à primeira edição publicada
 
@@ -19,12 +19,12 @@ Todas as telas mostram **um mesmo percurso**, o pacote preciso do Caso A: A1b (T
 |---|---|---|---|---|
 | 1 | Abertura | Ajusta o conforto, lê o aviso de conteúdo, abre o envelope | O texto muda no próprio cartão, como amostra | 1 min |
 | 2 | Mesa | Olha os dias, os vales e a ficha; abre o capítulo | O maço cresce até ocupar a mesa | 1 min |
-| 3 | Primeira leitura | Vira as páginas, sem ferramentas à vista | O guia mostra a direção só na primeira dupla | 2 a 4 min |
+| 3 | Primeira leitura | Vira as páginas; pode apenas dobrar um canto | O guia mostra a direção só na primeira dupla | 2 a 4 min |
 | 4 | Releitura | Marca um quadro, puxa o fio, escolhe o efeito | A nota ocupa uma linha da pauta | 6 a 10 min |
 | 5 | Reunião | Pergunta ou prescreve; ouve Natsume | Ela diz se enxerga a relação e a tira de quadro aparece | 4 a 6 min |
 | 6 | Versões | Compara a página atual com as possíveis | Troca no mesmo lugar, com o custo em trabalho | 2 a 4 min |
-| 7 | Prazo | Confere o varal e, se quiser, muda pedidos | Folhas ocupadas e livres se rearrumam | 2 min |
-| 8 | Fechamento | Percorre as 32 páginas, cola a frase da carta, assina | Falta e excesso aparecem antes da assinatura | 3 a 5 min |
+| 7 | Prazo | Confere o varal, troca opções se quiser e fecha o calendário | Folhas ocupadas e livres se rearrumam | 2 min |
+| 8 | Fechamento | Percorre as 32 páginas, cola a frase da carta, assina | Os pedidos já estão travados; só a carta ainda muda | 3 a 5 min |
 | 9 | Banca | Abre a revista e segue os rastros até os quadros | Três leitores comentam; a luminária muda | 3 a 5 min |
 | 10 | Estante | Guarda a nº 312 | A lombada entra na estante e o jogo salva | menos de 1 min |
 
@@ -40,10 +40,10 @@ flowchart TD
   M --> L1["Primeira leitura"] --> L2["Leitura e anotação"]
   L2 -->|"uma nota ou mais"| R["Reunião"]
   R --> V["Comparar versões"] --> R
-  R -->|"volta para reler"| L2
+  R -.->|"só consultar as páginas"| L2
   R --> P["Prazo e produção"]
-  P -->|"antes de fechar"| V
-  P --> S["Espelho da edição"]
+  P -->|"trocar opção, antes de fechar"| V
+  P -->|"fechar o calendário"| S["Espelho da edição"]
   S -->|"assinar"| B["Banca"]
   B --> E
   E -->|"próximo envelope"| M
@@ -52,7 +52,16 @@ flowchart TD
   R -.-> F
 ```
 
-- Voltar é livre até a assinatura, com uma exceção: nota já levada à reunião segue a regra do GDD, em que só uma volta sem custo.
+- **Alterar é livre até fechar o calendário; depois, só consultar.** O que ainda pode mudar em cada fase:
+
+| Fase | Notas | Opção de cada pedido | Vales | Carta do editor |
+|---|---|---|---|---|
+| Releitura | Criar, trocar, apagar | Ainda não existe | Consultar | Ainda não aparece |
+| Reunião | Uma volta à mesa sem custo | Escolher | Consultar | Ainda não aparece |
+| Prazo, antes de fechar | Nenhuma nota nova | Trocar e ouvir de novo a resposta | Redistribuir | Ainda não aparece |
+| Depois de fechar | Só consultar | Só consultar | Gastos | Trocar até assinar |
+
+- Encerrar a reunião e fechar o calendário pedem uma confirmação que diz o que trava. A segunda também lista promessas e riscos para o autor.
 - **Conforto** (F1) e **Ficha** (F) abrem por cima de qualquer tela e devolvem o foco ao mesmo ponto.
 - Do quadro ao pedido são no máximo três níveis: página, nota, reunião.
 
@@ -82,7 +91,7 @@ Um só destino em destaque: ler o capítulo. Em volta estão os fatos que já va
 
 [![Ibuki Natsume responde à prova; duas saídas sobre a mesa](mockups/ux-04-pauta-reuniao.png)](mockups/ux-04-pauta-reuniao.svg)
 
-A prova continua à vista enquanto Natsume fala. *Perguntar* leva a frase e as duas pontas; *Prescrever* diz o que custa em relação, sem número. As saídas aparecem como quadros com o balão trocado. A tela distingue a origem: "às nove" é uma prescrição (A1a), e a mentira de Tetsu nasce da pergunta-chave (A1b). A pauta mostra as três notas do caso; o clipe é a única nota que pode voltar.
+A prova continua à vista enquanto Natsume fala. *Perguntar* leva a frase e as duas pontas; *Prescrever* diz o que custa em relação, sem número. As saídas aparecem como quadros com o balão trocado. A tela distingue a origem: "às nove" é uma prescrição (A1a), e a mentira de Tetsu nasce da pergunta-chave (A1b). Perguntar não obriga a aceitar: escolher "às nove" mantém a confiança, e só acolher a mentira a faz subir, ao fechar o calendário. A etiqueta **"Promessa: 1 vale na nº 313, ou fica sem resposta"** mostra o custo futuro inteiro antes da escolha, sem prever a reação dos leitores. A pauta mostra as três notas do caso; o clipe é a única nota que pode voltar.
 
 ### 4.5 Comparar versões
 
@@ -94,7 +103,7 @@ Compara a página atual, A2a e A2b no mesmo tamanho. Os cantos vermelhos cercam 
 
 [![Varal com dez folhas de dias e pedidos na mesa](mockups/ux-06-prazo-producao.png)](mockups/ux-06-prazo-producao.svg)
 
-Dez folhas no varal: chegada, um dia de letra, um de desenho, dois de folga, quatro do capítulo 5 e fechamento. Cada folha mostra o quadro que será feito. A mesa diz por que dois quadros cabem em um dia e avisa quando um vale não ajudaria. A cena nova (A3b) aparece como ideia guardada, com seu custo: 4 dias e 2 páginas de tirinhas.
+Dez folhas no varal: chegada, um dia de letra, um de desenho, dois de folga, quatro do capítulo 5 e fechamento. Cada folha mostra o quadro que será feito. A mesa diz por que dois quadros cabem em um dia e avisa quando um vale não ajudaria. A etiqueta da promessa de Tetsu continua presa ao pedido, e um aviso sob o botão diz que pedidos e vales travam ao fechar. A cena nova (A3b) aparece como ideia guardada, com seu custo: 4 dias e 2 páginas de tirinhas.
 
 ### 4.7 Espelho da edição
 
@@ -131,7 +140,7 @@ Não há tela de tutorial. Cada lição aparece quando fica útil, uma vez, e po
 
 **Primeiro acerto.** A2 é o mais visual: na página 5 se vê o rosto que a página 6 pretendia revelar. A interface não aponta para ele. Se, após a segunda volta pelo capítulo, não houver marca, o bilhete de Yae balança uma vez. Pedir ajuda mostra a dupla de páginas, sem o problema.
 
-**Sem contaminar a primeira leitura.** O GDD pede leitura limpa e também sugere permitir uma marca nela. Proposta que atende aos dois: durante a primeira leitura existe apenas **dobrar o canto** (tecla D ou o canto da folha). A dobra guarda o lugar, não abre cartões e não ocupa a pauta.
+**Sem contaminar a primeira leitura.** A única ação é **dobrar o canto** (tecla D ou o canto da folha), como define o GDD. A dobra guarda o lugar onde a pessoa tropeçou. Não há marca, cartão nem pauta. Na releitura, as folhas dobradas aparecem na fita de páginas.
 
 **Quem já conhece mangá** pode desligar o guia na abertura e não perde nada.
 
@@ -181,7 +190,7 @@ O recorte preso tem o mesmo zoom, a mesma transcrição e a mesma marca da pági
 | **Prova parcial** | Duas pontas, sem efeito | "Falta o efeito em quem está lendo." | Escolher um dos sete cartões |
 | **Prova completa** | Nota na pauta com ícone e nome do efeito | "Página 4 com página 1: contradiz." | Editar ou retirar antes da reunião |
 | **Prova fraca** | Nenhum aviso antes da reunião. Nela, o autor discorda e a tira fica cinza com um traço | Fala do autor, como "Essas duas coisas não se tocam." | Usar a única volta gratuita ou perder a linha |
-| **Pauta cheia** | Terceira linha ocupada; o quarto fio fica preso à borda | "São três linhas. Qual sai para esta entrar?" | Trocar uma nota ou guardar a marca fora da pauta |
+| **Pauta cheia** | Terceira linha ocupada; o quarto fio fica preso à borda | "São três linhas. Qual sai para esta entrar?" | Trocar uma nota ou guardar a marca à margem (seção 7.4) |
 | **Desfazer** | A última ação volta: efeito, ponta 2, ponta 1 | Sem texto; som curto e papel que se move | Repetir com Ctrl+Y |
 | **Pedido repetido** | O segundo pedido no mesmo quadro mostra os dois | "Este quadro já tem um pedido. Escolha um." | Trocar ou cancelar |
 | **Não cabe no prazo** | A folha excedente fica fora do varal | "Falta 1 dia." | Mudar pedidos ou usar um vale, se ajudar |
@@ -190,6 +199,21 @@ O recorte preso tem o mesmo zoom, a mesma transcrição e a mesma marca da pági
 **A interface não valida a prova antes da reunião.** Dizer "prova fraca" na hora transformaria os cartões em jogo de tentativa. O estado incompleto, por outro lado, é aviso de forma, não de conteúdo, e aparece sempre.
 
 **Uma prova pode aceitar mais de um caminho.** Em A1, a segunda ponta pode ser P1-Q2, a ficha do capítulo 2 ou P6-Q4. Nenhuma dessas alternativas recebe aviso de que há uma "melhor".
+
+### 7.4 Quando há mais problemas do que linhas
+
+O Caso A tem três problemas centrais e serve para aprender. Os casos B e C têm quatro, e a pauta continua com três linhas. A interface ajuda a escolher sem contar por quem lê:
+
+1. **Nunca diz quantos problemas existem.** Não há "3 de 4". O contador fala só de linhas: "3 de 3 linhas".
+2. **A quarta nota não se perde.** Ela fica presa à margem, inteira, enquanto a pessoa decide.
+3. **Trocar é comparar quadros.** As três notas e a da margem aparecem lado a lado com seus recortes e efeitos. Arrastar, ou escolher uma linha, troca as duas. A troca é livre até a reunião.
+4. **A tela não aponta a mais importante.** Todas têm o mesmo tamanho. O jogador pesa o que sabe: em B, ajudar a ordem dos balões (B1) ou confiar no silêncio dos cacos (B4); em C, uma linha para o prazo (C3) deixa duas para C1, C2 e C4.
+5. **Antes da reunião, uma pergunta:** "Esta nota fica de fora do número. Seguir assim?" Ela aparece só se houver algo na margem.
+6. **Depois da reunião, a margem fecha.** Não se criam notas novas. A que ficou de fora vai para o caderno e pode ser relida ao lado das cartas na banca.
+
+Se nenhuma nota do Caso C trata do prazo, o GDD conta isso como "não decidir". Antes de fechar o calendário, o varal mostra as páginas ainda a lápis e diz: "Estas páginas vão à gráfica assim." O aviso fala do estado do trabalho, não de um problema esquecido.
+
+`[HIPÓTESE]` A omissão deve ser sentida como escolha, não como falta de espaço. Isso corresponde à GH-9 do GDD.
 
 ## 8. Leitura, zoom e transcrição
 
@@ -333,10 +357,12 @@ Notas de 1 a 5; 5 é melhor. São julgamento deste agente `[INFERÊNCIA]`, só s
 | UX-4 | Percurso completo da nº 312 só com teclado e só com controle |
 | UX-5 | Percurso compreensível em tons de cinza e com texto em 200% |
 | UX-6 | Nenhuma tela mostra valor de qualidade, confiança ou soma de pontos |
-| UX-7 | Dias, vales e risco para o autor aparecem antes da confirmação |
+| UX-7 | Dias, vales, promessas e risco para o autor aparecem antes de fechar o calendário |
 | UX-8 | O foco está sempre visível e volta ao lugar depois de fechar uma folha |
 | UX-9 | O jogo não valida a prova antes da reunião |
-| UX-10 | Desfazer funciona em cada passo até a reunião |
+| UX-10 | Desfazer funciona em cada passo até a reunião; opções e vales mudam até fechar o calendário |
+| UX-11 | A interface nunca revela o número de problemas nem qual nota pesa mais |
+| UX-12 | Na primeira leitura, a única ação sobre a página é dobrar o canto |
 
 ### 13.2 Roteiro de usabilidade
 

@@ -20,9 +20,9 @@ Todas seguem a direção A e o mesmo percurso do Caso A.
 | [![Abertura](ux-01-abertura.png)](ux-01-abertura.svg) **01: Abertura** | Menu como objetos e conforto de leitura logo na entrada | O título ou o começo não forem óbvios |
 | [![Mesa editorial](ux-02-mesa-editorial.png)](ux-02-mesa-editorial.svg) **02: Mesa editorial** | Quantidade de objetos e um só destino em destaque | Parecer painel de gestão |
 | [![Leitura e anotação](ux-03-leitura-anotacao.png)](ux-03-leitura-anotacao.svg) **03: Leitura e anotação** | O verbo central: marca, fio entre páginas e sete cartões | A página perder a atenção para as bordas |
-| [![Reunião](ux-04-pauta-reuniao.png)](ux-04-pauta-reuniao.svg) **04: Pauta e reunião** | Presença da autora; perguntar ou prescrever | Parecer escolha de resposta certa |
+| [![Reunião](ux-04-pauta-reuniao.png)](ux-04-pauta-reuniao.svg) **04: Pauta e reunião** | Presença da autora; perguntar ou prescrever; promessa futura avisada antes da escolha | Parecer escolha de resposta certa |
 | [![Comparar versões](ux-05-comparar-versoes.png)](ux-05-comparar-versoes.svg) **05: Comparar versões** | Julgar pela página, com custo e sem previsão | A melhor opção parecer indicada pela tela |
-| [![Prazo e produção](ux-06-prazo-producao.png)](ux-06-prazo-producao.svg) **06: Prazo e produção** | Dias como folhas em um varal | Lembrar um cronograma de escritório |
+| [![Prazo e produção](ux-06-prazo-producao.png)](ux-06-prazo-producao.svg) **06: Prazo e produção** | Dias como folhas em um varal; promessa e trava dos pedidos à vista | Lembrar um cronograma de escritório |
 | [![Espelho da edição](ux-07-espelho-edicao.png)](ux-07-espelho-edicao.svg) **07: Espelho da edição** | Fechar 32 páginas e colar a carta do editor | A ordem da direita para a esquerda confundir |
 | [![Banca e resultados](ux-08-banca-resultados.png)](ux-08-banca-resultados.svg) **08: Banca e resultados** | Consequência como rastro no papel e três vozes | Faltar entender por que a luminária mudou |
 | [![Steam Deck](ux-09-steam-deck.png)](ux-09-steam-deck.svg) **09: Steam Deck** | Anotação em 1280 × 800 com quadro ampliado | A leitura exigir zoom constante e cansativo |
