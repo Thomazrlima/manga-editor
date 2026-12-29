@@ -23,7 +23,13 @@ const A = {
   cara: { nome: 'a expressão', alvo: r('cara\\b|rosto|expressao|feicao|semblante|olhar|boca'), v: {
     choro: r('chor\\w+|lagrima|triste\\w*'), raiva: r('raiva|brav\\w+|furios\\w+|irritad\\w+|zangad\\w+|puto|puta'),
     riso: r('sorri\\w*|feliz|alegre|rindo|ri\\b|contente|animad\\w+'), medo: r('medo|assust\\w+|apavorad\\w+|pavor|susto|desesperad\\w+'),
-    surpresa: r('surpres\\w+|espantad\\w+|chocad\\w+'), calma: r('calm\\w+|seri[ao]\\b|neutr\\w+|normal') } },
+    surpresa: r('surpres\\w+|espantad\\w+|chocad\\w+'), calma: r('calm\\w+|seri[ao]\\b|neutr\\w+|normal'),
+    deboche: r('deboch\\w+|zombando|provocando'), dor: r('com dor|doendo|machucad\\w+'), orgulho: r('orgulhos\\w+|confiante'), aberta: r('boca aberta') } },
+  gesto: { nome: 'o gesto', alvo: r('gesto|maos?\\b|bracos?\\b'), v: {
+    aponta: r('apont\\w+'), peito: r('no peito|no coracao'), queixo: r('no queixo|pensando|pensativ\\w+'), boca: r('na boca|tapando a boca'), erguida: r('levant\\w+ a mao|mao (erguida|levantada|para cima)|acen\\w+'), parado: r('bracos? parados?|maos? paradas?|sem gesto') } },
+  vista: { nome: 'a posição', alvo: r('posicao|de lado|virad\\w+|perfil|costas'), v: {
+    perfil: r('de perfil|de lado'), costas: r('de costas'), frente: r('de frente'), virar: r('outro lado|vira\\w* (ela|ele)\\b') } },
+  atmosfera: { nome: 'o clima', alvo: r('clima|atmosfera'), v: {} },
   lua: { nome: 'a lua', alvo: r('lua\\b|luar'), v: {
     sem: r('sem (a )?lua|nao tem (lua|luar)|sem luar|(tira|tire|tirar|remove|some com)\\w* (a |essa )?lua'),
     minguante: r('minguante|meia lua|lua pela metade|lua menor|minguad\\w+|mingu\\w+'),
@@ -63,11 +69,13 @@ const A = {
     inclinado: r('inclin\\w+|entort\\w+|tort[oa]'), cinza: r('preto e branco|sem cor|tira\\w* a cor|cinza'), normal: r('(enquadramento )?normal|como antes|sem efeito') } }
 };
 
-const CARAS = { chorando: 'choro', chora: 'choro', bravo: 'raiva', sorriso: 'riso', sorri: 'riso', assustado: 'medo', susto: 'medo', surpresa: 'surpresa', calma: 'calma' };
+const CARAS = { chorando: 'choro', chora: 'choro', bravo: 'raiva', sorriso: 'riso', sorri: 'riso', assustado: 'medo', susto: 'medo', surpresa: 'surpresa', calma: 'calma', serio: 'calma', triste: 'choro', fala: 'aberta', deboche: 'deboche', dor: 'dor', orgulho: 'orgulho' };
 // De que assunto e valor é cada opção de quadro.
 function chave(op) {
   const m = op.muda || {};
   if (op.id in CARAS) return ['cara', CARAS[op.id]];
+  if ('atmosfera' in m) return ['atmosfera', m.atmosfera || 'limpo'];
+  if (/^(gesto|vista)_/.test(op.id)) return op.id.split('_');
   if (op.id === 'calar' || op.id === 'mudo') return ['fala', 'sem'];
   if (op.id === 'mentira' || op.id === 'narra') return ['fala', 'outra'];
   if (op.id === 'combarba' || op.id === 'sembarba') return ['barba', op.id === 'combarba' ? 'com' : 'sem'];

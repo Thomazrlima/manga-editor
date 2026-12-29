@@ -13,7 +13,7 @@ let mudo = guarda.ler(CHAVE + '-mudo') === '1';
 let aberta = false; // conversa por cima do mangá (celular)
 let modal = null;
 let premissa = false; // fala de abertura do autor por cima da página
-let abaEnq = false, maisOpcoes = false, escrevendo = false; // rodapé da conversa
+let abaEnq = false, abaGrupo = null, maisOpcoes = false, escrevendo = false; // rodapé da conversa
 const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
 const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
@@ -329,7 +329,7 @@ function atualizaTira() {
 }
 function atualizaChat() {
   const c = C(), e = E(), qid = e.foco, prova = c.oculto;
-  if (qid !== fioDe) { fioDe = qid; abaEnq = false; maisOpcoes = false; refazFio(qid); }
+  if (qid !== fioDe) { fioDe = qid; abaEnq = false; abaGrupo = null; maisOpcoes = false; refazFio(qid); }
   const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
   chat.classList.toggle('m-receio', c.autor.postura === 'receio'); chat.classList.toggle('m-confia', c.autor.postura === 'confia');
   const cara = $('.cara', chat);
@@ -369,11 +369,19 @@ function atualizaChat() {
       const d = M.desenho(c, qid, o.edit, dim), mudaFala = o.edit.fala !== undefined;
       return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
     };
-    const lista = todas.filter((o) => o.enq === abaEnq).map(tijolo);
+    let daAba = todas.filter((o) => o.enq === abaEnq), abas = '';
+    // Muita opção se divide em abas por assunto; poucas ficam todas juntas.
+    const grupos = ['Cena', 'Cara', 'Gesto', 'Posição', 'Clima'].filter((g) => daAba.some((o) => o.grupo === g));
+    if (!abaEnq && daAba.length > 6 && grupos.length > 1) {
+      const atual = grupos.includes(abaGrupo) ? abaGrupo : grupos[0];
+      abas = `<div class="abas" role="tablist">${grupos.map((g) => `<button type="button" role="tab" data-a="grupo" data-v="${g}" aria-selected="${g === atual}">${g}</button>`).join('')}</div>`;
+      daAba = daAba.filter((o) => o.grupo === atual || o.i < 0);
+    }
+    const lista = daAba.map(tijolo);
     if (qid && e.edits[qid]) lista.unshift('<button type="button" class="opcao volta" data-a="desfazer"><span class="mini"><b aria-hidden="true">↺</b></span><span class="rotulo">Desfaz</span></button>');
     // Tudo à vista, sem rolar para o lado; passando de seis, o resto fica atrás de "mais".
     if (lista.length > 6 && !maisOpcoes) lista.splice(5, lista.length, '<button type="button" class="opcao volta" data-a="mais"><span class="mini"><b aria-hidden="true">+</b></span><span class="rotulo">mais</span></button>');
-    ops.innerHTML = lista.join('');
+    ops.innerHTML = abas + lista.join('');
     const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
     rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="Escrever um pedido">✎</button>` : '';
   }
@@ -648,6 +656,7 @@ const ACOES = {
   certo: () => { M.deixar(S); salvar(); som('lapis'); fechaConversa(); },
   enquadrar: () => { abaEnq = !abaEnq; maisOpcoes = false; som('toque'); atualizaChat(); },
   mais: () => { maisOpcoes = true; atualizaChat(); },
+  grupo: (g) => { abaGrupo = g; maisOpcoes = false; som('toque'); atualizaChat(); },
   escrever: () => { escrevendo = !escrevendo; atualizaChat(); if (escrevendo) $('#texto', chat).focus(); },
   prox: () => virar(1), ant: () => virar(-1),
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),

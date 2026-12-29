@@ -495,7 +495,7 @@ button.grampo.posto{background:var(--y)}
 .conversa.m-receio header{background:#dfe4f0}.conversa.m-receio .fio li.ela p{background:#e6eaf5;border-style:dashed}
 .conversa.m-confia header{background:#fff0bf}.conversa.m-confia .fio li.ela p{background:#fff6d6}
 .conversa header small{white-space:normal}
-@keyframes murcha{0%,100%{transform:translateY(2px) rotate(0)}45%{transform:translateY(7px) rotate(-6deg)}60%{transform:translateY(7px) rotate(-4deg)}}
+@keyframes murcha{0%,100%{transform:translateY(1px) rotate(0)}45%{transform:translateY(4px) rotate(-6deg)}60%{transform:translateY(4px) rotate(-4deg)}}
 @keyframes pulinho{0%,100%{transform:translateY(0)}30%{transform:translateY(-4px) rotate(3deg)}50%{transform:translateY(1px) scale(1.04,.96)}}
 @keyframes pingo{from{transform:translateY(0);opacity:1}to{transform:translateY(240%);opacity:0}}
 @keyframes faisca{0%{transform:scale(.2);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(.6) translateY(-6px);opacity:0}}
@@ -503,3 +503,10 @@ button.grampo.posto{background:var(--y)}
 /* Com humor, o retrato cresce para a animação ser vista no celular. */
 .conversa.m-receio header .cara,.conversa.m-confia header .cara{width:58px;height:58px}
 button.premissa .quem.m-receio,button.premissa .quem.m-confia{width:72px;height:72px}
+
+/* Abas das opções. */
+.abas{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.abas button{flex:1 0 auto;min-height:30px;padding:2px 10px;border-radius:99px;font:700 13px var(--k);box-shadow:none}
+.abas button[aria-selected=true]{background:var(--i);color:var(--p)}
+/* O retrato se mexe dentro da moldura: desenhado maior, a beirada de baixo nunca aparece. */
+.cara svg,.premissa .quem svg,.foto svg{scale:1.16}

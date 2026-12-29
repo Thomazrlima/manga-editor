@@ -200,7 +200,9 @@ const CARA = () => [
   op('bravo', 'Com raiva', { cara: 'bravo' }, ['raiva', 'brav', 'furios']),
   op('susto', 'Assustado', { cara: 'assustado' }, ['assust', 'medo', 'susto']),
   op('sorri', 'Sorrindo', { cara: 'sorriso' }, ['sorri', 'ri']),
-  op('chora', 'Chorando', { cara: 'chorando' }, ['chor', 'lagrima'])
+  op('chora', 'Chorando', { cara: 'chorando' }, ['chor', 'lagrima']),
+  op('deboche', 'Debochando', { cara: 'deboche.2' }, ['deboch']), op('dor', 'Com dor', { cara: 'dor.2' }, ['com dor', 'doendo']),
+  op('serio', 'Sério', { cara: 'firme.2' }, ['serio']), op('orgulho', 'Orgulhoso', { cara: 'orgulho.2' }, ['orgulh'])
 ];
 const LINHAS = () => [
   op('semlinha', 'Sem linhas de ação', { linhas: false }, ['sem linha', 'tira as linhas', 'menos linha']),

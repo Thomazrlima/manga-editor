@@ -40,9 +40,15 @@ function climaDe(S, mem) {
   if (mem.passo > 0) return 'confia';
   return S.notas?.[S.edicao - 1]?.valor < 5 ? 'receio' : null;
 }
+const comClima = new WeakMap();
+const vestir = (c) => {
+  if (c.oculto) return c;
+  if (!comClima.has(c)) comClima.set(c, { ...c, quadros: Object.fromEntries(Object.entries(c.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...CLIMAS] }])) });
+  return comClima.get(c);
+};
 function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
-  if (!mem || !base.continuacao) return base;
+  if (!mem || !base.continuacao) return vestir(base);
   const clima = climaDe(S, mem), chave = id + S.edicao + clima + JSON.stringify(mem);
   if (!feitos.has(chave)) {
     const novo = { ...base, ...base.continuacao(mem, S.edicao) };
@@ -53,7 +59,7 @@ function caso(S, id) {
     novo.quadros = Object.fromEntries(Object.entries(novo.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...extras.filter((x) => !q.opcoes.some((o) => o.id === x.id))] }]));
     feitos.set(chave, novo);
   }
-  return feitos.get(chave);
+  return vestir(feitos.get(chave));
 }
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
@@ -162,10 +168,35 @@ function montar(c, qid, e = {}) {
   const q = c.quadros[qid];
   return { estado: { ...q.estado, ...e.estado }, fala: e.fala !== undefined ? e.fala : q.fala || [], nota: e.nota };
 }
+// Clima: uma camada por cima do desenho pronto. Muda o tom do quadro sem mexer no que ele conta.
+const ATMOSFERAS = [
+  ['chuva', 'Chovendo', ['chuva', 'chovendo', 'chover']], ['lembranca', 'Lembrança', ['lembranca', 'flashback', 'memoria']],
+  ['foco', 'Linhas de foco', ['linhas de foco', 'impacto', 'dramatic']], ['brilho', 'Com brilhos', ['brilho', 'brilhando', 'cintil']],
+  ['sombrio', 'Sombrio', ['sombrio', 'clima pesado', 'tenso']], ['entardecer', 'Entardecer', ['entardecer', 'fim de tarde', 'por do sol']]
+];
+const CLIMAS = ATMOSFERAS.map(([id, rotulo, palavras]) => ({ id: 'atm_' + id, rotulo, muda: { atmosfera: id }, palavras, atm: true }))
+  .concat({ id: 'atm_limpo', rotulo: 'Sem clima', muda: { atmosfera: null }, palavras: ['sem clima', 'sem chuva', 'tira a chuva', 'limpa o clima'], atm: true });
+function atmosfera(svg, qual) {
+  const m = /viewBox="([^"]+)"/.exec(svg); if (!m) return svg;
+  const [x, y, w, h] = m[1].split(' ').map(Number), n = (v) => Math.round(v * 10) / 10, u = Math.min(w, h) / 100;
+  const rep = (q, f) => Array.from({ length: q }, (_, i) => f(i)).join('');
+  const veu = (cor, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cor}" opacity="${o}"/>`;
+  const traco = (d, cor, l, o) => `<path d="${d}" fill="none" stroke="${cor}" stroke-width="${n(l)}" stroke-linecap="round" opacity="${o}"/>`;
+  const camada = {
+    chuva: () => veu('#2b3f66', .22) + traco(rep(60, (i) => `M${n(x + (i * 53) % 101 / 101 * w)},${n(y + (i * 37) % 97 / 97 * h)}l${n(-3 * u)},${n(10 * u)}`), '#eaf4ff', .8 * u, .8),
+    lembranca: () => veu('#c9a86a', .38) + [3, 6].map((r) => `<rect x="${n(x + r * u)}" y="${n(y + r * u)}" width="${n(w - 2 * r * u)}" height="${n(h - 2 * r * u)}" rx="${n(5 * u)}" fill="none" stroke="#fffaf0" stroke-width="${n(u)}" opacity=".85"/>`).join(''),
+    foco: () => traco(rep(44, (i) => { const a = i / 44 * 6.283 + (i % 3) * .04, c = Math.cos(a), s = Math.sin(a), r = .34 + (i % 4) * .04; return `M${n(x + w / 2 + c * w * r * 1.15)},${n(y + h / 2 + s * h * r * 1.15)}L${n(x + w / 2 + c * w)},${n(y + h / 2 + s * h)}`; }), '#17121f', 1.1 * u, .75),
+    brilho: () => rep(11, (i) => { const cx = x + (i * 61 + 13) % 97 / 97 * w, cy = y + (i * 43 + 7) % 89 / 89 * h, r = (2.5 + i % 3 * 1.5) * u; return `<path d="M${n(cx)},${n(cy - r * 2)}Q${n(cx)},${n(cy)} ${n(cx + r * 2)},${n(cy)}Q${n(cx)},${n(cy)} ${n(cx)},${n(cy + r * 2)}Q${n(cx)},${n(cy)} ${n(cx - r * 2)},${n(cy)}Q${n(cx)},${n(cy)} ${n(cx)},${n(cy - r * 2)}Z" fill="#fff6c2" stroke="#e8a400" stroke-width="${n(.4 * u)}"/>`; }),
+    sombrio: () => veu('#120f22', .45) + traco(rep(16, (i) => `M${n(x + (i + .5) / 16 * w)},${n(y)}v${n((12 + (i * 7) % 22) * u)}`), '#05040c', 1.4 * u, .8),
+    entardecer: () => veu('#ff7a2f', .28) + veu('#5a2a6e', .12)
+  }[qual];
+  return camada ? svg.replace(/<\/svg>$/, () => `<g pointer-events="none">${camada()}</g></svg>`) : svg;
+}
 // SVG e falas de um quadro, com as edições dadas. dim = [largura, altura].
 function desenho(c, qid, e, dim) {
   const m = montar(c, qid, e), svg = c.desenhar(qid, m.estado, dim[0], dim[1]);
-  return { svg: m.estado.enquadra ? enquadrar(svg, m.estado.enquadra) : svg, fala: m.fala, nota: m.nota };
+  const comAr = m.estado.atmosfera ? atmosfera(svg, m.estado.atmosfera) : svg;
+  return { svg: m.estado.enquadra ? enquadrar(comAr, m.estado.enquadra) : comAr, fala: m.fala, nota: m.nota };
 }
 
 const mesmo = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -177,6 +208,9 @@ function juntar(c, qid, e = {}, op) {
   return n;
 }
 const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 16777619) >>> 0, 2166136261);
+// As abas da conversa.
+const GRUPOS = { cara: 'Cara', gesto: 'Gesto', vista: 'Posição', atmosfera: 'Clima' };
+const grupoDe = (op) => GRUPOS[RP.semantica.chave(op)[0]] || 'Cena';
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
@@ -184,7 +218,7 @@ function opcoes(S, qid) {
   const k = s.edits[qid]?.estado?.ideia;
   const tirar = k ? [{ i: -1, rotulo: `Tirar ${NOMES_IDEIA[k].toLowerCase()}`, enq: false, edit: juntar(c, qid, s.edits[qid], { muda: { ideia: null } }) }] : [];
   if (s.paciencia <= 0) return tirar;
-  return tirar.concat((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
+  return tirar.concat((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, grupo: grupoDe(op), enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
     // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
     .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`)));
@@ -245,10 +279,10 @@ function mexeEstilo(c, qid, chaves, mudouFala) {
 // Sem isso, o "tem certeza?" só apareceria em quadro certo e entregaria a resposta.
 function isca(c, qid, op) {
   const er = c.erros.find((e) => e.quadro === qid);
-  if (!er || op.quebra || op.ousada || op.enq) return false;
+  if (!er || op.quebra || op.ousada || op.enq || op.atm) return false;
   const atual = montar(c, qid);
   const erradas = c.quadros[qid].opcoes.filter((o) => {
-    if (o.quebra || o.ousada || o.enq) return false;
+    if (o.quebra || o.ousada || o.enq || o.atm) return false;
     const m = montar(c, qid, juntar(c, qid, {}, o));
     return !er.certo(m.estado, m.fala) && !(mesmo(m.estado, atual.estado) && mesmo(m.fala, atual.fala));
   }).sort((a, b) => sorteado(qid + a.rotulo) - sorteado(qid + b.rotulo));

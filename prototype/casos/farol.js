@@ -9,7 +9,19 @@ const ABRE = {
   '6-1': 'Ela entra para buscar o que é dela.', '6-2': 'A cara de quem não acredita.', '6-3': 'A confissão. Desenhei ela bem pequena.', '6-4': 'A Shiho ligando os pontos.', '7-1': 'O arrependimento da Oku.', '7-2': 'A chave mudando de mãos.',
   '7-3': 'A mão fechando. Sem falar nada.', '7-4': 'Ainda não é perdão. Achei mais honesto.', '8-1': 'As duas acendendo a lâmpada.', '8-2': 'A luz voltando!', '8-3': 'O gancho para o próximo: a luva.'
 };
-const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz', 'alegre', 'rindo']], ['assustado', 'Com medo', ['medo', 'assust', 'susto', 'apavorad']]];
+const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz', 'alegre', 'rindo']], ['serio', 'Sério', ['serio', 'seria']], ['triste', 'Triste', ['triste', 'tristonh']], ['fala', 'Boca aberta', ['boca aberta']], ['assustado', 'Com medo', ['medo', 'assust', 'susto', 'apavorad']]];
+// Muda um campo de todo mundo do quadro: [quem, x, tamanho, cara, virado, vista, gesto].
+const todos = (q, i, v) => ({ gente: q.gente.map((a) => { const n = a.slice(); n[i] = typeof v === 'function' ? v(n[i]) : v; return n; }) });
+const GESTOS = [['aponta', 'Apontando', 'apont'], ['peito', 'Mão no peito', 'no peito'], ['queixo', 'Mão no queixo', 'no queixo'], ['boca', 'Mão na boca', 'na boca'], ['erguida', 'Mão erguida', 'mao erguida'], ['parado', 'Braços parados', 'bracos parados']];
+const VISTAS = [['frente', 'De frente', 'de frente'], ['perfil', 'De perfil', 'de perfil'], ['costas', 'De costas', 'de costas']];
+function maisOpcoes(q) {
+  if (!q.gente || !q.gente.length) return [];
+  const o = [], igual = (i, v, padrao) => q.gente.every((a) => (a[i] || padrao) === v);
+  for (const [g, rotulo, palavra] of GESTOS) if (!igual(6, g)) o.push({ id: 'gesto_' + g, rotulo, muda: todos(q, 6, g), palavras: [palavra] });
+  for (const [v, rotulo, palavra] of VISTAS) if (!igual(5, v, 'frente')) o.push({ id: 'vista_' + v, rotulo, muda: todos(q, 5, v), palavras: [palavra] });
+  o.push({ id: 'vista_virar', rotulo: 'Virar de lado', muda: todos(q, 4, (x) => (x ? 0 : 1)), palavras: ['outro lado'] });
+  return o;
+}
 function opcoesDe(id, q) {
   const o = [];
   if (q.cena === 'sala' || q.cena === 'salaDia') {
@@ -31,6 +43,7 @@ function opcoesDe(id, q) {
     o.push({ id: 'sembarba', rotulo: 'Sem barba', muda: { gente: com(false) }, palavras: ['sem barba', 'tira a barba'], quebra: K.semBarba(q) ? undefined : ['Kenta', 'Cadê a barba do pescador?'] });
   }
   if (q.gente && q.gente.length && !K.temTetsu(q)) for (const [expr, rotulo, palavras] of CARAS) o.push({ id: expr, rotulo, muda: { gente: q.gente.map((a) => Object.assign(a.slice(), { 3: expr })) }, palavras });
+  o.push(...maisOpcoes(q));
   if (falaDe(q).length) o.push({ id: 'calar', rotulo: 'Sem fala', muda: {}, fala: [], palavras: ['tira a fala', 'tira o balao', 'sem fala', 'silencio'] });
   return o;
 }
