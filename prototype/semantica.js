@@ -1,0 +1,180 @@
+// Entende o pedido digitado em três partes: o alvo (faca, cara, lua...), o valor (pelo cabo,
+// chorando...) e a intenção (pedir, proibir, reclamar, perguntar). Sem rede e sem IA.
+(() => {
+const sem = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])\1{2,}/g, '$1');
+// Jeito de digitar no celular.
+const GIRIA = { pra: 'para', pro: 'para o', q: 'que', vc: 'voce', ta: 'esta', tah: 'esta', tava: 'estava', n: 'nao', naum: 'nao', tbm: 'tambem', eh: 'e', td: 'tudo', msm: 'mesmo', pq: 'por que', porque: 'por que' };
+const limpa = (s) => sem(s).replace(/\bñ\b/g, 'nao').replace(/[a-z]+/g, (w) => GIRIA[w] || w);
+
+// nome: como o autor chama o assunto. alvo: como o editor o cita. v: os valores, cada um com o que o denuncia.
+const r = (s) => new RegExp(`\\b(?:${s})`);
+const A = {
+  faca: { nome: 'a faca', alvo: r('faca|facao|lamina|cabo|dedo'), v: {
+    sem: r('sem (a )?faca|(tira|tire|tirar|remove|remova|some com)\\w* (a |essa )?faca|larga\\w* (a )?faca'),
+    cabo: r('pelo cabo|no cabo|madeira|perder o dedo|se cortar|segur\\w+ (a faca )?(direito|certo|corretamente|do jeito certo)|lado certo|vira\\w* a faca|inverte\\w* a faca|cabo'),
+    lamina: r('pela lamina|na lamina|pelo fio|pela ponta|lamina') } },
+  fogo: { nome: 'o fogo', alvo: r('fogo|chama|fogao|caldo|panela|ferv'), v: {
+    apagado: r('apag\\w*|deslig\\w*|sem fogo|sem chama|fri[oa]\\b|gelad\\w+|nao esquenta'),
+    aceso: r('acend\\w*|aces[oa]|lig[ua]\\w*|com fogo|com chama|esquent\\w*') } },
+  nivel: { nome: 'a tigela', alvo: r('tigela|sopa|caldo|prato|cumbuca|comida|ramen|comer|bebeu|comeu'), v: {
+    metade: r('metade|meio cheia|quase (vazia|cheia)|um pouco'),
+    vazia: r('vazi\\w*|esvazi\\w*|sem (a )?sopa|sem nada|comeu tudo|bebeu tudo|acabou|terminou|ja (comeu|bebeu)'),
+    cheia: r('chei[ao]|ench\\w+|transbord\\w*|com sopa') } },
+  cara: { nome: 'a expressão', alvo: r('cara\\b|rosto|expressao|feicao|semblante|olhar|boca'), v: {
+    choro: r('chor\\w+|lagrima|triste\\w*'), raiva: r('raiva|brav\\w+|furios\\w+|irritad\\w+|zangad\\w+|puto|puta'),
+    riso: r('sorri\\w*|feliz|alegre|rindo|ri\\b|contente|animad\\w+'), medo: r('medo|assust\\w+|apavorad\\w+|pavor|susto|desesperad\\w+'),
+    surpresa: r('surpres\\w+|espantad\\w+|chocad\\w+'), calma: r('calm\\w+|seri[ao]\\b|neutr\\w+|normal') } },
+  lua: { nome: 'a lua', alvo: r('lua\\b|luar'), v: {
+    sem: r('sem (a )?lua|nao tem (lua|luar)|sem luar|(tira|tire|tirar|remove|some com)\\w* (a |essa )?lua'),
+    minguante: r('minguante|meia lua|lua pela metade|lua menor|minguad\\w+|mingu\\w+'),
+    cheia: r('lua cheia|lua redonda|lua inteira|redonda|cheia') } },
+  mancha: { nome: 'a mancha', alvo: r('mancha|caderno|pagina|sujeira|borrao|cafe'), v: {
+    sem: r('sem (a )?mancha|limp\\w+|(tira|tire|tirar|remove|apaga|some com)\\w* (a |essa )?(mancha|sujeira|borrao)|borrao|mancha de'),
+    com: r('com (a )?mancha|suj[ae]\\w*|manchad\\w+') } },
+  par: { nome: 'os hashi', alvo: r('hashi|palitinho|palito|talher|par\\b|pares'), v: {
+    um: r('um par|so um|um so|apenas um|tira\\w* (um|o segundo)|so o dela'), dois: r('dois|segundo par|mais um par|par a mais') } },
+  sombra: { nome: 'a sombra', alvo: r('sombra|vulto|silhueta'), v: {
+    sem: r('sem (a )?sombra|(tira|tire|tirar|remove|apaga|some com)\\w* (a |essa )?(sombra|vulto|silhueta)'), com: r('com (a )?sombra') } },
+  barba: { nome: 'a barba', alvo: r('barba|barbud\\w+'), v: {
+    sem: r('sem (a )?barba|(tira|tire|tirar|remove)\\w* (a |essa )?barba|raspa\\w*|barbead\\w+|fazer a barba'),
+    com: r('com (a )?barba|barbud\\w+|(poe|ponha|bota|coloca|colocar|devolve|cade|volta|perdeu|sumiu)\\w* (com )?(a )?barba') } },
+  hora: { nome: 'o céu', alvo: r('ceu|hora\\b|horario|janela|tempo\\b'), v: {
+    noite: r('noite|madrugada|noturn\\w+|anoitec\\w+|escur\\w+|lua\\b'), dia: r('de dia|dia\\b|sol\\b|ensolarad\\w+|amanhec\\w+|manha\\b|clar[oa]\\b') } },
+  farol: { nome: 'o farol', alvo: r('farol|luz|lampada|lanterna|feixe'), v: {
+    apagado: r('apag\\w*|deslig\\w*|sem (a )?luz|escur\\w+'), aceso: r('acend\\w*|aces[oa]|lig[ua]\\w*|com (a )?luz') } },
+  fala: { nome: 'a fala', alvo: r('fala\\b|falas|balao|texto|frase|dialogo|legenda|escrito'), v: {
+    sem: r('sem (a )?(fala|balao|texto|frase|legenda)|(tira|tire|tirar|remove|apaga|corta)\\w* (a |o |essa |esse )?(fala|balao|texto|frase|legenda)|calad[oa]|em silencio|silencio') , outra: r('(troca|muda)\\w* (a )?(fala|frase)') } },
+  dono: { nome: 'o punho de vidro', alvo: r('vidro|punho|mao\\b|braco|soco|cristal'), v: {
+    carne: r('mao de carne|mao normal|sem (o )?vidro|tira\\w* (o )?vidro|de carne'), tora: r('tora|grandao|loiro|gigante dele'), daigo: r('daigo|magro|moreno|protagonista|de vidro|cristal|(devolve|cade|falta)\\w* (o )?(punho de )?vidro') } },
+  pose: { nome: 'o Tora', alvo: r('tora|grandao|grandalhao|gigante|loiro|pose|braco'), v: {
+    comemora: r('comemor\\w+|vitoria|ganhou|venceu|braco\\w* para cima'), ataca: r('atac\\w+|salt\\w+|pul[ao]\\w*|bate\\w*|golpe\\w*'), caindo: r('cai\\w*|caindo|caiu|derrub\\w+|nocaute|no chao|pro chao|para o chao|apanhou|tomb\\w+|perdeu') } },
+  linhas: { nome: 'as linhas de ação', alvo: r('linha|movimento|velocidade'), v: {
+    sem: r('sem (as )?linha|(tira|tire|tirar|remove)\\w* (as |essas )?linha|parad[oa]\\b'), com: r('com (as )?linha|mais movimento|velocidade|(poe|bota|coloca)\\w* (as )?linha') } },
+  som: { nome: 'a onomatopeia', alvo: r('onomatopeia|barulho|som\\b|letra\\w* grande'), v: {
+    sem: r('sem (o )?(som|barulho|onomatopeia)|(tira|tire|tirar|remove)\\w* (o |a |esse |essa )?(som|barulho|onomatopeia)|mud[oa]\\b'), com: r('com (o )?(som|barulho|onomatopeia)|(poe|bota|coloca)\\w* (o |um |a )?(som|barulho|onomatopeia)') } },
+  preto: { nome: 'o quadro preto', alvo: r('preto|quadro'), v: {
+    mostrar: r('mostr\\w+ (o )?soco|clare\\w+|tira\\w* o preto|desenh\\w+ o soco'), preto: r('tudo preto|todo preto|preto|escur\\w+') } },
+  rachas: { nome: 'as rachaduras', alvo: r('rachadura|rachad|trinca|racha\\b'), v: {
+    1: r('uma\\b|1\\b|so uma'), 2: r('duas|2\\b|dois'), 3: r('tres|3\\b') } },
+  revelar: { nome: 'quem está na porta', alvo: r('porta|quem\\b|pessoa|mao\\b|rosto'), v: {
+    rosto: r('mostr\\w+ (o rosto|a cara|quem)|rosto|a cara'), mao: r('so a mao|esconde\\w*|batente') } },
+  enquadra: { nome: 'o enquadramento', alvo: r('enquadr\\w+|camera|angulo|zoom'), v: {
+    perto: r('perto|aproxim\\w+|zoom|close|maior|amplia\\w*'), espelho: r('espelh\\w+|inverte o (quadro|desenho)|ao contrario o desenho'),
+    inclinado: r('inclin\\w+|entort\\w+|tort[oa]'), cinza: r('preto e branco|sem cor|tira\\w* a cor|cinza'), normal: r('(enquadramento )?normal|como antes|sem efeito') } }
+};
+
+const CARAS = { chorando: 'choro', chora: 'choro', bravo: 'raiva', sorriso: 'riso', sorri: 'riso', assustado: 'medo', susto: 'medo', surpresa: 'surpresa', calma: 'calma' };
+// De que assunto e valor é cada opção de quadro.
+function chave(op) {
+  const m = op.muda || {};
+  if (op.id in CARAS) return ['cara', CARAS[op.id]];
+  if (op.id === 'calar' || op.id === 'mudo') return ['fala', 'sem'];
+  if (op.id === 'mentira' || op.id === 'narra') return ['fala', 'outra'];
+  if (op.id === 'combarba' || op.id === 'sembarba') return ['barba', op.id === 'combarba' ? 'com' : 'sem'];
+  if (op.id === 'rosto' || op.id === 'mao') return ['revelar', op.id];
+  if ('enquadra' in m) return ['enquadra', m.enquadra || 'normal'];
+  if ('zoom' in m) return ['enquadra', 'perto'];
+  if ('ceu' in m) return ['hora', m.ceu || 'dia'];
+  if (m.cena === 'sala' || m.cena === 'salaDia') return ['hora', m.cena === 'sala' ? 'noite' : 'dia'];
+  if (m.cena) return ['farol', m.cena === 'apagado' ? 'apagado' : 'aceso'];
+  if ('faca' in m) return ['faca', m.faca];
+  if ('fogo' in m) return ['fogo', m.fogo ? 'aceso' : 'apagado'];
+  if ('nivel' in m) return ['nivel', m.nivel];
+  if ('lua' in m) return ['lua', m.lua];
+  if ('mancha' in m) return ['mancha', m.mancha ? 'com' : 'sem'];
+  if ('par' in m) return ['par', m.par ? 'dois' : 'um'];
+  if ('sombra' in m) return ['sombra', m.sombra ? 'com' : 'sem'];
+  if ('vidro' in m) return ['dono', m.vidro ? m.dono : 'carne'];
+  if ('pose' in m) return ['pose', m.pose];
+  if ('linhas' in m) return ['linhas', m.linhas ? 'com' : 'sem'];
+  if ('som' in m) return ['som', m.som ? 'com' : 'sem'];
+  if ('preto' in m) return ['preto', m.preto ? 'preto' : 'mostrar'];
+  if ('rachas' in m) return ['rachas', String(m.rachas)];
+  return [op.id, op.id];
+}
+
+const NEGA = /\b(nao|nao pode (estar|ser|ficar)|sem|nem|nunca|jamais|tira|tire|tirar|remove|remova|remover|para de|parar de|pare de|deixa de (estar|ser|ficar)|menos|chega de|em vez de|ao inves de)\b/;
+const QUEIXA = /\bnao (era|deveria|devia|tinha|seria|e para|e|pode)\b|\bera para\b|\b(deveria|devia|tinha que|tem que|precisa|podia|poderia)\b|\bpor que (?=\w)|\bcade\b|\bfalt(a|ou|ando)\b/;
+const RUIM = /\b(errad[oa]|estranh[oa]|esquisit[oa]|ruim|fei[oa]|nao faz sentido|nao combina|nao bate|incomoda|problema|absurdo|nada a ver)\b/;
+const ELOGIO = /\b(gostei|adorei|amei|otimo|otima|lindo|linda|perfeit[oa]|ficou (bom|boa)|esta (bom|boa|certo|certa|otimo)|show|massa|incrivel)\b/;
+const DEMAIS = /\bdemais\b|\bmuito\b.*\bpara\b/;
+
+// O contrário natural de um valor, quando existe: reclamar de um é pedir o outro.
+const OPOSTOS = { faca: { lamina: 'cabo', cabo: 'lamina' }, lua: { cheia: 'minguante', minguante: 'cheia' }, fogo: { apagado: 'aceso', aceso: 'apagado' }, hora: { dia: 'noite', noite: 'dia' }, farol: { apagado: 'aceso', aceso: 'apagado' }, barba: { sem: 'com', com: 'sem' } };
+// Lê a mensagem inteira contra as opções do quadro. ops: [{op, i, k: [assunto, valor], agora: já está assim}].
+// Devolve { fazer: [opções], duvida: assunto, ausente: assunto, proibiu, queixa, elogio }.
+function entender(texto, ops, assunto) {
+  const t = limpa(texto), presentes = [...new Set(ops.map((o) => o.k[0]))];
+  const queixa = QUEIXA.test(t) || RUIM.test(t);
+  const res = { fazer: [], duvida: null, ausente: null, proibiu: false, queixa, elogio: ELOGIO.test(t) && !queixa, pergunta: queixa || t.includes('?') };
+  const partes = t.split(/[.;!?\n,]+|\bmas\b|\bporem\b|\be (?=tira|tem|deixa|poe|bota|coloca|faz|muda|troca|acende|apaga)/).map((x) => x.trim()).filter(Boolean);
+  // A resposta a uma pergunta do autor vale primeiro para o assunto dela.
+  const ordem = assunto && presentes.includes(assunto) ? [assunto, ...presentes.filter((a) => a !== assunto)] : presentes;
+  const usados = new Set(), soAssunto = [];
+  for (const parte of partes) {
+    const citados = ordem.filter((a) => A[a]?.alvo.test(parte));
+    let achou = false;
+    for (const a of ordem) {
+      if (usados.has(a)) continue;
+      // Um valor só vale se o assunto foi citado, ou se nenhum outro assunto do quadro foi.
+      if (citados.length && !citados.includes(a)) continue;
+      const doAssunto = ops.filter((o) => o.k[0] === a);
+      let valor = null, onde = 0;
+      for (const [v, re] of Object.entries(A[a]?.v || {})) {
+        const m = re.exec(parte);
+        if (m) { valor = v; onde = m.index; break; }
+      }
+      // Palavras próprias da opção (falas inteiras, por exemplo).
+      for (const o of doAssunto) for (const p of o.op.palavras || []) {
+        const m = new RegExp(`\\b${limpa(p)}${p.length <= 3 ? '\\b' : ''}`).exec(parte);
+        if (m && (valor === null || limpa(p).includes(' '))) { valor = o.k[1]; onde = m.index; }
+      }
+      if (valor === null) continue;
+      achou = true;
+      const antes = parte.slice(0, onde), negado = NEGA.test(antes) !== DEMAIS.test(parte);
+      // Se o valor não está entre as opções, é porque o quadro já está assim.
+      const alvo = doAssunto.find((o) => o.k[1] === valor && !o.agora), jaE = !alvo;
+      const outros = doAssunto.filter((o) => o.k[1] !== valor && !o.agora);
+      const contrario = outros.find((o) => o.k[1] === OPOSTOS[a]?.[valor]) || (outros.length === 1 ? outros[0] : null);
+      // Descreveu o que está lá ("o fogo tá apagado"): é queixa, mas o autor confirma antes.
+      const descreve = jaE && !res.elogio && !negado && parte.split(' ').length > 2;
+      let quer = null;
+      if (queixa) quer = NEGA.test(antes.replace(QUEIXA, '')) || /\bnao pode\b/.test(antes) ? null : alvo || contrario;
+      else if (/\bnao (esquenta|ferve|cozinha|funciona|da para|faz sentido)\b/.test(parte) && contrario) quer = contrario, res.pergunta = true;
+      else if (descreve && contrario) quer = contrario, res.pergunta = true;
+      else if (negado) {
+        if (jaE) quer = contrario;
+        else if (/\bnao (pode|deveria|devia)\b|\bmenos\b/.test(antes)) res.duvida = a;
+        else { res.proibiu = true; usados.add(a); break; }
+      } else if (alvo) quer = alvo;
+      else if (res.elogio) break;
+      if (quer) res.fazer.push(quer), usados.add(a);
+      else if (!res.duvida) res.duvida = a, res.jaEsta = jaE && !negado;
+      break;
+    }
+    if (!achou) soAssunto.push(...citados.map((a) => [a, parte]));
+    if (!achou && !citados.length) {
+      const fora = Object.keys(A).find((a) => !presentes.includes(a) && a !== 'enquadra' && a !== 'revelar' && A[a].alvo.test(parte));
+      if (fora) res.ausente = res.ausente || fora;
+    }
+  }
+  // Citou o assunto sem dizer o que quer: com um só caminho, é ele; com vários, o autor pergunta.
+  for (const [a, parte] of soAssunto) {
+    if (usados.has(a) || res.elogio) continue;
+    const livres = ops.filter((o) => o.k[0] === a && !o.agora), um = livres.length === 1 ? livres[0] : null;
+    const atual = Object.keys(A[a].v).find((v) => !livres.some((o) => o.k[1] === v) && ops.some((o) => o.k[0] === a && o.k[1] === v));
+    const poe = /\b(volta|perdeu|sumiu|coloca|coloque|poe|ponha|bota|bote|adiciona|devolve|cade|falta|faltou|tem que ter|precisa de)\b/.test(parte);
+    const naoQuer = /\b(nao era para ter|nao deveria ter|nao devia ter|nao pode ter|nao e para ter)\b/.test(parte);
+    const arruma = /\b(arruma|arrume|corrig\w+|corrij\w+|conserta|conserte|ajeita)/.test(parte);
+    const escolhe = (naoQuer && livres.find((o) => o.k[1] === 'sem'))
+      || (poe && livres.find((o) => ['com', 'aceso'].includes(o.k[1])))
+      || (arruma && livres.find((o) => o.k[1] === OPOSTOS[a]?.[atual]))
+      || (um && !(poe && um.k[1] === 'sem') && (queixa || poe || arruma || NEGA.test(parte) || /\b(muda|mude|troca|troque)/.test(parte)) && um);
+    if (escolhe) res.fazer.push(escolhe), usados.add(a);
+    else if (!res.duvida && livres.length) res.duvida = a;
+  }
+  if (res.fazer.length && res.duvida && usados.has(res.duvida)) res.duvida = null;
+  return res;
+}
+globalThis.RP = Object.assign(globalThis.RP || {}, { semantica: { entender, chave, limpa, nome: (a) => A[a]?.nome || 'isso' } });
+})();

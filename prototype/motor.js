@@ -192,7 +192,7 @@ const foto = (s, de, qid) => s.chat.push({ de, quadro: qid, edit: JSON.parse(JSO
 function abrirQuadro(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.foco === qid) return;
-  s.foco = qid; s.duvida = null;
+  s.foco = qid; s.duvida = null; s.assunto = null;
   foto(s, 'eu', qid);
   // No quadro que pede outro enquadramento, o autor faz o pedido em vez de comentar.
   const pedido = c.pedeEnquadre;
@@ -323,40 +323,34 @@ function enviar(S, texto) {
   if (resto === null) return;
   if (resto !== inteiro) {
     // Já tirou o que era para tirar: o que sobrou só conta se ainda mudar alguma coisa.
-    const r = sem(resto), muda = (c.quadros[qid].opcoes || []).find((o) => (o.palavras || []).some((p) => r.includes(sem(p))) && !mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {}));
-    return muda ? pedir(c, s, qid, muda) : undefined;
+    const r = RP.semantica.entender(resto, (c.quadros[qid].opcoes || []).map((o, i) => ({ op: o, i, k: RP.semantica.chave(o), agora: mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {}) })));
+    if (r.fazer.length) pedir(c, s, qid, r.fazer[0].op);
+    return;
   }
   if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
   const ops = c.quadros[qid].opcoes || [], lista = () => ops.map((o) => o.rotulo.toLowerCase()).join(', ');
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, 'Oi, chefe. O que achou desse quadro?', 'sorriso');
   if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${lista()}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
-  if (/^(mas )?(por ?que|pq)\b/.test(t) && !queixa) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
-  // A palavra tem de começar onde começa uma palavra (as curtas, inteiras) e não pode vir depois de um "não".
-  const frase = queixa ? t.replace(/\bnao (?=era|deveria|devia|tinha|seria|e pra|e para)|por ?que nao/g, '') : t;
-  let negado = false;
-  const casa = (p) => {
-    const m = new RegExp('\\b' + sem(p) + (p.length <= 3 ? '\\b' : '')).exec(frase);
-    if (!m) return false;
-    if (/\bnao\b[^,.;!?]*$/.test(frase.slice(0, m.index))) { negado = true; return false; }
-    return true;
-  };
-  const pontos = ops.map((op) => (op.palavras || []).filter(casa).reduce((n, p) => n + p.length, 0));
-  const melhor = Math.max(0, ...pontos);
-  let op = melhor ? ops[pontos.indexOf(melhor)] : null;
-  // Só em palavras longas, para não confundir "preto" com "perto".
-  const palavras = frase.split(/[^a-z]+/).filter((w) => w.length >= 6);
-  if (!op && !negado && !/\bnao\b/.test(frase)) op = ops.find((o) => (o.palavras || []).some((p) => !p.includes(' ') && p.length >= 6 && palavras.some((w) => quase(w.slice(0, p.length + 1), sem(p)) || quase(w.slice(0, p.length), sem(p)))));
-  if (op) {
-    const jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
-    // "Não era pra estar de noite" num quadro que já é noite: quer o contrário.
-    if (jaEsta(op) && queixa) op = ops.find((o) => o.id === OPOSTO[op.id] && !jaEsta(o)) || op;
-    if (jaEsta(op)) return diz(s, queixa ? `Então como fica? Aqui eu consigo: ${lista()}.` : 'Já está assim, chefe. O que mais incomoda?', 'serio');
-    // Pergunta não é ordem: confirma antes de mexer.
-    if (pergunta) { s.duvida = { qid, i: ops.indexOf(op), custo: 0, pergunta: true }; return diz(s, `Entendi: quer “${op.rotulo.toLowerCase()}”?`, 'neutro'); }
-    return pedir(c, s, qid, op);
+  if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
+  const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
+  const lidas = ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: jaEsta(o) }));
+  const r = Sm.entender(texto, lidas, s.assunto);
+  s.assunto = null;
+  if (r.fazer.length) {
+    // Pergunta não é ordem: confirma antes de mexer, uma coisa de cada vez.
+    if (r.pergunta) { const [f] = r.fazer; s.duvida = { qid, i: f.i, custo: 0, pergunta: true }; return diz(s, `Entendi: quer “${f.op.rotulo.toLowerCase()}”?`, 'neutro'); }
+    for (const f of r.fazer) { pedir(c, s, qid, f.op); if (s.duvida) break; }
+    return;
+  }
+  if (r.duvida) {
+    const escolhas = lidas.filter((o) => o.k[0] === r.duvida && !o.agora).map((o) => o.op.rotulo.toLowerCase());
+    s.assunto = r.duvida;
+    if (escolhas.length) return diz(s, `${r.jaEsta ? 'Isso já está assim. ' : ''}Sobre ${Sm.nome(r.duvida)}: ${escolhas.join(', ').replace(/, ([^,]*)$/, ' ou $1')}?`, 'serio');
+    return diz(s, 'Já está assim, chefe. O que mais incomoda?', 'serio');
   }
   if (/^(mas )?(por ?que|pq)\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
-  if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
+  if (r.proibiu) return diz(s, 'Tá, não mexo.', 'sorriso');
+  if (r.elogio) return diz(s, c.autor.gostei, 'sorriso');
   const p = RP.interpretar && RP.interpretar(texto, {});
   if (p && p.ideia !== undefined) {
     if (!p.ideia) return ideia(c, s, qid, null);
@@ -364,9 +358,10 @@ function enviar(S, texto) {
     s.duvida = { qid, ideia: p.ideia, pergunta: true };
     return diz(s, `Quer que eu desenhe ${NOMES_IDEIA[p.ideia].replace(/^./, (l) => l.toLowerCase())} nesse quadro?`);
   }
-  if (/gostei|adorei|otimo|lindo|perfeito|ficou bom/.test(t)) return diz(s, c.autor.gostei, 'sorriso');
-  // Não entendeu: diz isso e mostra o que dá para fazer. O texto não vai para o quadro.
-  diz(s, ops.length ? `Não entendi o que mudar aí. Neste quadro eu consigo: ${lista()}. Me diz de outro jeito?` : 'Não entendi. Neste quadro só dá para pôr algo novo: um gato, um monstro, uma tempestade...', 'serio');
+  // Não entendeu, ou não tem aquilo aqui: diz sobre o que dá para conversar. Nada vai para o quadro.
+  const assuntos = [...new Set(lidas.map((o) => Sm.nome(o.k[0])))].join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const falta = r.ausente ? `Aqui não tem ${Sm.nome(r.ausente).replace(/^[oa]s? /, '')} para mudar.` : 'Não entendi.';
+  diz(s, ops.length ? `${falta} Neste quadro posso mexer em ${assuntos}. O que te incomoda?` : `${falta} Neste quadro só dá para pôr algo novo: um gato, um monstro, uma tempestade...`, 'serio');
 }
 const OPOSTO = { noite: 'dia', dia: 'noite', apagar: 'acender', acender: 'apagar', combarba: 'sembarba', sembarba: 'combarba' };
 // Uma letra trocada, sobrando, faltando ou invertida ainda vale.

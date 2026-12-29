@@ -1,6 +1,6 @@
 // node prototype/teste.js
 const fs = require('node:fs'), path = require('node:path');
-for (const f of ['arte.js', 'caso.js', 'interprete.js', 'motor.js']) require('./' + f);
+for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
 const ok = (s, onde) => assert(typeof s === 'string' && s.length > 150 && !/NaN|undefined/.test(s), onde);
@@ -128,6 +128,8 @@ for (const c of M.lista()) {
   const S = M.novo(); M.abrirCaso(S, 'cozinha'); const s = S.casos.cozinha; M.abrirQuadro(S, '2-1');
   M.enviar(S, 'coloca uma onda'); M.insistir(S, true); M.enviar(S, 'e essa onda do mar?'); assert(s.duvida, 'pergunta sobre a onda'); M.insistir(S, true); assert(!s.edits['2-1']?.estado?.ideia);
   M.enviar(S, 'coloca uma onda'); M.insistir(S, true); s.paciencia = 0; const ops = M.opcoes(S, '2-1'); assert.equal(ops.length, 1); M.escolher(S, ops[0].i); assert(!s.edits['2-1']?.estado?.ideia); }
+// Frases por quadro (corpus.js)
+{ const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);
