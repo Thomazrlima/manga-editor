@@ -1,4 +1,4 @@
-# Game design preliminar: Manga Editor
+# Game design preliminar: Red Pen
 
 > Documento de proposta (Agente 3). Nomes seguem [canon.md](canon.md) e o elenco de [narrative.md](narrative.md); são provisórios. Nada aqui foi testado com jogadores.
 > Rótulos: `[FATO]` tem fonte (IDs `G-xx`, na [seção 14](#14-fontes)); `[INFERÊNCIA]` é dedução; `[HIPÓTESE]` precisa de teste. As regras e os números do jogo são decisões de design propostas, não descrições do mercado editorial.
@@ -634,7 +634,7 @@ Duração estimada: 35 + 35 + 45 + 10 = **125 minutos** na primeira partida `[HI
 
 ### Exclui
 
-- Editor livre de quadros, desenho pelo jogador, texto livre interpretado pelo jogo.
+- Editor livre de quadros, desenho pelo jogador, texto livre interpretado por IA generativa (o pedido digitado, com vocabulário finito, está em [pedido-livre.md](pedido-livre.md)).
 - Páginas, falas ou casos gerados por IA; casos aleatórios; modo infinito.
 - Gestão de salários, impressão, preço, funcionários ou mercado.
 - Imprevistos de produção.

@@ -117,7 +117,7 @@ O grupo de mangá inclui duas ferramentas, *KumaKuma Manga Editor* e *Manga Make
 **Game Dev Tycoon** (M-38) · 2013 na Steam · US$ 9,99 · 45.374 avaliações · 95,2% positivas
 - **Forças:** acessível, relaxante, difícil de largar no começo.
 - **Queixas:** descobrir quais controles deslizantes maximizar, notas que parecem aleatórias e criatividade punida.
-- **Lição:** o molde funciona em escala, mas esconde a causa do resultado, justamente o que o rastro de leitura do Manga Editor pretende mostrar.
+- **Lição:** o molde funciona em escala, mas esconde a causa do resultado, justamente o que o rastro de leitura do Red Pen pretende mostrar.
 
 **Not For Broadcast** (M-47) · 2022 · US$ 24,99 · 12.806 avaliações · 93,8% positivas
 - **Mecânica:** cortar entre câmeras e censurar um telejornal ao vivo.
@@ -234,7 +234,7 @@ As leituras de *Good News*, *Bestseller Tycoon*, *Games Mag Tycoon* e *Keep Draw
 - Que leitores de mangá comprem este jogo. Popularidade do mangá não é demanda por um simulador editorial.
 - Que a falta de concorrente idêntico seja oportunidade. Pode ser falta de interesse, ou tentativas que não chegaram ao mercado.
 - Que a média dos grupos sirva de meta. *Papers, Please* e *Obra Dinn* são exceções.
-- Qualquer número de vendas, receita ou lista de desejos para o Manga Editor.
+- Qualquer número de vendas, receita ou lista de desejos para o Red Pen.
 
 **Ordem de grandeza, só como aviso.** `[HIPÓTESE]` Fontes secundárias falam em 20 a 60 cópias por avaliação na Steam (M-06, resultado de busca). Aplicada a *The Manga Works*, a faixa daria de 5.900 a 17.800 cópias na Steam. Pela mesma conta, 60 avaliações corresponderiam a 1.200 a 3.600. O multiplicador varia com preço, idade, idioma e chaves, por isso não deve entrar em orçamento.
 

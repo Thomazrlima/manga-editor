@@ -65,7 +65,7 @@
 
 **O que criticam:**
 
-| Queixa | Trecho | Consequência para *Manga Editor* |
+| Queixa | Trecho | Consequência para *Red Pen* |
 |---|---|---|
 | Espera e trajeto entre provas | "it really does not respect your time" (*Obra Dinn*) | Ir de uma página à outra deve ser imediato; reuniões podem ser aceleradas |
 | Relógio | "I'd rather relax and take my time. Instead of racing the clock" (*Papers*) | Apoia a decisão do GDD de não usar tempo real |
