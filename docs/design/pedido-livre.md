@@ -5,7 +5,7 @@ Pedido do responsável em 2026-12-29: além de escolher opções, o editor pode 
 ## Como aparece para o jogador
 
 1. Ele marca e prova o problema, como sempre. O texto livre entra só no **pedir**.
-2. Escolhe um cartão pronto ou escreve no bloco de recados.
+2. Depois que o autor responde à prova, o bloco de recados abre: o jogador escreve ou segue para as saídas prontas.
 3. O jogo devolve o que entendeu: "Um **kaiju** no quadro 3, **bem grande**. É isso?" O jogador confirma ou corrige.
 4. O autor responde com a própria personalidade e, se aceitar, mostra um **esboço** com o monstro no quadro.
 
@@ -42,7 +42,7 @@ Exemplo: "você deveria desenhar um monstro gigante" vira `ação=adicionar, coi
 
 Goro e o kaiju: "Um monstro? No meio da piscina? ...Deixa eu rabiscar." Natsume: "Se aparece um monstro, ninguém mais pergunta quem apagou a luz."
 
-O pedido livre **não dá ponto por si**. Só pontua quando coincide com uma solução prevista para o problema provado. Uma ideia aceita que atrapalha a história aparece no rastro de leitura e nas cartas.
+Uma ideia fora do caso que o autor aceite ocupa o trabalho de 1 quadro, conforme o [GDD](game-design.md). O pedido livre **não dá ponto por si**. Só pontua quando coincide com uma solução prevista para o problema provado. Uma ideia aceita que atrapalha a história aparece no rastro de leitura e nas cartas.
 
 ## Limites
 
