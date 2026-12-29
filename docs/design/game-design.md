@@ -55,7 +55,7 @@ Tocar num quadro manda o quadro ao autor, que diz o que quis fazer ali. O jogado
 
 - escolher uma **miniatura** (o quadro já alterado). Quadros do mesmo assunto oferecem as mesmas opções, para a lista não denunciar o erro;
 - perguntar **Por quê?** ou dizer **Gostei**, sem custo;
-- **escrever**. O pedido é lido por palavras-chave (sem IA). "Não apaga" não apaga. Pedidos como monstro, gato ou fantasma viram elementos no desenho. O que não é entendido fica anotado no quadro;
+- **escrever**. O pedido é lido por palavras-chave (sem IA). "Não apaga" não apaga. Pedidos como monstro, gato ou fantasma viram elementos no desenho. Pergunta ou reclamação pede confirmação; o que não é entendido o autor diz que não entendeu e lista o que dá para fazer, sem escrever nada no quadro;
 - **desfazer**.
 
 ### Paciência
