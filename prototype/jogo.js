@@ -238,6 +238,8 @@ const vai = (tipo = 'frente') => anima(tipo, () => { desenha(); window.scrollTo(
 // ---------- Telas
 const pilhaHTML = (n, extra = '') => `<div class="pilha ${extra}" role="img" aria-label="Exemplares: ${n} de 5">${[4, 3, 2, 1, 0].map((i) => `<i class="${i < n ? 'tem' : ''}" style="--n:${i}"></i>`).join('')}</div>`;
 const titulo = '<h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>';
+// A marca do topo é a mesma da capa em miniatura: o PEN circulado à caneta.
+const marca = '<b class="logo" aria-label="Red Pen">RED <span>PEN<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path d="M20 9C48 1 96 3 111 15C124 28 103 43 66 45C32 48 5 40 7 27C9 14 34 6 70 5C88 5 101 8 110 11"/></svg></span></b>';
 const TELAS = {
   capa: () => `<div class="capa">${titulo}
     <div class="vitrine">${M.lista().map((c, i, l) => `<div style="--k:${i};--t:${l.length}">${c.capa()}</div>`).join('')}</div>
@@ -316,7 +318,7 @@ function desenha() {
   document.body.dataset.fase = S.fase === 'caso' && E().resultado && !E().relendo ? 'banca' : S.fase;
   const topo = $('#topo');
   topo.hidden = S.fase === 'capa';
-  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}<b class="marca">${S.fase === 'caso' ? esc(C().serie) : 'Red <i>Pen</i>'}</b>${botaoSom()}`;
+  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}</b>` : marca}${botaoSom()}`;
   if (chat.isConnected) chat.remove();
   $('#tela').innerHTML = TELAS[S.fase]();
   if (S.fase === 'caso' && $('#livro')) {
