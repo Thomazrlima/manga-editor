@@ -7,8 +7,9 @@ O capítulo de *O Farol de Sal* tem **3 erros de montagem**. Toque num quadro, c
 | `arte.js` | Motor de arte: monta personagens, cenários e objetos a partir de peças em SVG |
 | `caso.js` | Quadros, falas, os três erros e os leitores |
 | `interprete.js` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
+| `conversa.js` | As falas da autora e o que cada recado faz |
 | `jogo.js`, `estilo.css` | Telas |
-| `teste.js`, `frases.json` | `node prototype/teste.js -v` |
+| `teste.js`, `frases.json` | `node prototype/teste.js` |
 
 ## A conversa
 
