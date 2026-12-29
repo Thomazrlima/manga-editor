@@ -33,7 +33,7 @@
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliação com o GDD na etapa 10 |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | 🔄 | |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | ⬜ | |
-| 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | 🔄 | |
+| 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ✅ | [Arquitetura](technical/architecture.md) e [relatório](research/agents/07-viabilidade-tecnica.md). Engine quase empatada; exemplo de dados a revisar contra o GDD na etapa 10 |
 | 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ⬜ | |
 | 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ⬜ | |
 | 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
@@ -79,3 +79,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 |---|---|---|
 | 2026-12-29 | 0 | Repositório inspecionado, plano criado, limitações de rede registradas |
 | 2026-12-29 | 4 | Universo, 8 personagens, campanha de 6 edições e recorte de MVP. Pendente: conciliar 13 casos e 78 páginas-base com o GDD |
+| 2026-12-29 | 7 | Proposta: Godot 4 e Steam PC/Deck; 32 a 60 semanas-pessoa para o MVP sem arte, roteiro e som [HIPÓTESE]. Escolha de engine depende da experiência de quem programar |
