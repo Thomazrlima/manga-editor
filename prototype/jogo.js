@@ -119,8 +119,9 @@ function virar(passo) {
   const e = E(), antes = visiveis()[0];
   e.pg = largo.matches ? e.pg - (e.pg % 2) + passo * 2 : e.pg + passo;
   if (visiveis()[0] === antes) return;
-  som('folha'); atualizaLivro(passo); salvar();
-  const area = $('.area'); if (area) area.scrollTop = 0;
+  som('folha'); salvar();
+  // Como no mangá, avançar empurra a página para a direita.
+  anima(passo > 0 ? 'pag-prox' : 'pag-ant', () => { atualizaLivro(); const area = $('.area'); if (area) area.scrollTop = 0; });
 }
 
 // ---------- Conversa. Um só nó, que vai para o lado (PC) ou para a gaveta (celular).
@@ -222,6 +223,17 @@ function falar(fn, efeito = 'toque') {
     if (mudouArte) { som('lapis'); atualizaLivro(0, qid); }
   });
 }
+
+// ---------- Transições. A tela antiga sai e a nova entra; sem suporte, ou com "menos movimento", troca direto.
+function anima(tipo, fn) {
+  const raiz = document.documentElement;
+  if (!document.startViewTransition || calmo.matches || document.hidden) return void fn();
+  raiz.dataset.vt = tipo;
+  const t = document.startViewTransition(fn);
+  t.ready.catch(() => {});
+  t.finished.finally(() => { if (raiz.dataset.vt === tipo) delete raiz.dataset.vt; });
+}
+const vai = (tipo = 'frente') => anima(tipo, () => { desenha(); window.scrollTo(0, 0); });
 
 // ---------- Telas
 const pilhaHTML = (n, extra = '') => `<div class="pilha ${extra}" role="img" aria-label="Exemplares: ${n} de 5">${[4, 3, 2, 1, 0].map((i) => `<i class="${i < n ? 'tem' : ''}" style="--n:${i}"></i>`).join('')}</div>`;
@@ -327,12 +339,12 @@ const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : S.fase === '
 const marcaHistorico = () => { try { const n = nivel(); for (let i = (history.state?.n || 0) + 1; i <= n; i++) history.pushState({ n: i }, ''); } catch { /* histórico bloqueado */ } };
 function subir() {
   if (modal === 'carimbo') return;
-  if (modal) { modal = null; return desenhaModal(); }
-  if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; poeChat(); return atualizaLivro(); }
-  if (S.fase === 'caso' && E().relendo) { E().relendo = false; return desenha(); }
-  if (S.fase === 'caso') { aberta = false; S.fase = 'mesa'; return desenha(); }
-  if (S.fase === 'temporada') { S.fase = 'mesa'; return desenha(); }
-  if (S.fase === 'mesa') { S.fase = 'capa'; desenha(); }
+  if (modal) { modal = null; return anima('modal', desenhaModal); }
+  if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; return anima('gaveta', () => { poeChat(); atualizaLivro(); }); }
+  if (S.fase === 'caso' && E().relendo) { E().relendo = false; return vai('tras'); }
+  if (S.fase === 'caso') { aberta = false; S.fase = 'mesa'; return vai('tras'); }
+  if (S.fase === 'temporada') { S.fase = 'mesa'; return vai('tras'); }
+  if (S.fase === 'mesa') { S.fase = 'capa'; vai('tras'); }
 }
 const voltar = () => { if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) history.back(); else subir(); };
 addEventListener('popstate', (ev) => {
@@ -341,9 +353,9 @@ addEventListener('popstate', (ev) => {
 });
 
 const ACOES = {
-  comecar: () => { S.fase = 'mesa'; som('folha'); desenha(); },
+  comecar: () => { S.fase = 'mesa'; som('folha'); vai(); },
   caso: (id) => {
-    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha'); desenha();
+    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha'); vai();
   },
   mesa: () => voltar(),
   voltar,
@@ -352,28 +364,28 @@ const ACOES = {
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
   insistir: (v) => falar(() => M.insistir(S, v === '1')),
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
-  capa: (id) => { M.escolherCapa(S, id); modal = 'publicar'; som('carimbo'); salvar(); desenhaModal(); },
-  publicar: () => { modal = !S.capa && M.podeCapa(S) ? 'capa' : 'publicar'; som('folha'); desenhaModal(); },
+  capa: (id) => { M.escolherCapa(S, id); modal = 'publicar'; som('carimbo'); salvar(); anima('modal', desenhaModal); },
+  publicar: () => { modal = !S.capa && M.podeCapa(S) ? 'capa' : 'publicar'; som('folha'); anima('modal', desenhaModal); },
   carimbar: () => {
     const r = M.publicar(S); E().visto = 0; salvar();
-    modal = 'carimbo'; aberta = false; desenhaModal(); som('carimbo'); vibra(70);
+    modal = 'carimbo'; aberta = false; anima('modal', desenhaModal); som('carimbo'); vibra(70);
     setTimeout(() => {
-      modal = null; desenha(); window.scrollTo(0, 0);
+      modal = null; vai();
       // O histórico acima da banca (a confirmação) é descartado.
       if ((history.state?.n || 0) > 2) history.back();
       if (!r.cartas.length) som(r.passo < 0 ? 'ruim' : 'bom');
-    }, calmo.matches ? 200 : 1100);
+    }, calmo.matches ? 200 : 750);
   },
   carta: () => {
     const e = E(), r = e.resultado; e.visto = (e.visto || 0) + 1;
-    som(e.visto < r.cartas.length ? 'folha' : r.passo < 0 ? 'ruim' : 'bom'); desenha();
+    som(e.visto < r.cartas.length ? 'folha' : r.passo < 0 ? 'ruim' : 'bom'); vai();
   },
-  veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); desenha(); },
-  reler: () => { E().relendo = true; E().pg = 0; som('folha'); desenha(); },
+  veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); vai(); },
+  reler: () => { E().relendo = true; E().pg = 0; som('folha'); vai(); },
   banca: () => voltar(),
-  temporada: () => { S.fase = 'temporada'; som(S.pilha >= 3 ? 'bom' : 'ruim'); desenha(); window.scrollTo(0, 0); },
-  proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); desenha(); window.scrollTo(0, 0); } },
-  reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); desenha(); },
+  temporada: () => { S.fase = 'temporada'; som(S.pilha >= 3 ? 'bom' : 'ruim'); vai(); },
+  proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
+  reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); vai(); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };
 
@@ -383,8 +395,10 @@ document.addEventListener('click', (ev) => {
     const id = q.dataset.q;
     if (digitando) revelar();
     aberta = true; som('lapis'); vibra(15);
-    preparaChat(); poeChat();
-    M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); marcaHistorico();
+    const abre = () => { preparaChat(); poeChat(); M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); };
+    // No celular a conversa sobe; no PC ela já está ao lado.
+    if (largo.matches || !$('#gaveta').hidden) abre(); else anima('gaveta', abre);
+    marcaHistorico();
     return;
   }
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;

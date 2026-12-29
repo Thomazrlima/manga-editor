@@ -33,7 +33,7 @@ button.grande{font-size:19px;min-height:54px;min-width:150px}
 .capa h1>span{display:block}
 .circulado{position:relative;padding:0 .12em}
 .circulado svg{position:absolute;inset:-6% -6%;width:112%;height:112%;overflow:visible;fill:none;stroke:var(--v);stroke-width:9;stroke-linecap:round}
-.circulado path,.risco path{stroke-dasharray:1;animation:riscar .6s .15s steps(9) both}
+.circulado path,.risco path{stroke-dasharray:1;animation:riscar .6s .15s ease-out both}
 @keyframes riscar{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .vitrine{position:relative;width:min(84vw,46dvh,460px);aspect-ratio:320/250;border:4px solid var(--i);box-shadow:11px 11px 0 var(--v);transform:rotate(1.6deg);background:var(--p);overflow:hidden}
 .vitrine>div{position:absolute;inset:0;animation:troca-capa calc(var(--t)*2.6s) calc(var(--k)*2.6s - var(--t)*2.6s) infinite step-end}
@@ -42,7 +42,7 @@ button.grande{font-size:19px;min-height:54px;min-width:150px}
 @keyframes troca-capa{0%{opacity:1}33.34%,100%{opacity:0}}
 .vitrine svg,.na-banca svg,.arte-capa>svg{display:block;width:100%;height:100%}
 .lema{font:400 17px var(--t);display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.lema span{background:var(--p);border:2px solid var(--i);padding:3px 10px;animation:sobe .3s steps(4) both}
+.lema span{background:var(--p);border:2px solid var(--i);padding:3px 10px;animation:sobe .3s ease-out both}
 .lema span:nth-child(2){animation-delay:.25s}.lema span:nth-child(3){animation-delay:.5s;background:var(--y)}
 @keyframes sobe{from{opacity:0;transform:translateY(12px)}}
 
@@ -51,8 +51,7 @@ button.grande{font-size:19px;min-height:54px;min-width:150px}
 .estoque{display:flex;align-items:flex-end;gap:16px}
 .estoque h2{background:var(--i);color:var(--p);padding:3px 14px}
 .envelopes{display:grid;gap:16px;width:100%;max-width:520px}
-button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;text-align:left;background:var(--p);box-shadow:7px 7px 0 var(--b);animation:sobe .3s steps(4) both}
-.envelope:nth-child(2){animation-delay:.08s}.envelope:nth-child(3){animation-delay:.16s}
+button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;text-align:left;background:var(--p);box-shadow:7px 7px 0 var(--b)}
 .arte-capa{position:relative;display:block;width:100%;aspect-ratio:320/250;border:2px solid var(--i);background:var(--a)}
 .foto{position:absolute;right:-12px;bottom:-8px;width:54px;height:54px;border:2px solid var(--i);border-radius:50%;background:var(--a);overflow:hidden}
 .foto svg{display:block;width:100%;height:100%}
@@ -68,8 +67,8 @@ button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;
 .pilha i.tem{border:2px solid var(--i);background:linear-gradient(90deg,var(--v) 0 16px,var(--p) 16px);box-shadow:3px 2px 0 #1c234040}
 .pilha.grande{width:130px;height:72px}
 .pilha.grande i{bottom:calc(var(--n)*13px);height:17px}
-.pilha.subiu i.tem{animation:cai .4s steps(5) both;animation-delay:calc(.3s + var(--n)*.09s)}
-.pilha.caiu{animation:treme .4s .3s steps(6) 2}
+.pilha.subiu i.tem{animation:cai .4s ease-out both;animation-delay:calc(.3s + var(--n)*.09s)}
+.pilha.caiu{animation:treme .4s .3s ease-out 2}
 @keyframes cai{from{opacity:0;transform:translateY(-30px)}}
 @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fechou{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:20px;text-align:center}
@@ -81,7 +80,7 @@ button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;
 .livro{--n:1;height:100%;display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:8px;perspective:1400px}
 .folha{margin:0;flex:none;width:min(calc(100cqw / var(--n) - 8px),calc((100cqh - 6px) * 4 / 7))}
 .pagina{display:flex;flex-direction:column;gap:5px;width:100%;aspect-ratio:4/7;background:var(--p);border:2px solid var(--i);box-shadow:5px 5px 0 #1c234033;padding:5px}
-.vira-dir .folha{animation:vira-dir .24s steps(4) both}.vira-esq .folha{animation:vira-esq .24s steps(4) both}
+
 @keyframes vira-dir{from{transform:translateX(-30px) rotateY(24deg);opacity:.2}}
 @keyframes vira-esq{from{transform:translateX(30px) rotateY(-24deg);opacity:.2}}
 .fiada{display:flex;flex-direction:row-reverse;gap:5px;flex-basis:0;min-height:0}
@@ -93,7 +92,7 @@ button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;
 
 /* ---------- quadro */
 .quadro{position:relative;container-type:inline-size;display:block;width:100%;padding:0;border:2px solid var(--i);box-shadow:none;background:var(--p);overflow:hidden;text-align:left;aspect-ratio:var(--ar)}
-button.quadro{display:block;min-height:0;transition:none}
+button.quadro{display:block;min-height:0;transition:transform .12s ease-out}button.quadro:active{transform:scale(.975)}
 button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform:none;box-shadow:0 0 0 4px var(--y);z-index:1}
 .quadro.na-pagina{position:absolute;inset:0;height:100%;aspect-ratio:auto}
 .quadro>svg:first-child{display:block;width:100%;height:100%}
@@ -105,16 +104,16 @@ button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform
 .casco{position:absolute;left:30%;bottom:16%;background:var(--p);border:2px solid var(--i);padding:0 5px;font-weight:700;font-size:clamp(8px,6cqw,14px);transform:rotate(-20deg)}
 .risco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--v);stroke-width:4;stroke-linecap:round;pointer-events:none}
 .risco path{vector-effect:non-scaling-stroke;stroke-dasharray:none;animation:none}
-.refeito .risco path{animation:aparece .5s steps(3) both}
+.refeito .risco path{animation:aparece .5s ease-out both}
 @keyframes aparece{from{opacity:0}}
-.quadro.refeito{animation:refeito .45s steps(5)}
+.quadro.refeito{animation:refeito .45s ease-out}
 @keyframes refeito{0%{filter:brightness(2.4) saturate(0);transform:scale(.94)}60%{transform:scale(1.04)}}
-.cantos{position:absolute;inset:3px;pointer-events:none;background:linear-gradient(var(--v),var(--v)) left top/22px 6px,linear-gradient(var(--v),var(--v)) left top/6px 22px,linear-gradient(var(--v),var(--v)) right top/22px 6px,linear-gradient(var(--v),var(--v)) right top/6px 22px,linear-gradient(var(--v),var(--v)) left bottom/22px 6px,linear-gradient(var(--v),var(--v)) left bottom/6px 22px,linear-gradient(var(--v),var(--v)) right bottom/22px 6px,linear-gradient(var(--v),var(--v)) right bottom/6px 22px;background-repeat:no-repeat;animation:fecha .25s steps(3)}
+.cantos{position:absolute;inset:3px;pointer-events:none;background:linear-gradient(var(--v),var(--v)) left top/22px 6px,linear-gradient(var(--v),var(--v)) left top/6px 22px,linear-gradient(var(--v),var(--v)) right top/22px 6px,linear-gradient(var(--v),var(--v)) right top/6px 22px,linear-gradient(var(--v),var(--v)) left bottom/22px 6px,linear-gradient(var(--v),var(--v)) left bottom/6px 22px,linear-gradient(var(--v),var(--v)) right bottom/22px 6px,linear-gradient(var(--v),var(--v)) right bottom/6px 22px;background-repeat:no-repeat;animation:fecha .25s ease-out}
 @keyframes fecha{from{inset:-10px}}
 .postit{position:absolute;z-index:2;right:4px;bottom:5px;max-width:84%;background:var(--y);border:2px solid var(--v);color:var(--vt);padding:1px 7px;font:600 clamp(10px,4cqw,15px)/1.3 var(--k);transform:rotate(-2deg);overflow-wrap:anywhere}
 
 /* ---------- conversa */
-#gaveta{position:fixed;inset:0;z-index:8;background:var(--a);animation:sobe-gaveta .22s steps(5)}
+#gaveta{position:fixed;inset:0;z-index:8;background:var(--a);}
 @keyframes sobe-gaveta{from{transform:translateY(40%)}}
 .conversa{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--a)}
 .em-foco{flex:none;position:relative;height:36dvh;padding:8px;background:var(--i)}
@@ -130,19 +129,19 @@ button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform
 .conversa header small{font-size:11px}
 .paciencia{display:flex;gap:4px;flex:none}
 .paciencia i{width:11px;height:24px;background:var(--v);border:2px solid var(--i);transform:skewX(-10deg)}
-.paciencia i.gasta{background:transparent;border-style:dashed;animation:treme .3s steps(4)}
+.paciencia i.gasta{background:transparent;border-style:dashed;animation:treme .3s ease-out}
 .fio{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .fio>li:first-child{margin-top:auto}
 .fio li{display:flex;max-width:86%;flex:none}
 .fio li.eu{align-self:flex-end}
 .fio li p{margin:0;background:var(--p);border:2px solid var(--i);border-radius:16px 16px 16px 3px;padding:6px 12px;font:600 15px/1.35 var(--k);overflow-wrap:anywhere}
 .fio li.eu p{background:var(--i);color:var(--p);border-radius:16px 16px 3px 16px}
-.fio li.nova{animation:sobe .2s steps(3) both}
+.fio li.nova{animation:sobe .2s ease-out both}
 .ref{font:700 11px 'Zen Kaku Gothic New',sans-serif;background:var(--y);border:2px solid var(--i);padding:0 8px}
 .anexo{width:130px;box-shadow:3px 3px 0 var(--v)}
 .anexo .balao,.anexo .titulo{display:none}
 .digitando p{display:flex;gap:4px;padding:12px!important}
-.digitando i{width:7px;height:7px;border-radius:50%;background:var(--i);animation:pula .6s steps(3) infinite}
+.digitando i{width:7px;height:7px;border-radius:50%;background:var(--i);animation:pula .6s ease-out infinite}
 .digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
 @keyframes pula{50%{transform:translateY(-5px)}}
 .conversa footer{flex:none;border-top:3px solid var(--i);background:var(--p);padding:6px 8px max(8px,env(safe-area-inset-bottom))}
@@ -163,10 +162,10 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 
 /* ---------- confirmação e carimbo */
 #modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#1c2340b3;overflow:hidden}
-.caixa{width:min(360px,100%);background:var(--p);border:3px solid var(--i);box-shadow:10px 10px 0 var(--v);padding:16px;text-align:center;animation:sobe .2s steps(4)}
+.caixa{width:min(360px,100%);background:var(--p);border:3px solid var(--i);box-shadow:10px 10px 0 var(--v);padding:16px;text-align:center;animation:sobe .2s ease-out}
 .caixa .na-banca{width:70%;margin:0 auto 12px;border:2px solid var(--i);aspect-ratio:320/250}
 .caixa p{margin:4px 0 16px}
-.carimbao{display:inline-block;font:400 clamp(28px,8.4vw,54px)/1.15 var(--t);color:var(--vt);background:var(--p);border:6px double var(--vt);padding:6px 18px;transform:rotate(-7deg);animation:bate .35s steps(4) both;text-align:center}
+.carimbao{display:inline-block;font:400 clamp(28px,8.4vw,54px)/1.15 var(--t);color:var(--vt);background:var(--p);border:6px double var(--vt);padding:6px 18px;transform:rotate(-7deg);animation:bate .35s ease-out both;text-align:center}
 .carimbao.p-1{color:#44475f;border-color:#44475f}
 .carimbao.p0{color:var(--i);border-color:var(--i)}
 @keyframes bate{from{opacity:0;transform:rotate(-20deg) scale(2.6)}70%{transform:rotate(-7deg) scale(.92)}}
@@ -176,11 +175,11 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .contas{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .contas i{width:14px;height:6px;border:1px solid var(--i);background:var(--p)}
 .contas i.on{background:var(--v)}
-.carta{width:min(440px,100%);background:var(--p);border:2px solid var(--i);box-shadow:8px 8px 0 var(--b);padding:12px;cursor:pointer;animation:vira-esq .25s steps(4)}
+.carta{width:min(440px,100%);background:var(--p);border:2px solid var(--i);box-shadow:8px 8px 0 var(--b);padding:12px;cursor:pointer;animation:vira-esq .25s ease-out}
 .carta.ruim{box-shadow:8px 8px 0 #44475f}.carta.bom{box-shadow:8px 8px 0 var(--v)}
 .carta-arte{height:min(40dvh,300px);container-type:size;display:flex;align-items:center;justify-content:center}
 .carta-arte .quadro{width:min(100cqw,calc(100cqh * var(--ar)));flex:none}
-.carta blockquote{margin:12px 0 8px;font:600 clamp(16px,4.6vw,20px)/1.35 var(--k);animation:sobe .3s .2s steps(4) both}
+.carta blockquote{margin:12px 0 8px;font:600 clamp(16px,4.6vw,20px)/1.35 var(--k);animation:sobe .3s .2s ease-out both}
 .leitor{display:flex;align-items:center;gap:8px}
 .leitor span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--i);background:var(--y);font:400 15px var(--t)}
 .resultado{display:flex;flex-direction:column;align-items:center;gap:2.4dvh}
@@ -208,7 +207,7 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 
 .quadro.chama{animation:chama 1s ease-in-out 1s 4}
 @keyframes chama{50%{box-shadow:0 0 0 5px var(--v);transform:scale(.97)}}
-.publicar.pronto{animation:pula .7s steps(3) infinite}
+.publicar.pronto{animation:pula .7s ease-out infinite}
 @media(max-width:899px){button.opcao{width:calc((100% - 36px)/4.4);min-width:70px}.mini{width:100%}}
 
 .capas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -270,3 +269,42 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .notas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}
 .notas span{border:2px solid var(--i);background:var(--p);padding:2px 10px}
 .fechou p{background:var(--p);border:2px solid var(--i);padding:4px 10px}
+
+/* Toque responde na hora. */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,box-shadow .1s ease-out}
+button:active:not(:disabled):not(.quadro){transform:translate(2px,3px) scale(.98);box-shadow:1px 1px 0 var(--b)}
+
+/* Transições de navegação. */
+#topo{view-transition-name:topo}
+html[data-vt^=pag] .area{view-transition-name:livro}
+html[data-vt=gaveta] #gaveta{view-transition-name:gaveta}
+html[data-vt=modal] #modal{view-transition-name:janela}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.26s;animation-timing-function:cubic-bezier(.22,.8,.25,1)}
+html[data-vt=frente]::view-transition-old(root){animation-name:sai-esq;animation-fill-mode:both}
+html[data-vt=frente]::view-transition-new(root){animation-name:entra-dir;animation-fill-mode:both}
+html[data-vt=tras]::view-transition-old(root){animation-name:sai-dir;animation-fill-mode:both}
+html[data-vt=tras]::view-transition-new(root){animation-name:entra-esq;animation-fill-mode:both}
+html[data-vt^=pag]::view-transition-old(root),html[data-vt^=pag]::view-transition-new(root),
+html[data-vt=gaveta]::view-transition-old(root),html[data-vt=gaveta]::view-transition-new(root),
+html[data-vt=modal]::view-transition-old(root),html[data-vt=modal]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-vt^=pag]::view-transition-group(livro){overflow:hidden}
+html[data-vt=pag-prox]::view-transition-old(livro){animation:pagina-sai-dir .3s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-prox]::view-transition-new(livro){animation:pagina-entra-esq .3s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-ant]::view-transition-old(livro){animation:pagina-sai-esq .3s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-ant]::view-transition-new(livro){animation:pagina-entra-dir .3s cubic-bezier(.22,.8,.25,1) both}
+::view-transition-new(gaveta):only-child{animation:de-baixo .3s cubic-bezier(.22,.8,.25,1) both}
+::view-transition-old(gaveta):only-child{animation:para-baixo .22s ease-in both}
+::view-transition-new(janela):only-child{animation:cresce .22s cubic-bezier(.22,.8,.25,1) both}
+::view-transition-old(janela):only-child{animation:some .16s ease-in both}
+@keyframes sai-esq{to{opacity:0;transform:translateX(-28px)}}
+@keyframes entra-dir{from{opacity:0;transform:translateX(44px)}}
+@keyframes sai-dir{to{opacity:0;transform:translateX(28px)}}
+@keyframes entra-esq{from{opacity:0;transform:translateX(-44px)}}
+@keyframes pagina-sai-dir{to{transform:translateX(100%)}}
+@keyframes pagina-entra-esq{from{transform:translateX(-100%)}}
+@keyframes pagina-sai-esq{to{transform:translateX(-100%)}}
+@keyframes pagina-entra-dir{from{transform:translateX(100%)}}
+@keyframes de-baixo{from{transform:translateY(100%)}}
+@keyframes para-baixo{to{transform:translateY(100%)}}
+@keyframes cresce{from{opacity:0;transform:scale(.94)}}
+@keyframes some{to{opacity:0}}
