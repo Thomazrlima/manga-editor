@@ -1,4 +1,4 @@
-# Plano de validação
+# Red Pen: plano de validação
 
 > Agente 8, 2026-12-29. Nenhum teste foi feito. Hipóteses e limiares são propostas `[HIPÓTESE]` para decidir, não referências do setor. Os limiares ficam **fixados antes do teste**; mudá-los depois de ver o resultado invalida o portão.
 
@@ -26,17 +26,20 @@ Reúnem as do [plano](../PLAN.md) (H), [GDD](../design/game-design.md#13-hipóte
 | VH-16 | A página é o gargalo de custo e cabe no orçamento | H-04 | B-04, F2 |
 | VH-17 | A página é nítida e fluida no PC e no Deck | PoC-1 | F1 |
 | VH-18 | Há procura fora do círculo de conhecidos | PH-7 | V4 |
+| VH-19 | Jogadores querem digitar pedidos e um dicionário finito os entende | [pedido livre](../design/pedido-livre.md) | V0, V0c |
+| VH-20 | Um artista entrega três estilos dentro do custo | revisão R-09 | F1 |
 
 ## 2. Testes por fase
 
 | Teste | Fase | Material | Pessoas | Duração |
 |---|---|---|---|---|
 | **V0 papel** | F0 | Caso B; uma página também em versão de montagem (M3), ordem alternada | 16: 8 fãs de dedução que não leem mangá e 8 leitores de mangá | 45 min |
-| **V0b imagens** | F0 | Três artes e duas frases, ordem alternada; animação antes/depois desenhada em quadros | 10 (podem ser novas; não reutilizar V0) | 15 min |
+| **V0c pedido livre** | F0 | Caso B em papel; dicionário montado com as frases do V0 | 8 novas | 30 min |
+| **V0b imagens** | F0 | Três artes, duas frases e o nome *Red Pen*, ordem alternada; animação antes/depois desenhada em quadros | 10 (podem ser novas; não reutilizar V0) | 15 min |
 | **V1 usabilidade** | F0/F1 | Caso A em telas impressas | 8: 4 leem mangá, 4 não; ao menos 2 com necessidade de acesso | 45 min |
 | **V2 fatia** | F2 | Caso B digital com arte final, um Deck físico | 16 novas | 60 min |
 | **V3 MVP** | F4 | Três edições; 4 pessoas na versão em inglês | 24 novas | 150 min e contato 7 dias depois |
-| **V4 público** | F5 | Página de loja e demo | quem chegar | 4 a 8 semanas |
+| **V4 público** | D (logo após G2) | Página de loja e demo | quem chegar | 4 a 8 semanas |
 
 Cada teste usa pessoas que não viram o caso: quem conhece a solução não serve.
 
@@ -56,7 +59,7 @@ Cada teste usa pessoas que não viram o caso: quem conhece a solução não serv
 4. Reunião com o autor (pessoa da equipe com falas fixas no papel).
 5. Mostrar a consequência e perguntar: "O que mudou? Por quê? Mostre onde."
 6. Perguntas neutras: "Conte o que é este jogo." · "O que cansou?" · "Dava para saber?" · "Sua saída foi justa?" · "Conte uma discussão com um autor."
-7. **Pedido comportamental:** "Há um próximo caso de 20 min. Quer fazer agora, receber depois ou parar?" Só depois, notas de 1 a 7 e preço máximo.
+7. **Pedido comportamental:** "Há um próximo caso de 20 min (Caso A em papel). Quer fazer agora ou parar?" Só conta quem **começa** na hora. Só depois, notas de 1 a 7 e preço máximo.
 
 Facilitador não defende o jogo. Quando possível, uma segunda pessoa codifica as respostas.
 
@@ -68,7 +71,7 @@ Facilitador não defende o jogo. Quando possível, uma segunda pessoa codifica a
 
 | Métrica | Tipo | Continuar | Reformular | Abandonar |
 |---|---|---|---|---|
-| ★ Querem outro caso (escolhem fazer ou receber), em cada grupo de 8 | diversão | ≥ 5 de 8 em ao menos um grupo | 3 ou 4 de 8 no melhor grupo | ≤ 2 de 8 nos dois grupos |
+| ★ **Começam** o segundo caso na hora, por grupo de 8 | diversão | ≥ 5 de 8 em ao menos um grupo | melhor grupo com 3 ou 4 (uma vez só) | ≤ 2 de 8 nos dois, ou falhar de novo |
 | ★ Explicam a mudança citando um quadro | compreensão | ≥ 11 de 16 | 7 a 10 | ≤ 6 |
 | Descrevem como provar ou convencer | compreensão | ≥ 9 de 16 | 6 a 8 | — (reformular sempre abaixo de 6) |
 | Erram a ordem mesmo após o guia | compreensão | ≤ 1 de 8 sem hábito de mangá | 2 ou 3 | — |
@@ -81,6 +84,12 @@ Facilitador não defende o jogo. Quando possível, uma segunda pessoa codifica a
 
 Se PH-2 falhar e PH-1 passar (só o grupo de dedução quer mais), **continuar** com mangá como cenário, não promessa. Se os dois grupos falharem, não há público primário: é o ★ da primeira linha.
 
+Pela conta binomial, com interesse real de 30%, 50% e 70%, "≥ 5 em um dos dois grupos" passa em 11%, 59% e 96% das vezes. É um filtro grosso: aos 50% ainda é quase cara ou coroa.
+
+**Pedido livre (V0c):** seguir se ≥ 9 de 16 no V0 quiserem digitar de novo **e** o dicionário acertar ≥ 80% das frases do V0c; cortar se ≤ 3 de 16 quiserem digitar ou o acerto ficar abaixo de 60%; no intervalo, ampliar o dicionário e repetir uma vez.
+
+**Teto:** desembolso até G0 acima de R$ 10 mil para e decide ([roadmap §9.4](roadmap.md#94-tetos-de-desembolso-propostos)).
+
 ### G1 e G2 (provas e fatia)
 
 | Métrica | Continuar | Reformular | Abandonar |
@@ -88,10 +97,10 @@ Se PH-2 falhar e PH-1 passar (só o grupo de dedução quer mais), **continuar**
 | Quadro e memória no Deck e PC mínimo | < 16,7 ms; < 512 MiB | uma semana de correções, depois web + Electron | as duas pilhas falham |
 | Validador recusa erros plantados | 10 de 10 | < 10 | — |
 | ★ Citam o quadro certo ao explicar o resultado (V2) | ≥ 12 de 16 | 9 a 11 | ≤ 8 |
-| ★ Querem outro caso | ≥ 10 de 16 | 7 a 9 | ≤ 6 |
+| ★ Começam o segundo caso na hora | ≥ 10 de 16 | 7 a 9 | ≤ 6 |
 | Terminam o caso sem ajuda da equipe | ≥ 14 de 16 | 11 a 13 | ≤ 10 |
 | Nota de diversão (mediana, 1 a 7) | ≥ 5 | 4 | ≤ 3 |
-| ★ Custo real por página (média de ≥ 6) | ≤ 13 h | 13 a 17 h: cortar A3b e B3c | > 17 h sem verba: reduzir para E2 ou só demo |
+| ★ Custo real por página (média, e uma de cada estilo) | ≤ 13 h | 13 a 17 h: cortar A3b e B3c | algum estilo > 17 h: um estilo só |
 
 ### G3 e G4 (MVP)
 
@@ -105,17 +114,23 @@ Se PH-2 falhar e PH-1 passar (só o grupo de dedução quer mais), **continuar**
 | Omissão igual entre quem viu os quatro problemas | ≤ 70% e a maioria explica | > 70% ou não explica | — |
 | Terminam com 2 ou mais vales sem ver uso | < 12 de 24 | ≥ 12: testar 3 vales | — |
 | Inglês: provas continuam dedutíveis | 4 de 4 completam | ≥ 1 trava por tradução | — |
-| Duração: parte que termina em menos de 120 min | informativo: se > 1/3, não cobrar pelo MVP | — | — |
+| Duração medida (hipótese: 60 a 125 min) | informativo: se > 1/3 termina em menos de 120 min, não cobrar pelo MVP | — | — |
 
-### G5 (público)
+### G-demo (público, antes de F3)
 
-| Métrica | Continuar | Reformular | Abandonar a campanha completa |
+| Listas de desejos em 8 semanas ★ | Decisão |
+|---|---|
+| < 2.000 | Publicar como obra curta e parar |
+| 2.000 a 6.999 | Publicar como obra curta; só seguir com dinheiro externo |
+| 7.000 a 31.999 | Pode produzir o MVP como **projeto autoral com prejuízo esperado**, dentro do teto |
+| ≥ 32.000 | Compatível com recuperar o desembolso da campanha (não o custo econômico, que pede ≥ 69.000) |
+
+| Métrica da demo | Continuar | Reformular | Abandonar |
 |---|---|---|---|
-| ★ Listas de desejos em 8 semanas | ≥ 7.000 | 2.000 a 6.999: nova página, nova imagem, mais 8 semanas ou buscar publisher | < 2.000 |
-| Demo jogada → lista de desejos | ≥ 15% | 10% a 14% | < 10% (reformular a demo antes) |
-| Mediana de jogo na demo | ≥ 25 min | 15 a 24 | < 15 |
+| Demo jogada → lista de desejos | ≥ 15% | 10% a 14% | < 10% |
+| Mediana de jogo ÷ duração medida no V2 | ≥ 2/3 | 1/3 a 2/3 | < 1/3 |
 
-Sem telemetria (ADR-08): usar os números agregados que a Steam fornece ao desenvolvedor; confirmar quais antes. O limiar de 7.000 decorre de [roadmap §12](roadmap.md#12-divulgação-sem-presumir-sucesso) e não garante vendas.
+Sem telemetria (ADR-08): usar os agregados que a Steam fornece; confirmar quais antes. Cálculo em [roadmap §12](roadmap.md#12-divulgação-sem-presumir-sucesso).
 
 ## 6. Custo dos testes
 
@@ -128,9 +143,9 @@ Incentivo + horas de facilitação e análise a R$ 90/h + materiais. Cálculo po
 | V2 (16 × R$ 80) | R$ 1.280 | 40 | — | R$ 4.880 |
 | V3 (24 × R$ 150) | R$ 3.600 | 60 | — | R$ 9.000 |
 | V4 (arte de loja) | — | 30 | R$ 1.500 | R$ 4.200 |
-| **Total** | **R$ 6.320** | **190 h** | **R$ 1.800** | **R$ 25.220** |
+| **Total (sem pedido livre)** | **R$ 6.320** | **190 h** | **R$ 1.800** | **R$ 25.220** |
 
-O custo de construir o material (arte e programação) está no [backlog](roadmap.md#6-backlog-do-mvp).
+O pedido livre soma R$ 1,5 / 2 / 3 mil (V0c e frases), já na linha própria do [orçamento](roadmap.md#92-mvp-completo-f0-a-f5). O custo de construir o material (arte e programação) está no [backlog](roadmap.md#6-backlog-do-mvp).
 
 ## 7. O que as amostras não provam
 

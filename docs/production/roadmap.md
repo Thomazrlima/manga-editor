@@ -1,4 +1,4 @@
-# Roadmap, orçamento e modelo comercial
+# Red Pen: roadmap, orçamento e modelo comercial
 
 > Agente 8, 2026-12-29. Pré-produção: nada aqui foi implementado nem testado. Rótulos: `[FATO]` tem fonte (`P-xx`, [seção 14](#14-fontes), ou IDs de outros documentos); `[INFERÊNCIA]` é dedução; `[HIPÓTESE]` é premissa a testar. Testes e limiares: [validation.md](validation.md). Riscos: [risks.md](risks.md).
 
@@ -6,21 +6,38 @@
 
 Todas dependem de aprovação humana (portão de saída do [plano](../PLAN.md)).
 
-1. **Começar em papel**, com o Caso B. Nenhum código antes do portão G0.
-2. **Construir em degraus:** um caso, depois as três edições (D-05), depois as seis. Cada degrau só se paga se o anterior passar.
-3. **Não vender o MVP de ~125 min como produto final.** Ele é o instrumento de validação; a face pública é uma demo gratuita de um caso. Vender a campanha completa, se os portões passarem (seção 11).
-4. **Não tratar o projeto como investimento com retorno esperado.** No cenário base, a preço de mercado do trabalho, nem o MVP nem a campanha completa se pagam (seção 10).
+1. **Começar em papel.** Nenhum código antes do portão G0. O [pedido livre](../design/pedido-livre.md) também é testado em papel antes de programar.
+2. **Primeiro degrau digital: "Última Prova"** (seção 2.1), sujeito à aprovação do responsável.
+3. **Medir procura logo depois da fatia vertical** (demo e página de loja), antes de produzir o resto.
+4. **Não vender o MVP como produto final.** A duração é de 60 a 125 min `[HIPÓTESE]`; a face pública é uma demo gratuita de um caso.
+5. **Projeto autoral com prejuízo esperado.** No cenário base, a preço de mercado do trabalho, nem o MVP nem a campanha se pagam (seção 10). Gasta-se por decisão, dentro dos tetos da seção 9.4.
+
+> O GDD está em revisão em paralelo e pode cortar vales ou dias. Se cortar, ajustar T-07, as métricas de vales em V3 e os ativos.
 
 ## 2. Fases e portões
 
 | Fase | O que se faz | Portão (critério em [validation.md](validation.md)) | Se não passar |
 |---|---|---|---|
-| **F0. Papel** | Caso B em papel, sem dias nem vales; teste de imagens; Caso A em telas impressas | **G0:** querem outro caso e descrevem "provar" | Uma reformulação; duas falhas encerram |
-| **F1. Provas de conceito** | Quatro páginas de arte real; PoC-1 (página), PoC-2 (dados do caso), PoC-3 (entrega) | **G1:** nitidez, fluidez, validador e Deck | Plano B técnico ([arquitetura](../technical/architecture.md#16-provas-de-conceito-após-aprovação)); custo por página recalculado |
-| **F2. Fatia vertical** | Caso B jogável com arte final, reunião e banca | **G2:** compreensão, consequência, custo real por página | Reformular ou publicar só a demo e parar |
-| **F3. Produção** | Casos A e C, vales, confiança, epílogo, salvamento | **G3:** MVP jogável do início ao fim | Cortar na ordem da seção 8 |
-| **F4. Teste e idiomas** | Teste do MVP inteiro, inglês, acessibilidade, correções | **G4:** escolhas se dividem, duração medida | Ajustar antes de publicar qualquer coisa |
-| **F5. Demo pública** | Página de loja, demo de um caso, listas de desejos | **G5:** há procura fora do círculo de conhecidos | Não financiar a campanha completa |
+| **F0. Papel** | Caso B e um segundo caso em papel; teste de imagens e de nome; telas impressas; pedido livre com uma pessoa no lugar do jogo | **G0:** começam o segundo caso na hora e descrevem "provar" | Uma reformulação; duas falhas encerram |
+| **F1. Provas de conceito** | Uma página de arte final **em cada um dos três estilos** e uma extra; PoC-1, PoC-2, PoC-3 | **G1:** nitidez, fluidez, validador, horas por estilo | Plano B técnico ([arquitetura](../technical/architecture.md#16-provas-de-conceito-após-aprovação)); um estilo só |
+| **F2. Fatia vertical** | "Última Prova" (ou, se não aprovada, o Caso B com reunião e banca) | **G2:** compreensão, consequência, custo real por página | Reformular ou publicar e parar |
+| **D. Demo e loja** | Página de loja, demo de um caso, listas de desejos; nome e contratos resolvidos | **G-demo:** procura fora do círculo de conhecidos | Publicar como obra curta e parar |
+| **F3. Produção** | Demais casos, epílogo, salvamento; pedido livre se passou no papel | **G3:** MVP jogável do início ao fim | Cortar na ordem da seção 8 |
+| **F4. Teste e idiomas** | Teste do MVP inteiro, inglês, acessibilidade, correções | **G4:** escolhas se dividem, duração medida | Ajustar antes de publicar |
+
+### 2.1 "Última Prova" como primeiro degrau
+
+Proposta da [revisão crítica](../research/agents/09-revisao-critica.md): um caso do farol, um traço só, 8 a 10 páginas, 4 problemas encadeados, um verbo (ligar duas pontas), duas correções à escolha com antes e depois; sem revista, vales, confiança ou pedido livre; web e gratuito. "Última Prova" é nome interno.
+
+| | Última Prova | Fatia do Caso B |
+|---|---|---|
+| Custo econômico `[HIPÓTESE]` (otimista / base / conservador) | R$ 33 / 61 / 123 mil | R$ 68 / 152 / 311 mil (acumulado até G2) |
+| Desembolso sem pagar fundadores | R$ 14 / 23 / 43 mil | ~R$ 57 mil na base |
+| Testa o verbo | Sim, isolado | Sim |
+| Testa negociação e consequência entre edições | Pouco / não | Parte / não |
+| Risco de um artista imitar três traços | Não mede | Não mede além de F1 |
+
+Base do cálculo: 120 h de arte, 240 h de programação, 110 h de design e roteiro, testes, tradução, nome e taxa da loja, contingência de 20%; faixas de 100–150 h, 200–320 h e 90–150 h. Semanas após G0, composição A: cerca de 11. **Avaliação:** recomendo. Custa menos da metade e responde à pergunta que está aberta (ligar duas pontas é divertido?). Perde a consequência entre edições, parte do diferencial, que passa a ser testada só em F3. Exige desenho de caso que ainda não está no GDD. A procura medida por ela vale para um jogo de dedução em páginas, não prova procura pelo jogo de editor.
 
 ## 3. Volume de ativos e casos
 
@@ -38,7 +55,7 @@ Três casos no MVP (A, B, C) e epílogo; dez na campanha completa `[HIPÓTESE]`.
 | Página de rosto da reserva | 1 | GDD | ✓ |
 | Palavras em português, com 20% de margem | ~11.370 | [Narrativa §6.3](../design/narrative.md#63-volume-de-texto) | 9.472 × 1,2 = 11.366 ✓ |
 | Frases de carta do editor | 9 | GDD | 3 × 3 ✓ |
-| Duração da 1ª partida | 125 min `[HIPÓTESE]` | GDD | 35 + 35 + 45 + 10 ✓ |
+| Duração da 1ª partida | 60 a 125 min `[HIPÓTESE]` | GDD dá 125; a [UX](../design/ux.md) soma menos | Cronometrar em papel |
 
 | Campanha completa [pós-MVP] | Qtd. | Conferência |
 |---|---:|---|
@@ -74,35 +91,38 @@ A direção (aprovar portões, contratos, marca, lojas) é do responsável human
 
 ## 5. Calendário relativo
 
-Calculado por script: em cada fase, o papel mais carregado define a duração (horas ÷ capacidade × 1,15 de folga), mais semanas de espera por teste (2, 0, 2, 0, 3, 2). Horas base por fase (programação, arte, roteiro, design, divulgação): F0 0/30/20/60/0; F1 240/80/0/60/0; F2 400/190/70/60/50; F3 760/330/130/100/40; F4 320/50/20/60/60; F5 120/20/0/20/50. QA e som correm em paralelo e não definem o caminho crítico.
+Calculado por script: em cada fase, o papel mais carregado define a duração (horas ÷ capacidade × 1,15), mais semanas de espera (F0 2, F2 2, D 8, F4 3). Horas base (programação, arte, roteiro, design, divulgação): F0 0/30/20/60/0; F1 240/80/0/60/0; F2 400/190/70/60/50; D 120/20/0/20/50; F3 900/470/180/200/40 (com pedido livre); F4 320/50/20/60/60. F2 usa a fatia do Caso B; com "Última Prova" encurta.
 
 | Fase (cenário base) | A: semanas | A: acumulado | B: semanas | B: acumulado |
 |---|---:|---:|---:|---:|
 | F0 papel | 5 | 5 | 5 | 5 |
 | F1 provas | 9 | 14 | 5 | 10 |
 | F2 fatia vertical | 17 | 31 | 10 | 20 |
-| F3 produção | 26 | 57 | 15 | 35 |
-| F4 teste e idiomas | 16 | 73 | 10 | 45 |
-| F5 demo pública | 8 | **81** | 5 | **50** |
+| D demo e loja | 14 | **45** | 11 | **31** |
+| F3 produção | 33 | 78 | 18 | 49 |
+| F4 teste e idiomas | 16 | **94** | 10 | **59** |
 
-Com todas as horas na razão dos cenários de programação (×0,70 e ×1,30): **A: 59 a 103 semanas; B: 39 a 58**. A programação é o caminho crítico na maior parte; a arte pode começar a F3 antes e sobrar, o que sugere ilustrador **por contrato de entrega**, não mensal. Não há datas: dependem de aprovação e equipe.
+Com as horas a ×0,70 e ×1,30: **A: 70 a 118 semanas; B: 46 a 68**. A programação é quase sempre o caminho crítico; o ilustrador deve ser contratado **por entrega**. Não há datas.
 
 ## 6. Backlog do MVP
 
-Estimativas em dias-pessoa (programação) ou horas (conteúdo), faixas `[HIPÓTESE]`. A soma da programação é 160 a 300 dias, igual às 32 a 60 semanas da arquitetura. Responsáveis: **D** design/produção, **P** programação, **Ar** arte, **R** roteiro, **M** divulgação, **H** responsável humano.
+Estimativas em dias-pessoa (programação) ou horas (conteúdo), faixas `[HIPÓTESE]`. A programação de T-01 a T-14 soma 160 a 300 dias (32 a 60 semanas da arquitetura); o pedido livre (T-15) acrescenta 10 a 25. Responsáveis: **D** design/produção, **P** programação, **Ar** arte, **R** roteiro, **M** divulgação, **H** responsável humano.
 
 ### F0 e conteúdo
 
 | ID | Tarefa | Quem | Faixa | Depende de | Aceite | Teste |
 |---|---|---|---|---|---|---|
+| B-00 | Pedido livre no papel: uma pessoa responde como o jogo; anotar toda frase escrita | D | 12–24 h | aprovação | Lista de frases e dicionário de rascunho | V0 e V0c ([validation](validation.md)) |
 | B-01 | Caso B em papel, com duas versões das páginas alteradas | D, Ar | 30–50 h | aprovação | Problemas e pistas falsas legíveis em esboço | Leitura cega por 2 pessoas; depois V0 |
 | B-02 | Teste de imagens e de descrição em uma frase | D | 8–16 h | — | Ordem alternada, respostas registradas | V0b |
 | B-03 | Caso A em telas impressas | D, Ar | 16–30 h | G0 | Roteiro de [UX §13.2](../design/ux.md#132-roteiro-de-usabilidade) executável | V1 |
-| B-04 | Quatro páginas de arte final para PoC-1 e medição de h/página | Ar | 40–70 h | G0 | Regras de [arquitetura §5.1](../technical/architecture.md#51-resolução); horas anotadas | Leitura cega; cronômetro |
+| B-04 | Quatro páginas de arte final, **ao menos uma de cada estilo** (Farol, Punho, Cozinha), para PoC-1 e h/página | Ar | 40–70 h | G0 | Regras de [arquitetura §5.1](../technical/architecture.md#51-resolução); horas anotadas **por estilo** | Leitura cega; cronômetro |
 | B-05 | Roteiro final de B (depois A e C) | R, D | 120–260 h | G0 | Cada contestação tem razão, evidência e alternativa | Teste cego de voz (3 de 4 autores) |
 | B-06 | Arte final: restante das 29 páginas, 3 a lápis, 13 quadros, variantes | Ar | 360–600 h | B-04, B-05 | Nomes de arquivo fixos; recorte não denuncia o erro | Validador de imagem; leitura cega por página |
 | B-07 | Mesa, retratos (5), capas, cenas, interface | Ar | 160–230 h | G1 | Contrastes de [direção visual §7](../design/visual-direction.md#7-legibilidade-e-acessibilidade) | Tons de cinza e texto a 200% |
 | B-08 | Som e música | avulso | 40–120 h | G2 | Licença documentada; tudo desligável | Jogar sem som sem perder informação |
+| B-10 | Pedido livre: 20 coisas em 3 traços, mais painéis de resposta do caso | Ar | 133–150 h | G-demo, V0c | Desenho funciona sobre qualquer quadro previsto | Revisão em cada caso |
+| B-11 | Pedido livre: dicionário PT e EN e respostas dos autores | R, D | 90–240 h | V0c | ≥ 80% de acerto em frases novas; texto digitado nunca repetido | Frases de um grupo que não ajudou a montar |
 | B-09 | Tradução para inglês e revisão nativa | avulso | ~11.370 palavras | B-05 estável | Pistas continuam dedutíveis | PH-8: 4 pessoas jogam um caso traduzido |
 
 ### Programação
@@ -123,18 +143,19 @@ Estimativas em dias-pessoa (programação) ou horas (conteúdo), faixas `[HIPÓT
 | T-12 | Idiomas PT e EN | P | 5–10 | T-06 | Todo texto cabe no balão | Validador por idioma |
 | T-13 | Steam, exportação, CI | P | 7,5–15 | T-02 | Builds Windows, Linux e web por linha de comando | CI verde de cópia limpa; sobreposição testada |
 | T-14 | Correções após testes com jogadores | P, D | 20–40 | V2, V3 | Falhas que bloqueiam zeradas | Repetir o teste que falhou |
+| T-15 | Pedido livre: reconhecimento, confirmação, campo de texto | P | 10–25 | T-04, V0c | Cartões sempre disponíveis; funciona offline; controle e leitor de tela | Banco de frases como teste automático; entradas vazias, longas e ofensivas |
 
 ### Publicação
 
 | ID | Tarefa | Quem | Faixa | Depende de | Aceite | Teste |
 |---|---|---|---|---|---|---|
-| L-01 | Nome público e busca de marca (INPI, USPTO, JPO) | H | 8–24 h + taxas | antes de F5 | Parecer registrado | Busca em lojas e bases |
+| L-01 | Nome público e busca de marca (INPI, USPTO, JPO) | H | 8–24 h + taxas | antes da fase D | Parecer registrado | Busca em lojas e bases |
 | L-02 | Contratos com cessão de direitos; registro de autoria dos ativos | H | 8–16 h + assessoria | antes de B-06 | Todo ativo com autor e licença | Auditoria da lista |
 | L-03 | Página de loja, animação antes/depois, demo, kit de imprensa | M | 60–160 h | G2, L-01 | Duração declarada; declaração de IA conferida | V4 |
 
 ## 7. O que o MVP não fará
 
-- Editor livre de quadros, desenho pelo jogador, texto livre interpretado.
+- Editor livre de quadros, desenho pelo jogador; compreensão de frase qualquer (o pedido livre tem vocabulário finito e só entra se passar no papel).
 - IA em execução, casos aleatórios, modo infinito, criação de casos por usuários.
 - Salários, impressão, mercado, funcionários, imprevistos sorteados.
 - Contratação, capas ou encerramento de séries (tarefas 10 a 13 do GDD).
@@ -144,6 +165,7 @@ Estimativas em dias-pessoa (programação) ou horas (conteúdo), faixas `[HIPÓT
 
 ## 8. Cortes se o orçamento estourar
 
+0. Pedido livre inteiro (B-10, B-11, T-15): R$ 54 mil na base.
 1. Ferramenta de autoria (T-10): até 30 dias.
 2. A3b, B3c e os dois quadros "estragados" de B (GDD): de 29 para 25 páginas, ~40 a 70 h de arte.
 3. Fechamento detalhado (parte de T-07).
@@ -165,7 +187,7 @@ Câmbio: **R$ 5,65 por dólar** `[HIPÓTESE]`; uma fonte registra fechamento de 
 
 Conferência cruzada: uma pesquisa de 2023 nos EUA dá médias de US$ 95 por página a lápis e US$ 70 de arte-final (P-10), cerca de R$ 930 juntos. A base aqui equivale a ~13 h × R$ 90 = R$ 1.170 por página, sem letreiramento separado. É outro mercado; serve só de ordem de grandeza.
 
-### 9.2 MVP completo (F0 a F5)
+### 9.2 MVP completo (F0 a F4, com a demo)
 
 Aqui "otimista" significa **custo baixo**.
 
@@ -180,28 +202,44 @@ Aqui "otimista" significa **custo baixo**.
 | QA | 2.400 | 5.600 | 12.100 |
 | Tradução EN (US$ 0,10 / 0,12 / 0,14 por palavra, P-12) | 6.424 | 7.709 | 8.994 |
 | Testes com jogadores e materiais de loja `[HIPÓTESE]` | 6.000 | 8.000 | 11.000 |
+| Pedido livre: arte, dicionário, respostas, programação, testes `[HIPÓTESE]` | 21.710 | 45.134 | 90.260 |
 | Taxa Steam, US$ 100 (T-46) | 565 | 565 | 565 |
 | Steam Deck | 4.000 | 5.000 | 6.000 |
 | Software e ativos licenciados | 1.000 | 3.000 | 6.000 |
 | Jurídico, contábil, marca | 3.000 | 6.000 | 12.000 |
-| Contingência (10% / 20% / 30%) | 16.599 | 67.895 | 196.938 |
-| **Total em R$** | **182.588** | **407.369** | **853.397** |
-| **Total em US$** | **32.316** | **72.101** | **151.044** |
-| **Desembolso em R$ se os fundadores não se pagam em programação, design, QA e divulgação** | **74.128** | **146.249** | **302.587** |
+| Contingência (10% / 20% / 30%) | 18.770 | 76.922 | 224.016 |
+| **Total em R$** | **206.469** | **461.530** | **970.735** |
+| **Total em US$** | **36.543** | **81.687** | **171.812** |
+| **Desembolso em R$ se os fundadores não se pagam em programação, design, QA e divulgação** | **87.779** | **171.610** | **351.935** |
+
+O pedido livre (antes da contingência) usa 133/140/150 h de arte, 30/50/80 h de roteiro, 60/100/160 h de design, 80/140/200 h de programação, 30/60/100 h de QA, tradução de 2.000/3.000/4.500 palavras e testes. As 120 h de arte dos desenhos vêm de [pedido-livre.md](../design/pedido-livre.md); o resto é premissa minha. As 160/240/340 h de roteiro são de **escrita humana do zero** (33 a 71 palavras/h), não de revisão de texto de IA (R-07).
 
 Os testes custam R$ 25 mil em [validation.md](validation.md#6-custo-dos-testes): ~R$ 8 mil de incentivos e materiais (linha acima, base) e 190 h de equipe, já contadas em design e produção.
 
 ### 9.3 Degraus
 
-| Até onde se gasta | Otimista | Base | Conservador |
+| Até onde se gasta (econômico) | Otimista | Base | Conservador |
 |---|---:|---:|---:|
-| F0 (papel: arte, design, V0 e V1) | ~R$ 12 mil | ~R$ 15 mil | ~R$ 21 mil |
-| Até G2 (fatia vertical) | R$ 68 mil | R$ 152 mil | R$ 311 mil |
-| MVP (até G5) | R$ 183 mil | R$ 407 mil | R$ 853 mil |
-| Campanha completa, total acumulado | R$ 329 mil | R$ 747 mil | R$ 1,62 milhão |
-| Campanha completa, em US$ | 58.168 | 132.148 | 286.148 |
+| F0 (papel, com pedido livre) | ~R$ 13 mil | ~R$ 17 mil | ~R$ 24 mil |
+| "Última Prova" (degrau isolado) | R$ 33 mil | R$ 61 mil | R$ 123 mil |
+| Fatia do Caso B até G2 | R$ 68 mil | R$ 152 mil | R$ 311 mil |
+| MVP completo | R$ 206 mil | R$ 462 mil | R$ 971 mil |
+| Campanha completa, total acumulado | R$ 353 mil | R$ 801 mil | R$ 1,73 milhão |
+| Campanha completa, em US$ | 62.395 | 141.734 | 306.916 |
 
-A campanha soma ao MVP: 63 páginas finalizadas a mais (× 10/13/17 h × 1,25 para variantes e cenas), 24.430 palavras, 8/14/22 semanas de programação, além de design, QA, som e divulgação. `[HIPÓTESE]`, a refazer com o custo real por página medido em F2 a F4.
+A campanha soma ao MVP: 63 páginas finalizadas (× 10/13/17 h × 1,25), 24.430 palavras, 8/14/22 semanas de programação, design, QA, som e divulgação. O pedido livre conta só o conteúdo do MVP. `[HIPÓTESE]`, a refazer com o custo medido.
+
+### 9.4 Tetos de desembolso propostos
+
+Para **aprovação do responsável**. Valem dinheiro pago a terceiros, acumulado; atingiu o teto ou o prazo, para e decide.
+
+| Degrau | Teto | Prazo máximo |
+|---|---:|---:|
+| Até G0 | R$ 10 mil | 10 semanas |
+| Até G-demo, com "Última Prova" | R$ 40 mil | 30 semanas |
+| Até G-demo, com a fatia do Caso B | R$ 70 mil | 50 semanas |
+| MVP (até G4) | R$ 180 mil | 100 semanas |
+| Campanha | R$ 380 mil, só com listas de desejos compatíveis ou dinheiro externo | a definir |
 
 ## 10. Receita e ponto de equilíbrio
 
@@ -232,12 +270,12 @@ As cópias são a premissa mais frágil. A faixa de 20 a 60 cópias por avaliaç
 
 | Produto e cenário de receita | Líquido/cópia | % do preço cheio | Cópias | Receita | Resultado contra custo otimista / base / conservador |
 |---|---:|---:|---:|---:|---|
-| MVP a US$ 7,99, conservador | R$ 9,48 | 21% | 800 | R$ 7,6 mil | −175 / −400 / −846 mil |
-| MVP, base | R$ 13,39 | 30% | 3.000 | R$ 40 mil | −142 / −367 / −813 mil |
-| MVP, otimista | R$ 17,15 | 38% | 10.000 | R$ 172 mil | −11 / −236 / −682 mil |
-| Campanha a US$ 14,99, conservador | R$ 19,55 | 23% | 1.500 | R$ 29 mil | −299 / −717 / −1.587 mil |
-| Campanha, base | R$ 25,70 | 30% | 6.000 | R$ 154 mil | −174 / −592 / −1.463 mil |
-| Campanha, otimista | R$ 32,89 | 39% | 25.000 | R$ 822 mil | **+494 / +76** / −795 mil |
+| MVP a US$ 7,99, conservador | R$ 9,48 | 21% | 800 | R$ 7,6 mil | −199 / −454 / −963 mil |
+| MVP, base | R$ 13,39 | 30% | 3.000 | R$ 40 mil | −166 / −421 / −931 mil |
+| MVP, otimista | R$ 17,15 | 38% | 10.000 | R$ 172 mil | −35 / −290 / −799 mil |
+| Campanha a US$ 14,99, conservador | R$ 19,55 | 23% | 1.500 | R$ 29 mil | −323 / −771 / −1.705 mil |
+| Campanha, base | R$ 25,70 | 30% | 6.000 | R$ 154 mil | −198 / −647 / −1.580 mil |
+| Campanha, otimista | R$ 32,89 | 39% | 25.000 | R$ 822 mil | **+470 / +21** / −912 mil |
 
 O líquido de 21% a 39% do preço cheio fica abaixo da faixa de 40% a 55% estimada por uma ferramenta (P-05), porque aqui também saem retenção dos EUA e tributo brasileiro.
 
@@ -245,10 +283,10 @@ O líquido de 21% a 39% do preço cheio fica abaixo da faixa de 40% a 55% estima
 
 | Custo a recuperar | MVP a US$ 7,99: otimista / base / conservador | Campanha a US$ 14,99: otimista / base / conservador |
 |---|---|---|
-| Econômico (todas as horas pagas) | 13.632 / 30.413 / 63.711 | 12.788 / 29.051 / 62.905 |
-| Só desembolso (fundadores sem salário) | 5.534 / 10.919 / 22.590 | 6.590 / 13.494 / 28.373 |
+| Econômico (todas as horas pagas) | 15.420 / 34.469 / 72.498 | 13.718 / 31.160 / 67.474 |
+| Só desembolso (fundadores sem salário) | 6.556 / 12.817 / 26.284 | 7.122 / 14.481 / 30.295 |
 
-Preço do MVP no custo base: US$ 4,99 pede 48.696 cópias; US$ 7,99, 30.413; US$ 9,99, 24.324.
+Preço do MVP no custo base: US$ 4,99 pede 55.191 cópias; US$ 7,99, 34.469; US$ 9,99, 27.568.
 
 `[INFERÊNCIA]` Só há lucro com vendas muito acima da mediana **e** custo baixo ou base. O projeto faz sentido como obra de baixo desembolso, com financiamento externo (edital, publisher) ou como aposta declarada; não como fonte de renda previsível. Fora da conta: parte de publisher, custo de capital, IR sobre distribuição de lucros, chargebacks além do reembolso.
 
@@ -273,7 +311,7 @@ Sugestão `[HIPÓTESE]`: campanha a US$ 14,99 (R$ 43,99); se o MVP for vendido, 
 
 | Modelo | A favor | Contra | Veredito |
 |---|---|---|---|
-| Premium do MVP (~125 min) | Receita cedo | Fica a 5 min do limite de reembolso; queixa de duração; equilíbrio de 30 mil cópias na base | Só se não houver como financiar mais, com duração declarada |
+| Premium do MVP (60–125 min) | Receita cedo | Cabe na janela de reembolso; queixa de duração; equilíbrio de 34 mil cópias na base | Só se não houver como financiar mais, com duração declarada |
 | **Demo gratuita de um caso + premium da campanha** | Mede procura antes de gastar; o jogador testa o verbo | Demo custa acabamento; demanda pode não vir | **Recomendado** |
 | Episódico (uma edição por vez) | Receita parcial | Consequência entre edições fica presa; cada episódio é mais curto que o reembolso | Rejeitado |
 | Acesso antecipado | Financia e testa | Conteúdo finito se gasta na primeira passada | Rejeitado |
@@ -282,11 +320,11 @@ Sugestão `[HIPÓTESE]`: campanha a US$ 14,99 (R$ 43,99); se o MVP for vendido, 
 
 ### A tensão da duração
 
-`[FATO]` A Steam reembolsa, a pedido, compras dentro de 14 dias com menos de 2 horas de uso (P-01). `[HIPÓTESE]` O MVP dura 125 min: quem ler depressa termina abaixo de 120 min e pode pedir o dinheiro de volta depois do fim. `[FATO]` Em *Storyteller*, 52 de 100 negativas recentes citam preço, duração ou rejogabilidade ([público §2.3](../research/audience.md#23-temas-nas-negativas-em-inglês)).
+`[FATO]` A Steam reembolsa, a pedido, compras dentro de 14 dias com menos de 2 horas de uso (P-01). `[HIPÓTESE]` O MVP dura de 60 a 125 min: quase toda ou toda a experiência cabe em menos de 2 h, e quem terminar pode pedir o dinheiro de volta. `[FATO]` Em *Storyteller*, 52 de 100 negativas recentes citam preço, duração ou rejogabilidade ([público §2.3](../research/audience.md#23-temas-nas-negativas-em-inglês)).
 
 Não alongar com espera, releitura obrigatória ou fala lenta. As saídas são: não cobrar pelo MVP; cobrar só por algo com mais casos; declarar a duração. Seis edições dariam cerca de 4 h `[HIPÓTESE]`.
 
-**Recomendação:** MVP como **teste fechado**, depois **demo pública de um caso** (~35 min). Qual caso entra na demo se decide no V3: o A ensina melhor; o B é o do protótipo. Vender apenas a campanha, se G5 passar.
+**Recomendação:** MVP como **teste fechado**, depois **demo pública de um caso** (15 a 45 min, a cronometrar), logo após G2: "Última Prova" ou o Caso B. Vender apenas a campanha, se os portões passarem; "Última Prova" pode virar série paga de casos curtos se houver procura.
 
 ## 12. Divulgação, sem presumir sucesso
 
@@ -295,7 +333,7 @@ Não alongar com espera, releitura obrigatória ou fala lenta. As saídas são: 
 - **Canais:** página na Steam cedo; demo e Steam Next Fest; comunidades de dedução e de quadrinhos, respeitando as regras; artistas como leitores de teste; imprensa e criadores de jogos de raciocínio; português e inglês. Nenhum canal garante alcance.
 - **Referência de funil, não meta do projeto:** pesquisa do Next Fest de junho de 2026 indica que a demo mediana levou 19,3% dos jogadores à lista de desejos (P-15). Para jogos com 25 mil ou mais desejos, a conversão mediana na primeira semana foi 0,15 (0,10 acima de US$ 10) (P-14); jogos pequenos podem se comportar de outro modo.
 - **Orçamento:** a tabela 9.2 tem trabalho de divulgação e materiais, **sem anúncios pagos**.
-- **Conta que desanima, de propósito:** com 0,10 a 0,15 de conversão, 1.000 vendas na primeira semana pediriam 7 a 10 mil desejos.
+- **Listas de desejos e equilíbrio** `[HIPÓTESE]`: vida útil ≈ 3 × a primeira semana (um estudo de cauda longa dá 2,3× do primeiro mês ao fim do 2º ano, P-17) e conversão de 0,10 a 0,15. Recuperar o **desembolso** da campanha pede 32 a 48 mil desejos; o custo econômico, 69 a 104 mil. Os 7.000 de G-demo equivalem a cerca de 2.100 a 3.150 cópias (R$ 54 a 81 mil): **mostram procura, não viabilidade**.
 
 ## 13. Matriz de escopo
 
@@ -323,7 +361,9 @@ Notas de 1 a 5, maior é melhor (custo e risco menores, nota maior): julgamento 
 | Sorteio uniforme de pesos, 100 mil vezes: % em 1º | 59,6 | 6,8 | 10,2 | 23,5 |
 | Pesos ±50% em torno do proposto: % em 1º | 50,1 | 29,8 | 19,4 | 0,7 |
 
-**Leitura.** E1, E2 e E3 estão praticamente empatadas; a matriz **não** prova que três edições sejam o melhor escopo. E3 lidera quando a consequência pesa muito, que é o argumento de D-05. E4 só vence com foco comercial, e exige gastar antes de saber. Decisão: **E1 como portão, E3 como MVP, E4 condicionada**. E2 é a saída se o custo por página medido estourar: perde o Caso C, que testa mediação e prazo.
+"Última Prova" (E0) nesta matriz, com notas 5, 1, 5, 5, 1, 1, 5, dá **3,20**: perde de E1 só em consequência, e as notas não distinguem que E0 é mais barata que E1.
+
+**Leitura.** E1, E2 e E3 estão praticamente empatadas; a matriz **não** prova que três edições sejam o melhor escopo. E3 lidera quando a consequência pesa muito, que é o argumento de D-05. E4 só vence com foco comercial, e exige gastar antes de saber. Decisão: **E0 ou E1 como portão, E3 como MVP, E4 condicionada**. E2 é a saída se o custo por página medido estourar: perde o Caso C, que testa mediação e prazo.
 
 ## 14. Fontes
 
@@ -344,6 +384,7 @@ Acesso em 2026-12-29. "Resultado de busca": só o resumo do buscador foi lido.
 | P-12 | Allcorrect, Localization Pricing (origem em inglês; o par português–inglês não aparece) | https://allcorrectgames.com/localization-pricing/ | resultado de busca |
 | P-13 | Indie Game Sales Statistics (estimativa de terceiro) | https://www.steampageanalyzer.com/blog/indie-game-sales-statistics | resultado de busca |
 | P-14 | GameDiscoverCo, State of Steam Wishlist Conversions (2024–2025) | https://gamedevreports.substack.com/p/gamediscoverco-the-state-of-steam | resultado de busca |
+| P-17 | GameDiscoverCo, The long tail of Steam | https://gamedevreports.substack.com/p/gamediscoverco-the-long-tail-of-steam | resultado de busca |
 | P-15 | Nobody plays demos and that is ok (How To Market A Game) | https://howtomarketagame.com/2026/06/30/nobody-plays-demos-and-that-is-ok/ | resultado de busca |
 
 A taxa de US$ 100 vem de T-46, na [viabilidade técnica](../research/agents/07-viabilidade-tecnica.md#fontes).

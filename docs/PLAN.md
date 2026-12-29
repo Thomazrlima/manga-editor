@@ -103,3 +103,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 9 | 14 achados. Correções R-01 a R-06 e R-08 (design) e R-02 (portões) em andamento; R-07 e R-11 dependem do responsável |
 | 2026-12-29 | Extra | Nome Red Pen, pedido livre e README com identidade visual. Correções R-01 a R-10 retomadas após interrupção por limite de uso |
 | 2026-12-29 | 7 | Modelo de dados corrigido (R-10) e módulo de pedido livre; esforço passa a 37,5 a 69 semanas-pessoa [HIPÓTESE] |
+| 2026-12-29 | 8 | R-02, R-07, R-08, R-09 e R-11 atendidos. MVP base R$ 462 mil com pedido livre; primeiro degrau menor de ~R$ 61 mil e tetos aguardam aprovação [HIPÓTESE] |
