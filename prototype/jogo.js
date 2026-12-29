@@ -254,7 +254,7 @@ function montaChat() {
   const c = C();
   chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; clearTimeout(digitando); digitando = null; calar();
   chat.innerHTML = `<div class="em-foco"><div class="topo-foco"><nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
-    <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
+    <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><p class="pergunta"></p><div class="opcoes"></div><div class="rapidas"></div>
       <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer></div>`;
@@ -266,6 +266,10 @@ function bolha(m, nova) {
   else li.innerHTML = `<p>${esc(m.texto)}</p>`;
   return li;
 }
+// Humor do autor por cima do retrato: nuvem com chuva quando está chateado, brilhos quando está animado.
+const climaHTML = (p) => p === 'receio' ? '<span class="clima chuva" aria-hidden="true"><b></b><i></i><i></i><i></i></span>' : p === 'confia' ? '<span class="clima festa" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>' : '';
+const retratoHTML = (c, h) => c.autor.retrato(h) + climaHTML(c.autor.postura);
+const caraDe = (c, h = 'sorriso') => c.autor.postura === 'receio' ? 'triste' : h;
 const rolaFio = () => { const f = $('.fio', chat); f.scrollTop = f.scrollHeight; };
 // O texto dela aparece aos poucos, com a boca mexendo. Um toque na conversa mostra tudo.
 let falando = null;
@@ -289,7 +293,7 @@ function dizer(novas) {
     const cara = $('.cara', chat), quem = t.slice(0, n).match(/(Rin|Saku):(?![\s\S]*(Rin|Saku):)/)?.[1];
     if (cara) cara.dataset.fala = (quem || '1').toLowerCase();
     if (n >= t.length) { n = 0; if (++i >= fila.length) calar(); }
-  }, 24) };
+  }, { receio: 40, confia: 18 }[C().autor.postura] || 24) };
 }
 // Coloca as mensagens que faltam. A resposta dela espera um instante, com "digitando…".
 function revelar(depois) {
@@ -305,7 +309,7 @@ function revelar(depois) {
   if (mostradas >= e.chat.length) return fim();
   chat.classList.add('ocupado');
   fio.insertAdjacentHTML('beforeend', '<li class="ela digitando" aria-label="digitando…"><p><i></i><i></i><i></i></p></li>');
-  rolaFio(); digitando = setTimeout(fim, 650);
+  rolaFio(); digitando = setTimeout(fim, C().autor.postura === 'receio' ? 950 : 650);
 }
 let assinatura = '', fioDe, tiraSig = '';
 // O fio mostra só a conversa do quadro em foco; sem foco, só a fala de chegada.
@@ -327,11 +331,12 @@ function atualizaChat() {
   const c = C(), e = E(), qid = e.foco, prova = c.oculto;
   if (qid !== fioDe) { fioDe = qid; abaEnq = false; maisOpcoes = false; refazFio(qid); }
   const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
+  chat.classList.toggle('m-receio', c.autor.postura === 'receio'); chat.classList.toggle('m-confia', c.autor.postura === 'confia');
   const cara = $('.cara', chat);
   if (cara.dataset.h !== humor) {
     cara.dataset.h = humor;
     // A boca que mexe vai por cima do retrato e só aparece enquanto o autor fala.
-    cara.innerHTML = c.autor.retrato(humor).replace(/<\/svg>$/, () => (c.bocas || []).map(([x, y, quem]) => `<ellipse class="labio${quem ? ' de-' + quem.toLowerCase() : ''}" cx="${x}" cy="${y}" rx="8" ry="7"/>`).join('') + '</svg>');
+    cara.innerHTML = c.autor.retrato(humor).replace(/<\/svg>$/, () => (c.bocas || []).map(([x, y, quem]) => `<ellipse class="labio${quem ? ' de-' + quem.toLowerCase() : ''}" cx="${x}" cy="${y}" rx="8" ry="7"/>`).join('') + '</svg>') + climaHTML(c.autor.postura);
   }
   const p = $('.paciencia', chat);
   const max = e.max || M.PACIENCIA;
@@ -435,7 +440,7 @@ const TELAS = {
     const envelope = (c) => {
       const r = S.casos[c.id]?.resultado, livre = M.liberado(S, c.id);
       return `<div class="env"><button type="button" class="envelope${r ? ' lido' : ''}${livre ? '' : ' fechado'}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}"${livre ? '' : ' aria-disabled="true"'}>
-      <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
+      <span class="arte-capa">${c.capa()}<span class="foto${r || !c.autor.postura ? '' : ' m-' + c.autor.postura}">${r ? c.autor.retrato(r.passo < 0 ? 'triste' : 'sorriso') : retratoHTML(c, caraDe(c, c.autor.postura ? 'sorriso' : 'neutro'))}</span></span>
       <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa ×2</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : livre ? '' : '<em class="a-caminho">A caminho</em>'}</span></button>${M.podeCapa(S) ? `<button type="button" class="grampo${S.capa === c.id ? ' posto' : ''}" data-grampo="${c.id}" aria-label="Pôr ${esc(c.serie)} na capa">★</button>` : ''}</div>`;
     };
     // A capa se escolhe aqui, na mesa, a partir da segunda edição.
@@ -551,7 +556,7 @@ function desenhaPremissa() {
   const area = $('.area');
   if (!premissa || !area || E()?.resultado) return;
   const c = C();
-  area.insertAdjacentHTML('beforeend', `<button type="button" class="premissa" aria-label="${esc(c.autor.chegada || c.autor.saudacao)} Toque para fechar."><span class="quem">${c.autor.retrato('sorriso')}</span><span class="fala">${esc(c.autor.chegada || c.autor.saudacao)}</span></button>`);
+  area.insertAdjacentHTML('beforeend', `<button type="button" class="premissa" aria-label="${esc(c.autor.chegada || c.autor.saudacao)} Toque para fechar."><span class="quem m-${c.autor.postura}">${retratoHTML(c, caraDe(c))}</span><span class="fala">${esc(c.autor.chegada || c.autor.saudacao)}</span></button>`);
 }
 function fechaPremissa() {
   if (!$('.premissa')) return;

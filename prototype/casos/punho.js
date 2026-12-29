@@ -340,8 +340,8 @@ RP.casos.punho = {
   lutadores: LUT, continuacao,
   id: 'punho', ordem: 2, fila: 2, bocas: [[0, 30]], arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
   tom: {
-    receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.' },
-    confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.' }
+    receio: { saudacao: '...Vi os números. Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.', rotulo: '😞 De cabeça baixa: a última foi mal', porque: 'Era o golpe. Pelo visto não chegou em ninguém.', cansou: 'Não sai mais nada. Imprime.', ideia: 'Tá valendo tudo agora, né. Toma:', estranha: 'Assim? ... Você que sabe.', ufa: 'Menos mal.', fica: 'Tá.', voltei: 'Voltou.', oi: 'Fala. Já sei que foi mal.', abre: ['...', 'Não me cobra.', 'Tentei.', 'Ninguém comprou a última.', 'Minha mão pesou.'] },
+    confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.', rotulo: '🔥 Pegando fogo: esgotou!', porque: 'PORQUE O SOCO TEM QUE CHEGAR! Sentiu?', cansou: 'Gastei tudo! Vai assim que tá quente!', ideia: 'NA PISCINA?! HA! Toma:', estranha: 'Opa. Coragem. Vai?', ufa: 'Boa! Esse eu queria.', fica: 'Fechado!', voltei: 'De volta:', oi: 'CHEFE! Esgotou! Manda ver.', abre: ['OLHA ESSE!', 'Aqui o chão treme.', 'Esse saiu voando.', 'Esse é o meu.', 'Sente isso.'] }
   }, combina: ['kaiju', 'explosao', 'maquina'],
   eco: (m) => [
     m.erradas.includes('2-3') && 'O Tora saiu com o punho de vidro: agora o vidro é dele.',

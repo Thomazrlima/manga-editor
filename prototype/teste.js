@@ -77,6 +77,15 @@ for (const c of M.lista()) {
 // Depois de uma revisão ruim o autor chega receoso; depois de uma limpa, confiante
 { const S = M.novo(); S.edicao = 2; const mem = { erradas: ['a', 'b'], ousou: [], ideias: [], estilo: false, passo: -1, capa: false };
   S.memoria = { farol: mem }; assert.equal(M.caso(S, 'farol').autor.postura, 'receio'); S.memoria = { farol: { ...mem, erradas: [], passo: 1 } }; assert.equal(M.caso(S, 'farol').autor.postura, 'confia'); }
+// Chateado: todo autor tem as falas, o rosto fecha e o comentário muda; a revista mal também derruba quem não foi mal
+for (const c of M.lista()) for (const [passo, clima] of [[-1, 'receio'], [1, 'confia']]) {
+  const S = M.novo(); S.edicao = 2; S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], estilo: false, passo };
+  const d = M.caso(S, c.id), s = M.abrirCaso(S, c.id), qid = Object.keys(d.quadros)[0];
+  for (const k of ['rotulo', 'porque', 'cansou', 'ideia', 'estranha', 'ufa', 'fica', 'voltei', 'oi', 'abre']) assert(d.autor[k], `${c.id} ${clima} ${k}`);
+  M.abrirQuadro(S, qid); assert(d.autor.abre.some((a) => s.chat.at(-1).texto.startsWith(a)), c.id + ' comentário');
+  assert.equal(s.chat.at(-1).humor, clima === 'receio' ? 'triste' : 'sorriso', c.id + ' rosto');
+}
+{ const S = M.novo(); S.edicao = 2; S.memoria.farol = { erradas: [], ousou: [], ideias: [], estilo: false, passo: 0 }; assert(!M.caso(S, 'farol').autor.postura); S.notas[1] = { valor: 4 }; assert.equal(M.caso(S, 'farol').autor.postura, 'receio'); }
 // A frase digitada nunca vai para o quadro; pergunta pede confirmação; "não era pra" não proíbe
 { const S = M.novo(); M.abrirCaso(S, 'farol'); const s = S.casos.farol, ult = () => s.chat.at(-1).texto;
   M.abrirQuadro(S, '1-1');

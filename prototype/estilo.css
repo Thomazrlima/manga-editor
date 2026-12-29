@@ -478,3 +478,28 @@ button.grampo.posto{background:var(--y)}
 .trilho{min-width:0}
 @media(max-width:400px) and (orientation:portrait){.barra #regua{display:none}.barra #pagnum{white-space:nowrap;text-align:center}.barra .trilho{flex:1;display:flex;justify-content:center}}
 @media(max-width:359px){.barra #pagnum{display:none}}
+
+/* Humor do autor: chateado murcha e chove; animado pula e brilha. */
+.cara,.premissa .quem,.foto{position:relative}
+.foto{position:absolute}
+.clima{position:absolute;inset:0;pointer-events:none}
+.m-receio .cara svg,.premissa .quem.m-receio svg,.foto.m-receio svg{animation:murcha 2.6s ease-in-out infinite;filter:saturate(.55) brightness(.94)}
+.m-confia .cara svg,.premissa .quem.m-confia svg,.foto.m-confia svg{animation:pulinho 1.1s ease-in-out infinite}
+.m-receio .cara[data-fala] svg{animation:murcha 1.4s ease-in-out infinite}
+.m-confia .cara[data-fala] svg{animation:pulinho .5s ease-in-out infinite}
+.chuva b{position:absolute;left:14%;right:14%;top:-4%;height:26%;border-radius:99px;background:#5b6488;box-shadow:inset 0 -3px 0 #434b6e}
+.chuva i{position:absolute;top:22%;width:3px;height:11%;border-radius:3px;background:#3f7fc4;animation:pingo .9s linear infinite}
+.chuva i:nth-of-type(1){left:22%}.chuva i:nth-of-type(2){left:50%;animation-delay:.3s}.chuva i:nth-of-type(3){left:76%;animation-delay:.6s}
+.festa i{position:absolute;font-style:normal;font-size:13px;line-height:1;color:#f2a900;text-shadow:0 0 2px #fff;animation:faisca 1.3s ease-out infinite}
+.festa i:nth-child(1){left:6%;top:14%}.festa i:nth-child(2){right:4%;top:6%;animation-delay:.45s}.festa i:nth-child(3){right:10%;bottom:14%;animation-delay:.9s}
+.conversa.m-receio header{background:#dfe4f0}.conversa.m-receio .fio li.ela p{background:#e6eaf5;border-style:dashed}
+.conversa.m-confia header{background:#fff0bf}.conversa.m-confia .fio li.ela p{background:#fff6d6}
+.conversa header small{white-space:normal}
+@keyframes murcha{0%,100%{transform:translateY(2px) rotate(0)}45%{transform:translateY(7px) rotate(-6deg)}60%{transform:translateY(7px) rotate(-4deg)}}
+@keyframes pulinho{0%,100%{transform:translateY(0)}30%{transform:translateY(-4px) rotate(3deg)}50%{transform:translateY(1px) scale(1.04,.96)}}
+@keyframes pingo{from{transform:translateY(0);opacity:1}to{transform:translateY(240%);opacity:0}}
+@keyframes faisca{0%{transform:scale(.2);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(.6) translateY(-6px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cara svg,.premissa .quem svg,.foto svg,.clima i{animation:none!important}}
+/* Com humor, o retrato cresce para a animação ser vista no celular. */
+.conversa.m-receio header .cara,.conversa.m-confia header .cara{width:58px;height:58px}
+button.premissa .quem.m-receio,button.premissa .quem.m-confia{width:72px;height:72px}

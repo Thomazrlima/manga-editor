@@ -34,16 +34,21 @@ function enquadrar(svg, como) {
   if (como === 'inclinado') return dentro(`translate(${x + w / 2},${y + h / 2}) rotate(-9) scale(1.25) translate(${-x - w / 2},${-y - h / 2})`);
   return como === 'cinza' ? svg.replace('<svg', '<svg style="filter:grayscale(1) contrast(1.1)"') : svg;
 }
+// Como o autor chega: chateado se o capítulo dele foi mal ou se a revista foi mal; animado se o dele esgotou.
+function climaDe(S, mem) {
+  if (mem.passo < 0 || mem.estilo || mem.erradas.length >= 2) return 'receio';
+  if (mem.passo > 0) return 'confia';
+  return S.notas?.[S.edicao - 1]?.valor < 5 ? 'receio' : null;
+}
 function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
   if (!mem || !base.continuacao) return base;
-  const chave = id + S.edicao + JSON.stringify(mem);
+  const clima = climaDe(S, mem), chave = id + S.edicao + clima + JSON.stringify(mem);
   if (!feitos.has(chave)) {
     const novo = { ...base, ...base.continuacao(mem, S.edicao) };
-    // O autor lembra como foi a última revisão: chega desconfiado ou confiando.
-    const postura = mem.estilo || mem.erradas.length >= 2 ? 'receio' : mem.passo > 0 ? 'confia' : null, t = postura && base.tom?.[postura];
-    // `chegada` é a fala curta, sem a postura, para o balão sobre a página.
-    if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: novo.autor.saudacao, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
+    const t = clima && base.tom?.[clima], postura = clima;
+    // `chegada` é a fala curta para o balão sobre a página: com humor, é ele que aparece.
+    if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: t.saudacao, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
     const extras = ENQUADRES.filter((o) => o.de <= S.edicao).map((o) => ({ ...o, enq: true }));
     novo.quadros = Object.fromEntries(Object.entries(novo.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...extras.filter((x) => !q.opcoes.some((o) => o.id === x.id))] }]));
     feitos.set(chave, novo);
@@ -52,7 +57,7 @@ function caso(S, id) {
 }
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
-function novoCaso(c, max) { return { edits: {}, vistos: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
+function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, duvida: null, resultado: null }; }
 const novo = () => ({ v: 6, fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) {
   S.atual = id;
@@ -185,7 +190,9 @@ function opcoes(S, qid) {
     .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`)));
 }
 
-const diz = (s, texto, humor = 'neutro') => s.chat.push({ de: 'ela', texto, humor });
+const ROSTO = { receio: { neutro: 'triste', serio: 'triste', sorriso: 'neutro' }, confia: { neutro: 'sorriso', serio: 'sorriso' } };
+const rosto = (clima, humor) => ROSTO[clima]?.[humor] || humor;
+const diz = (s, texto, humor = 'neutro') => s.chat.push({ de: 'ela', texto, humor: rosto(s.clima, humor) });
 const eu = (s, texto) => s.chat.push({ de: 'eu', texto });
 const foto = (s, de, qid) => s.chat.push({ de, quadro: qid, edit: JSON.parse(JSON.stringify(s.edits[qid] || {})) });
 
@@ -197,7 +204,9 @@ function abrirQuadro(S, qid) {
   // No quadro que pede outro enquadramento, o autor faz o pedido em vez de comentar.
   const pedido = c.pedeEnquadre;
   if (pedido && pedido.quadro === qid && !s.edits[qid]?.estado?.enquadra) return diz(s, pedido.fala);
-  diz(s, c.quadros[qid].comento);
+  // Com o autor chateado ou animado, o comentário do quadro sai com o jeito dele naquele dia.
+  const abre = c.autor.abre, i = Object.keys(c.quadros).indexOf(qid);
+  diz(s, abre ? `${abre[i % abre.length]} ${c.quadros[qid].comento}` : c.quadros[qid].comento);
 }
 function porque(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
@@ -267,16 +276,16 @@ function escolher(S, i) {
 function insistir(S, sim) {
   const c = caso(S, S.atual), s = S.casos[S.atual], d = s.duvida; if (!d) return;
   s.duvida = null;
-  if (d.ideia !== undefined) { eu(s, sim ? 'Isso, faz.' : 'Não, deixa.'); return sim ? ideia(c, s, d.qid, d.ideia) : diz(s, 'Tá, fica como está.', 'sorriso'); }
+  if (d.ideia !== undefined) { eu(s, sim ? 'Isso, faz.' : 'Não, deixa.'); return sim ? ideia(c, s, d.qid, d.ideia) : diz(s, c.autor.fica || 'Tá, fica como está.', 'sorriso'); }
   eu(s, d.pergunta ? (sim ? 'Isso, faz.' : 'Não, deixa.') : sim ? 'Faz assim mesmo.' : 'Deixa como está.');
-  if (!sim) return diz(s, d.pergunta ? 'Tá, fica como está.' : 'Ufa. Fica como estava.', 'sorriso');
+  if (!sim) return diz(s, d.pergunta ? c.autor.fica || 'Tá, fica como está.' : c.autor.ufa || 'Ufa. Fica como estava.', 'sorriso');
   const op = c.quadros[d.qid].opcoes[d.i];
   if (d.pergunta) return pedir(c, s, d.qid, op);
   aplicar(c, s, d.qid, op, d.custo);
 }
 function desfazer(S) {
-  const s = S.casos[S.atual]; if (!s.foco || !s.edits[s.foco]) return;
-  s.duvida = null; delete s.edits[s.foco]; eu(s, 'Desfaz.'); diz(s, 'Voltei como estava:'); foto(s, 'ela', s.foco);
+  const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco || !s.edits[s.foco]) return;
+  s.duvida = null; delete s.edits[s.foco]; eu(s, 'Desfaz.'); diz(s, c.autor.voltei || 'Voltei como estava:'); foto(s, 'ela', s.foco);
 }
 // Ideias do editor (monstro, gato...): custam paciência e voltam na reação dos leitores.
 function ideia(c, s, qid, k) {
@@ -327,9 +336,9 @@ function enviar(S, texto) {
     if (r.fazer.length) pedir(c, s, qid, r.fazer[0].op);
     return;
   }
-  if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
+  if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, c.autor.voltei || 'Voltei como estava:'); return foto(s, 'ela', qid); }
   const ops = c.quadros[qid].opcoes || [], lista = () => ops.map((o) => o.rotulo.toLowerCase()).join(', ');
-  if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, 'Oi, chefe. O que achou desse quadro?', 'sorriso');
+  if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, c.autor.oi || 'Oi, chefe. O que achou desse quadro?', 'sorriso');
   if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${lista()}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
   if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
   const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
@@ -349,7 +358,7 @@ function enviar(S, texto) {
     return diz(s, 'Já está assim, chefe. O que mais incomoda?', 'serio');
   }
   if (/^(mas )?(por ?que|pq)\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
-  if (r.proibiu) return diz(s, 'Tá, não mexo.', 'sorriso');
+  if (r.proibiu) return diz(s, c.autor.fica || 'Tá, não mexo.', 'sorriso');
   if (r.elogio) return diz(s, c.autor.gostei, 'sorriso');
   const p = RP.interpretar && RP.interpretar(texto, {});
   if (p && p.ideia !== undefined) {
