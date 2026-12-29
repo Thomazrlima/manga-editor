@@ -8,7 +8,7 @@ Relatório independente. Entregável: [game-design.md](../../design/game-design.
 2. Buscas sobre jogos de dedução e inspeção, processo do *name*, séries mensais e leitura de páginas.
 3. Comparação de três mecânicas com notas de julgamento próprio.
 4. Escrita dos três casos quadro a quadro, com duas pontas de evidência por problema.
-5. Conferência de páginas, dias e vales. Um script descartável enumerou combinações das regras centrais, sem modelar pistas falsas nem comportamento humano.
+5. Conferência de páginas, dias, totais e estados. Um script descartável enumerou combinações das regras centrais, sem modelar pistas falsas nem comportamento humano.
 
 Nenhum jogador participou. Nenhuma página-fonte foi lida integralmente: sete tentativas em seis sites falharam por resolução de nome, e a leitura parou aí. Todas as fontes têm profundidade **resultado de busca**.
 
@@ -17,18 +17,19 @@ Nenhum jogador participou. Nenhuma página-fonte foi lida integralmente: sete te
 | Decisão | Motivo | Confiança |
 |---|---|---|
 | Verbo "marcar, provar, pedir" | Obriga a explicar a leitura, não só a achar o defeito | Média |
-| Perguntar ou prescrever | Transforma a revisão em relação; apoia-se em G-03 | Média |
+| Ouvir ou impor, sempre com prova | Muda quem escolhe a solução; impor custa confiança. Apoia-se em G-03 | Média |
 | Três pedidos por reunião | Cria prioridade e reduz tentativa e erro | Média |
 | Rastro de leitura no lugar de notas | Mostra a consequência no próprio quadro | Média-baixa; sem teste |
 | Edições com um caso em foco no MVP | Permite ver consequências com pouca arte | Média |
 | Soma oculta simples, de −1 a +1 por problema | Fácil de escrever, depurar e explicar | Alta para produção, baixa para equilíbrio |
-| Quatro vales para três edições | Impede comprar todas as melhores apostas | Baixa; precisa de teste |
+| Sem vales no MVP | Eram uma moeda a mais que quase não disputava nada | Média-alta |
+| Quatro problemas em três linhas e três dias, no Caso B | Clareza, impacto e confiança não cabem juntos | Média; precisa de teste |
 
 ## Alternativas rejeitadas
 
 - **Carimbo como centro:** comunica rápido, mas reduz a edição a regra cumprida ou não.
 - **Montagem livre:** talvez a mais tátil; exige muitas composições válidas. Ficou como intervenção pontual. Perdeu por apenas dois pontos na soma sem pesos (28 contra 30).
-- **Fala livre interpretada por IA:** contraria o canon e torna a prova imprevisível.
+- **Fala livre interpretada por IA:** contraria o canon e torna a prova imprevisível. O pedido escrito usa dicionário (D-10).
 - **Relógio em tempo real:** atrapalha a leitura, que é o prazer pretendido.
 - **Barras de qualidade e vendas:** convidam a otimizar números em vez de reler a página.
 - **Fim de jogo ao errar um caso:** pune a exploração. O MVP permite recuperar.
@@ -43,55 +44,62 @@ Nenhum jogador participou. Nenhuma página-fonte foi lida integralmente: sete te
 
 ## Pontos fracos conhecidos
 
-- O Caso A tem um pacote barato e dominante para quem encontra tudo.
-- O percurso mais preciso deixa 2 vales sem uso, o preço exato de trocar A3a por A3b. Mantido: encarecer o Caso A ou cortar a verba piora o primeiro caso (GH-8).
+- No Caso A os dias não pressionam; a troca é entre a melhor virada e a confiança.
+- No Caso C, sem a ajuda de Goro, o capítulo curto é a melhor saída nas contas.
 - Com um caso por autor, a confiança tem pouco efeito mecânico no MVP.
 - A descoberta não se repete: a segunda partida vale pelas alternativas, não pelo mistério.
 - Um erro de desenho não intencional pode arruinar um caso. É preciso leitura cega de cada página.
 
-## Revisão após a conciliação com a narrativa
+## Correções após a revisão crítica
 
-| Lacuna | Resolução |
+Substituem as regras das rodadas anteriores de conciliação (pergunta-chave, vales e descarte do pior problema).
+
+| Achado | Correção no GDD |
 |---|---|
-| Confiança de Goro | Uma pergunta-chave por autor. Só B2 perguntada (B2b) deixa Goro *Aberto* e dá o vale do Caso C; B1, B2a e B2c não |
-| Pista de Tetsu | Prova de meia página que remonta P4-Q1 e P4-Q3. Soma 1 recomposição e 1 variante de balões, sem desenho novo |
-| Eco negativo no epílogo | Encerra a revista se ela estiver em *Última chance*, com aviso antes da assinatura |
-| Carta do editor | Três frases por edição, sem efeito nas contas |
-| Folga de vales | Três correções avaliadas e recusadas, com motivo no Caso A |
-| Cor do lápis | Vermelho, conforme D-07 |
+| R-01 | Toda nota exige duas pontas e um cartão. Ouvir ou impor só muda quem escolhe a solução; impor sempre custa um nível de confiança |
+| R-03 | C3 é decisão obrigatória, fora da pauta. "Não decidir" deixou de existir |
+| R-04 | Pares e cartões aceitos por problema; prova incompleta, fraca, fora de foco e completa; perguntas neutras; saídas só depois da resposta do autor |
+| R-05 | Vales retirados. O descarte também saiu: todos os problemas contam. Novo estado *Maré alta* mantém algo a ganhar na nº 314. A promessa de Tetsu ocupa uma linha da pauta |
+| R-06 | Guia de silhuetas, pistas sem cor, quatro cartões em A e seis no total; GH-10 compara três e quatro |
+| R-08 | Faixa de 60 a 125 min `[HIPÓTESE]` |
+| D-10 | Pedido por escrito integrado ao "pedir", sem mudar sua regra de pontuação |
 
-Os percursos do GDD foram recalculados. Os totais anteriores não mudaram; entrou um sexto percurso, que termina em encerramento. O formato de três edições e as divergências de nomes, páginas e pistas já foram conciliados na narrativa.
+Contas refeitas: páginas, dias, totais, estados e seis percursos. A3b, B3c e C3b saíram do MVP. São 25 páginas finalizadas, em vez de 29, e 12 quadros isolados, em vez de 13.
 
-## Revisão após os wireframes
+## O que os outros documentos precisam alinhar
 
-| Ponto do Agente 6 | Decisão |
-|---|---|
-| Primeira leitura | Só dobrar o canto, como proposto em `ux.md` |
-| Prescrever A1a após perguntar | Permitido; a confiança só sobe ao acolher a resposta do autor |
-| Mudar pedidos | Entre opções de notas aceitas, até fechar o calendário |
-| Custo futuro de A1b | Avisado na reunião e na tira do pedido, com o valor de 1 vale |
-| Imprevisto | Retirado do MVP |
-| Três linhas, três problemas | Quarto problema em B (B4, fala que sobra) e C (C4, nome dito cedo). A continua com três. O pior dos não centrais é descartado, e os totais anteriores se mantêm |
+**Narrativa (`narrative.md`)**
 
-A primeira versão do quarto problema poderia ter virado atalho barato para fugir do mais caro. Por isso B3 e C3 são o "coração" e sempre contam. Falta testar se a omissão é sentida (GH-9): em C, as três combinações têm o mesmo total e a diferença está só na página e nas cartas.
+- Trocar perguntar e prescrever por ouvir e impor; toda imposição custa confiança.
+- Usar as perguntas neutras e a ordem resposta, depois saídas. A fala sobre Tetsu se corrigir ou Shiho desconfiar só pode vir após "São vinte minutos".
+- A2a passa a ser imposição; A2b, proposta de Ibuki.
+- Retirar vales, A3b, B3c e C3b, com seus ecos e textos. A promessa de Tetsu custa 1 linha da pauta; deixá-la sem resposta custa confiança.
+- Criar o fecho *Maré alta*. C3e não tem mais eco; C3d só tem se C1a foi feito.
+- Lenço "com uma onda", sem cor. Conferir se a lanterna na água serve à solução futura.
+- Incluir reações ao pedido livre.
 
-**Divergências que restam nos wireframes e em `ux.md`:**
+**UX (`ux.md` e wireframes)**
 
-- `ux-04` e `ux-06`: falta a etiqueta da promessa de A1b, com 1 vale.
-- `ux.md`, seção 3: "voltar é livre até a assinatura" deve virar "alterar é livre até fechar o calendário; depois, só consultar".
-- A pauta 3 de 3 em `ux-04` continua correta, pois mostra o Caso A.
-- `narrative.md`: incluir B4 e C4 nas tabelas de casos e reações, a fala "Três anos, mãe?" e, onde houver, o aviso do epílogo antes de fechar o calendário.
+- Retirar a marca solitária e os vales; mostrar "ouvir" e "impor", com aviso de queda de confiança.
+- `ux-03` e `ux-09`: quatro cartões no Caso A, seis no total; sem *não dá tempo*.
+- `ux-04`: pergunta neutra, resposta do autor, bloco de recados e só então as saídas. A1a e A1b são propostas.
+- `ux-05`: indicar que A2a é imposição. `ux-06`: retirar vales e a cena nova; mostrar a etiqueta da promessa.
+- Criar os estados "fora de foco" e "fechamento obrigatório" e a luminária em *Maré alta*.
+- Falas do lenço e silhuetas de Shiho e Tetsu.
+- O percurso ilustrado, A1b + A2a + A3a, continua com 2 dias, total +3 e subida a *Respirando*.
 
-## Dúvidas e pendências para outros agentes
+**Produção (`roadmap.md`, `validation.md`, `risks.md`)**
 
-| Para | Assunto |
-|---|---|
-| **4, narrativa** | Conferir se o relato da lanterna na água, usado na pista de Tetsu, convém à solução futura do mistério |
-| **5, arte** | Porta e escada devem ser distinguíveis em preto e branco. Medir o custo de P6–P7 em página dupla |
-| **6, UX** | A linha entre provas precisa funcionar entre páginas distantes, com mouse, toque e controle |
-| **7, técnica** | Suportar troca de quadro, balão e página inteira, além de espelhamento e recomposição pré-definidos |
-| **8, produção** | Estimar 24 páginas-base, 5 páginas extras, 3 a lápis, 13 quadros alterados, 4 recomposições, 15 variantes de balões e 1 página de rosto |
-| **9, crítica** | Testar o risco de o Caso B parecer aula e o do Caso C soar manipulador |
+- Recalcular com 25 páginas finalizadas, 3 a lápis, 12 quadros isolados, 4 recomposições, 15 variantes de balões e 1 página de rosto.
+- Somar as 120 h do pedido livre, o guia de silhuetas e o teste cego.
+- Usar a faixa de 60 a 125 min.
+- G0: contar quem começa o segundo caso na hora; registrar a explicação de A1 antes da reunião; incluir GH-8, GH-10 e GH-11.
+
+**Outros**
+
+- **Arte:** adotar o guia de silhuetas; retirar a página dupla do custo.
+- **Técnica:** modelar pares e cartões alternativos, propostas por autor, imposição, promessa na pauta, fechamento obrigatório e vocabulário do pedido livre.
+- **`pedido-livre.md`:** o bloco abre após a resposta do autor e antes das saídas; uma ideia fora do caso, se aceita, custa 1 quadro.
 
 ## Fontes
 
