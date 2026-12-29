@@ -1,7 +1,7 @@
 // Frases reais e prováveis por quadro. node prototype/corpus.js
 // [caso, quadro, frase, esperado]: id da opção que deve ser feita ou confirmada; '?assunto' = o autor
 // pergunta sobre o assunto; '-' = nada muda; '+ideia' = pede confirmação para desenhar algo novo.
-for (const f of ['arte', 'caso', 'interprete', 'semantica', 'motor', 'casos/farol', 'casos/punho', 'casos/cozinha']) require(`./${f}.js`);
+for (const f of ['arte', 'caso', 'interprete', 'semantica', 'motor', 'boneco', 'casos/farol', 'casos/punho', 'casos/cozinha']) require(`./${f}.js`);
 const M = globalThis.RP.motor;
 const CORPUS = [
   // A faca (certa na prova depois do conserto; errada antes)

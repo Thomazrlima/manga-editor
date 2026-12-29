@@ -1,6 +1,6 @@
 // node prototype/teste.js
 const fs = require('node:fs'), path = require('node:path');
-for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js']) require('./' + f);
+for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js', 'boneco.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
 const ok = (s, onde) => assert(typeof s === 'string' && s.length > 150 && !/NaN|undefined/.test(s), onde);

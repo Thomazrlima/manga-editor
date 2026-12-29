@@ -7,7 +7,7 @@ Você é o editor-chefe. Três autores e três edições: toque num quadro, conv
 | `motor.js` | Regras: opções, paciência, pedido escrito, publicação |
 | `casos/` | Um arquivo por autor; o formato está em `casos/LEIA.md` |
 | `arte.js`, `caso.js` | Arte por peças e texto de *O Farol de Sal* |
-| `interprete.js, semantica.js (lê o pedido; corpus.js testa as frases)` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
+| `interprete.js, semantica.js (lê o pedido; corpus.js testa as frases), boneco.js (bonecos por peças, usados na luta)` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
 | `jogo.js`, `estilo.css` | Telas, som e navegação |
 | `teste.js`, `frases.json` | `node prototype/teste.js` |
 
