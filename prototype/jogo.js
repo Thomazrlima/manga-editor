@@ -1,131 +1,402 @@
+// Telas, som e navegação. As regras estão em motor.js; aqui nada decide o que é certo.
 (() => {
-const { arte, caso: K, conversa } = RP;
-const $ = (id) => document.getElementById(id);
+const { arte, motor: M, casos } = RP;
+const $ = (s, onde = document) => onde.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const nova = () => ({ v: 5, fase: 'capa', pg: 1, edits: {}, chat: [{ de: 'ela', texto: 'Chefe, o capítulo 4 chegou! Tem 3 erros meus aí, eu sei. Toca num quadro e me fala.', humor: 'sorriso' }], foco: null, duvida: null, aberto: false, pista: null });
-let S = nova();
-const largo = window.matchMedia('(min-width: 900px)');
-const pagina = (id) => Number(id.split('-')[0]);
-const nomeDe = (id) => `Página ${pagina(id)}, quadro ${id.split('-')[1]}`;
-const idQuadros = (p) => Object.keys(K.QUADROS).filter((id) => pagina(id) === p);
-const mudou = (id) => Object.keys(S.edits[id] || {}).length > 0;
+const largo = matchMedia('(min-width: 900px)');
+const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+const CHAVE = 'redpen';
+const guarda = { ler: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
 
-const LAPIS = '<svg class="lapis" viewBox="0 0 150 34" aria-hidden="true"><path d="M2 17L30 7H140V27H30Z" fill="#e2402b" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L30 7V27Z" fill="#fdfcf7" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L11 14V20Z" fill="#e2402b"/><path d="M123 8H139V26H123Z" fill="#1c2340"/></svg>';
-const RISCO = '<svg class="risco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 12C40 2 80 4 93 14C99 40 98 74 92 90C64 99 28 98 8 90C2 66 3 32 10 8"/></svg>';
+let S = M.novo();
+let mudo = guarda.ler(CHAVE + '-mudo') === '1';
+let aberta = false; // conversa por cima do mangá (celular)
+let modal = null;
+const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
+const C = () => casos[S.atual];
+const E = () => S.casos[S.atual];
 
-function quadro(id, { botao = false, dim, edits = S.edits, semMarca = false } = {}) {
-  const e = edits[id] || {}, q = { ...K.montar(id, e), dim };
-  const falas = (q.fala || []).map(([, t, c]) => `<span class="balao ${c}">${esc(t)}</span>`).join('');
-  const rotulo = `${nomeDe(id)}. ${q.alt}. ${(q.fala || []).map((f) => f[0] + ': ' + f[1]).join(' ')}`;
-  const tag = botao ? 'button' : 'div', riscado = !semMarca && Object.keys(e).length;
-  return `<${tag} class="quadro ${dim ? 'na-pagina' : q.t || 'cheio'}" ${botao ? `data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${arte.quadro(q)}${falas}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub)}</small></span>` : ''}${q.nome ? `<span class="casco">${q.nome}</span>` : ''}${riscado ? RISCO : ''}${botao && S.foco === id ? '<span class="cantos"></span>' : ''}${e.nota && !semMarca ? `<span class="postit">${esc(e.nota)}</span>` : ''}</${tag}>`;
+// ---------- Som e vibração: tudo sintetizado, nada para baixar.
+let ac = null;
+function audio() {
+  if (mudo) return null;
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+  try { ac = ac || new A(); if (ac.state === 'suspended') ac.resume(); } catch { return null; }
+  return ac;
 }
-// Toda página mede 320 x 560.
+function tom(f, dur, { de = 0, tipo = 'sine', vol = .12, fim = f } = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + de, o = a.createOscillator(), g = a.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fim, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+}
+function chiado(f, dur, { de = 0, vol = .18, fim = f, q = 1 } = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + de, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), flt = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; flt.type = 'bandpass'; flt.Q.value = q; flt.frequency.setValueAtTime(f, t); flt.frequency.exponentialRampToValueAtTime(fim, t + dur);
+  g.gain.value = vol; s.connect(flt).connect(g).connect(a.destination); s.start(t);
+}
+const SONS = {
+  toque: () => tom(420, .06, { tipo: 'triangle', vol: .08 }),
+  folha: () => chiado(900, .2, { fim: 3200, q: .7 }),
+  lapis: () => { chiado(2600, .09, { q: 3 }); chiado(1900, .16, { de: .1, q: 3, fim: 3400 }); },
+  balao: () => tom(520, .09, { fim: 880 }),
+  alerta: () => { tom(300, .12, { tipo: 'square', vol: .05 }); tom(230, .18, { de: .13, tipo: 'square', vol: .05 }); },
+  carimbo: () => { tom(150, .22, { fim: 45, vol: .4 }); chiado(500, .12, { vol: .3 }); },
+  bom: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .22, { de: i * .09, tipo: 'triangle' })),
+  ruim: () => [392, 330, 262].forEach((f, i) => tom(f, .26, { de: i * .13, tipo: 'triangle' }))
+};
+const som = (n) => SONS[n]();
+const vibra = (p) => { try { navigator.vibrate?.(p); } catch { /* sem vibração */ } };
+
+// ---------- Páginas e quadros. Toda página mede 320 x 560.
 const PESO = { alto: 260, cheio: 180, meio: 195 };
-function fiadas(p) {
+const numPagina = (id) => Number(id.split('-')[0]);
+const nomeCurto = (id) => `p.${numPagina(id)} · q.${id.split('-')[1]}`;
+const paginas = (c) => [...new Set(Object.keys(c.quadros).map(numPagina))].sort((a, b) => a - b);
+const idsDe = (c, p) => Object.keys(c.quadros).filter((id) => numPagina(id) === p);
+function fiadas(c, p) {
   const f = [];
-  for (const id of idQuadros(p)) { const t = K.QUADROS[id].t || 'cheio', u = f.at(-1); if (t === 'meio' && u && u.t === 'meio' && u.ids.length === 1) u.ids.push(id); else f.push({ t, ids: [id] }); }
+  for (const id of idsDe(c, p)) { const t = c.quadros[id].t || 'cheio', u = f.at(-1); if (t === 'meio' && u && u.t === 'meio' && u.ids.length === 1) u.ids.push(id); else f.push({ t, ids: [id] }); }
   const total = f.reduce((s, x) => s + PESO[x.t], 0);
   return f.map((x) => ({ ...x, h: PESO[x.t] / total * 560 }));
 }
-const folha = (p, opc = {}, rastro = {}) => `<figure class="folha${S.pista === p && opc.botao ? ' pisca' : ''}"><div class="pagina">${fiadas(p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(id, { ...opc, dim: [f.t === 'meio' ? 156 : 320, Math.round(f.h)] })}${rastro[id] ? `<span class="rastro">${K.RASTROS[rastro[id]]}</span>` : ''}</div>`).join('')}</div>`).join('')}</div><figcaption>${p}</figcaption></figure>`;
-const visiveis = () => { if (!largo.matches) return [S.pg]; const i = S.pg - (S.pg % 2 ? 0 : 1); return [i, i + 1]; };
-
-// ---------- Conversa
-const rosto = (humor) => arte.retrato('ibuki', humor);
-function bolha(m, i, ultima) {
-  const corpo = m.quadro ? `<div class="anexo">${quadro(m.quadro, { edits: { [m.quadro]: m.e }, semMarca: true })}<small>${nomeDe(m.quadro)}</small></div>` : `<p>${esc(m.texto)}</p>`;
-  return `<li class="${m.de}${i >= ultima ? ' nova' : ''}">${m.de === 'ela' && m.texto ? rosto(m.humor) : ''}${corpo}</li>`;
+function dimDe(c, id) {
+  const f = fiadas(c, numPagina(id)).find((x) => x.ids.includes(id));
+  return [f.t === 'meio' ? 156 : 320, Math.round(f.h)];
 }
-let vistas = 0;
-function chat() {
-  const humor = [...S.chat].reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
-  const chips = S.duvida ? ['Faz assim mesmo', 'Deixa como está'] : S.foco ? conversa.sugestoes(S.foco, S.edits[S.foco]) : [];
-  const h = `<section class="conversa" aria-label="Conversa com a autora">
-    <header>${rosto(humor)}<div><b>Ibuki Natsume</b><small>autora de O Farol de Sal</small></div>${largo.matches ? '' : '<button class="forte" data-a="fechar">Ver o mangá</button>'}</header>
-    <ol id="fio-conversa" aria-live="polite">${S.chat.map((m, i) => bolha(m, i, vistas)).join('')}</ol>
-    <footer>${chips.length ? `<div class="rapidas">${chips.map((c) => `<button data-a="dizer" data-v="${esc(c)}">${esc(c)}</button>`).join('')}${S.foco && !S.duvida && K.QUADROS[S.foco].fala ? '<button data-a="fala">Mudar a fala…</button>' : ''}${mudou(S.foco) ? '<button data-a="dizer" data-v="Desfaz">↺ Desfazer</button>' : ''}</div>` : ''}
-      <form id="anota"><input id="texto" autocomplete="off" maxlength="90" placeholder="${S.foco ? 'Fale com a autora' : 'Toque num quadro para falar dele'}" aria-label="Mensagem para a autora">${LAPIS}<button class="forte" aria-label="Enviar">➤</button></form></footer>
-  </section>`;
-  return h;
+const baloes = (fala) => fala.map(([, t, canto]) => `<span class="balao ${canto || 'te'}">${esc(t)}</span>`).join('');
+function quadro(c, id, edit = {}, { botao = false, marca = true, foco = false, classe = '' } = {}) {
+  const q = c.quadros[id], dim = dimDe(c, id), d = M.desenho(c, id, edit, dim);
+  const rotulo = `Página ${numPagina(id)}, quadro ${id.split('-')[1]}. ${q.alt || ''}. ${d.fala.map((f) => f[0] + ': ' + f[1]).join(' ')}`;
+  const tag = botao ? 'button' : 'div', mexido = marca && (edit.estado || edit.fala !== undefined);
+  return `<${tag} class="quadro ${dim[0] < 200 ? 'estreito' : 'largo'} ${classe}" style="--ar:${dim[0] / dim[1]}" ${botao ? `type="button" data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${d.svg}${baloes(d.fala)}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub || '')}</small></span>` : ''}${q.casco ? `<span class="casco">${esc(q.casco)}</span>` : ''}${mexido ? '<svg class="risco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 12C40 2 80 4 93 14C99 40 98 74 92 90C64 99 28 98 8 90C2 66 3 32 10 8"/></svg>' : ''}${foco ? '<span class="cantos"></span>' : ''}${marca && d.nota ? `<span class="postit">${esc(d.nota)}</span>` : ''}</${tag}>`;
+}
+function folha(c, p, edits, opc = {}) {
+  return `<figure class="folha"><div class="pagina">${fiadas(c, p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(c, id, edits[id], { ...opc, classe: `na-pagina${opc.botao && !E().foco && id === idsDe(c, p)[0] ? ' chama' : ''}`, foco: opc.botao && E().foco === id })}</div>`).join('')}</div>`).join('')}</div></figure>`;
+}
+// No PC, página dupla: a ímpar fica à direita.
+function visiveis() {
+  const ps = paginas(C()), e = E(); e.pg = Math.max(0, Math.min(ps.length - 1, e.pg || 0));
+  if (!largo.matches) return [ps[e.pg]];
+  const i = e.pg - (e.pg % 2);
+  return ps.slice(i, i + 2);
+}
+function livroHTML() {
+  const e = E(), v = visiveis();
+  return v.map((p) => folha(C(), p, e.edits, { botao: !e.resultado })).join('');
+}
+function atualizaLivro(virada, refeito) {
+  const livro = $('#livro'); if (!livro) return;
+  const v = visiveis(), ps = paginas(C());
+  livro.style.setProperty('--n', v.length);
+  livro.innerHTML = livroHTML();
+  livro.classList.remove('vira-esq', 'vira-dir');
+  if (virada) { void livro.offsetWidth; livro.classList.add(virada > 0 ? 'vira-dir' : 'vira-esq'); }
+  if (refeito) $(`[data-q="${refeito}"]`, livro)?.classList.add('refeito');
+  const r = $('#regua'); if (r) r.value = ps.indexOf(v[0]);
+  const n = $('#pagnum'); if (n) n.textContent = `${v.join('–')} / ${ps.length}`;
+  const ant = $('[data-a=ant]'), prox = $('[data-a=prox]');
+  if (ant) ant.disabled = v[0] === ps[0];
+  if (prox) prox.disabled = v.at(-1) === ps.at(-1);
+}
+function virar(passo) {
+  const e = E(), antes = visiveis()[0];
+  e.pg = largo.matches ? e.pg - (e.pg % 2) + passo * 2 : e.pg + passo;
+  if (visiveis()[0] === antes) return;
+  som('folha'); atualizaLivro(passo); salvar();
 }
 
+// ---------- Conversa. Um só nó, que vai para o lado (PC) ou para a gaveta (celular).
+const chat = document.createElement('section');
+chat.className = 'conversa';
+chat.setAttribute('aria-label', 'Conversa');
+let chatCaso = null, mostradas = 0, digitando = null;
+
+function montaChat() {
+  const c = C();
+  chatCaso = S.atual; mostradas = 0; clearTimeout(digitando); digitando = null;
+  chat.innerHTML = `<div class="em-foco"><div class="foco-arte"></div><button type="button" class="redondo fechar" data-a="fechar" aria-label="Voltar ao mangá">✕</button></div>
+    <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
+    <ol class="fio" aria-live="polite"></ol>
+    <footer><div class="opcoes"></div><div class="rapidas"></div>
+      <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer>`;
+}
+function bolha(m, nova) {
+  const c = C(), li = document.createElement('li');
+  li.className = m.de + (nova ? ' nova' : '');
+  if (m.quadro) li.innerHTML = m.de === 'eu' ? `<span class="ref">✎ ${nomeCurto(m.quadro)}</span>` : `<div class="anexo">${quadro(c, m.quadro, m.edit, { marca: false })}</div>`;
+  else li.innerHTML = `<p>${esc(m.texto)}</p>`;
+  return li;
+}
+const rolaFio = () => { const f = $('.fio', chat); f.scrollTop = f.scrollHeight; };
+// Coloca as mensagens que faltam. A resposta dela espera um instante, com "digitando…".
+function revelar(depois) {
+  const e = E(), fio = $('.fio', chat);
+  clearTimeout(digitando); digitando = null; $('.digitando', fio)?.remove();
+  while (mostradas < e.chat.length && e.chat[mostradas].de === 'eu') fio.append(bolha(e.chat[mostradas++], true));
+  const fim = () => {
+    digitando = null; $('.digitando', fio)?.remove();
+    while (mostradas < e.chat.length) fio.append(bolha(e.chat[mostradas++], true));
+    chat.classList.remove('ocupado'); atualizaChat(); rolaFio(); depois?.();
+  };
+  if (mostradas >= e.chat.length) return fim();
+  chat.classList.add('ocupado');
+  fio.insertAdjacentHTML('beforeend', '<li class="ela digitando" aria-label="digitando…"><p><i></i><i></i><i></i></p></li>');
+  rolaFio(); digitando = setTimeout(fim, 650);
+}
+let assinatura = '';
+function atualizaChat() {
+  const c = C(), e = E(), qid = e.foco;
+  const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
+  const cara = $('.cara', chat);
+  if (cara.dataset.h !== humor) { cara.dataset.h = humor; cara.innerHTML = c.autor.retrato(humor); }
+  const p = $('.paciencia', chat);
+  p.innerHTML = Array.from({ length: M.PACIENCIA }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
+  p.setAttribute('aria-label', `Paciência: ${e.paciencia} de ${M.PACIENCIA}`);
+  chat.classList.toggle('sem-foco', !qid);
+  const sig = qid ? S.atual + qid + JSON.stringify(e.edits[qid] || {}) : '';
+  if (sig !== assinatura || !$('.foco-arte', chat).firstChild === !!qid) {
+    const trocou = assinatura.startsWith(S.atual + qid) && sig !== assinatura;
+    assinatura = sig;
+    $('.foco-arte', chat).innerHTML = qid ? quadro(c, qid, e.edits[qid], { classe: trocou ? 'refeito' : 'marcando', foco: true }) : '';
+  }
+  const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
+  if (e.duvida) {
+    ops.innerHTML = '<div class="duvida"><button type="button" data-a="insistir" data-v="0">Deixa como está</button><button type="button" class="vermelho" data-a="insistir" data-v="1">Faz assim mesmo</button></div>';
+    rap.innerHTML = '';
+  } else {
+    const dim = qid && dimDe(c, qid);
+    ops.innerHTML = qid ? M.opcoes(S, qid).map((o) => {
+      const d = M.desenho(c, qid, o.edit, dim), mudaFala = o.edit.fala !== undefined;
+      return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
+    }).join('') : '';
+    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" data-a="gostei">Gostei</button>${e.edits[qid] ? '<button type="button" data-a="desfazer">↺ Desfaz</button>' : ''}` : '';
+  }
+  $('[data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
+  $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
+}
+function poeChat() {
+  const lado = $('#lado');
+  if (largo.matches && lado) lado.append(chat);
+  else if (aberta) $('#gaveta').append(chat);
+  else chat.remove();
+  $('#gaveta').hidden = !(aberta && !largo.matches);
+  if (chat.isConnected) rolaFio();
+}
+function preparaChat() {
+  if (chatCaso !== S.atual || !chat.firstChild) {
+    montaChat(); assinatura = '';
+    const fio = $('.fio', chat);
+    for (const m of E().chat) { fio.append(bolha(m)); mostradas++; }
+  }
+  atualizaChat();
+}
+// Toda ação da conversa passa por aqui: chama o motor, anima a resposta e redesenha o quadro.
+function falar(fn, efeito = 'toque') {
+  const e = E();
+  if (digitando) revelar();
+  const qid = e.foco, antes = JSON.stringify(e.edits), pac = e.paciencia;
+  fn(); salvar(); som(efeito);
+  revelar(() => {
+    const mudouArte = antes !== JSON.stringify(e.edits);
+    som(e.duvida ? 'alerta' : 'balao');
+    if (e.duvida || e.paciencia < pac) vibra([20, 40, 20]);
+    if (mudouArte) { som('lapis'); atualizaLivro(0, qid); }
+  });
+}
+
+// ---------- Telas
+const pilhaHTML = (n, extra = '') => `<div class="pilha ${extra}" role="img" aria-label="Exemplares: ${n} de 5">${[4, 3, 2, 1, 0].map((i) => `<i class="${i < n ? 'tem' : ''}" style="--n:${i}"></i>`).join('')}</div>`;
+const titulo = '<h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>';
 const TELAS = {
-  capa: () => `<div class="capa"><h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>
-    <div class="vitrine">${arte.quadro({ cena: 'abertura', ideia: 'kaiju', escala: .64, dim: [320, 250] })}</div>
-    <p class="legenda">Ache os <b>3 erros</b> do mangá.<br>Toque no quadro e fale com a autora.</p>
-    <button class="forte abrir" data-a="comecar">Começar</button></div>`,
+  capa: () => `<div class="capa">${titulo}
+    <div class="vitrine">${M.lista().map((c, i, l) => `<div style="--k:${i};--t:${l.length}">${c.capa()}</div>`).join('')}</div>
+    <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
+    <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button></div>`,
   mesa: () => {
-    const v = visiveis(), r = K.apurar(S.edits);
-    return `<div class="mesa"><div class="area"><div class="livro">${v.map((p) => folha(p, { botao: true })).join('')}</div>
-    <div class="barra"><nav class="rodape" aria-label="Páginas">
-      <button class="seta" data-a="prox" ${v.at(-1) >= 8 ? 'disabled' : ''} aria-label="Próxima página">◀</button>
-      <div class="pontos">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `<button data-a="pg" data-v="${p}" class="${v.includes(p) ? 'sel' : ''}${idQuadros(p).some(mudou) ? ' riscada' : ''}" aria-label="Ir para a página ${p}">${p}</button>`).join('')}</div>
-      <button class="seta" data-a="ant" ${v[0] <= 1 ? 'disabled' : ''} aria-label="Página anterior">▶</button>
-    </nav>
-    <div class="acoes"><button data-a="pista">💡 Pista</button><button data-a="abrir-conversa" class="so-celular">💬 Natsume</button><button class="forte" data-a="publicar">Publicar ➜</button></div></div></div>${largo.matches ? chat() : ''}</div>`;
+    if (S.pilha <= 0) return `<div class="fechou"><span class="carimbao">Fechou</span>${pilhaHTML(0, 'grande')}<h2>A revista fechou.</h2><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`;
+    const l = M.lista(), tudo = l.every((c) => S.casos[c.id]?.resultado);
+    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>A mesa</h2></div>
+    <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
+      <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
+      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small>${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
+    ${tudo ? `<span class="carimbao p0">Temporada fechada: ${S.pilha} de 5</span>` : ''}
+    ${tudo ? '<button type="button" class="forte" data-a="reiniciar">Nova temporada</button>' : ''}</div>`;
   },
-  fim: () => {
-    const r = K.apurar(S.edits), rastro = {};
-    r.cartas.forEach(([, , id, x]) => { rastro[id] = x; });
-    return `<div class="placar cartao"><h2 class="estado">${r.estado}</h2><p><b>${r.certos} de 3</b> erros consertados${r.estragos ? ` · ${r.estragos} erro novo criado` : ''}</p><p>${K.DIRETORIA[r.passo]}</p><button class="forte" data-a="reiniciar">Jogar de novo</button></div>
-    <div class="cartas">${r.cartas.map(([quem, t, id]) => `<div class="cartao">${quadro(id, { semMarca: true })}<p class="carta">“${esc(t)}”</p><p><b>${quem}</b></p></div>`).join('')}</div>
-    <h2 class="titulo-secao">A edição impressa</h2><div class="edicao">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => folha(p, { semMarca: true }, rastro)).join('')}</div>`;
+  caso: () => {
+    const e = E(), c = C();
+    if (e.resultado && !e.relendo) return banca();
+    const n = paginas(c).length;
+    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>
+      <nav class="barra" aria-label="Páginas">
+        <button type="button" class="redondo" data-a="prox" aria-label="Próxima página">◀</button>
+        <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
+        <button type="button" class="redondo" data-a="ant" aria-label="Página anterior">▶</button>
+        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="forte publicar" data-a="publicar">Publicar</button>'}
+      </nav></div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
 };
-function desenha(manter) {
-  const r = K.apurar(S.edits);
-  $('topo').innerHTML = `<b>Red <i>Pen</i></b>${S.fase === 'mesa' ? `<div class="placar-topo" aria-label="${r.certos} de 3 erros consertados"><span>Erros</span>${[0, 1, 2].map((i) => `<i class="${i < r.certos ? 'ok' : ''}">${i < r.certos ? '✓' : '?'}</i>`).join('')}</div>` : ''}`;
-  $('topo').hidden = S.fase === 'capa';
-  $('tela').dataset.fase = S.fase;
-  $('tela').innerHTML = TELAS[S.fase]();
-  const g = $('gaveta'), aberta = S.fase === 'mesa' && S.aberto && !largo.matches;
-  g.hidden = !aberta; g.innerHTML = aberta ? chat() : '';
-  document.body.style.overflow = aberta ? 'hidden' : '';
-  const lista = $('fio-conversa');
-  if (lista) {
-    lista.scrollTop = lista.scrollHeight;
-    vistas = S.chat.length;
+// A banca: uma reação por tela, e o veredito no fim.
+function banca() {
+  const c = C(), e = E(), r = e.resultado, i = Math.min(e.visto || 0, r.cartas.length);
+  const pontos = `<div class="contas" aria-hidden="true">${r.cartas.concat(0).map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (i < r.cartas.length) {
+    const k = r.cartas[i];
+    return `<div class="banca">${pontos}<article class="carta ${k.tipo}" data-a="carta">
+      <div class="carta-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>
+      <blockquote>${esc(k.texto.replace(/^["“]+(.*)["”]+$/, '$1'))}</blockquote>
+      <p class="leitor"><span>${esc(k.leitor.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span><b>${esc(k.leitor)}</b></p></article>
+      <div class="botoes"><button type="button" data-a="veredito">Pular</button><button type="button" class="forte grande" data-a="carta">Próximo</button></div></div>`;
   }
-  if (!manter) window.scrollTo(0, 0);
+  const passaram = r.restantes + r.estragos;
+  return `<div class="banca final">${pontos}<div class="resultado">
+    <span class="carimbao p${r.passo}">${esc(r.veredito)}</span>
+    <div class="na-banca">${c.capa()}</div>
+    ${pilhaHTML(r.pilha, 'grande' + (r.passo > 0 ? ' subiu' : r.passo < 0 ? ' caiu' : ''))}
+    <p><b>${passaram ? `${passaram} ${passaram > 1 ? 'tropeços passaram' : 'tropeço passou'}` : 'Edição limpa'}</b></p></div>
+    <div class="botoes"><button type="button" data-a="reler">Ver impresso</button><button type="button" class="forte grande" data-a="mesa">Mesa</button></div></div>`;
 }
-const ir = (p) => { S.pg = Math.max(1, Math.min(8, p)); S.pista = null; };
-const ACOES = {
-  comecar: () => { S.fase = 'mesa'; }, pg: (v) => ir(Number(v)),
-  prox: () => ir(visiveis().at(-1) + 1), ant: () => ir(visiveis()[0] - (largo.matches ? 2 : 1)),
-  pista: () => { const falta = K.apurar(S.edits).achados.find((a) => !a.bom); if (falta) { S.pg = pagina(falta.quadro); S.pista = S.pg; } },
-  publicar: () => { S.fase = 'fim'; }, reiniciar: () => { S = nova(); vistas = 0; },
-  'abrir-conversa': () => { S.aberto = true; }, fechar: () => { S.aberto = false; },
-  dizer: (v) => conversa.enviar(S, v),
-  fala: () => {}
-};
-document.addEventListener('click', (e) => {
-  const q = e.target.closest('[data-q]');
-  if (q) { conversa.abrir(S, q.dataset.q); S.aberto = true; S.pista = null; return desenha(true); }
-  const b = e.target.closest('[data-a]'); if (!b) return;
-  e.preventDefault();
-  const antes = S.fase, a = b.dataset.a;
-  if (a === 'fala') { const c = $('texto'); c.value = 'A fala devia ser ""'; c.focus(); c.setSelectionRange(c.value.length - 1, c.value.length - 1); return; }
-  ACOES[a](b.dataset.v);
-  desenha(antes === S.fase);
+
+const botaoSom = () => `<button type="button" class="redondo" data-a="mudo" aria-pressed="${mudo}" aria-label="${mudo ? 'Ligar o som' : 'Desligar o som'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${mudo ? '<path d="M15 9l6 6M21 9l-6 6"/>' : '<path d="M15 9q3 3 0 6M18 6q5 6 0 12"/>'}</svg></button>`;
+function tema() {
+  const t = S.fase === 'caso' ? C().tema : null, st = document.body.style;
+  if (t) { st.setProperty('--a', t.papel); st.setProperty('--b', t.destaque); } else { st.removeProperty('--a'); st.removeProperty('--b'); }
+}
+function desenha() {
+  if (S.fase === 'caso' && !casos[S.atual]) S.fase = 'mesa';
+  tema();
+  document.body.dataset.fase = S.fase === 'caso' && E().resultado && !E().relendo ? 'banca' : S.fase;
+  const topo = $('#topo');
+  topo.hidden = S.fase === 'capa';
+  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}<b class="marca">${S.fase === 'caso' ? esc(C().serie) : 'Red <i>Pen</i>'}</b>${botaoSom()}`;
+  if (chat.isConnected) chat.remove();
+  $('#tela').innerHTML = TELAS[S.fase]();
+  if (S.fase === 'caso' && $('#livro')) {
+    atualizaLivro();
+    if (!E().resultado) { preparaChat(); poeChat(); } else $('#gaveta').hidden = true;
+  } else $('#gaveta').hidden = true;
+  desenhaModal();
+  salvar();
+}
+function desenhaModal() {
+  const m = $('#modal');
+  m.hidden = !modal;
+  m.innerHTML = modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
+    : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
+}
+
+// ---------- Navegação. O "voltar" do Android desce um nível por vez.
+const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : (modal || (aberta && !largo.matches) || E().relendo) ? 3 : 2;
+const marcaHistorico = () => { try { const n = nivel(); for (let i = (history.state?.n || 0) + 1; i <= n; i++) history.pushState({ n: i }, ''); } catch { /* histórico bloqueado */ } };
+function subir() {
+  if (modal === 'carimbo') return;
+  if (modal) { modal = null; return desenhaModal(); }
+  if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; poeChat(); return atualizaLivro(); }
+  if (S.fase === 'caso' && E().relendo) { E().relendo = false; return desenha(); }
+  if (S.fase === 'caso') { aberta = false; S.fase = 'mesa'; return desenha(); }
+  if (S.fase === 'mesa') { S.fase = 'capa'; desenha(); }
+}
+const voltar = () => { if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) history.back(); else subir(); };
+addEventListener('popstate', (ev) => {
+  const alvo = ev.state?.n || 0;
+  for (let i = 0; i < 4 && nivel() > alvo; i++) subir();
 });
-document.addEventListener('submit', (e) => { e.preventDefault(); conversa.enviar(S, $('texto').value); desenha(true); if (matchMedia('(hover:hover)').matches) $('texto')?.focus({ preventScroll: true }); });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && S.aberto) { ACOES.fechar(); desenha(true); }
-  if (S.fase === 'mesa' && e.target.tagName !== 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { if (e.key === 'ArrowLeft') ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true); }
+
+const ACOES = {
+  comecar: () => { S.fase = 'mesa'; som('folha'); desenha(); },
+  caso: (id) => {
+    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha'); desenha();
+  },
+  mesa: () => voltar(),
+  voltar,
+  fechar: () => { som('folha'); voltar(); },
+  prox: () => virar(1), ant: () => virar(-1),
+  escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
+  insistir: (v) => falar(() => M.insistir(S, v === '1')),
+  porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
+  publicar: () => { modal = 'publicar'; som('folha'); desenhaModal(); },
+  carimbar: () => {
+    const r = M.publicar(S); E().visto = 0; salvar();
+    modal = 'carimbo'; aberta = false; desenhaModal(); som('carimbo'); vibra(70);
+    setTimeout(() => {
+      modal = null; desenha(); window.scrollTo(0, 0);
+      // O histórico acima da banca (a confirmação) é descartado.
+      if ((history.state?.n || 0) > 2) history.back();
+      if (!r.cartas.length) som(r.passo < 0 ? 'ruim' : 'bom');
+    }, calmo.matches ? 200 : 1100);
+  },
+  carta: () => {
+    const e = E(), r = e.resultado; e.visto = (e.visto || 0) + 1;
+    som(e.visto < r.cartas.length ? 'folha' : r.passo < 0 ? 'ruim' : 'bom'); desenha();
+  },
+  veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); desenha(); },
+  reler: () => { E().relendo = true; E().pg = 0; som('folha'); desenha(); },
+  banca: () => voltar(),
+  reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); desenha(); },
+  mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
+};
+
+document.addEventListener('click', (ev) => {
+  const q = ev.target.closest('[data-q]');
+  if (q) {
+    const id = q.dataset.q;
+    if (digitando) revelar();
+    aberta = true; som('lapis'); vibra(15);
+    preparaChat(); poeChat();
+    M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); marcaHistorico();
+    return;
+  }
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+  ev.preventDefault();
+  ACOES[b.dataset.a](b.dataset.v);
+  marcaHistorico();
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const c = $('#texto', chat), t = c.value; if (!t.trim()) return;
+  c.value = ''; falar(() => M.enviar(S, t));
+  if (matchMedia('(hover: hover)').matches) c.focus({ preventScroll: true });
+});
+document.addEventListener('input', (ev) => {
+  if (ev.target.id !== 'regua') return;
+  const e = E(), antes = visiveis()[0], v = Number(ev.target.value);
+  e.pg = v;
+  if (visiveis()[0] !== antes) { som('toque'); atualizaLivro(); salvar(); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && (modal || aberta || S.fase === 'caso')) return voltar();
+  if (ev.target.tagName === 'INPUT' || modal || S.fase !== 'caso' || !$('#livro')) return;
+  if (ev.key === 'ArrowLeft') virar(1); else if (ev.key === 'ArrowRight') virar(-1);
 });
 // Arrastar o dedo vira a página; como no mangá, para a direita avança.
-let toque = null;
-document.addEventListener('touchstart', (e) => { toque = e.target.closest('.livro') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-document.addEventListener('touchend', (e) => {
-  if (!toque) return;
-  const dx = e.changedTouches[0].clientX - toque[0], dy = e.changedTouches[0].clientY - toque[1]; toque = null;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  e.preventDefault(); if (dx > 0) ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true);
+let dedo = null;
+document.addEventListener('touchstart', (ev) => { dedo = ev.target.closest('.area') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  if (!dedo) return;
+  const dx = ev.changedTouches[0].clientX - dedo[0], dy = ev.changedTouches[0].clientY - dedo[1]; dedo = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  ev.preventDefault(); virar(dx > 0 ? 1 : -1);
 });
-largo.addEventListener('change', () => desenha(true));
+largo.addEventListener('change', () => { modal = null; desenha(); });
+
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
-const comecar = (d) => { if (d && d.v === 5) S = { ...nova(), ...d }; desenha(); };
+function retomar(d) {
+  if (!d) { try { d = JSON.parse(guarda.ler(CHAVE)); } catch { d = null; } }
+  if (d && d.v === 6 && d.casos) {
+    const novo = M.novo();
+    S = { ...novo, ...d };
+    for (const id in S.casos) if (!casos[id]) delete S.casos[id];
+    if (S.fase === 'caso' && !S.casos[S.atual]) S.fase = 'mesa';
+  }
+  desenha();
+  // Depois de recarregar, o histórico pode estar mais fundo que a tela.
+  const sobra = (history.state?.n || 0) - nivel();
+  if (sobra > 0) history.go(-sobra); else marcaHistorico();
+}
 window.claude?.hot?.snapshot?.(() => S);
-window.claude?.hot?.ready ? window.claude.hot.ready(comecar) : comecar(window.claude?.hot?.data);
+window.claude?.hot?.ready ? window.claude.hot.ready(retomar) : retomar(window.claude?.hot?.data);
 })();

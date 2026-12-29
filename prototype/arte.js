@@ -83,7 +83,7 @@ const FICHAS = {
   oku: { rosto: 'fino', olho: 'cansado', cabelo: 'coque', cor: ['#8d86a3', '#706a87', '#d4cfe2'], roupa: 'xale', extras: ['rugas', 'brinco'] },
   ibuki: { rosto: 'redondo', olho: 'redondo', cabelo: 'lateral', cor: ['#5a3a33', '#432b27', '#b98471'], roupa: 'gola', extras: ['sardas', 'oculos'] }
 };
-function pessoa(id, expr = 'neutro') {
+function pessoa(id, expr = 'neutro', vista) {
   const f = typeof id === 'string' ? FICHAS[id] : id, cab = CABELOS[f.cabelo](...f.cor), b = SOBR[expr] || 0;
   const a = expr === 'assustado' ? 1.18 : expr === 'bravo' ? .72 : expr === 'triste' ? .82 : expr === 'serio' ? .86 : 1;
   const barba = f.extras.includes('barba'), miudo = expr === 'assustado';
@@ -96,8 +96,8 @@ function pessoa(id, expr = 'neutro') {
     E(-40, 7, 7, 11, PELE, 2.4) + E(40, 7, 7, 11, PELE, 2.4) + F(ROSTOS[f.rosto], PELE, 2.8) +
     F('M38,-10C39,16 28,34 12,49C24,30 33,14 32,-8Z', PELE2, 0, .85) + F('M-36,-22Q0,-38 36,-22L35,-10Q0,-28 -35,-10Z', PELE2, 0, .6) +
     E(-25, 23, 9, 4.5, '#ee8f8a', 0, .4) + E(25, 23, 9, 4.5, '#ee8f8a', 0, .4) +
-    `<g transform="translate(-18,6)">${um(1)}</g><g transform="translate(18,6)">${um(-1)}</g>` +
-    L('M2,17Q-1,23 -2,24L2,25', 1.7, '#a76f62') + (barba ? '' : BOCAS[expr] || BOCAS.neutro) + cab.frente + sobr(-1) + sobr(1) +
+    (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + `<g transform="translate(-18,6)">${um(1)}</g><g transform="translate(18,6)">${um(-1)}</g>` +
+    L('M2,17Q-1,23 -2,24L2,25', 1.7, '#a76f62') + (barba ? '' : BOCAS[expr] || BOCAS.neutro) + '</g>' + cab.frente + (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + sobr(-1) + sobr(1) + '</g>' +
     f.extras.map((e) => EXTRAS[e]).join('') + (barba && (expr === 'fala' || expr === 'assustado') ? E(0, 41, 7, 6, '#7c2f45', 2) : '') + lagrima +
     (expr === 'bravo' ? L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a') : '') + (expr === 'assustado' ? L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4) : '');
 }
@@ -134,7 +134,7 @@ const CENAS = {
   liso: (W, H) => R(0, 0, W, H, g('gCalmo')) + rep(14, (i) => L(`M${(i * 61) % W},0v${14 + (i * 17) % 34}`, 1.4, I, .25)),
   trama: (W, H) => R(0, 0, W, H, g('gRosa')) + R(0, 0, W, H, g('t1'), 0, .16),
   noite: (W, H) => R(0, 0, W, H, g('gNoite')) + rep(18, (i) => L(`M${(i * 41) % W},${(i * 67) % H}v${18 + (i % 4) * 8}`, 1.2, A, .25)),
-  prateleira: (W, H) => { const k = Math.min(1, W / 250), y = H * .7; return pedraria(W, H) + R(0, y, W, 14, '#8a6a52', 2.8) + R(0, y + 14, W, 6, '#5d4535') + G(W * .24, y, k, F('M-22,0V-56Q-22,-66 -8,-68V-82H10V-68Q22,-66 22,-56V0Z', '#8fa8a2', 2.8) + R(-9, -92, 20, 11, '#b7904a', 2.4) + L('M-13,-46v36', 4, P, .7) + R(-22, -36, 44, 16, Y, 2)) + G(W * .66, y, k, F('M-52,0L-44,-34Q-6,-54 40,-38L56,0L20,-6L-12,4Z', '#34486b', 2.8) + L('M-28,-10c4,-32 46,-36 44,-10c-2,16 -24,10 -16,-3M16,-12q14,4 26,-4', 4, P) + rep(5, (i) => L(`M${-46 + i * 9},${-1 + (i % 2) * 2}v11`, 2.4, '#34486b'))) + vinheta(W, H); },
+  prateleira: (W, H) => { const k = Math.min(1, W / 250), y = H * .7; return pedraria(W, H) + R(0, y, W, 14, '#8a6a52', 2.8) + R(0, y + 14, W, 6, '#5d4535') + G(W * .24, y, k, F('M-22,0V-56Q-22,-66 -8,-68V-82H10V-68Q22,-66 22,-56V0Z', '#8fa8a2', 2.8) + R(-9, -92, 20, 11, '#b7904a', 2.4) + L('M-13,-46v36', 4, P, .7) + R(-22, -36, 44, 16, Y, 2)) + G(W * .43, y, k, R(-20, -58, 40, 58, '#8a6a52', 2.8, 1, 3) + R(-15, -53, 30, 42, '#cfe0ea', 1.6) + F('M-12,-11C-12,-26 12,-26 12,-11Z', '#34486b', 1.6) + C(0, -33, 9.5, PELE, 1.8) + F('M-10,-35C-10,-49 10,-49 10,-35Q0,-42 -10,-35Z', '#2b3560') + C(-3.5, -32, 1.3) + C(3.5, -32, 1.3) + F('M4,-58H14L20,-46V-38Z', I) + `<text x="0" y="-2" font-size="9" font-weight="700" text-anchor="middle" fill="${P}">SHUN</text>`) + G(W * .72, y, k, F('M-52,0L-44,-34Q-6,-54 40,-38L56,0L20,-6L-12,4Z', '#34486b', 2.8) + L('M-28,-10c4,-32 46,-36 44,-10c-2,16 -24,10 -16,-3M16,-12q14,4 26,-4', 4, P) + rep(5, (i) => L(`M${-46 + i * 9},${-1 + (i % 2) * 2}v11`, 2.4, '#34486b'))) + vinheta(W, H); },
   cais: (W, H) => R(0, 0, W, H, g('gChuva')) + mar(H * .62, W, H, '#3e6585', '#2b4766') + F(`M0,${H * .77}H${W * .82}l20,16H0Z`, '#8a6a52', 2.8) + rep(8, (i) => L(`M${i * W * .11},${H * .77}l5,16`, 1.8)) + rep(3, (i) => R(W * .1 + i * W * .3, H * .66, 11, H * .34, '#5d4535', 2.6, 1, 3)) + chuva(W, H) + memoria(W, H),
   feixe: (W, H) => R(0, 0, W, H, g('gNoite')) + estrelas(W, H) + mar(H * .7, W, H, '#27466b', '#1b3050') + F(`M${W * .78},${H * .2}L0,${H * .66}L${W * .04},${H * .92}Z`, Y, 0, .55) + F(`M${W * .78},${H * .2}L${W},${H * .06}V${H * .34}Z`, Y, 0, .45) + E(W * .16, H * .82, W * .16, 9, Y, 0, .7) + ondas(H * .76, H, W * .34, I, 7, .6) + rocha(W * .82, H * .84, 1) + torre(W * .78, H * .74, .92, true) + memoria(W, H),
   apagado: (W, H) => R(0, 0, W, H, '#10152b') + estrelas(W, H, 8) + R(0, H * .76, W, H * .24, '#0a0e1f') + ondas(H * .76, H, W, '#5a6a9a', 8) + G(W * .72, H * .78, .95, F('M-22,0L-14,-104H14L22,0ZM-20,-112H20V-103H-20ZM-13,-136H13V-112H-13ZM-20,-136Q0,-164 20,-136Z', '#2a3358') + L('M-10,-130h20', 1.5, '#5a6a9a')) + memoria(W, H),
@@ -173,9 +173,12 @@ function estrela(n, a, b) { return 'M' + Array.from({ length: n * 2 }, (_, i) =>
 const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
 function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
-  const gente = (q.gente || []).map(([id, x, s, expr, vira]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr), vira ? ' scale(-1,1)' : '')).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
+  const gente = (q.gente || []).map(([id, x, s, expr, vira, vista]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista), vira ? ' scale(-1,1)' : '')).join('');
+  const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
+  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
+// Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
+const ideia = (chave, W, H) => IDEIAS[chave] ? IDEIAS[chave](W, H) : '';
 const retrato = (id, expr) => `<svg viewBox="-86 -86 172 172" aria-hidden="true">${pessoa(id, expr)}</svg>`;
 const grad = (id, cores, radial) => `<${radial ? 'radialGradient' : 'linearGradient'} id="${id}"${radial ? '' : ' x1="0" y1="0" x2="0" y2="1"'}>${cores.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${radial ? 'radialGradient' : 'linearGradient'}>`;
 const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -184,5 +187,5 @@ const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="t
   grad('gSol', [[0, '#fbeeb8'], [1, '#f3c56b']], true) + grad('gVidro', [[0, '#f4fdfb'], [.6, '#a9dcd4'], [1, '#5f9e9b']], true) + grad('gVinheta', [['55%', I, 0], ['100%', I, .75]], true) +
   `<pattern id="t1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.4" fill="${I}"/></pattern></defs></svg>`;
 const PECAS = { rostos: ROSTOS, olhos: OLHOS, bocas: BOCAS, cabelos: CABELOS, roupas: ROUPAS, extras: EXTRAS, cenas: CENAS, objetos: OBJ, ideias: IDEIAS };
-globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { quadro, retrato, pessoa, DEFS, PECAS } });
+globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { quadro, retrato, pessoa, ideia, DEFS, PECAS } });
 })();

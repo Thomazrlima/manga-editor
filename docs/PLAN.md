@@ -69,6 +69,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-15 | Na prévia, os problemas são erros de montagem que se veem de relance; saem a questão de horário, o cartão de efeito e a ficha | Pedido do responsável: identificar o horário era muito difícil. Substitui, na prévia, o Caso A do GDD | Sim |
 | D-16 | Na prévia, o jogador toca num quadro e edita ali mesmo (botões ou anotação escrita). Saem as duas pontas, a pauta e a reunião | Pedido do responsável: o jogo precisa ser entendido de primeira, sem textos explicativos | Sim |
 | D-17 | A edição acontece numa conversa em formato de bate-papo com a autora, que responde mostrando o quadro redesenhado. Substitui os botões de edição do D-16 | Pedido do responsável: manter a conversa com a autora, melhor do que estava | Sim |
+| D-18 | Três autores (Natsume, Asakawa, Tachibana e Morioka), mesa com envelopes, paciência, um quadro de estilo por capítulo e resultado só na banca | Pedido do responsável: jogo menos cru e com outros autores, com críticas de front-end, mangá e game design | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -118,3 +119,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | Extra | Prévia 3: três erros visuais de montagem. O GDD ainda descreve a versão antiga e precisa ser atualizado depois do teste do responsável |
 | 2026-12-29 | Extra | Prévia 4: edição direta no quadro. O GDD precisa ser reescrito em torno disso depois que o responsável confirmar |
 | 2026-12-29 | Extra | Prévia 5: conversa com a autora em bate-papo |
+| 2026-12-29 | Extra | Prévia 6: motor separado dos casos, telas novas, dois autores novos. Falta teste em Android real e reescrever o GDD |

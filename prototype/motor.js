@@ -1,0 +1,165 @@
+// Regras do jogo, sem tela. Cada autor é um arquivo em casos/ (formato em casos/LEIA.md).
+(() => {
+const RP = (globalThis.RP = globalThis.RP || {});
+RP.casos = RP.casos || {};
+const sem = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const lista = () => Object.values(RP.casos).sort((a, b) => a.ordem - b.ordem);
+const PACIENCIA = 3;
+
+const novoCaso = (c) => ({ edits: {}, paciencia: PACIENCIA, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null });
+const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, casos: {} });
+function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(RP.casos[id]); return S.casos[id]; }
+
+function montar(c, qid, e = {}) {
+  const q = c.quadros[qid];
+  return { estado: { ...q.estado, ...e.estado }, fala: e.fala !== undefined ? e.fala : q.fala || [], nota: e.nota };
+}
+// SVG e falas de um quadro, com as edições dadas. dim = [largura, altura].
+function desenho(c, qid, e, dim) { const m = montar(c, qid, e); return { svg: c.desenhar(qid, m.estado, dim[0], dim[1]), fala: m.fala, nota: m.nota }; }
+
+const mesmo = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function juntar(c, qid, e = {}, op) {
+  const q = c.quadros[qid], n = { ...e, estado: { ...e.estado, ...op.muda } };
+  for (const k in n.estado) if (mesmo(n.estado[k], q.estado?.[k]) || n.estado[k] === null) delete n.estado[k];
+  if (!Object.keys(n.estado).length) delete n.estado;
+  if (op.fala !== undefined) { if (mesmo(op.fala, q.fala || [])) delete n.fala; else n.fala = op.fala; }
+  return n;
+}
+// Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
+function opcoes(S, qid) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  if (s.paciencia <= 0) return [];
+  return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, edit: juntar(c, qid, s.edits[qid], op) }))
+    .filter((o) => !mesmo(o.edit, s.edits[qid] || {}));
+}
+
+const diz = (s, texto, humor = 'neutro') => s.chat.push({ de: 'ela', texto, humor });
+const eu = (s, texto) => s.chat.push({ de: 'eu', texto });
+const foto = (s, de, qid) => s.chat.push({ de, quadro: qid, edit: JSON.parse(JSON.stringify(s.edits[qid] || {})) });
+
+function abrirQuadro(S, qid) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  if (s.foco === qid) return;
+  s.foco = qid; s.duvida = null;
+  foto(s, 'eu', qid);
+  diz(s, c.quadros[qid].comento);
+}
+function porque(S) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual]; if (!s.foco) return;
+  s.duvida = null; eu(s, 'Por quê?');
+  diz(s, c.quadros[s.foco].porque || c.autor.porque, 'serio');
+}
+function gostei(S) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual]; if (!s.foco) return;
+  s.duvida = null; eu(s, 'Gostei.');
+  diz(s, c.autor.gostei, 'sorriso');
+}
+function gravar(s, qid, edit) { if (Object.keys(edit).length) s.edits[qid] = edit; else delete s.edits[qid]; }
+function aplicar(c, s, qid, op, custo) {
+  s.paciencia -= custo;
+  gravar(s, qid, juntar(c, qid, s.edits[qid], op));
+  diz(s, op.resposta || c.autor.refiz, op.humor || 'neutro');
+  foto(s, 'ela', qid);
+}
+// O que o estilo protege: o que a primeira opção do quadro mexe.
+function mexeEstilo(c, qid, chaves, mudouFala) {
+  if (!c.estilo || c.estilo.quadro !== qid) return false;
+  const op = c.quadros[qid].opcoes[0], protege = Object.keys(op.muda);
+  return chaves.some((k) => protege.includes(k)) || (op.fala !== undefined && mudouFala);
+}
+// Mudança que estraga o quadro custa paciência já no aviso; mexer no estilo custa ao insistir.
+function pedir(c, s, qid, op) {
+  if (s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
+  const estilo = mexeEstilo(c, qid, Object.keys(op.muda), op.fala !== undefined);
+  if (op.quebra || estilo) {
+    s.duvida = { qid, i: c.quadros[qid].opcoes.indexOf(op), custo: estilo ? 1 : 0 };
+    if (!estilo) s.paciencia -= 1;
+    return diz(s, estilo ? c.estilo.defesa : op.duvida || c.autor.duvida, 'assustado');
+  }
+  aplicar(c, s, qid, op, 0);
+}
+function escolher(S, i) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
+  if (!op) return;
+  s.duvida = null; eu(s, op.rotulo); pedir(c, s, qid, op);
+}
+function insistir(S, sim) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual], d = s.duvida; if (!d) return;
+  s.duvida = null; eu(s, sim ? 'Faz assim mesmo.' : 'Deixa como está.');
+  if (!sim) return diz(s, 'Ufa. Fica como estava.', 'sorriso');
+  aplicar(c, s, d.qid, c.quadros[d.qid].opcoes[d.i], d.custo);
+}
+function desfazer(S) {
+  const s = S.casos[S.atual]; if (!s.foco || !s.edits[s.foco]) return;
+  s.duvida = null; delete s.edits[s.foco]; eu(s, 'Desfaz.'); diz(s, 'Voltei como estava:'); foto(s, 'ela', s.foco);
+}
+// Ideias do editor (monstro, gato...): custam paciência e voltam na reação dos leitores.
+function ideia(c, s, qid, k) {
+  if (k && s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
+  if (k) s.paciencia -= 1;
+  gravar(s, qid, juntar(c, qid, s.edits[qid], { muda: { ideia: k } }));
+  diz(s, k ? c.autor.ideia : c.autor.refiz, k ? 'assustado' : 'neutro'); foto(s, 'ela', qid);
+}
+function enviar(S, texto) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  texto = texto.trim(); if (!texto) return;
+  const t = sem(texto), qid = s.foco;
+  if (s.duvida) {
+    if (!t.includes('?')) {
+      if (/^(nao|deixa|esquece|cancela)\b/.test(t)) return insistir(S, false);
+      if (/^(sim|faz|pode|manda|insisto|quero)( fazer)?( assim)?( mesmo)?( assim)?[.!]*$/.test(t)) return insistir(S, true);
+    }
+    s.duvida = null;
+  }
+  eu(s, texto);
+  if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
+  if (/desfaz|como (estava|era)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
+  const ops = c.quadros[qid].opcoes || [];
+  // A palavra tem de começar onde começa uma palavra (as curtas, inteiras) e não pode vir depois de um "não".
+  let negado = false;
+  const casa = (p) => {
+    const m = new RegExp('\\b' + sem(p) + (p.length <= 3 ? '\\b' : '')).exec(t);
+    if (!m) return false;
+    if (/\bnao\b[^,.;!?]*$/.test(t.slice(0, m.index))) { negado = true; return false; }
+    return true;
+  };
+  const pontos = ops.map((op) => (op.palavras || []).filter(casa).reduce((n, p) => n + p.length, 0));
+  const melhor = Math.max(0, ...pontos);
+  if (melhor) return pedir(c, s, qid, ops[pontos.indexOf(melhor)]);
+  if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
+  const p = RP.interpretar && RP.interpretar(texto, {});
+  if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
+  if (/por ?que|\bpq\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
+  if (/gostei|adorei|otimo|lindo|perfeito|ficou bom/.test(t)) return diz(s, c.autor.gostei, 'sorriso');
+  s.edits[qid] = { ...s.edits[qid], nota: texto };
+  diz(s, c.autor.anotei, 'serio');
+}
+// O resultado só aparece aqui.
+function publicar(S) {
+  const c = RP.casos[S.atual], s = S.casos[S.atual];
+  if (s.resultado) return s.resultado;
+  const cartas = [], carta = ([leitor, texto], quadro, tipo) => cartas.push({ leitor, texto, quadro, tipo });
+  let restantes = 0, estragos = 0;
+  for (const er of c.erros) {
+    const m = montar(c, er.quadro, s.edits[er.quadro]), bom = er.certo(m.estado, m.fala);
+    if (!bom) restantes++;
+    carta(bom ? er.ok : er.ruim, er.quadro, bom ? 'bom' : 'ruim');
+  }
+  for (const qid in s.edits) {
+    const m = montar(c, qid, s.edits[qid]), e = s.edits[qid], q = c.quadros[qid];
+    const vale = (op) => e.estado && op.muda && Object.keys(op.muda).every((k) => mesmo(m.estado[k], op.muda[k])) && Object.keys(op.muda).some((k) => k in e.estado) || (op.fala !== undefined && mesmo(e.fala, op.fala));
+    const quebrou = (q.opcoes || []).find((op) => op.quebra && vale(op)), ousou = (q.opcoes || []).find((op) => op.ousada && vale(op));
+    if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
+    else if (quebrou) { estragos++; carta(quebrou.quebra, qid, 'ruim'); }
+    else if (ousou) carta(ousou.ousada, qid, 'bom');
+    if (m.estado.ideia) carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
+  }
+  const fim = c.estilo && s.edits[c.estilo.quadro];
+  if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
+  const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
+  S.pilha = Math.max(0, Math.min(5, S.pilha + passo));
+  s.resultado = { cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  return s.resultado;
+}
+RP.motor = { PACIENCIA, sem, lista, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+})();

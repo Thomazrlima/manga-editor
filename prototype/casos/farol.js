@@ -1,0 +1,74 @@
+// O Farol de Sal, de Ibuki Natsume: monta o caso no formato do motor, com os quadros de caso.js.
+(() => {
+const RP = globalThis.RP, K = RP.caso, A = () => RP.arte;
+const falaDe = (q) => q.fala || [];
+const ABRE = {
+  '1-1': 'A abertura! Demorei um dia inteiro nesse mar.', '1-2': 'A Shiho voltando ao lugar onde tudo aconteceu.', '2-1': 'A lente. É o mistério da série.', '2-2': 'O dedo no sal. Quis que desse para sentir.', '2-3': 'O Tetsu chegando sem avisar.', '2-4': 'A Shiho desconfiando dele.',
+  '3-1': 'As mãos vazias: ele não tem nada a esconder. Será?', '3-2': 'A chave do avô. Essa fala é importante.', '3-3': 'O lenço na prateleira, ao lado do retrato do Shun.', '3-4': 'O Tetsu pensando se conta ou não.', '4-1': 'A lembrança começa aqui, na chuva.', '4-2': 'O feixe na água. Meu quadro favorito.',
+  '4-3': 'Aqui ele conta o fim daquela noite.', '4-4': 'O barco. Foi difícil desenhar isso.', '5-1': 'De volta à sala.', '5-2': 'A Shiho querendo saber quem era.', '5-3': 'O Tetsu lembrando do lenço.', '5-4': 'Uma mão no batente. Quem é, só na próxima página.',
+  '6-1': 'Ela entra para buscar o que é dela.', '6-2': 'A cara de quem não acredita.', '6-3': 'A confissão. Desenhei ela bem pequena.', '6-4': 'A Shiho ligando os pontos.', '7-1': 'O arrependimento da Oku.', '7-2': 'A chave mudando de mãos.',
+  '7-3': 'A mão fechando. Sem falar nada.', '7-4': 'O perdão. Não sei se ficou cedo demais.', '8-1': 'As duas acendendo a lâmpada.', '8-2': 'A luz voltando!', '8-3': 'O gancho para o próximo: a luva.'
+};
+const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz']]];
+function opcoesDe(id, q) {
+  const o = [];
+  if (q.cena === 'sala' || q.cena === 'salaDia') {
+    const dia = q.cena === 'salaDia';
+    o.push({ id: 'noite', rotulo: 'Janela de noite', muda: { cena: 'sala' }, palavras: ['noite', 'lua', 'tira o sol'] });
+    o.push({ id: 'dia', rotulo: 'Janela de dia', muda: { cena: 'salaDia' }, palavras: ['de dia', 'sol', 'amanhec'], quebra: dia ? undefined : ['Mei', 'Amanheceu do nada?'] });
+  }
+  if (q.cena === 'feixe' || q.cena === 'apagado') {
+    o.push({ id: 'apagar', rotulo: 'Farol apagado', muda: { cena: 'apagado' }, palavras: ['apag', 'sem luz', 'deslig', 'escur'], quebra: id === '4-2' ? ['Kiyo', 'Cadê o feixe de que ele fala?'] : undefined });
+    o.push({ id: 'acender', rotulo: 'Farol aceso', muda: { cena: 'feixe' }, palavras: ['acend', 'aceso', 'liga'] });
+  }
+  if (K.temTetsu(q)) {
+    const com = (b) => q.gente.map((a) => Object.assign(a.slice(), { 0: a[0] === 'tetsu' || a[0] === K.SEM_BARBA ? (b ? 'tetsu' : K.SEM_BARBA) : a[0] }));
+    o.push({ id: 'combarba', rotulo: 'Com barba', muda: { gente: com(true) }, palavras: ['com barba', 'devolve a barba', 'cade a barba', 'poe a barba', 'bota a barba'] });
+    o.push({ id: 'sembarba', rotulo: 'Sem barba', muda: { gente: com(false) }, palavras: ['sem barba', 'tira a barba'], quebra: K.semBarba(q) ? undefined : ['Kenta', 'Cadê a barba do pescador?'] });
+  }
+  if (q.gente && q.gente.length && !K.temTetsu(q)) for (const [expr, rotulo, palavras] of CARAS) o.push({ id: expr, rotulo, muda: { gente: q.gente.map((a) => Object.assign(a.slice(), { 3: expr })) }, palavras });
+  if (falaDe(q).length) o.push({ id: 'calar', rotulo: 'Sem fala', muda: {}, fala: [], palavras: ['tira a fala', 'tira o balao', 'sem fala', 'silencio'] });
+  return o;
+}
+// Enquadramentos que o motor de arte acrescenta ao texto de caso.js: zoom = [fator, x, y]; vista 'tres' = três quartos.
+const tres = (id) => K.QUADROS[id].gente.map((a) => [a[0], a[1], a[2], a[3], a[4], 'tres']);
+const CAMERA = {
+  '1-2': { gente: tres('1-2') }, '2-4': { gente: tres('2-4'), zoom: [1.12, .66, .6] }, '3-2': { gente: tres('3-2') },
+  '5-4': { gente: [], obj: 'batente' }, '6-2': { zoom: [1.9, .5, .6] }, '7-1': { gente: tres('7-1'), zoom: [1.3, .36, .58] }, '7-4': { zoom: [1.18, .66, .6] }
+};
+const QS = Object.fromEntries(Object.entries(K.QUADROS).map(([id, q]) => [id, { ...q, ...CAMERA[id] }]));
+// Por cima de um quadro: o que só este capítulo tem.
+const POR_CIMA = {
+  // A mão de quem estava no barco.
+  '4-4': (W, H) => `<g transform="translate(${W * .36},${H * .86}) scale(${Math.min(W, H) / 200})"><path d="M-8,12L-10,-8L-18,-24M-6,-6L-6,-34M2,-8L5,-34M8,-4L17,-27" fill="none" stroke="#1c2340" stroke-width="12" stroke-linecap="round"/><path d="M-8,12L-10,-8L-18,-24M-6,-6L-6,-34M2,-8L5,-34M8,-4L17,-27" fill="none" stroke="#fbe3d0" stroke-width="7" stroke-linecap="round"/><path d="M-30,14q10,-10 20,0q10,-10 20,0q10,-10 20,0" fill="none" stroke="#fdfcf7" stroke-width="4" stroke-linecap="round"/></g>`
+};
+const quadros = {};
+for (const [id, q] of Object.entries(QS)) quadros[id] = { t: q.t || 'cheio', alt: q.alt, fala: falaDe(q), titulo: q.titulo, sub: q.sub, casco: q.nome, comento: ABRE[id], estado: { cena: q.cena, ...(q.gente ? { gente: q.gente } : {}), ...(q.ideia ? { ideia: q.ideia } : {}) }, opcoes: opcoesDe(id, q) };
+for (const [id, c] of Object.entries(CAMERA)) Object.assign(quadros[id].estado, c);
+// Mostrar o rosto em 5-4 entrega a surpresa antes da virada.
+quadros['5-4'].opcoes = [
+  { id: 'rosto', rotulo: 'Mostrar o rosto', muda: { obj: '', gente: K.QUADROS['5-4'].gente }, palavras: ['rosto', 'cara', 'mostra quem'], quebra: ['Kiyo', 'Já vi quem era. Nem precisei virar a página.'] },
+  { id: 'mao', rotulo: 'Só a mão', muda: { obj: 'batente', gente: [] }, palavras: ['so a mao', 'esconde', 'batente'] }
+];
+quadros['4-3'].opcoes.push({ id: 'mentira', rotulo: 'Fala: “Mas não apagou.”', muda: {}, fala: [['Tetsu', 'Mas não apagou.', 'td']], palavras: ['mas nao apagou', 'ele mente', 'mentiu'], ousada: ['Kiyo', 'Então quem apagou a luz?! Preciso do próximo.'], resposta: 'Então o farol ficou aceso... e alguém está mentindo. Ousado. Gostei:', humor: 'sorriso' });
+quadros['6-3'].opcoes.unshift({ id: 'perto', rotulo: 'Chegar perto', muda: { zoom: [2.1, .5, .62] }, palavras: ['chega perto', 'chegar perto', 'aproxim', 'maior', 'close', 'zoom'] });
+quadros['6-3'].porque = 'Ela está pequena porque é assim que se sente. Se eu chegar perto, vira discurso.';
+const er = (quadro, certo, ok, ruim) => ({ quadro, certo, ok, ruim });
+RP.casos.farol = {
+  id: 'farol', ordem: 1, serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
+  autor: {
+    nome: 'Ibuki Natsume', papel: 'autora de O Farol de Sal', retrato: (h) => A().retrato('ibuki', h),
+    saudacao: 'Chefe, o capítulo 4 chegou. Lê e me diz o que achou.', porque: 'Porque é a lembrança e a culpa de alguém. Se não dá pra sentir, me diz o que mudar.', gostei: 'Sério? Vou guardar essa. Obrigada!',
+    duvida: 'Peraí... aí não bate com os outros quadros. Tem certeza?', cansou: 'Chega por hoje. O resto vai como está.', refiz: 'Refiz. Olha:', ideia: 'No MEU farol?! ...Tá. Olha:', anotei: 'Anotei no quadro. Se for pra mudar agora, me diz o que entra ou sai.'
+  },
+  capa: () => A().quadro({ cena: 'abertura', dim: [320, 250] }),
+  quadros,
+  desenhar: (id, estado, W, H) => { const svg = A().quadro({ ...QS[id], ...estado, dim: [W, H] }); return POR_CIMA[id] ? svg.replace(/<\/svg>$/, () => POR_CIMA[id](W, H) + '</svg>') : svg; },
+  erros: [
+    er('4-3', (e, fala) => e.cena === 'apagado' || fala.some((f) => f[1] === 'Mas não apagou.'), ['Kiyo', 'Aquele quadro do farol me deu um arrepio.'], ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!']),
+    er('5-3', (e) => !K.semBarba(e), ['Kenta', 'A parte do lenço desceu redonda.'], ['Kenta', 'Quem é esse cara novo de gorro?']),
+    er('6-4', (e) => e.cena === 'sala', ['Mei', 'A noite inteira no farol. Não respirei.'], ['Mei', 'Que sol é esse no meio da noite?'])
+  ],
+  estilo: { quadro: '6-3', defesa: 'Não é erro. Ela está pequena de propósito: é vergonha. Quer mesmo mexer?', ok: ['Sr. Ueda', 'A velha pequenininha confessando... fiquei um tempo parado ali.'], ruim: ['Sr. Ueda', 'A confissão passou voando. Cadê o peso?'] }
+};
+})();
