@@ -376,7 +376,7 @@ function atualizaChat() {
   $('.barra [data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
   $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
 }
-const provaPronta = () => !E().duvida && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
+const provaPronta = () => !E().duvida && !Object.values(E().edits).some((e) => e.estado?.ideia) && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
 function poeChat() {
   const lado = $('#lado');
   if (largo.matches && lado) lado.append(chat);

@@ -68,7 +68,7 @@ const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
 const podeCapa = (S) => S.edicao > 1 && !lista().some((c) => S.casos[c.id]?.resultado);
 function escolherCapa(S, id) { if (!podeCapa(S)) return false; S.capa = id; return true; }
 // O que o capítulo publicado vai causar no seguinte, em frases para o jogador.
-const NOMES_IDEIA = { kaiju: 'O monstro gigante', animal: 'O bichinho', fantasma: 'O fantasma', maquina: 'O robô', desastre: 'A tempestade', explosao: 'A explosão' };
+const NOMES_IDEIA = { kaiju: 'O monstro gigante', animal: 'O bichinho', fantasma: 'O fantasma', maquina: 'O robô', desastre: 'A onda gigante', explosao: 'A explosão' };
 function ecos(c, mem) {
   const l = c.eco ? c.eco(mem) : [];
   if (mem.ideias.length) l.push(`${NOMES_IDEIA[mem.ideias[0]] || 'O que você pediu'} volta na abertura.`);
@@ -175,11 +175,14 @@ const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 1
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
-  if (s.paciencia <= 0) return [];
-  return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
+  // Tirar o que foi acrescentado está sempre à mão, mesmo com o autor cansado.
+  const k = s.edits[qid]?.estado?.ideia;
+  const tirar = k ? [{ i: -1, rotulo: `Tirar ${NOMES_IDEIA[k].toLowerCase()}`, enq: false, edit: juntar(c, qid, s.edits[qid], { muda: { ideia: null } }) }] : [];
+  if (s.paciencia <= 0) return tirar;
+  return tirar.concat((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
     // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
-    .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`));
+    .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`)));
 }
 
 const diz = (s, texto, humor = 'neutro') => s.chat.push({ de: 'ela', texto, humor });
@@ -257,12 +260,14 @@ function pedir(c, s, qid, op) {
 }
 function escolher(S, i) {
   const c = caso(S, S.atual), s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
+  if (qid && i === -1) { s.duvida = null; eu(s, 'Tira isso.'); return ideia(c, s, qid, null); }
   if (!op) return;
   s.duvida = null; eu(s, op.rotulo); pedir(c, s, qid, op);
 }
 function insistir(S, sim) {
   const c = caso(S, S.atual), s = S.casos[S.atual], d = s.duvida; if (!d) return;
   s.duvida = null;
+  if (d.ideia !== undefined) { eu(s, sim ? 'Isso, faz.' : 'Não, deixa.'); return sim ? ideia(c, s, d.qid, d.ideia) : diz(s, 'Tá, fica como está.', 'sorriso'); }
   eu(s, d.pergunta ? (sim ? 'Isso, faz.' : 'Não, deixa.') : sim ? 'Faz assim mesmo.' : 'Deixa como está.');
   if (!sim) return diz(s, d.pergunta ? 'Tá, fica como está.' : 'Ufa. Fica como estava.', 'sorriso');
   const op = c.quadros[d.qid].opcoes[d.i];
@@ -276,9 +281,27 @@ function desfazer(S) {
 // Ideias do editor (monstro, gato...): custam paciência e voltam na reação dos leitores.
 function ideia(c, s, qid, k) {
   if (k && s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
-  if (k) s.paciencia -= 1;
+  if (k && !c.oculto) s.paciencia -= 1;
   gravar(s, qid, juntar(c, qid, s.edits[qid], { muda: { ideia: k } }));
   diz(s, k ? c.autor.ideia : c.autor.refiz, k ? 'assustado' : 'neutro'); foto(s, 'ela', qid);
+}
+// Frase sobre o que foi acrescentado ("essa onda tem que sair"): tira, ou pergunta se é para tirar.
+// Devolve o resto do pedido, ou null quando não há mais nada a responder.
+function tiraIdeia(c, s, qid, texto) {
+  const tem = s.edits[qid]?.estado?.ideia;
+  if (!tem || !RP.interpretar) return texto;
+  const partes = texto.split(/(?<=[.;!?\n,])|\bmas\b|\be (?=tira|essa|esse)/i).filter((x) => x && x.trim());
+  for (const [i, parte] of partes.entries()) {
+    const p = RP.interpretar(parte, {}), t = sem(parte), coisa = p && p.ideia !== undefined;
+    const sai = /\b(tira|tire|tirar|remov|apaga|apague|sai|sair|saia|some|sumir|fora|sem)\b|\bnao (era|deveria|devia|quero|pedi|tem|pode)/.test(t);
+    if (!coisa && !(sai && /\b(isso|essa coisa|esse negocio)\b/.test(t))) continue;
+    if (p && p.ideia && p.ideia !== tem) continue;
+    if (sai || p.ideia === null) ideia(c, s, qid, null);
+    else { s.duvida = { qid, ideia: null, pergunta: true }; diz(s, `Quer que eu tire ${NOMES_IDEIA[tem].toLowerCase()}?`); }
+    const resto = partes.filter((_, j) => j !== i).join(' ').trim();
+    return s.duvida || !resto ? null : resto;
+  }
+  return texto;
 }
 function enviar(S, texto) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
@@ -296,6 +319,13 @@ function enviar(S, texto) {
   }
   eu(s, texto);
   if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
+  const inteiro = texto, resto = tiraIdeia(c, s, qid, texto);
+  if (resto === null) return;
+  if (resto !== inteiro) {
+    // Já tirou o que era para tirar: o que sobrou só conta se ainda mudar alguma coisa.
+    const r = sem(resto), muda = (c.quadros[qid].opcoes || []).find((o) => (o.palavras || []).some((p) => r.includes(sem(p))) && !mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {}));
+    return muda ? pedir(c, s, qid, muda) : undefined;
+  }
   if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
   const ops = c.quadros[qid].opcoes || [], lista = () => ops.map((o) => o.rotulo.toLowerCase()).join(', ');
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, 'Oi, chefe. O que achou desse quadro?', 'sorriso');
@@ -328,7 +358,12 @@ function enviar(S, texto) {
   if (/^(mas )?(por ?que|pq)\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
   if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
   const p = RP.interpretar && RP.interpretar(texto, {});
-  if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
+  if (p && p.ideia !== undefined) {
+    if (!p.ideia) return ideia(c, s, qid, null);
+    // Citar uma coisa não é mandar desenhar: confirma antes.
+    s.duvida = { qid, ideia: p.ideia, pergunta: true };
+    return diz(s, `Quer que eu desenhe ${NOMES_IDEIA[p.ideia].replace(/^./, (l) => l.toLowerCase())} nesse quadro?`);
+  }
   if (/gostei|adorei|otimo|lindo|perfeito|ficou bom/.test(t)) return diz(s, c.autor.gostei, 'sorriso');
   // Não entendeu: diz isso e mostra o que dá para fazer. O texto não vai para o quadro.
   diz(s, ops.length ? `Não entendi o que mudar aí. Neste quadro eu consigo: ${lista()}. Me diz de outro jeito?` : 'Não entendi. Neste quadro só dá para pôr algo novo: um gato, um monstro, uma tempestade...', 'serio');

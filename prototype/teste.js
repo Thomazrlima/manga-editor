@@ -120,6 +120,14 @@ for (const c of M.lista()) {
   const f = M.fio(s.chat, '1-1'); assert.equal(f.filter(Boolean).length, 4); assert(!f[0]); }
 // Toda mexida tem eco no mural, e o que o editor fez vem primeiro
 { const S = M.novo(); M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-2'); M.enviar(S, 'sorrindo'); const r = M.publicar(S); assert.equal(r.cartas[0].quadro, '1-2'); assert.equal(r.cartas[0].tipo, 'neutro'); }
+// Acrescentar pede confirmação, e o que foi acrescentado sempre dá para tirar
+{ for (const frase of ['A personagem precisa segurar a faca pelo cabo. Essa onda do mar tem que sair', 'essa onda tem que sair', 'tira a onda', 'não era pra ter essa onda', 'tira isso']) {
+    const S = M.novo(); M.abrirCaso(S, 'prova'); const s = S.casos.prova, q = M.caso(S, 'prova').erros[0].quadro; M.abrirQuadro(S, q);
+    M.enviar(S, 'coloca uma onda'); assert(s.duvida && !s.edits[q], 'onda sem confirmar'); M.insistir(S, true); assert.equal(s.edits[q].estado.ideia, 'desastre');
+    M.enviar(S, frase); assert(!s.edits[q]?.estado?.ideia, frase); }
+  const S = M.novo(); M.abrirCaso(S, 'cozinha'); const s = S.casos.cozinha; M.abrirQuadro(S, '2-1');
+  M.enviar(S, 'coloca uma onda'); M.insistir(S, true); M.enviar(S, 'e essa onda do mar?'); assert(s.duvida, 'pergunta sobre a onda'); M.insistir(S, true); assert(!s.edits['2-1']?.estado?.ideia);
+  M.enviar(S, 'coloca uma onda'); M.insistir(S, true); s.paciencia = 0; const ops = M.opcoes(S, '2-1'); assert.equal(ops.length, 1); M.escolher(S, ops[0].i); assert(!s.edits['2-1']?.estado?.ideia); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

@@ -2,7 +2,7 @@
 (() => {
 const LEX = {
   acrescentar: ['acao', 'devolver devolve devolva volta voltar volte cade desenhar desenhe desenha colocar coloque coloca pôr ponha põe botar bote bota adicionar adicione adiciona acrescentar acrescente incluir inclua criar crie cria inserir aparecer apareça aparece surgir surja surge invadir invade meter mete quero queria faltou falta|que tal|imagina|cabia|merecia'],
-  remover: ['acao', 'tirar tire tira remover remova remove cortar corte corta apagar apague apaga eliminar elimina excluir sumir some deletar'],
+  remover: ['acao', 'tirar tire tira remover remova remove cortar corte corta apagar apague apaga eliminar elimina excluir sumir some deletar sair saia sai'],
   ampliar: ['acao', 'aumentar aumente aumenta ampliar amplie amplia destacar destaque maior crescer'],
   reescrever: ['acao', 'reescrever reescreva trocar troque troca mudar mude muda corrigir corrija corrige alterar altere acertar acerta acerte ajustar ajuste ajusta arrumar arruma arrume consertar conserta conserte'],
   esconder: ['acao', 'esconder esconda esconde ocultar oculte oculta cobrir cubra|não mostre|não mostra|não mostrar|não revele|não revela|só depois|deixa para depois|deixar para depois'],
