@@ -29,11 +29,11 @@
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
 | 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ⬜ | |
 | 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ⬜ | |
-| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ⬜ | |
-| 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ⬜ | |
-| 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ⬜ | |
+| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | 🔄 | |
+| 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | 🔄 | |
+| 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | 🔄 | |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | ⬜ | |
-| 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ⬜ | |
+| 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | 🔄 | |
 | 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ⬜ | |
 | 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ⬜ | |
 | 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
@@ -54,6 +54,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-01 | Documentação em português do Brasil | Idioma do responsável | Sim |
 | D-02 | Commits diretos em `main` | Repositório vazio e pedido explícito de versionar o plano imediatamente | Sim |
 | D-03 | Design, arte e técnica começam antes de mercado | Mercado e público dependem de sites hoje bloqueados | Sim |
+| D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
 
