@@ -178,7 +178,7 @@ function quadro(q) {
   return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
 // Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
-const ideia = (chave, W, H) => IDEIAS[chave] ? IDEIAS[chave](W, H) : '';
+const ideia = (chave, W, H) => IDEIAS[chave] ? `<g transform="translate(${W * .5},${H}) scale(.42) translate(${-W * .56},${-H})">${IDEIAS[chave](W, H)}</g>` : '';
 const retrato = (id, expr) => `<svg viewBox="-86 -86 172 172" aria-hidden="true">${pessoa(id, expr)}</svg>`;
 const grad = (id, cores, radial) => `<${radial ? 'radialGradient' : 'linearGradient'} id="${id}"${radial ? '' : ' x1="0" y1="0" x2="0" y2="1"'}>${cores.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${radial ? 'radialGradient' : 'linearGradient'}>`;
 const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +

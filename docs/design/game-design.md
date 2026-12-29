@@ -16,7 +16,7 @@
 
 Capa → **mesa** (um envelope por autor, em qualquer ordem) → **leitura** (da direita para a esquerda) → **conversa** sobre os quadros → **publicar** (com confirmação e carimbo) → **banca** (uma reação de leitor por vez, depois o veredito) → mesa.
 
-Com os três publicados, abre a edição seguinte. A prévia tem **três edições**.
+Com os três publicados, abre a edição seguinte. A prévia tem **três edições**, e termina num balanço da temporada: o estado da revista e o que cada autor pensa de você.
 
 ### A capa
 

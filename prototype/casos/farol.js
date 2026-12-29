@@ -91,7 +91,7 @@ function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros 
   }
   return {
     capitulo, canon, quadros, erros, estilo: null,
-    desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...estado, escala: .62, dim: [W, H] }),
+    desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...comEspaco(Q[id], estado), escala: .62, dim: [W, H] }),
     autor: { ...RP.casos.farol.autor, saudacao }
   };
 }
@@ -117,6 +117,12 @@ function continuacao(mem, edicao) {
     ]
   });
 }
+// Quem fala em cima precisa de espaço: o personagem desce um pouco para o balão não cobrir o rosto.
+function comEspaco(q, estado) {
+  const emCima = (q.fala || []).some((f) => !f[2] || f[2][0] === 't');
+  if (!emCima || estado.zoom || !estado.gente) return estado;
+  return { ...estado, gente: estado.gente.map(([p, x, s, ...r]) => [p, x, (s || 1) * .86, ...r]) };
+}
 RP.casos.farol = {
   continuacao,
   id: 'farol', ordem: 1, serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
@@ -127,7 +133,7 @@ RP.casos.farol = {
   },
   capa: () => A().quadro({ cena: 'abertura', dim: [320, 250] }),
   quadros,
-  desenhar: (id, estado, W, H) => { const svg = A().quadro({ ...QS[id], ...estado, dim: [W, H] }); return POR_CIMA[id] ? svg.replace(/<\/svg>$/, () => POR_CIMA[id](W, H) + '</svg>') : svg; },
+  desenhar: (id, estado, W, H) => { const svg = A().quadro({ ...QS[id], ...comEspaco(QS[id], estado), ...(estado.ideia ? { escala: .66 } : {}), dim: [W, H] }); return POR_CIMA[id] ? svg.replace(/<\/svg>$/, () => POR_CIMA[id](W, H) + '</svg>') : svg; },
   erros: [
     er('4-3', (e, fala) => e.cena === 'apagado' || fala.some((f) => f[1] === 'Mas não apagou.'), ['Kiyo', 'Aquele quadro do farol me deu um arrepio.'], ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!']),
     er('5-3', (e) => !K.semBarba(e), ['Kenta', 'A parte do lenço desceu redonda.'], ['Kenta', 'Quem é esse cara novo de gorro?']),

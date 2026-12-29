@@ -45,7 +45,7 @@ for (const c of M.lista()) {
 { const S = M.novo(); const joga = () => { for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } };
   assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert.equal(S.pilha, 1); assert(!M.escolherCapa(S, 'punho')); S.pilha = 5; joga(); S.pilha = 5;
   assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.pilha = 5; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
-  assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); }
+  assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

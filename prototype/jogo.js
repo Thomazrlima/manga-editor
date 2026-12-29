@@ -68,7 +68,7 @@ function dimDe(c, id) {
   const f = fiadas(c, numPagina(id)).find((x) => x.ids.includes(id));
   return [f.t === 'meio' ? 156 : 320, Math.round(f.h)];
 }
-const baloes = (fala) => fala.map(([, t, canto]) => `<span class="balao ${canto || 'te'}">${esc(t)}</span>`).join('');
+const baloes = (fala) => fala.map(([quem, t, canto]) => `<span class="balao ${canto || 'te'}${quem === 'Narração' ? ' narra' : ''}">${esc(t)}</span>`).join('');
 function quadro(c, id, edit = {}, { botao = false, marca = true, foco = false, classe = '' } = {}) {
   const q = c.quadros[id], dim = dimDe(c, id), d = M.desenho(c, id, edit, dim);
   const rotulo = `Página ${numPagina(id)}, quadro ${id.split('-')[1]}. ${q.alt || ''}. ${d.fala.map((f) => f[0] + ': ' + f[1]).join(' ')}`;
@@ -225,8 +225,17 @@ const TELAS = {
     <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
       <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
-    ${tudo && ultima ? `<span class="carimbao p0">Temporada fechada: ${S.pilha} de 5</span><button type="button" class="forte" data-a="reiniciar">Nova temporada</button>` : ''}
+    ${tudo && ultima ? '<button type="button" class="forte grande" data-a="temporada">Fechar a temporada ➜</button>' : ''}
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
+  },
+  temporada: () => {
+    const nota = S.pilha >= 5 ? ['A revista está salva', 1] : S.pilha >= 3 ? ['A revista respira', 0] : ['Por um fio', -1];
+    const linhas = M.lista().map((c) => {
+      const h = S.historico.filter((x) => x.caso === c.id), saldo = h.reduce((n, x) => n + x.passo, 0);
+      const fala = saldo > 0 ? 'Quero você no próximo arco.' : saldo < 0 ? 'Acho que vou procurar outra revista.' : 'Foi puxado. Mas a gente fecha.';
+      return `<li><span class="quem">${c.autor.retrato(saldo > 0 ? 'sorriso' : saldo < 0 ? 'triste' : 'neutro')}</span><div><b>${esc(c.serie)}</b><p>“${fala}”</p><span class="selos">${h.map((x) => `<em class="selo p${x.passo}">${x.edicao}${x.capa ? ' ★' : ''}</em>`).join('')}</span></div></li>`;
+    }).join('');
+    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span>${pilhaHTML(S.pilha, 'grande')}<ul>${linhas}</ul><button type="button" class="forte grande" data-a="reiniciar">Nova temporada</button></div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -292,7 +301,7 @@ function desenhaModal() {
 }
 
 // ---------- Navegação. O "voltar" do Android desce um nível por vez.
-const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : (modal || (aberta && !largo.matches) || E().relendo) ? 3 : 2;
+const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : S.fase === 'temporada' ? 2 : (modal || (aberta && !largo.matches) || E().relendo) ? 3 : 2;
 const marcaHistorico = () => { try { const n = nivel(); for (let i = (history.state?.n || 0) + 1; i <= n; i++) history.pushState({ n: i }, ''); } catch { /* histórico bloqueado */ } };
 function subir() {
   if (modal === 'carimbo') return;
@@ -300,6 +309,7 @@ function subir() {
   if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; poeChat(); return atualizaLivro(); }
   if (S.fase === 'caso' && E().relendo) { E().relendo = false; return desenha(); }
   if (S.fase === 'caso') { aberta = false; S.fase = 'mesa'; return desenha(); }
+  if (S.fase === 'temporada') { S.fase = 'mesa'; return desenha(); }
   if (S.fase === 'mesa') { S.fase = 'capa'; desenha(); }
 }
 const voltar = () => { if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) history.back(); else subir(); };
@@ -339,6 +349,7 @@ const ACOES = {
   veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); desenha(); },
   reler: () => { E().relendo = true; E().pg = 0; som('folha'); desenha(); },
   banca: () => voltar(),
+  temporada: () => { S.fase = 'temporada'; som(S.pilha >= 3 ? 'bom' : 'ruim'); desenha(); window.scrollTo(0, 0); },
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); desenha(); window.scrollTo(0, 0); } },
   reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); desenha(); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }

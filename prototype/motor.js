@@ -19,7 +19,7 @@ function caso(S, id) {
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
 function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
-const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, casos: {} });
+const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, historico: [], casos: {} });
 function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
 // A capa se escolhe antes de publicar o primeiro capítulo da edição; o que ela vender ou encalhar conta em dobro.
@@ -191,6 +191,8 @@ function publicar(S) {
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;
   S.pilha = Math.max(0, Math.min(5, S.pilha + passo * (capa ? 2 : 1)));
+  // O histórico guarda uma linha por capítulo publicado.
+  S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa }];
   s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
