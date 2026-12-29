@@ -3,13 +3,20 @@
 const RP = (globalThis.RP = globalThis.RP || {});
 RP.casos = RP.casos || {};
 const sem = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const lista = () => Object.values(RP.casos).sort((a, b) => a.ordem - b.ordem);
+// Os envelopes, na ordem em que a primeira edição os libera. A prova de teste (oculto) não conta.
+const lista = () => Object.values(RP.casos).filter((c) => !c.oculto).sort((a, b) => (a.fila || a.ordem) - (b.fila || b.ordem));
+// Na estreia, um envelope por vez: o seguinte chega quando o anterior vai para a gráfica.
+function liberado(S, id) {
+  if (S.edicao > 1 || S.casos[id]) return true;
+  const l = lista();
+  return l.slice(0, l.findIndex((c) => c.id === id)).every((c) => S.casos[c.id]?.resultado);
+}
 const PACIENCIA = 3;
 
 // Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
 const EDICOES = 3;
 const feitos = new Map();
-// A cada edição o editor ganha mais jeitos de mexer num quadro. Nenhum conserta tropeço: é gosto.
+// A cada edição o editor ganha mais jeitos de enquadrar. Nenhum conserta erro; cada um tem um quadro em que o autor pede por ele.
 const ENQUADRES = [
   { id: 'perto', de: 2, rotulo: 'Chegar perto', muda: { enquadra: 'perto' }, palavras: ['chega perto', 'chegar perto', 'aproxim', 'zoom', 'close'] },
   { id: 'espelho', de: 2, rotulo: 'Espelhar', muda: { enquadra: 'espelho' }, palavras: ['espelh', 'inverte'] },
@@ -35,8 +42,9 @@ function caso(S, id) {
     const novo = { ...base, ...base.continuacao(mem, S.edicao) };
     // O autor lembra como foi a última revisão: chega desconfiado ou confiando.
     const postura = mem.estilo || mem.erradas.length >= 2 ? 'receio' : mem.passo > 0 ? 'confia' : null, t = postura && base.tom?.[postura];
-    if (t) novo.autor = { ...novo.autor, ...t, postura, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
-    const extras = ENQUADRES.filter((o) => o.de <= S.edicao);
+    // `chegada` é a fala curta, sem a postura, para o balão sobre a página.
+    if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: novo.autor.saudacao, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
+    const extras = ENQUADRES.filter((o) => o.de <= S.edicao).map((o) => ({ ...o, enq: true }));
     novo.quadros = Object.fromEntries(Object.entries(novo.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...extras.filter((x) => !q.opcoes.some((o) => o.id === x.id))] }]));
     feitos.set(chave, novo);
   }
@@ -44,12 +52,20 @@ function caso(S, id) {
 }
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
-function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
+function novoCaso(c, max) { return { edits: {}, vistos: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
 const novo = () => ({ v: 6, fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
-function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
+function abrirCaso(S, id) {
+  S.atual = id;
+  if (!S.casos[id]) {
+    // No primeiro capítulo da vida, mexer no quadro de estilo ensina sem punir.
+    const primeiro = S.edicao === 1 && !caso(S, id).oculto && !Object.keys(S.casos).some((k) => !RP.casos[k]?.oculto);
+    S.casos[id] = { ...novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])), ...(primeiro ? { primeiro } : {}) };
+  }
+  return S.casos[id];
+}
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
-// A capa se escolhe antes de publicar o primeiro capítulo da edição; o que ela vender ou encalhar conta em dobro.
-const podeCapa = (S) => !lista().some((c) => S.casos[c.id]?.resultado);
+// A capa entra na segunda edição e se escolhe antes de publicar o primeiro capítulo; os erros dela contam em dobro.
+const podeCapa = (S) => S.edicao > 1 && !lista().some((c) => S.casos[c.id]?.resultado);
 function escolherCapa(S, id) { if (!podeCapa(S)) return false; S.capa = id; return true; }
 // O que o capítulo publicado vai causar no seguinte, em frases para o jogador.
 const NOMES_IDEIA = { kaiju: 'O monstro gigante', animal: 'O bichinho', fantasma: 'O fantasma', maquina: 'O robô', desastre: 'A tempestade', explosao: 'A explosão' };
@@ -61,16 +77,32 @@ function ecos(c, mem) {
   if (mem.capa) l.push('Ter saído na capa animou o autor.');
   return l;
 }
-// Pista: aponta um quadro com tropeço ainda de pé. Cada uma custa um pouco da nota.
-function pista(S) {
+// Pista em três degraus: a inquietação do autor (grátis), a página (-0,1) e o quadro (-0,3).
+// Cada erro custa o degrau mais alto pedido; nenhum degrau mostra o conserto.
+const PRECO = { 1: 0, 2: .1, 3: .3 };
+function pendente(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
-  if (!s || s.resultado) return null;
-  const er = c.erros.find((er) => { const m = montar(c, er.quadro, s.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
-  if (!er) return { quadro: null };
-  s.pistas = s.pistas || [];
-  if (!s.pistas.includes(er.quadro)) s.pistas.push(er.quadro);
-  return { quadro: er.quadro };
+  return c.erros.find((er) => { const m = montar(c, er.quadro, s.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
 }
+function pista(S, nivel = 3) {
+  const s = S.casos[S.atual];
+  if (!s || s.resultado) return null;
+  const er = pendente(S);
+  if (!er) return { quadro: null };
+  const guarda = (k) => { s[k] = s[k] || []; if (!s[k].includes(er.quadro)) s[k].push(er.quadro); };
+  if (nivel === 1) guarda('pistas1'); else if (nivel === 2) guarda('pistas2'); else guarda('pistas');
+  return { quadro: er.quadro, nivel, dica: er.dica };
+}
+// O que já foi pedido sobre o erro da vez, e quanto falta pagar em cada degrau.
+function degraus(S) {
+  const s = S.casos[S.atual], er = s && !s.resultado && pendente(S);
+  if (!er) return null;
+  const tem = (k) => (s[k] || []).includes(er.quadro), usado = { 1: tem('pistas1'), 2: tem('pistas2'), 3: tem('pistas') };
+  const pago = usado[3] ? PRECO[3] : usado[2] ? PRECO[2] : 0;
+  return { quadro: er.quadro, dica: er.dica, usado, preco: { 1: 0, 2: Math.max(0, Math.round((PRECO[2] - pago) * 10) / 10), 3: Math.round((PRECO[3] - pago) * 10) / 10 } };
+}
+// Quanto as pistas de um capítulo tiram da nota.
+const custoPistas = (s) => (s.pistas || []).length * PRECO[3] + (s.pistas2 || []).filter((q) => !(s.pistas || []).includes(q)).length * PRECO[2];
 // A nota da edição: pesa o que você pegou, o que estragou, o que acrescentou e um pouco de sorte.
 const NOTA_MINIMA = 3;
 function fechamento(S, sorteio = Math.random) {
@@ -78,19 +110,27 @@ function fechamento(S, sorteio = Math.random) {
   S.notas = S.notas || {};
   if (S.notas[S.edicao]) return S.notas[S.edicao];
   let total = 0, pegos = 0, peso = 0, acertos = 0, estragos = 0, acrescimos = 0, pistas = 0;
+  // Uma fileira por série e, para o que o editor acrescentou, quem reparou e no quê.
+  const series = [], detalhes = [];
   for (const c of lista()) {
     const r = S.casos[c.id].resultado, m = r.memoria || {};
     total += r.total; pegos += r.total - r.restantes;
     // O capítulo da capa conta duas vezes.
-    const vezes = r.capa ? 2 : 1; peso += r.total * vezes; acertos += (r.total - r.restantes) * vezes; estragos += r.estragos; pistas += (S.casos[c.id].pistas || []).length;
+    const vezes = r.capa ? 2 : 1; peso += r.total * vezes; acertos += (r.total - r.restantes) * vezes; estragos += r.estragos; pistas += custoPistas(S.casos[c.id]);
+    series.push({ id: c.id, serie: c.serie, pegos: r.total - r.restantes, total: r.total, vezes });
     // Final ousado agrada; um elemento novo só agrada se combinar com a série.
     acrescimos += .5 * (m.ousou || []).length;
-    for (const k of new Set(m.ideias || [])) acrescimos += (c.combina || []).includes(k) ? .5 : -.5;
+    if ((m.ousou || []).length) detalhes.push({ leitor: 'Kiyo', texto: `A virada em ${c.serie} me pegou.`, valor: .5 * m.ousou.length });
+    for (const k of new Set(m.ideias || [])) {
+      const bom = (c.combina || []).includes(k), nome = NOMES_IDEIA[k] || 'Aquilo';
+      acrescimos += bom ? .5 : -.5;
+      detalhes.push({ leitor: bom ? 'Kenta' : 'Dona Fumi', texto: `${nome} ${bom ? 'caiu como uma luva em' : 'não combina com'} ${c.serie}.`, valor: bom ? .5 : -.5 });
+    }
   }
   const limite = (v, a, b) => Math.max(a, Math.min(b, v)), um = (v) => Math.round(v * 10) / 10;
-  const erros = um(1 + 8 * acertos / peso), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5), dicas = um(-.3 * pistas) || 0;
+  const erros = um(1 + 8 * acertos / peso), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5), dicas = um(-pistas) || 0;
   const anterior = S.notas[S.edicao - 1]?.valor;
-  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + dicas + sorte, 0, 10)), pegos, total, erros, extra, ruins, dicas, sorte, anterior });
+  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + dicas + sorte, 0, 10)), pegos, total, erros, extra, ruins, dicas, sorte, anterior, series, detalhes });
 }
 // Com a nota muito baixa no fim de uma edição, a revista vai à falência.
 const faliu = (S) => fechada(S) && fechamento(S).valor < NOTA_MINIMA;
@@ -136,7 +176,7 @@ const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 1
 function opcoes(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.paciencia <= 0) return [];
-  return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, edit: juntar(c, qid, s.edits[qid], op) }))
+  return (c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
     // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
     .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`));
@@ -151,6 +191,9 @@ function abrirQuadro(S, qid) {
   if (s.foco === qid) return;
   s.foco = qid; s.duvida = null;
   foto(s, 'eu', qid);
+  // No quadro que pede outro enquadramento, o autor faz o pedido em vez de comentar.
+  const pedido = c.pedeEnquadre;
+  if (pedido && pedido.quadro === qid && !s.edits[qid]?.estado?.enquadra) return diz(s, pedido.fala);
   diz(s, c.quadros[qid].comento);
 }
 function porque(S) {
@@ -162,6 +205,16 @@ function gostei(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
   s.duvida = null; eu(s, 'Gostei.');
   diz(s, c.autor.gostei, 'sorriso');
+}
+// "Deixar assim": anotação do editor no canto do quadro. Não vale ponto nem diz se está certo.
+function deixar(S) {
+  const s = S.casos[S.atual]; if (!s.foco) return;
+  s.duvida = null; (s.vistos = s.vistos || {})[s.foco] = true;
+}
+// Cada mensagem pertence ao último quadro aberto antes dela: o fio mostra só o do quadro em foco.
+function fio(chat, qid) {
+  let atual = null;
+  return chat.map((m) => { if (m.quadro) atual = m.quadro; return !qid || atual === qid; });
 }
 function gravar(s, qid, edit) { if (Object.keys(edit).length) s.edits[qid] = edit; else delete s.edits[qid]; }
 function aplicar(c, s, qid, op, custo) {
@@ -176,16 +229,31 @@ function mexeEstilo(c, qid, chaves, mudouFala) {
   const op = c.quadros[qid].opcoes[0], protege = Object.keys(op.muda);
   return chaves.some((k) => protege.includes(k)) || (op.fala !== undefined && mudouFala);
 }
-// Mudança que estraga o quadro custa paciência já no aviso; mexer no estilo custa ao insistir.
+// Algumas mudanças que não consertam um quadro errado também fazem o autor hesitar, e não custam nada.
+// Sem isso, o "tem certeza?" só apareceria em quadro certo e entregaria a resposta.
+function isca(c, qid, op) {
+  const er = c.erros.find((e) => e.quadro === qid);
+  if (!er || op.quebra || op.ousada || op.enq) return false;
+  const atual = montar(c, qid);
+  const erradas = c.quadros[qid].opcoes.filter((o) => {
+    if (o.quebra || o.ousada || o.enq) return false;
+    const m = montar(c, qid, juntar(c, qid, {}, o));
+    return !er.certo(m.estado, m.fala) && !(mesmo(m.estado, atual.estado) && mesmo(m.fala, atual.fala));
+  }).sort((a, b) => sorteado(qid + a.rotulo) - sorteado(qid + b.rotulo));
+  return erradas.slice(0, Math.ceil(erradas.length / 2)).includes(op);
+}
+// O aviso não custa nada: a paciência só sai quando o editor insiste.
 function pedir(c, s, qid, op) {
   if (s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
   const estilo = mexeEstilo(c, qid, Object.keys(op.muda), op.fala !== undefined);
-  if (op.quebra || estilo) {
-    s.duvida = { qid, i: c.quadros[qid].opcoes.indexOf(op), custo: estilo ? 1 : 0 };
-    if (!estilo) s.paciencia -= 1;
-    return diz(s, estilo ? c.estilo.defesa : op.duvida || c.autor.duvida, 'assustado');
+  if (op.quebra || estilo || isca(c, qid, op)) {
+    const custo = c.oculto || (estilo && s.primeiro) || !(op.quebra || estilo) ? 0 : 1;
+    s.duvida = { qid, i: c.quadros[qid].opcoes.indexOf(op), custo };
+    // Mesmas falas para o aviso de verdade e para o outro.
+    return diz(s, estilo ? c.estilo.defesa : op.duvida || (sorteado(qid + op.rotulo) % 3 ? c.autor.duvida : c.autor.estranha || 'Sério? Assim?'), 'assustado');
   }
-  aplicar(c, s, qid, op, 0);
+  const pedido = c.pedeEnquadre;
+  aplicar(c, s, qid, pedido && pedido.quadro === qid && pedido.id === op.id ? { ...op, resposta: pedido.obrigado, humor: 'sorriso' } : op, 0);
 }
 function escolher(S, i) {
   const c = caso(S, S.atual), s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
@@ -273,6 +341,19 @@ function quase(a, b) {
   const x = a.slice(i), y = b.slice(i);
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
+const ECOS_DE_MEXIDA = {
+  cara: [['Mei', 'Essa cara aqui me disse outra coisa. Fiquei olhando.'], ['Nina', 'A expressão desse quadro mudou o clima.']],
+  calado: [['Sr. Ueda', 'Um quadro sem fala. Li o silêncio.'], ['Nina', 'Ficou quieto aqui, né? Reparei.']],
+  fala: [['Kiyo', 'Essa fala ficou martelando na minha cabeça.'], ['Haru', 'Parei nesse balão.']],
+  enquadra: [['Nina', 'Que enquadramento é esse? Parei para olhar.'], ['Kenta', 'Esse quadro veio diferente. Meu olho travou nele.']],
+  cena: [['Kenta', 'Reparei nesse detalhe aqui.'], ['Mei', 'Esse quadro está diferente do que eu imaginava.']]
+};
+function eco(c, qid, e) {
+  const est = e.estado || {}, q = c.quadros[qid];
+  const cara = 'cara' in est || 'expr' in est || (est.gente && est.gente.some((g, i) => g[3] !== q.estado.gente?.[i]?.[3]));
+  const tipo = e.fala !== undefined ? (e.fala.length ? 'fala' : 'calado') : est.enquadra ? 'enquadra' : cara ? 'cara' : 'cena';
+  return ECOS_DE_MEXIDA[tipo][sorteado(c.id + qid) % 2];
+}
 // O resultado só aparece aqui.
 function publicar(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
@@ -289,15 +370,22 @@ function publicar(S) {
     const m = montar(c, qid, s.edits[qid]), e = s.edits[qid], q = c.quadros[qid];
     const vale = (op) => e.estado && op.muda && Object.keys(op.muda).every((k) => mesmo(m.estado[k], op.muda[k])) && Object.keys(op.muda).some((k) => k in e.estado) || (op.fala !== undefined && mesmo(e.fala, op.fala));
     const quebrou = (q.opcoes || []).find((op) => op.quebra && vale(op)), ousou = (q.opcoes || []).find((op) => op.ousada && vale(op));
-    if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { mem.estilo = true; estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
+    if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { mem.estilo = true; if (!s.primeiro) estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
     else if (quebrou) { estragos++; carta(quebrou.quebra, qid, 'ruim'); }
     else if (ousou) mem.ousou.push(qid), carta(ousou.ousada, qid, 'bom');
     if (m.estado.ideia) mem.ideias.push(m.estado.ideia), carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
   }
   const fim = c.estilo && s.edits[c.estilo.quadro];
-  const enfeitados = Object.keys(s.edits).filter((id) => s.edits[id].estado?.enquadra);
+  // O enquadramento que o autor pediu ganha um comentário próprio e não conta como enfeite.
+  const pedido = c.pedeEnquadre, atendeu = !!pedido && s.edits[pedido.quadro]?.estado?.enquadra === ENQUADRES.find((o) => o.id === pedido.id).muda.enquadra;
+  if (atendeu) carta(pedido.post, pedido.quadro, 'bom');
+  const enfeitados = Object.keys(s.edits).filter((id) => s.edits[id].estado?.enquadra && !(atendeu && id === pedido.quadro));
   if (enfeitados.length >= 3) estragos++, carta(['Kiyo', 'Tanto efeito nos quadros que me perdi na história.'], enfeitados[0], 'ruim');
   if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
+  // Toda mexida tem eco: quadro mudado sem comentário ganha o de um leitor, pelo tipo da mudança.
+  for (const qid in s.edits) if (!cartas.some((k) => k.quadro === qid)) carta(eco(c, qid, s.edits[qid]), qid, 'neutro');
+  // Primeiro o que o editor fez; o que ficou como estava vem depois.
+  cartas.sort((a, b) => Number(!s.edits[a.quadro]) - Number(!s.edits[b.quadro]));
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;
   // O histórico guarda uma linha por capítulo publicado.
@@ -305,5 +393,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, ecos, pista, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, EDICOES, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
 })();

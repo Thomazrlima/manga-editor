@@ -62,9 +62,14 @@ function lutador(quem, o = {}) {
 }
 const olhos = (W, H, quem, cara) => R(0, 0, W, H, K) + G(W / 2 - Math.min(W / 62, H / 60) * 2, H * .6, Math.min(W / 58, H / 56), cabeca(quem, cara)) + L(`M0,${n(H * .14)}H${W}M0,${n(H * .2)}H${n(W * .7)}M${n(W * .3)},${n(H * .93)}H${W}`, 2, RS, .7);
 
+// Legenda de apresentação, como em mangá de luta; quem tem o vidro leva o punho ao lado do nome.
+function nome(x, y, t, s, comVidro) {
+  const w = 62, h = comVidro ? 66 : 26;
+  return G(x, y, Math.max(.8, s * 1.5), R(-w / 2, -13, w, h, W0, 2.5) + `<text y="5" font-family="'Dela Gothic One',Impact,sans-serif" font-size="14" text-anchor="middle" fill="${K}">${t}</text>` + (comVidro ? G(0, 31, .58, vidro(0)) : ''));
+}
 // ---------- Quadros
 const DESENHOS = {
-  '1-1': (W, H) => { const s = Math.min(H / 330, W / 420); return (e) => piscina(W, H) + G(W * .72, H * .93, s, lutador('daigo', { vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .28, H * .93, s * 1.1, lutador('tora', { vidro: e.dono === 'tora' && e.vidro })); },
+  '1-1': (W, H) => { const s = Math.min(H / 330, W / 420); return (e) => piscina(W, H) + G(W * .72, H * .93, s, lutador('daigo', { vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .28, H * .93, s * 1.1, lutador('tora', { vidro: e.dono === 'tora' && e.vidro })) + (e.nomes ? nome(W * .74, H * .14, 'DAIGO', s, e.dono === 'daigo' && e.vidro) + nome(W * .3, H * .14, 'TORA', s, e.dono === 'tora' && e.vidro) : ''); },
   '1-2': (W, H) => (e) => close(W, H, e, 1),
   '1-3': (W, H) => (e) => olhos(W, H, 'tora', e.cara),
   '2-1': (W, H) => (e) => R(0, 0, W, H, RS) + (e.linhas ? velozes(W, H) : pontos(W, H, H * .5)) + G(W * .45, H * .88, Math.min(H / 250, W / 230), lutador('daigo', { pose: 'corre', vidro: true })) + (e.som ? onoma('DADADA', W * .5, H * .16, Math.min(30, W / 6.5), -8, K) : ''),
@@ -139,7 +144,7 @@ const punho = ['punho', PUNHO], pose = ['pose', POSE], cara = ['cara', CARA], li
 const D = { dono: 'daigo', vidro: true };
 const q = (t, alt, comento, estado, assuntos, extra = {}) => ({ t, alt, comento, estado, fala: extra.fala || [], ...extra, opcoes: lista(assuntos, estado, extra.erro, !!extra.fala) });
 const quadros = {
-  '1-1': q('alto', 'Numa piscina vazia, Daigo encara Tora', 'Arena montada. Magro de um lado, parede do outro. Dá pra pesar os dois?', D, [punho], { titulo: 'Punho de Vidro', sub: 'Capítulo 12: Terceira rachadura' }),
+  '1-1': q('alto', 'Numa piscina vazia, Daigo, do punho de vidro, encara Tora, o loiro', 'Arena montada. Magro de um lado, parede do outro. Dá pra pesar os dois?', { ...D, nomes: true }, [punho], { titulo: 'Punho de Vidro', sub: 'Capítulo 12: Terceira rachadura' }),
   '1-2': q('meio', 'O punho de vidro com uma rachadura', 'Primeira rachadura. O leitor tem que contar junto.', D, [punho], { fala: [['Daigo', 'Uma. Ainda dá.', 'te']] }),
   '1-3': q('meio', 'Os olhos de Tora', 'Olho do Tora. Sem fundo, sem conversa.', { cara: 'bravo' }, [cara]),
   '2-1': q('meio', 'Daigo dispara', 'Ele sai correndo. Sente o vento?', { linhas: true, som: true }, [linhas, som]),
@@ -193,17 +198,18 @@ function terceiro(mem) {
   const BASE = { '1-1': '1-1', '2-1': '4-4', '2-2': '1-3', '2-3': '5-1', '3-1': '5-2', '3-2': '3-3', '3-3': '5-3', '4-1': '4-1', '4-2': '4-2', '4-3': '2-1', '5-1': '3-3', '5-2': '1-1', '5-3': '1-3' };
   return {
     capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null, eco: () => [],
+    pedeEnquadre: { quadro: '4-1', id: 'inclinado', fala: 'Entorta esse salto. Quero o leitor tonto.', obrigado: 'Isso! Girou tudo:', post: ['Kenta', 'O salto torto me deu vertigem!'] },
     desenhar: (id, estado, W, H) => {
       const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas);
       return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
     },
     autor: { ...RP.casos.punho.autor, saudacao: mem.passo > 0 ? 'Fim do arco. Conta as rachaduras comigo.' : 'Último capítulo. Olha os detalhes desta vez.' },
     erros: [
-      { quadro: '1-3', certo: (e, fala) => e.rachas === 2 || !fala.some((f) => /duas/i.test(f[1])), ok: ['Kiyo', 'Uma, duas... eu contei junto.'], ruim: ['Kiyo', 'Ele diz “duas” e só tem uma rachadura.'] },
-      { quadro: '2-2', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Mei', 'O medo dele me arrepiou.'], ruim: ['Mei', '“Teve medo” sorrindo desse jeito?'] },
-      { quadro: '3-1', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /ch[aã]o/i.test(f[1])), ok: ['Kenta', 'Senti o chão tremer.'], ruim: ['Kenta', '“Foi ao chão” de braços para cima?'] },
-      { quadro: '4-2', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /susto/i.test(f[1])), ok: ['Kiyo', 'O olho do Daigo arregalado. Travei junto.'], ruim: ['Kiyo', '“O susto travou” e ele está sorrindo?'] },
-      { quadro: '5-1', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Mei', 'Terminou chorando. Eu também.'], ruim: ['Mei', '“Chorou no chão” com esse sorriso?'] }
+      { quadro: '1-3', dica: 'Conta as rachaduras junto com o Daigo.', certo: (e, fala) => e.rachas === 2 || !fala.some((f) => /duas/i.test(f[1])), ok: ['Kiyo', 'Uma, duas... eu contei junto.'], ruim: ['Kiyo', 'Ele diz “duas” e só tem uma rachadura.'] },
+      { quadro: '2-2', dica: 'A narração fala do que o Tora sentiu. O olho mostra?', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Mei', 'O medo dele me arrepiou.'], ruim: ['Mei', '“Teve medo” sorrindo desse jeito?'] },
+      { quadro: '3-1', dica: 'A narração diz onde ele foi parar. Ele está lá?', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /ch[aã]o/i.test(f[1])), ok: ['Kenta', 'Senti o chão tremer.'], ruim: ['Kenta', '“Foi ao chão” de braços para cima?'] },
+      { quadro: '4-2', dica: 'Que cara faz alguém travado de susto?', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /susto/i.test(f[1])), ok: ['Kiyo', 'O olho do Daigo arregalado. Travei junto.'], ruim: ['Kiyo', '“O susto travou” e ele está sorrindo?'] },
+      { quadro: '5-1', dica: 'Leia a narração e olhe o rosto dele.', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Mei', 'Terminou chorando. Eu também.'], ruim: ['Mei', '“Chorou no chão” com esse sorriso?'] }
     ]
   };
 }
@@ -227,21 +233,22 @@ function continuacao(mem, edicao) {
   };
   return {
     capitulo: 'Capítulo 13: Vidro novo', canon: { dono }, quadros: Q, estilo: null,
+    pedeEnquadre: { quadro: '4-1', id: 'espelho', fala: 'Ele tem que vir do outro lado desta vez. Espelha pra mim?', obrigado: 'Agora sim, pelo lado cego:', post: ['Mei', 'Ele veio pelo outro lado! Nem eu vi.'] },
     eco: (m) => m.erradas.includes('2-1') ? [`O vidro saiu no outro lutador: agora é do ${dono === 'tora' ? 'Daigo' : 'Tora'}.`] : [],
     // O vidro é novo: sem as rachaduras do capítulo anterior.
     desenhar: (id, estado, W, H) => svg(W, H, (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },
     erros: [
-      { quadro: '2-1', certo: (e) => e.dono === dono && e.vidro, ok: ['Kenta', 'O vidro continuou com o mesmo dono. Que soco.'], ruim: ['Kenta', doTora ? 'O vidro não era do Tora agora?' : 'De novo o punho de vidro trocando de braço!'] },
-      { quadro: '2-2', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /caiu/i.test(f[1])), ok: ['Mei', 'Caiu de verdade. Ouvi o chão.'], ruim: ['Mei', '“O gigante caiu” e ele está comemorando?'] },
-      { quadro: '3-2', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'O Daigo chorando... doeu.'], ruim: ['Kiyo', '“Chorou de dor” rindo?'] },
-      { quadro: '4-3', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Kenta', 'O olho do Tora tremendo no ar!'], ruim: ['Kenta', '“Ficou com medo” sorrindo?'] }
+      { quadro: '2-1', dica: 'Na revanche, de quem é o punho?', certo: (e) => e.dono === dono && e.vidro, ok: ['Kenta', 'O vidro continuou com o mesmo dono. Que soco.'], ruim: ['Kenta', doTora ? 'O vidro não era do Tora agora?' : 'De novo o punho de vidro trocando de braço!'] },
+      { quadro: '2-2', dica: 'Releia a narração. Ele caiu?', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /caiu/i.test(f[1])), ok: ['Mei', 'Caiu de verdade. Ouvi o chão.'], ruim: ['Mei', '“O gigante caiu” e ele está comemorando?'] },
+      { quadro: '3-2', dica: 'A narração fala de dor. O rosto fala de quê?', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'O Daigo chorando... doeu.'], ruim: ['Kiyo', '“Chorou de dor” rindo?'] },
+      { quadro: '4-3', dica: 'Um lutador com medo faz essa cara?', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Kenta', 'O olho do Tora tremendo no ar!'], ruim: ['Kenta', '“Ficou com medo” sorrindo?'] }
     ]
   };
 }
 RP.casos.punho = {
   continuacao,
-  id: 'punho', ordem: 2, bocas: [[0, 30]], arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
+  id: 'punho', ordem: 2, fila: 2, bocas: [[0, 30]], arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
   tom: {
     receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.' },
     confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.' }
@@ -252,15 +259,15 @@ RP.casos.punho = {
   ].filter(Boolean), serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
   autor: {
     nome: 'Goro Asakawa', papel: 'autor de Punho de Vidro', retrato,
-    saudacao: 'Chefe. Terceira rachadura: Daigo, o do punho de vidro, contra Tora, o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',
+    saudacao: 'Chefe, o punho de vidro é do Daigo. Tora é o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',
     duvida: 'Espera. Isso troca o golpe. Vai mesmo?', cansou: 'Minha mão acabou. Vai do jeito que está.', refiz: 'Pronto. Olha.', ideia: 'Na minha piscina? ...Tá. Aguenta.'
   },
   capa: () => svg(320, 250, R(0, 0, 320, 250, V) + foco(320, 250, 190, 120, K, 40) + G(92, 318, 1.3, lutador('daigo', { pose: 'guarda' })) + G(226, 126, 2.1, membro('M-60,70L-6,8', 30, LUT.daigo.pele) + vidro(2)) + onoma('CRAC', 232, 232, 40, -8, VID)),
   quadros, desenhar,
   erros: [
-    { quadro: '2-3', certo: (e) => e.dono === 'daigo' && e.vidro, ok: ['Kenta', 'O choque dos dois! Vidro contra osso, doeu em mim.'], ruim: ['Kenta', 'Desde quando o TORA tem punho de vidro?!'] },
-    { quadro: '3-4', certo: (e) => e.dono === 'daigo' && e.vidro, ok: ['Kiyo', 'Ele erguendo o punho rachado... eu sabia que era o último.'], ruim: ['Kiyo', 'Cadê o vidro? É uma mão normal!'] },
-    { quadro: '5-2', certo: (e) => e.pose === 'caindo', ok: ['Mei', 'A queda dele parecia um prédio.'], ruim: ['Mei', 'Levou o soco e está comemorando? Quem ganhou?'] }
+    { quadro: '2-3', dica: 'Quem é o dono do vidro? Olhe os dois braços.', certo: (e) => e.dono === 'daigo' && e.vidro, ok: ['Kenta', 'O choque dos dois! Vidro contra osso, doeu em mim.'], ruim: ['Kenta', 'Desde quando o TORA tem punho de vidro?!'] },
+    { quadro: '3-4', dica: 'Ele pede só mais um. Um o quê? Olhe a mão.', certo: (e) => e.dono === 'daigo' && e.vidro, ok: ['Kiyo', 'Ele erguendo o punho rachado... eu sabia que era o último.'], ruim: ['Kiyo', 'Cadê o vidro? É uma mão normal!'] },
+    { quadro: '5-2', dica: 'Pense em quem acabou de levar o golpe.', certo: (e) => e.pose === 'caindo', ok: ['Mei', 'A queda dele parecia um prédio.'], ruim: ['Mei', 'Levou o soco e está comemorando? Quem ganhou?'] }
   ],
   estilo: { quadro: '4-3', defesa: 'O preto fica. Ele olhou pra cima, você vira o olho, e o olho fecha antes da pancada. Mexe mesmo assim?', ok: ['Sr. Ueda', 'No quadro preto eu fechei os olhos sem querer.'], ruim: ['Sr. Ueda', 'O soco veio sem susto. Faltou um respiro antes.'] }
 };

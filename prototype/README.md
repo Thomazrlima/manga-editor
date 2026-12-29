@@ -13,14 +13,16 @@ Você é o editor-chefe. Três autores e três edições: toque num quadro, conv
 
 ## Regras da prévia
 
-- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; nas edições 2 e 3, também 3 erros.
-- O jogo não conta os erros nem diz se você acertou antes de publicar.
+- A primeira partida começa com uma **prova de teste** de uma página (com "Pular"). Na estreia, os envelopes chegam um por vez: Cozinha, Punho, Farol.
+- A página segue o dedo; arrastar para a direita avança, como no mangá. Teclas ← e → no PC.
+- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; as edições 2 e 3 têm 4 e 5 erros.
+- O jogo não diz se você acertou antes de publicar.
+- A autora tem 3 de paciência, que só sai quando você insiste num aviso ou põe algo novo. O que for publicado muda o capítulo seguinte.
+- A lupa dá pista em três degraus: a inquietação do autor (grátis), a página (−0,1) e o quadro (−0,3).
+- Da edição 2 em diante há a aba de enquadrar e a capa (arrastar o envelope até a moldura), que conta em dobro.
+- No fim de cada edição sai uma nota de 0 a 10. Abaixo de 3, a revista vai à falência.
 - O pedido digitado aceita uma letra errada em palavras longas; "ajuda" lista o que o quadro permite.
 - A música é gerada na hora, uma por série, e segue o botão de som.
-- No fim de cada edição sai uma nota de 0 a 10. Abaixo de 3, a revista vai à falência.
-- Os tropeços da série escolhida para a capa contam em dobro na nota.
-- A lupa dá uma pista (custa 0,3). Depois de publicar, os leitores comentam num mural, e o que saiu impresso volta no capítulo seguinte.
-- A autora tem 3 de paciência. O que for publicado muda o capítulo seguinte.
 
 As regras completas estão no [documento de design](../docs/design/game-design.md).
 

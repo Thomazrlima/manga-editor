@@ -112,11 +112,11 @@ const quadros = {
   '1-1': q('alto', 'O balcão da Hana à noite, sob a lua cheia', 'O balcão abrindo. Primeiro: é a sétima lua. Segundo: ela está sozinha.', { lua: 'cheia' }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 7: A sétima lua' }),
   '1-2': q('meio', 'Hana amarra o avental', 'O avental era da mãe. Eu... talvez tenha desenhado o nó torto.', { cara: 'neutro' }, [['cara', CARA]]),
   '1-3': q('meio', 'O caderno de receitas com uma mancha', 'O caderno da Fumi. A mancha cobre um ingrediente.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'Falta uma linha.', 'te']] }),
-  '2-1': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'lamina', cara: 'sorriso' }, [['faca', FACA], ['cara', CARA]], { erro: true }),
+  '2-1': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'cabo', cara: 'sorriso' }, [['faca', FACA], ['cara', CARA]]),
   '2-2': q('meio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]]),
   '2-3': q('meio', 'Um homem encharcado à porta', 'O visitante da lua. Chegou molhado, talvez com fome.', { cara: 'neutro' }, [['cara', CARA]], { fala: [['Visitante', 'Ainda dá tempo?', 'te']] }),
   '3-1': q('cheio', 'O caldo ferve', 'Aqui o caldo sobe. Dá pra sentir o cheiro? Talvez.', { fogo: false }, [['fogo', FOGO]], { erro: true }),
-  '3-2': q('meio', 'A tigela é servida', 'A tigela. Desenhei devagar. Bem devagar.', { nivel: 'cheia' }, [['nivel', NIVEL]], { fala: [['Hana', 'Cuidado, está quente.', 'te']] }),
+  '3-2': q('meio', 'A tigela é servida', 'A tigela. Desenhei devagar. Bem devagar.', { nivel: 'vazia' }, [['nivel', NIVEL]], { erro: true, fala: [['Hana', 'Cuidado, está quente.', 'te']] }),
   '3-3': q('meio', 'O visitante prova', 'Primeira colherada. Sem adjetivo, por favor.', { cara: 'surpresa' }, [['cara', CARA]]),
   '3-4': q('cheio', 'Close nos olhos do visitante, com lágrimas', 'Só os olhos. Aqui o texto tem que sair da frente.', { cara: 'chorando' }, [['cara', CARA]]),
   '4-1': q('cheio', 'O visitante vira a tigela', 'Ele bebe até o fim. Falta de modos é elogio.', { nivel: 'vazia' }, [['nivel', NIVEL]]),
@@ -152,14 +152,15 @@ function terceiro(mem) {
   };
   return {
     capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
+    pedeEnquadre: { quadro: '4-1', id: 'cinza', fala: 'Rin: é antes do sol nascer. Saku: tira a cor desse?', obrigado: 'Saku: ficou quietinho. Olha:', post: ['Sr. Ueda', 'O balcão sem cor antes de amanhecer. Fiquei nele.'] },
     desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
     erros: [
-      { quadro: '1-2', certo: (e, fala) => !e.mancha || !fala.some((f) => /limpo/i.test(f[1])), ok: ['Kenta', 'A página limpa. Ela conseguiu.'], ruim: ['Kenta', '“Passei a limpo” e a mancha continua lá.'] },
-      { quadro: '2-2', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] },
-      { quadro: '3-1', certo: (e, fala) => e.faca === 'cabo' || !fala.some((f) => /cebolinha/i.test(f[1])), ok: ['Mei', 'Ouvi o último corte.'], ruim: ['Mei', 'Ela vai cortar a cebolinha com o quê?'] },
-      { quadro: '4-3', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'As lágrimas no último gole...'], ruim: ['Kiyo', '“Chorou” sorrindo assim?'] },
-      { quadro: '5-2', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /gota/i.test(f[1])), ok: ['Mei', 'Ela finalmente comeu. Que alívio.'], ruim: ['Mei', '“Nem uma gota” e a tigela cheia?'] }
+      { quadro: '1-2', dica: 'Ouça o que ela diz sobre o caderno e olhe a página.', certo: (e, fala) => !e.mancha || !fala.some((f) => /limpo/i.test(f[1])), ok: ['Kenta', 'A página limpa. Ela conseguiu.'], ruim: ['Kenta', '“Passei a limpo” e a mancha continua lá.'] },
+      { quadro: '2-2', dica: 'Conte o que está no balcão enquanto ela fala.', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] },
+      { quadro: '3-1', dica: 'Ela fala de cebolinha. E as mãos dela?', certo: (e, fala) => e.faca === 'cabo' || !fala.some((f) => /cebolinha/i.test(f[1])), ok: ['Mei', 'Ouvi o último corte.'], ruim: ['Mei', 'Ela vai cortar a cebolinha com o quê?'] },
+      { quadro: '4-3', dica: 'A narração conta uma emoção. O rosto concorda?', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'As lágrimas no último gole...'], ruim: ['Kiyo', '“Chorou” sorrindo assim?'] },
+      { quadro: '5-2', dica: 'Ela diz que não sobrou nada. Confere a tigela.', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /gota/i.test(f[1])), ok: ['Mei', 'Ela finalmente comeu. Que alívio.'], ruim: ['Mei', '“Nem uma gota” e a tigela cheia?'] }
     ]
   };
 }
@@ -185,19 +186,39 @@ function continuacao(mem, edicao) {
   };
   return {
     capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
+    pedeEnquadre: { quadro: '3-3', id: 'perto', fala: 'Rin: a despedida está fria. Saku: chega perto dela?', obrigado: 'Saku: agora deu aperto. Olha:', post: ['Kiyo', 'O rosto da Hana de perto na despedida... chorei.'] },
     desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [
-      { quadro: '2-1', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
-      { quadro: '2-2', certo: (e) => e.lua !== 'cheia', ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] },
-      { quadro: '3-1', certo: (e, fala) => e.fogo || !fala.some((f) => /fervendo/i.test(f[1])), ok: ['Mei', 'O caldo borbulhando, que vontade.'], ruim: ['Mei', '“Já está fervendo” com o fogo apagado?'] },
-      { quadro: '4-3', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /acabou/i.test(f[1])), ok: ['Kenta', 'Raspou a tigela. Que capítulo.'], ruim: ['Kenta', '“Acabou tudinho” com a tigela cheia?'] }
+      { quadro: '2-1', dica: 'Ela promete uma coisa sobre a tigela. Cumpriu?', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
+      { quadro: '2-2', dica: 'Olhe o céu dessa janela enquanto lê a narração.', certo: (e) => e.lua !== 'cheia', ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] },
+      { quadro: '3-1', dica: 'A fala é sobre o caldo. E o fogão?', certo: (e, fala) => e.fogo || !fala.some((f) => /fervendo/i.test(f[1])), ok: ['Mei', 'O caldo borbulhando, que vontade.'], ruim: ['Mei', '“Já está fervendo” com o fogo apagado?'] },
+      { quadro: '4-3', dica: 'Ele diz que acabou. A louça concorda?', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /acabou/i.test(f[1])), ok: ['Kenta', 'Raspou a tigela. Que capítulo.'], ruim: ['Kenta', '“Acabou tudinho” com a tigela cheia?'] }
     ]
   };
 }
+// A prova de teste da primeira partida: uma página, um erro que salta aos olhos.
+const PROVA = { '1-1': '1-3', '1-2': '2-1', '1-3': '2-2' };
+RP.casos.prova = {
+  id: 'prova', oculto: true, ordem: 0, serie: 'Prova de teste', capitulo: 'Uma página', bocas: [[-34, 25, 'Rin'], [34, 33, 'Saku']], arroba: '@rin_e_saku', tag: '#NoveLuas', combina: [], estilo: null,
+  tema: { papel: AM, tinta: T, destaque: CB },
+  autor: {
+    nome: 'Rin Tachibana e Saku Morioka', papel: 'roteiro e arte', retrato,
+    saudacao: 'Chefe, tem alguma coisa aqui que vai dar o que falar.', porque: 'Rin: porque alguém vai cozinhar essa receita em casa.', gostei: 'Rin: Obrigada. Saku: vou comemorar com um bolinho.',
+    duvida: 'Rin: Tem certeza, chefe?', cansou: 'Saku: a mão não vai mais hoje.', refiz: 'Saku: ufa, obrigado. Olha:', ideia: 'Rin: Isso não está no roteiro. Saku: ...ficou fofo. Olha:'
+  },
+  capa: () => RP.casos.cozinha.capa(),
+  quadros: {
+    '1-1': q('cheio', 'O caderno de receitas com uma mancha', 'O caderno da mãe. Só ele, por enquanto.', { mancha: true }, [['mancha', MANCHA]]),
+    '1-2': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'lamina', cara: 'sorriso' }, [['faca', FACA]], { erro: true }),
+    '1-3': q('cheio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]])
+  },
+  desenhar: (id, estado, W, H) => desenhar(PROVA[id], estado, W, H),
+  erros: [{ quadro: '1-2', dica: 'Olhe por onde ela segura a faca.', certo: (e) => e.faca === 'cabo', ok: ['Kenta', 'Agora sim, pelo cabo! Já quero o capítulo inteiro.'], ruim: ['Kenta', 'Ela está segurando a faca pela LÂMINA e sorrindo!'] }]
+};
 RP.casos.cozinha = {
   continuacao,
-  id: 'cozinha', ordem: 3, bocas: [[-34, 25, 'Rin'], [34, 33, 'Saku']], arroba: '@rin_e_saku', tag: '#NoveLuas',
+  id: 'cozinha', ordem: 3, fila: 1, bocas: [[-34, 25, 'Rin'], [34, 33, 'Saku']], arroba: '@rin_e_saku', tag: '#NoveLuas',
   tom: {
     receio: { saudacao: 'Rin: Primeiro: estamos apreensivos. Saku: um pouco muito.', duvida: 'Rin: Da última vez concordamos e não deu certo. Tem certeza?', refiz: 'Saku: refiz... vê se agora vai.', gostei: 'Rin: Obrigada. Saku: ufa.' },
     confia: { saudacao: 'Saku: a gente confia! Rin: pela primeira vez, sem ressalvas.', duvida: 'Rin: Normalmente você tem razão. Ainda assim: tem certeza?', refiz: 'Saku: pronto, rapidinho:', gostei: 'Rin: Sabíamos que ia gostar. Saku: eu não sabia.' }
@@ -214,9 +235,9 @@ RP.casos.cozinha = {
   capa: () => svg(320, 250, R(0, 0, 320, 250, AZ2) + bolhas(320, 250, AZ) + lua(236, 62, 40, 'cheia') + rep(3, (i) => lanterna(38 + i * 52, 40 + (i % 2) * 14)) + G(100, 128, 1.05, pessoa('hana', 'sorriso')) + madeira(320, 186, 250) + G(220, 176, .7, tigela('cheia'))),
   quadros, desenhar,
   erros: [
-    { quadro: '2-1', certo: (e) => e.faca === 'cabo', ok: ['Kenta', 'Toc toc. Ouvi a faca.'], ruim: ['Kenta', 'Ela está segurando a faca pela LÂMINA e sorrindo!'] },
-    { quadro: '3-1', certo: (e) => e.fogo, ok: ['Mei', 'O caldo subindo me deu fome de verdade.'], ruim: ['Mei', 'Fervendo com o fogo apagado? É mágica?'] },
-    { quadro: '4-2', certo: (e) => e.nivel === 'vazia', ok: ['Kiyo', 'A tigela vazia disse tudo.'], ruim: ['Kiyo', 'Ele acabou de beber tudo e a tigela volta cheia!'] }
+    { quadro: '3-1', dica: 'Fiquei pensando no que faz esse caldo ferver.', certo: (e) => e.fogo, ok: ['Mei', 'O caldo subindo me deu fome de verdade.'], ruim: ['Mei', 'Fervendo com o fogo apagado? É mágica?'] },
+    { quadro: '3-2', dica: 'Releia o que a Hana diz ao servir e olhe o que ela serve.', certo: (e) => e.nivel !== 'vazia', ok: ['Mei', 'A tigela fumegando na mão dela. Que fome.'], ruim: ['Kenta', '“Cuidado, está quente” numa tigela VAZIA?'] },
+    { quadro: '4-2', dica: 'Acompanhe a tigela: o que aconteceu com a sopa?', certo: (e) => e.nivel === 'vazia', ok: ['Kiyo', 'A tigela vazia disse tudo.'], ruim: ['Kiyo', 'Ele acabou de beber tudo e a tigela volta cheia!'] }
   ],
   estilo: { quadro: '4-4', defesa: 'Rin: Não é erro. Ninguém está na cadeira, e a sombra está. É a única linha que não escrevi. Mexer mesmo?', ok: ['Sr. Ueda', 'Voltei duas vezes para a sombra. Depois liguei para a minha mãe.'], ruim: ['Sr. Ueda', 'Uma cadeira é só uma cadeira. Faltou alguém ali.'] }
 };

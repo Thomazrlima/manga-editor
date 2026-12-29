@@ -19,3 +19,11 @@ RP.casos.punho = {
 ```
 
 Regras: alturas por página (alto 260, cheio 180, meio 195, dois meios dividem a fileira) são distribuídas em 560; quadros em ordem de leitura, da direita para a esquerda. Todo quadro com o mesmo assunto oferece as mesmas opções, para a lista não denunciar o erro. `quebra` marca a opção que estraga um quadro certo; `ousada` é um conserto diferente. Se `estado.ideia` vier preenchido, `desenhar` sobrepõe `RP.arte.ideia(chave, W, H)`.
+
+## Campos usados pelo fluxo
+
+- `fila`: ordem em que o envelope chega na primeira edição.
+- `dica` em cada erro: a inquietação do autor, primeiro degrau da pista. Aponta a categoria, nunca o conserto.
+- `pedeEnquadre: { quadro, id, fala, obrigado, post: [leitor, texto] }` (capítulos das edições 2 e 3): o quadro em que o autor pede um enquadramento (`id` de `ENQUADRES`, em `motor.js`).
+- `autor.estranha`: opcional; segunda fala de "tem certeza?".
+- `oculto: true`: fora da mesa (a prova de teste, em `cozinha.js`).

@@ -12,6 +12,8 @@ let S = M.novo();
 let mudo = guarda.ler(CHAVE + '-mudo') === '1';
 let aberta = false; // conversa por cima do mangá (celular)
 let modal = null;
+let premissa = false; // fala de abertura do autor por cima da página
+let abaEnq = false, maisOpcoes = false, escrevendo = false; // rodapé da conversa
 const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
 const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
@@ -87,14 +89,17 @@ function dimDe(c, id) {
   return [f.t === 'meio' ? 156 : 320, Math.round(f.h)];
 }
 const baloes = (fala) => fala.map(([quem, t, canto]) => `<span class="balao ${canto || 'te'}${quem === 'Narração' ? ' narra' : ''}">${esc(t)}</span>`).join('');
-function quadro(c, id, edit = {}, { botao = false, marca = true, foco = false, classe = '' } = {}) {
+function quadro(c, id, edit = {}, { botao = false, marca = true, foco = false, visto = false, pede = false, classe = '' } = {}) {
   const q = c.quadros[id], dim = dimDe(c, id), d = M.desenho(c, id, edit, dim);
   const rotulo = `Página ${numPagina(id)}, quadro ${id.split('-')[1]}. ${q.alt || ''}. ${d.fala.map((f) => f[0] + ': ' + f[1]).join(' ')}`;
   const tag = botao ? 'button' : 'div', mexido = marca && (edit.estado || edit.fala !== undefined);
-  return `<${tag} class="quadro ${dim[0] < 200 ? 'estreito' : 'largo'} ${classe}" style="--ar:${dim[0] / dim[1]}" ${botao ? `type="button" data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${d.svg}${baloes(d.fala)}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub || '')}</small></span>` : ''}${q.casco ? `<span class="casco">${esc(q.casco)}</span>` : ''}${mexido ? '<svg class="risco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 12C40 2 80 4 93 14C99 40 98 74 92 90C64 99 28 98 8 90C2 66 3 32 10 8"/></svg>' : ''}${foco ? '<span class="cantos"></span>' : ''}${marca && d.nota ? `<span class="postit">${esc(d.nota)}</span>` : ''}</${tag}>`;
+  return `<${tag} class="quadro ${dim[0] < 200 ? 'estreito' : 'largo'} ${classe}" style="--ar:${dim[0] / dim[1]}" ${botao ? `type="button" data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${d.svg}${baloes(d.fala)}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub || '')}</small></span>` : ''}${q.casco ? `<span class="casco">${esc(q.casco)}</span>` : ''}${mexido ? '<svg class="risco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 12C40 2 80 4 93 14C99 40 98 74 92 90C64 99 28 98 8 90C2 66 3 32 10 8"/></svg>' : ''}${foco ? '<span class="cantos"></span>' : ''}${visto && !mexido ? '<svg class="visto" viewBox="0 0 24 24" aria-label="Deixado assim"><path d="M4 13l5 6L21 5"/></svg>' : ''}${pede ? '<span class="pede" aria-label="O autor pediu atenção a este quadro">✂?</span>' : ''}${marca && d.nota ? `<span class="postit">${esc(d.nota)}</span>` : ''}</${tag}>`;
 }
+const atendido = (c, edits) => !!c.pedeEnquadre && !!edits[c.pedeEnquadre.quadro]?.estado?.enquadra;
 function folha(c, p, edits, opc = {}) {
-  return `<figure class="folha"><div class="pagina">${fiadas(c, p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(c, id, edits[id], { ...opc, classe: `na-pagina${opc.botao && !E().foco && id === idsDe(c, p)[0] ? ' chama' : ''}`, foco: opc.botao && E().foco === id })}</div>`).join('')}</div>`).join('')}</div></figure>`;
+  const um = (id) => quadro(c, id, edits[id], { botao: opc.botao, classe: 'na-pagina', foco: opc.foco === id, visto: !!opc.vistos?.[id], pede: opc.botao && c.pedeEnquadre?.quadro === id && !atendido(c, edits) });
+  // Enquanto houver página seguinte, a beirada dela aparece à esquerda, com o cantinho dobrado.
+  return `<figure class="folha">${opc.aba ? '<button type="button" class="aba" data-a="prox" tabindex="-1" aria-label="Próxima página"></button><span class="dobra" aria-hidden="true"></span>' : ''}<div class="pagina">${fiadas(c, p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${um(id)}</div>`).join('')}</div>`).join('')}</div></figure>`;
 }
 // No PC, página dupla: a ímpar fica à direita.
 function visiveis() {
@@ -103,13 +108,19 @@ function visiveis() {
   const i = e.pg - (e.pg % 2);
   return ps.slice(i, i + 2);
 }
-function livroHTML() {
-  const e = E(), v = visiveis();
-  return v.map((p) => folha(C(), p, e.edits, { botao: !e.resultado })).join('');
+// As folhas que estariam na tela a partir da página de índice i.
+function visiveisEm(i) {
+  const ps = paginas(C());
+  if (!largo.matches) return [ps[i]];
+  return ps.slice(i - (i % 2), i - (i % 2) + 2);
+}
+function livroHTML(v = visiveis()) {
+  const e = E(), ps = paginas(C()), botao = !e.resultado;
+  return v.map((p, i) => folha(C(), p, e.edits, { botao, foco: botao ? e.foco : null, vistos: botao ? e.vistos : null, aba: i === v.length - 1 && v.at(-1) !== ps.at(-1) })).join('');
 }
 function atualizaLivro(virada, refeito) {
   const livro = $('#livro'); if (!livro) return;
-  const v = visiveis(), ps = paginas(C());
+  const e = E(), v = visiveis(), ps = paginas(C());
   livro.style.setProperty('--n', v.length);
   livro.innerHTML = livroHTML();
   livro.classList.remove('vira-esq', 'vira-dir');
@@ -117,22 +128,120 @@ function atualizaLivro(virada, refeito) {
   if (refeito) $(`[data-q="${refeito}"]`, livro)?.classList.add('refeito');
   const r = $('#regua'); if (r) r.value = ps.indexOf(v[0]);
   const n = $('#pagnum'); if (n) n.textContent = `${v.join('–')} / ${ps.length}`;
-  const ant = $('[data-a=ant]'), prox = $('[data-a=prox]');
+  const ant = $('.barra [data-a=ant]'), prox = $('.barra [data-a=prox]');
   // Na primeira página não há para onde voltar: o botão some, em vez de ficar ali apagado.
   if (ant) ant.disabled = ant.hidden = v[0] === ps[0];
   if (prox) prox.disabled = prox.hidden = v.at(-1) === ps.at(-1);
-  $('[data-a=publicar]')?.classList.toggle('fim', v.at(-1) === ps.at(-1));
+  // "Publicar" só vira carimbo cheio depois que a última página passou pelos olhos.
+  e.lidas = e.lidas || {}; for (const x of v) e.lidas[x] = true;
+  const pub = $('.barra [data-a=publicar]');
+  if (pub) { const fim = !!e.lidas[ps.at(-1)]; if (fim && !pub.classList.contains('forte') && ps.length > v.length) pub.classList.add('fim'); pub.classList.toggle('forte', fim); }
   const meta = $('#meta');
-  if (meta) { const k = Object.keys(E().edits).length; meta.textContent = `Ache ${C().erros.length} erros${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
+  if (meta) { const k = Object.keys(e.edits).length; meta.textContent = `Ache ${C().erros.length} erros${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
+}
+function virou() {
+  S.virou = true; $('.avancar')?.classList.remove('chama-botao');
+  premissa = false; $('.premissa')?.remove();
+  som('folha'); salvar(); agendaGuia();
 }
 function virar(passo) {
   const e = E(), antes = visiveis()[0];
   e.pg = largo.matches ? e.pg - (e.pg % 2) + passo * 2 : e.pg + passo;
-  if (visiveis()[0] === antes) return;
-  S.virou = true; $('.avancar')?.classList.remove('chama-botao');
-  som('folha'); salvar();
+  if (visiveis()[0] === antes) return void espiaBeirada();
+  virou();
   // Como no mangá, avançar empurra a página para a direita.
   anima(passo > 0 ? 'pag-prox' : 'pag-ant', () => { atualizaLivro(); const area = $('.area'); if (area) area.scrollTop = 0; });
+}
+// Gesto para o lado sem página: a beirada da seguinte acende, na borda esquerda.
+function espiaBeirada() {
+  const aba = $('#livro .aba'), area = $('.area'); if (!aba) return;
+  // Presa à borda da tela, não à folha: a folha está sendo empurrada para fora.
+  $('.beirada', area)?.remove();
+  const a = area.getBoundingClientRect(), r = aba.getBoundingClientRect(), el = document.createElement('span');
+  el.className = 'beirada'; el.setAttribute('aria-hidden', 'true');
+  el.style.top = `${r.top - a.top + area.scrollTop}px`; el.style.height = `${r.height}px`;
+  area.append(el); setTimeout(() => el.remove(), 1500);
+}
+
+// ---------- A página gruda no dedo e mostra o que há do outro lado. Como no mangá, para a direita avança.
+let arrasto = null, soltando = null;
+function vizinhaDe(dir) {
+  const e = E(), ps = paginas(C()), passo = largo.matches ? 2 : 1, i = (largo.matches ? e.pg - (e.pg % 2) : e.pg) + dir * passo;
+  return i < 0 || i >= ps.length ? null : i;
+}
+function comecaArrasto(x, y) {
+  soltando?.();
+  if (!$('#livro') || S.fase !== 'caso') return;
+  arrasto = { x, y, dx: 0, eixo: null, viz: null, dir: 0 };
+}
+function arrasta(x, y) {
+  const a = arrasto; if (!a) return;
+  const dx = x - a.x, dy = y - a.y;
+  if (!a.eixo) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; a.eixo = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v'; }
+  if (a.eixo !== 'h') return;
+  const area = $('.area'), livro = $('#livro'), dir = dx > 0 ? 1 : -1, i = vizinhaDe(dir), w = area.clientWidth;
+  a.dx = dx;
+  if (dir !== a.dir) {
+    a.dir = dir; a.viz?.remove(); a.viz = null;
+    if (i !== null) {
+      const v = visiveisEm(i);
+      a.viz = document.createElement('div'); a.viz.className = 'livro vizinha'; a.viz.setAttribute('aria-hidden', 'true');
+      a.viz.style.setProperty('--n', v.length); a.viz.innerHTML = livroHTML(v); a.viz.inert = true; area.append(a.viz);
+    } else if (dir < 0) espiaBeirada();
+  }
+  // Sem página daquele lado, resiste.
+  const d = i === null ? dx * .25 : dx;
+  livro.style.transition = 'none'; livro.style.transform = `translateX(${d}px)`;
+  if (a.viz) a.viz.style.transform = `translateX(${d - dir * w}px)`;
+}
+function solta() {
+  const a = arrasto; arrasto = null;
+  if (!a || a.eixo !== 'h') return false;
+  const livro = $('#livro'), area = $('.area'), i = vizinhaDe(a.dir), vai_ = i !== null && Math.abs(a.dx) > 50 && Math.sign(a.dx) === a.dir;
+  const fim = () => {
+    soltando = null; clearTimeout(t);
+    a.viz?.remove(); livro.style.transition = livro.style.transform = '';
+    if (vai_ && livro.isConnected) { E().pg = i; atualizaLivro(); area.scrollTop = 0; salvar(); }
+  };
+  if (vai_) virou();
+  let t = 0;
+  if (calmo.matches) { fim(); return true; }
+  // Voltar sem página é elástico: passa um pouco do lugar.
+  const curva = i === null ? '.3s cubic-bezier(.3,1.6,.5,1)' : '.22s cubic-bezier(.22,.8,.25,1)';
+  livro.style.transition = `transform ${curva}`; livro.style.transform = `translateX(${vai_ ? a.dir * area.clientWidth : 0}px)`;
+  if (a.viz) { a.viz.style.transition = `transform ${curva}`; a.viz.style.transform = `translateX(${vai_ ? 0 : -a.dir * area.clientWidth}px)`; }
+  soltando = fim; t = setTimeout(fim, i === null ? 310 : 230);
+  return true;
+}
+
+// ---------- Ajuda sem palavras: o cantinho levanta na primeira página; um lápis bate no papel de quem está parado.
+let relogio = 0, relogioDobra = 0;
+function agendaGuia() {
+  clearTimeout(relogio);
+  if (S.fase !== 'caso' || S.tocou || E()?.resultado) return;
+  relogio = setTimeout(() => {
+    const area = $('.area');
+    if (!area || S.tocou || aberta || modal || document.hidden) return;
+    // Bate na margem de baixo da folha, fora dos quadros.
+    const papel = $('#livro .pagina', area), base = papel ? papel.getBoundingClientRect().bottom - area.getBoundingClientRect().top + area.scrollTop : area.clientHeight;
+    area.insertAdjacentHTML('beforeend', `<span class="guia" aria-hidden="true" style="top:${Math.min(base, area.clientHeight + area.scrollTop) - 9}px"><svg viewBox="-6 -20 170 40">${LAPIS}</svg></span>`);
+    setTimeout(() => { som('toque'); }, 900);
+    setTimeout(() => $('.guia', area)?.remove(), 2600);
+  }, 20000);
+}
+function agendaDobra() {
+  clearTimeout(relogioDobra);
+  relogioDobra = setTimeout(() => { if (S.fase === 'caso' && E() && !E().resultado && !E().pg && !aberta && !modal && !$('.premissa')) $('#livro .dobra')?.classList.add('levanta'); }, 4000);
+}
+// Na prova, depois de dois quadros certos, quem desenhou olha na direção do que falta.
+function espreita() {
+  $('.espreita')?.remove();
+  if (S.fase !== 'caso' || S.atual !== 'prova' || aberta && !largo.matches) return;
+  const vistos = new Set(E().chat.map((m) => m.quadro).filter(Boolean));
+  if (E().resultado || vistos.has('1-2') || vistos.size < 2) return;
+  const q = $('#livro [data-q="1-2"]'), area = $('.area'); if (!q) return;
+  const r = q.getBoundingClientRect(), a = area.getBoundingClientRect();
+  area.insertAdjacentHTML('beforeend', `<span class="espreita" style="top:${r.top - a.top + r.height / 2 - 34}px;left:${Math.min(r.right - a.left - 46, a.width - 66)}px" aria-hidden="true">${C().autor.retrato('assustado')}</span>`);
 }
 
 // ---------- Conversa. Um só nó, que vai para o lado (PC) ou para a gaveta (celular).
@@ -143,12 +252,12 @@ let chatCaso = null, mostradas = 0, digitando = null;
 
 function montaChat() {
   const c = C();
-  chatCaso = S.atual; mostradas = 0; clearTimeout(digitando); digitando = null; calar();
-  chat.innerHTML = `<div class="em-foco"><div class="foco-arte"></div><button type="button" class="redondo fechar" data-a="fechar" aria-label="Voltar ao mangá">✕</button></div>
-    <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
+  chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; clearTimeout(digitando); digitando = null; calar();
+  chat.innerHTML = `<div class="em-foco"><div class="topo-foco"><nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
+    <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><p class="pergunta"></p><div class="opcoes"></div><div class="rapidas"></div>
-      <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer>`;
+      <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer></div>`;
 }
 function bolha(m, nova) {
   const c = C(), li = document.createElement('li');
@@ -198,9 +307,25 @@ function revelar(depois) {
   fio.insertAdjacentHTML('beforeend', '<li class="ela digitando" aria-label="digitando…"><p><i></i><i></i><i></i></p></li>');
   rolaFio(); digitando = setTimeout(fim, 650);
 }
-let assinatura = '';
+let assinatura = '', fioDe, tiraSig = '';
+// O fio mostra só a conversa do quadro em foco; sem foco, só a fala de chegada.
+function refazFio(qid) {
+  const e = E(), lista = $('.fio', chat), meu = qid ? M.fio(e.chat, qid) : e.chat.map((m, i) => !e.chat.slice(0, i + 1).some((x) => x.quadro));
+  lista.textContent = '';
+  e.chat.slice(0, mostradas).forEach((m, i) => { if (meu[i]) lista.append(bolha(m)); });
+}
+// Tira de miniaturas, da direita para a esquerda: onde estou e o resto do capítulo.
+function atualizaTira() {
+  const c = C(), e = E(), qid = e.foco, atual = qid ? numPagina(qid) : 0;
+  const sig = S.atual + atual + JSON.stringify([e.edits, e.pistas2 || []]);
+  if (sig === tiraSig) return;
+  tiraSig = sig;
+  const suspeitas = (e.pistas2 || []).map(numPagina);
+  $('.tira', chat).innerHTML = paginas(c).map((p) => `<button type="button" class="polegar${p === atual ? ' atual' : ''}${suspeitas.includes(p) ? ' suspeita' : ''}" data-espia="${p}" aria-label="Espiar a página ${p}${p === atual ? ', a deste quadro' : ''}${suspeitas.includes(p) ? ', marcada pela pista' : ''}">${folha(c, p, e.edits)}</button>`).join('');
+}
 function atualizaChat() {
-  const c = C(), e = E(), qid = e.foco;
+  const c = C(), e = E(), qid = e.foco, prova = c.oculto;
+  if (qid !== fioDe) { fioDe = qid; abaEnq = false; maisOpcoes = false; refazFio(qid); }
   const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
   const cara = $('.cara', chat);
   if (cara.dataset.h !== humor) {
@@ -210,31 +335,48 @@ function atualizaChat() {
   }
   const p = $('.paciencia', chat);
   const max = e.max || M.PACIENCIA;
+  p.hidden = !!prova;
   p.innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
   p.setAttribute('aria-label', `Paciência: ${e.paciencia} de ${max}`);
   chat.classList.toggle('sem-foco', !qid);
+  chat.classList.toggle('prova', !!prova);
   const sig = qid ? S.atual + qid + JSON.stringify(e.edits[qid] || {}) : '';
   if (sig !== assinatura || !$('.foco-arte', chat).firstChild === !!qid) {
     const trocou = assinatura.startsWith(S.atual + qid) && sig !== assinatura;
     assinatura = sig;
     $('.foco-arte', chat).innerHTML = qid ? quadro(c, qid, e.edits[qid], { classe: trocou ? 'refeito' : 'marcando', foco: true }) : '';
   }
+  atualizaTira();
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
-  $('.pergunta', chat).innerHTML = !qid ? '' : e.duvida ? 'Confirma?' : e.paciencia <= 0 ? 'O autor cansou. Publique quando quiser.' : M.opcoes(S, qid).length ? 'Algo errado neste quadro? Escolha a mudança:' : 'Este quadro não tem o que mudar. Volte e procure em outro.';
-  if (e.duvida) {
+  const todas = qid ? M.opcoes(S, qid) : [], temEnq = todas.some((o) => o.enq);
+  if (!temEnq) abaEnq = false;
+  $('.pergunta', chat).innerHTML = !qid ? '' : e.duvida ? 'Confirma?' : e.paciencia <= 0 ? 'O autor cansou. Publique quando quiser.' : '';
+  const pronto = prova && provaPronta();
+  if (pronto) {
+    ops.innerHTML = '<div class="duvida"><button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button></div>';
+    rap.innerHTML = '';
+  } else if (e.duvida) {
     ops.innerHTML = `<div class="duvida"><button type="button" data-a="insistir" data-v="0">${e.duvida.pergunta ? 'Não, deixa' : 'Deixa como está'}</button><button type="button" class="vermelho" data-a="insistir" data-v="1">${e.duvida.pergunta ? 'Isso, faz' : 'Faz assim mesmo'}</button></div>`;
     rap.innerHTML = '';
   } else {
     const dim = qid && dimDe(c, qid);
-    ops.innerHTML = qid ? M.opcoes(S, qid).map((o) => {
+    const tijolo = (o) => {
       const d = M.desenho(c, qid, o.edit, dim), mudaFala = o.edit.fala !== undefined;
       return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
-    }).join('') : '';
-    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Está certo</button>${e.edits[qid] ? '<button type="button" data-a="desfazer">↺ Desfaz</button>' : ''}` : '';
+    };
+    const lista = todas.filter((o) => o.enq === abaEnq).map(tijolo);
+    if (qid && e.edits[qid]) lista.unshift('<button type="button" class="opcao volta" data-a="desfazer"><span class="mini"><b aria-hidden="true">↺</b></span><span class="rotulo">Desfaz</span></button>');
+    // Tudo à vista, sem rolar para o lado; passando de seis, o resto fica atrás de "mais".
+    if (lista.length > 6 && !maisOpcoes) lista.splice(5, lista.length, '<button type="button" class="opcao volta" data-a="mais"><span class="mini"><b aria-hidden="true">+</b></span><span class="rotulo">mais</span></button>');
+    ops.innerHTML = lista.join('');
+    const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
+    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="Escrever um pedido">✎</button>` : '';
   }
-  $('[data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
+  chat.classList.toggle('escrevendo', escrevendo);
+  $('.barra [data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
   $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
 }
+const provaPronta = () => !E().duvida && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
 function poeChat() {
   const lado = $('#lado');
   if (largo.matches && lado) lado.append(chat);
@@ -245,9 +387,7 @@ function poeChat() {
 }
 function preparaChat() {
   if (chatCaso !== S.atual || !chat.firstChild) {
-    montaChat(); assinatura = '';
-    const fio = $('.fio', chat);
-    for (const m of E().chat) { fio.append(bolha(m)); mostradas++; }
+    montaChat(); mostradas = E().chat.length;
   }
   atualizaChat();
 }
@@ -261,7 +401,9 @@ function falar(fn, efeito = 'toque') {
     const mudouArte = antes !== JSON.stringify(e.edits);
     som(e.duvida ? 'alerta' : 'balao');
     if (e.duvida || e.paciencia < pac) vibra([20, 40, 20]);
-    if (mudouArte) { som('lapis'); atualizaLivro(0, qid); }
+    // O risquinho gasto cai do medidor junto com a fala.
+    if (e.paciencia < pac) $('.paciencia', chat).children[e.paciencia]?.classList.add('caiu');
+    if (mudouArte) { som('lapis'); atualizaLivro(0, qid); if (S.atual === 'prova' && provaPronta()) provaBarra(); }
   });
 }
 
@@ -288,12 +430,19 @@ const TELAS = {
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button></div>`,
   mesa: () => {
-    if (M.faliu(S)) { salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais tropeços antes de publicar.</p><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
+    if (M.faliu(S)) { salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais erros antes de publicar.</p><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = S.edicao >= M.EDICOES;
-    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}
-    <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
+    const envelope = (c) => {
+      const r = S.casos[c.id]?.resultado, livre = M.liberado(S, c.id);
+      return `<div class="env"><button type="button" class="envelope${r ? ' lido' : ''}${livre ? '' : ' fechado'}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}"${livre ? '' : ' aria-disabled="true"'}>
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
-      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
+      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa ×2</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : livre ? '' : '<em class="a-caminho">A caminho</em>'}</span></button>${M.podeCapa(S) ? `<button type="button" class="grampo${S.capa === c.id ? ' posto' : ''}" data-grampo="${c.id}" aria-label="Pôr ${esc(c.serie)} na capa">★</button>` : ''}</div>`;
+    };
+    // A capa se escolhe aqui, na mesa, a partir da segunda edição.
+    const naCapa = S.capa && M.caso(S, S.capa);
+    const moldura = S.edicao > 1 && !tudo ? `<div class="moldura${naCapa ? ' cheia' : ''}" data-moldura>${naCapa ? `<span class="impresso">${naCapa.capa()}</span>` : ''}<p><b>Capa ×2</b><span>${naCapa ? esc(naCapa.serie) : M.podeCapa(S) ? 'Arraste um envelope (ou toque na ★)' : 'Sem capa nesta edição'}</span></p></div>` : '';
+    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}${moldura}
+    <div class="envelopes">${l.map(envelope).join('')}</div>
     ${tudo && ultima ? '<button type="button" class="forte grande" data-a="temporada">Fechar a temporada ➜</button>' : ''}
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
   },
@@ -308,17 +457,29 @@ const TELAS = {
   },
   caso: () => {
     const e = E(), c = C();
-    if (e.resultado && !e.relendo) return banca();
+    if (e.resultado && !e.relendo) return c.oculto ? provaFim() : banca();
     const n = paginas(c).length;
-    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>
-      <nav class="barra" aria-label="Páginas">
+    const barra = c.oculto ? '' : `<nav class="barra" aria-label="Páginas">
         <button type="button" class="avancar${S.virou ? '' : ' chama-botao'}" data-a="prox" aria-label="Próxima página">◀ Próxima</button>
         <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
         <button type="button" class="redondo" data-a="ant" aria-label="Página anterior">▶</button>
-        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pista: mostra um quadro com problema, custa 0,3 da nota">🔍</button><button type="button" class="forte publicar" data-a="publicar">Publicar</button>'}
-      </nav></div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
+        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pedir uma pista">🔍</button><button type="button" class="publicar" data-a="publicar">Publicar</button>'}
+      </nav>`;
+    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${barra || '<div class="barra prova-barra"></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
 };
+// Na prova, consertado o erro, aparece o carimbo grande.
+function provaBarra() {
+  const b = $('.prova-barra'); if (!b) return;
+  b.innerHTML = provaPronta() ? '<button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button>' : '';
+}
+// Um só post de leitor: o ciclo inteiro numa tela.
+function provaFim() {
+  const c = C(), e = E(), k = e.resultado.cartas[0];
+  return `<div class="banca final"><div class="mural"><header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p1">Saiu!</span></header>
+    ${postHTML({ ...leitor(k.leitor), texto: k.texto, imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }, 0)}</div>
+    <div class="botoes"><button type="button" class="forte grande" data-a="fimprova">Ir para a mesa ➜</button></div></div>`;
+}
 // Depois de publicar: o que os leitores postam. Rede inventada, no jeito de um mural claro.
 const LEITORES = { Kenta: ['@kenta_le_tudo', '#3f7f74'], Kiyo: ['@kiyo.manga', '#7b5ea7'], Mei: ['@meizinha', '#d9668b'], 'Sr. Ueda': ['@ueda1952', '#8a6a52'], 'Dona Fumi': ['@fumi_avo', '#c47a2c'], Haru: ['@haru_haru', '#2f6db5'], Nina: ['@nina_capista', '#a5455a'] };
 const PAPO = {
@@ -333,12 +494,13 @@ function postHTML({ nome, arroba, avatar, texto, imagem, autor }, i) {
   const n = [...texto].reduce((a, l) => (a * 31 + l.charCodeAt(0)) % 997, 7);
   return `<article class="post${autor ? ' do-autor' : ''}" style="--i:${i}">${avatar}<div><p class="quem-postou"><b>${esc(nome)}</b><span>${esc(arroba)} · ${i + 1} min</span></p><p class="texto">${esc(texto)}</p>${imagem || ''}<p class="acoes" aria-hidden="true">${[n % 23, n % 61, n % 340].map((v, k) => `<span>${icone(ICONES[k])}${v}</span>`).join('')}</p></div></article>`;
 }
+function leitor(nome) { const [arroba, cor] = LEITORES[nome] || ['@leitor', '#536471']; return { nome, arroba, avatar: `<span class="avatar" style="background:${cor}">${esc(nome.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span>` }; }
 function banca() {
   const c = C(), e = E(), r = e.resultado;
-  const leitor = (nome) => { const [arroba, cor] = LEITORES[nome] || ['@leitor', '#536471']; return { nome, arroba, avatar: `<span class="avatar" style="background:${cor}">${esc(nome.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span>` }; };
   const dosLeitores = r.cartas.map((k) => ({ ...leitor(k.leitor), texto: k.texto.replace(/^["“]+(.*)["”]+$/, '$1'), imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }));
   const papo = PAPO[r.passo].map(([nome, texto]) => ({ ...leitor(nome), texto: `${texto} ${c.tag}` }));
-  const posts = [papo[0], ...dosLeitores, papo[1], { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: DO_AUTOR[r.passo] }];
+  // O que o editor fez vem primeiro; o elogio genérico, depois.
+  const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: DO_AUTOR[r.passo] }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
     ${S.edicao < M.EDICOES ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
@@ -353,9 +515,11 @@ const sinal = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + numero(Math.abs(v));
 function notaHTML(n) {
   const [frase, tom] = n.valor >= 8 ? ['A revista decolou', 1] : n.valor >= 6 ? ['Indo bem', 1] : n.valor >= 4 ? ['Balançando', 0] : n.valor >= 3 ? ['Indo mal', -1] : ['Ninguém comprou', -1];
   const rumo = n.anterior === undefined ? '' : n.valor > n.anterior ? '<i class="sobe">▲</i>' : n.valor < n.anterior ? '<i class="desce">▼</i>' : '';
-  const linha = (rotulo, v) => `<li><span>${rotulo}</span><b>${v}</b></li>`;
+  const linha = (rotulo, v, classe = '') => `<li class="${classe}"><span>${rotulo}</span><b>${v}</b></li>`;
   const erros = n.erros ?? 1 + 8 * n.pegos / n.total;
-  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="titulinho">Nota da edição</p><p class="valor"><b>${numero(n.valor)}</b><span>de 10</span>${rumo}</p><div class="regua-nota" aria-hidden="true"><i style="width:${n.valor * 10}%"></i></div><h3>${frase}</h3><ul>${linha(`Tropeços pegos: ${n.pegos} de ${n.total}`, numero(erros))}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${n.dicas ? linha('Pistas usadas', sinal(n.dicas)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul></section>`;
+  const series = (n.series || []).map((x) => linha(`${esc(x.serie)}${x.vezes > 1 ? ' <em>★ capa (vale 2×)</em>' : ''}`, `${x.pegos} de ${x.total}`, 'serie')).join('');
+  const porque = (v) => (n.detalhes || []).filter((d) => d.valor * v > 0).map((d) => `<li class="voz">${esc(leitor(d.leitor).arroba)}: “${esc(d.texto)}”</li>`).join('');
+  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="titulinho">Nota da edição</p><p class="valor"><b>${numero(n.valor)}</b><span>de 10</span>${rumo}</p><div class="regua-nota" aria-hidden="true"><i style="width:${n.valor * 10}%"></i></div><h3>${frase}</h3><ul>${series}${linha(`Erros pegos: ${n.pegos} de ${n.total}`, numero(erros), 'soma')}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) + porque(n.extra) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${n.dicas ? linha('Pistas usadas', sinal(n.dicas)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul></section>`;
 }
 const ecoHTML = (titulo, linhas) => linhas.length ? `<div class="eco"><h3>↪ ${titulo}</h3><ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '';
 const botaoSom = () => `<button type="button" class="redondo" data-a="mudo" aria-pressed="${mudo}" aria-label="${mudo ? 'Ligar o som' : 'Desligar o som'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${mudo ? '<path d="M15 9l6 6M21 9l-6 6"/>' : '<path d="M15 9q3 3 0 6M18 6q5 6 0 12"/>'}</svg></button>`;
@@ -369,33 +533,75 @@ function desenha() {
   document.body.dataset.fase = S.fase === 'caso' && E().resultado && !E().relendo ? 'banca' : S.fase;
   const topo = $('#topo');
   topo.hidden = S.fase === 'capa';
-  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${E().resultado ? '' : '<small id="meta"></small>'}</b>` : marca}${botaoSom()}`;
+  const lendo = S.fase === 'caso' && !E().resultado, prova = S.fase === 'caso' && C().oculto;
+  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${lendo && !prova ? '<small id="meta"></small>' : ''}</b>` : marca}${lendo && !prova ? `<button type="button" class="redondo quem" data-a="premissa" aria-label="Reler a fala do autor">${C().autor.retrato('neutro')}</button>` : ''}${prova && lendo ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}${botaoSom()}`;
   if (chat.isConnected) chat.remove();
   $('#tela').innerHTML = TELAS[S.fase]();
   if (S.fase === 'caso' && $('#livro')) {
     atualizaLivro();
-    if (!E().resultado) { preparaChat(); poeChat(); } else $('#gaveta').hidden = true;
+    if (!E().resultado) { preparaChat(); poeChat(); if (C().oculto) provaBarra(); } else $('#gaveta').hidden = true;
   } else $('#gaveta').hidden = true;
   desenhaModal();
+  desenhaPremissa(); espreita(); agendaGuia();
   salvar();
+}
+// O autor entrega o envelope em cima da página; some ao tocar, e o retrato no topo traz de volta.
+function desenhaPremissa() {
+  $('.premissa')?.remove();
+  const area = $('.area');
+  if (!premissa || !area || E()?.resultado) return;
+  const c = C();
+  area.insertAdjacentHTML('beforeend', `<button type="button" class="premissa" aria-label="${esc(c.autor.chegada || c.autor.saudacao)} Toque para fechar."><span class="quem">${c.autor.retrato('sorriso')}</span><span class="fala">${esc(c.autor.chegada || c.autor.saudacao)}</span></button>`);
+}
+function fechaPremissa() {
+  if (!$('.premissa')) return;
+  premissa = false; $('.premissa').remove();
+  // A fala cobria o cantinho: só agora faz sentido levantá-lo.
+  if (S.fase === 'caso' && !C().oculto) agendaDobra();
+}
+function pistaHTML() {
+  const d = M.degraus(S);
+  if (!d) return '<div class="caixa" role="dialog" aria-modal="true" aria-label="Pista"><h2>✓ Tudo certo</h2><p>Nada me incomoda mais.</p><div class="botoes"><button type="button" data-a="voltar">Fechar</button></div></div>';
+  const c = C(), pg = numPagina(d.quadro);
+  const degrau = (n, rotulo, extra = '') => `<li><button type="button" class="degrau${d.usado[n] ? ' usado' : ''}" data-a="degrau" data-v="${n}"><span>${rotulo}</span><b>${d.preco[n] ? '−' + numero(d.preco[n]) : !d.usado[n] ? 'grátis' : n === 1 ? '✓' : 'já pago'}</b></button>${extra}</li>`;
+  return `<div class="caixa pista-caixa" role="dialog" aria-modal="true" aria-label="Pista"><h2>Uma ajudinha?</h2><ol class="degraus">
+    ${degrau(1, 'O que incomoda?', d.usado[1] ? `<p class="inquietacao"><span class="quem">${c.autor.retrato('serio')}</span><span>${esc(d.dica)}</span></p>` : '')}
+    ${degrau(2, 'Em que página?', d.usado[2] ? `<div class="tira">${paginas(c).map((p) => `<button type="button" class="polegar${p === pg ? ' suspeita' : ''}" data-a="irpag" data-v="${paginas(c).indexOf(p)}" aria-label="Ir à página ${p}${p === pg ? ', a marcada' : ''}">${folha(c, p, E().edits)}</button>`).join('')}</div>` : '')}
+    ${degrau(3, 'Qual quadro?')}
+    </ol><p class="nota-pista">O preço sai da nota da edição. O conserto é com você.</p><div class="botoes"><button type="button" data-a="voltar">Fechar</button></div></div>`;
+}
+function publicarHTML() {
+  const c = C(), e = E(), ps = paginas(c);
+  return `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><h2>Mandar pra gráfica?</h2><div class="miniaturas">${ps.map((p, i) => `<button type="button" class="polegar${e.lidas?.[p] ? '' : ' nao-lida'}" data-a="irpag" data-v="${i}" aria-label="Página ${p}${e.lidas?.[p] ? '' : ', ainda não vista'}">${folha(c, p, e.edits)}</button>`).join('')}</div><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`;
 }
 function desenhaModal() {
   const m = $('#modal');
   m.hidden = !modal;
-  m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Os tropeços dele contam em dobro na nota.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
-    : modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
+  m.innerHTML = modal === 'publicar' ? publicarHTML()
+    : modal === 'pista' ? pistaHTML()
     : modal === 'eco' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Anteriormente"><h2>Anteriormente...</h2><div class="antes">${(S.antes?.[S.atual] || []).map((d) => `<figure><span class="impresso">${d.svg}</span><figcaption>${d.fala.length ? esc(d.fala.at(-1)[1]) : ''}</figcaption></figure>`).join('')}</div>${ecoHTML('Por causa de você', S.ecos?.[S.atual] || [])}<div class="botoes"><button type="button" class="forte" data-a="voltar">Ler o capítulo</button></div></div>`
-    : modal === 'missao' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Como jogar"><h2>Você é o editor</h2><p>Este capítulo tem <b>${C().erros.length} erros</b>. Ache antes de imprimir.</p><ol class="passos"><li><i class="vira">◀</i><span><b>Leia</b> virando para a esquerda, como num mangá.</span></li><li><i>✎</i><span><b>Toque</b> no quadro errado e peça o conserto.</span></li><li><i>✓</i><span><b>Publique</b> e veja o que os leitores acham.</span></li></ol><div class="botoes"><button type="button" class="forte grande" data-a="voltar">Ler</button></div></div>`
     : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
 }
+// ---------- Espiada: a página inteira por cima, com o quadro em foco destacado.
+function espiar(pg) {
+  const c = C(), e = E();
+  let el = $('#espia');
+  if (!el) { el = document.createElement('div'); el.id = 'espia'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Página inteira; toque para voltar'); el.tabIndex = -1; document.body.append(el); }
+  el.innerHTML = `<div class="livro" style="--n:1">${folha(c, pg, e.edits, { foco: pg === numPagina(e.foco || '0-0') ? e.foco : null })}</div>`;
+  el.classList.toggle('comparando', !!e.foco && pg === numPagina(e.foco));
+  som('folha');
+}
+const fechaEspia = () => $('#espia')?.remove();
 
 // ---------- Navegação. O "voltar" do Android desce um nível por vez.
 const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : S.fase === 'temporada' ? 2 : (modal || (aberta && !largo.matches) || E().relendo) ? 3 : 2;
 const marcaHistorico = () => { try { const n = nivel(); for (let i = (history.state?.n || 0) + 1; i <= n; i++) history.pushState({ n: i }, ''); } catch { /* histórico bloqueado */ } };
 function subir() {
   if (modal === 'carimbo') return;
+  fechaEspia();
   if (modal) { modal = null; return anima('modal', desenhaModal); }
-  if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; return anima('gaveta', () => { poeChat(); atualizaLivro(); }); }
+  if (S.fase === 'caso' && aberta && !largo.matches) { aberta = false; escrevendo = false; agendaGuia(); return anima('gaveta', () => { poeChat(); atualizaLivro(); espreita(); }); }
+  if (S.fase === 'caso' && C().oculto) { saiDaProva(); return vai('tras'); }
   if (S.fase === 'caso' && E().relendo) { E().relendo = false; return vai('tras'); }
   if (S.fase === 'caso') { aberta = false; S.fase = 'mesa'; return vai('tras'); }
   if (S.fase === 'temporada') { S.fase = 'mesa'; return vai('tras'); }
@@ -404,38 +610,62 @@ function subir() {
 const voltar = () => { if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) history.back(); else subir(); };
 addEventListener('popstate', (ev) => {
   const alvo = ev.state?.n || 0;
+  // Com a página espiada, o primeiro "voltar" só fecha a espiada.
+  if ($('#espia')) { fechaEspia(); try { history.pushState({ n: alvo + 1 }, ''); } catch { /* histórico bloqueado */ } return; }
   for (let i = 0; i < 4 && nivel() > alvo; i++) subir();
 });
 
+// Sai da prova: ela não volta sozinha.
+function saiDaProva() { delete S.casos.prova; S.aprendeu = true; S.atual = null; S.fase = 'mesa'; aberta = false; premissa = false; chatCaso = null; }
+function abreCapitulo(id) {
+  const novo = !S.casos[id];
+  M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; escrevendo = false; chatCaso = null; som('folha');
+  modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; premissa = novo; vai();
+  if (!C().oculto) agendaDobra();
+}
+// Na primeira partida, antes da mesa, uma página de prova.
+const estreia = () => !S.aprendeu && S.edicao === 1 && !S.historico.length && !Object.keys(S.casos).filter((k) => k !== 'prova').length;
+// No celular a página continua lá; no PC a conversa só perde o foco.
+function fechaConversa() { if (!largo.matches) return voltar(); E().foco = null; salvar(); atualizaLivro(); atualizaChat(); }
 const ACOES = {
-  comecar: () => { S.fase = 'mesa'; som('folha'); vai(); },
+  comecar: () => { if (estreia()) return abreCapitulo('prova'); S.fase = 'mesa'; som('folha'); vai(); },
+  pular: () => { saiDaProva(); som('folha'); vai(); },
+  fimprova: () => { saiDaProva(); som('folha'); vai(); },
+  premissa: () => { premissa = !$('.premissa'); som('balao'); desenhaPremissa(); },
   caso: (id) => {
-    const novo = !S.casos[id];
-    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha');
-    modal = !S.aprendeu ? 'missao' : novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; S.aprendeu = true; vai();
+    if (M.liberado(S, id)) return abreCapitulo(id);
+    const b = $(`.envelope[data-v=${id}]`); b.classList.remove('treme'); void b.offsetWidth; b.classList.add('treme'); som('toque'); vibra(20);
   },
   mesa: () => voltar(),
   voltar,
   fechar: () => { som('folha'); voltar(); },
-  // No celular volta para a página; no PC a conversa fica ao lado e o autor responde.
-  certo: () => { if (largo.matches) return falar(() => M.gostei(S)); som('folha'); voltar(); },
+  // "Deixar assim" é a anotação do editor: um visto a lápis no canto do quadro.
+  certo: () => { M.deixar(S); salvar(); som('lapis'); fechaConversa(); },
+  enquadrar: () => { abaEnq = !abaEnq; maisOpcoes = false; som('toque'); atualizaChat(); },
+  mais: () => { maisOpcoes = true; atualizaChat(); },
+  escrever: () => { escrevendo = !escrevendo; atualizaChat(); if (escrevendo) $('#texto', chat).focus(); },
   prox: () => virar(1), ant: () => virar(-1),
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
   insistir: (v) => falar(() => M.insistir(S, v === '1')),
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
-  capa: (id) => { M.escolherCapa(S, id); modal = 'publicar'; som('carimbo'); salvar(); anima('modal', desenhaModal); },
-  pista: () => {
-    const p = M.pista(S); if (!p) return; salvar();
-    if (!p.quadro) { som('bom'); const b = $('[data-a=pista]'); b.textContent = '✓ Tudo certo'; return; }
+  pista: () => { modal = 'pista'; som('folha'); anima('modal', desenhaModal); },
+  degrau: (v) => {
+    const p = M.pista(S, Number(v)); if (!p) return; salvar(); som('lapis');
+    if (p.nivel !== 3 || !p.quadro) return desenhaModal();
+    voltar();
     const e = E(), alvo = numPagina(p.quadro), i = paginas(C()).indexOf(alvo);
-    const marca = () => { const q = $(`#livro [data-q="${p.quadro}"]`); q?.classList.add('suspeito'); };
-    if (visiveis().includes(alvo)) { som('lapis'); return marca(); }
-    som('folha'); anima(i > e.pg ? 'pag-prox' : 'pag-ant', () => { e.pg = i; atualizaLivro(); marca(); });
+    const marca = () => { $(`#livro [data-q="${p.quadro}"]`)?.classList.add('suspeito'); };
+    setTimeout(() => {
+      if (visiveis().includes(alvo)) return marca();
+      som('folha'); anima(i > e.pg ? 'pag-prox' : 'pag-ant', () => { e.pg = i; atualizaLivro(); marca(); });
+    }, 200);
   },
-  publicar: () => { modal = !S.capa && M.podeCapa(S) ? 'capa' : 'publicar'; som('folha'); anima('modal', desenhaModal); },
+  irpag: (v) => { const e = E(); e.pg = Number(v); som('folha'); voltar(); setTimeout(() => { atualizaLivro(); salvar(); }, 0); },
+  publicar: () => { modal = 'publicar'; fechaPremissa(); som('folha'); anima('modal', desenhaModal); },
   carimbar: () => {
     const r = M.publicar(S); salvar();
-    modal = 'carimbo'; aberta = false; anima('modal', desenhaModal); som('carimbo'); vibra(70);
+    // Na prova, o carimbo pode ser apertado de dentro da conversa.
+    modal = 'carimbo'; aberta = false; fechaPremissa(); anima('modal', desenhaModal); som('carimbo'); vibra(70);
     setTimeout(() => {
       modal = null; vai();
       // O histórico acima da banca (a confirmação) é descartado.
@@ -447,20 +677,30 @@ const ACOES = {
   banca: () => voltar(),
   temporada: () => { S.fase = 'temporada'; som(media() >= 5 ? 'bom' : 'ruim'); vai(); },
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
-  reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); vai(); },
+  // Quem recomeça pode pular a prova.
+  reiniciar: () => { S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };
 
+// O clique que sobra depois de arrastar um envelope não abre nada.
+let engole = 0;
 document.addEventListener('click', (ev) => {
+  if (performance.now() < engole) return void ev.preventDefault();
+  if (ev.target.closest('#espia')) return fechaEspia();
+  // Teclado: a miniatura também abre por Enter.
+  const mini = ev.target.closest('[data-espia]');
+  if (mini) { if (!ev.detail) { espiar(Number(mini.dataset.espia)); $('#espia').focus(); } return; }
+  if (ev.target.closest('.premissa')) { fechaPremissa(); return void som('toque'); }
+  if (ev.target.closest('.mangá')) fechaPremissa();
   if (ev.target.closest('.fio')) calar();
   const q = ev.target.closest('[data-q]');
   if (q) {
-    const id = q.dataset.q;
+    const id = q.dataset.q, de = q.getBoundingClientRect(), subindo = !largo.matches && $('#gaveta').hidden;
     if (digitando) revelar();
-    aberta = true; som('lapis'); vibra(15);
-    const abre = () => { preparaChat(); poeChat(); M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); };
-    // No celular a conversa sobe; no PC ela já está ao lado.
-    if (largo.matches || !$('#gaveta').hidden) abre(); else anima('gaveta', abre);
+    aberta = true; S.tocou = true; clearTimeout(relogio); som('lapis'); vibra(15);
+    preparaChat(); poeChat(); M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); espreita();
+    // No celular a folha sobe e o quadro cresce a partir do lugar dele; no PC a conversa já está ao lado.
+    if (subindo) aproxima(de);
     marcaHistorico();
     return;
   }
@@ -469,6 +709,53 @@ document.addEventListener('click', (ev) => {
   ACOES[b.dataset.a](b.dataset.v);
   marcaHistorico();
 });
+function aproxima(de) {
+  if (calmo.matches) return;
+  const alvo = $('.foco-arte .quadro', chat), painel = $('.painel', chat), fundo = $('.em-foco', chat);
+  if (!alvo?.animate) return;
+  alvo.style.animation = 'none';
+  const para = alvo.getBoundingClientRect(), opc = { duration: 320, easing: 'cubic-bezier(.22,.8,.25,1)' };
+  alvo.animate([{ transformOrigin: '0 0', transform: `translate(${de.left - para.left}px,${de.top - para.top}px) scale(${de.width / para.width},${de.height / para.height})` }, { transformOrigin: '0 0', transform: 'none' }], opc);
+  painel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], opc);
+  fundo.animate([{ backgroundColor: 'rgba(28,35,64,0)' }, { backgroundColor: 'rgb(28,35,64)' }], opc);
+}
+// Miniaturas e quadro ampliado: segurar espia a página; soltar volta. Um toque na miniatura deixa aberta.
+let segura = 0, apertou = 0;
+document.addEventListener('pointerdown', (ev) => {
+  const mini = ev.target.closest('[data-espia]');
+  if (mini) { apertou = performance.now(); return espiar(Number(mini.dataset.espia)); }
+  if (ev.target.closest('.foco-arte') && E()?.foco) { apertou = 0; segura = setTimeout(() => { apertou = 1; espiar(numPagina(E().foco)); }, 280); }
+});
+const soltaEspia = () => { clearTimeout(segura); if (apertou && performance.now() - apertou > 400) fechaEspia(); apertou = 0; };
+document.addEventListener('pointerup', soltaEspia);
+document.addEventListener('pointercancel', soltaEspia);
+document.addEventListener('contextmenu', (ev) => { if (ev.target.closest('.foco-arte,[data-espia],#espia')) ev.preventDefault(); });
+// Arrastar o envelope (ou a estrela dele) até a moldura da capa.
+let pega = null;
+document.addEventListener('pointerdown', (ev) => {
+  if (S.fase !== 'mesa' || !M.podeCapa(S)) return;
+  const g = ev.target.closest('[data-grampo]'), env = ev.pointerType === 'mouse' && ev.target.closest('.env .envelope');
+  if (g || env) pega = { id: g ? g.dataset.grampo : env.dataset.v, x: ev.clientX, y: ev.clientY, grampo: !!g, fantasma: null };
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!pega) return;
+  if (!pega.fantasma) {
+    if (Math.hypot(ev.clientX - pega.x, ev.clientY - pega.y) < 8) return;
+    pega.fantasma = document.createElement('div'); pega.fantasma.className = 'fantasma'; pega.fantasma.innerHTML = M.caso(S, pega.id).capa(); document.body.append(pega.fantasma);
+  }
+  pega.fantasma.style.transform = `translate(${ev.clientX - 60}px,${ev.clientY - 47}px) rotate(-4deg)`;
+  $('[data-moldura]')?.classList.toggle('sobre', !!document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-moldura]'));
+});
+function largaEnvelope(ev) {
+  const p = pega; pega = null; if (!p) return;
+  p.fantasma?.remove();
+  const naMoldura = p.fantasma && ev.type === 'pointerup' && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-moldura]');
+  if (p.fantasma) engole = performance.now() + 100;
+  if (naMoldura || (p.grampo && !p.fantasma && ev.type === 'pointerup')) { M.escolherCapa(S, p.id); som('carimbo'); vibra(20); desenha(); } else $('[data-moldura]')?.classList.remove('sobre');
+}
+document.addEventListener('pointerup', largaEnvelope);
+document.addEventListener('pointercancel', largaEnvelope);
+document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset?.grampo) { ev.preventDefault(); M.escolherCapa(S, ev.target.dataset.grampo); desenha(); } });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   const c = $('#texto', chat), t = c.value; if (!t.trim()) return;
@@ -482,21 +769,32 @@ document.addEventListener('input', (ev) => {
   if (visiveis()[0] !== antes) { som('toque'); atualizaLivro(); salvar(); }
 });
 document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && $('#espia')) return fechaEspia();
   if (ev.key === 'Escape' && (modal || aberta || S.fase === 'caso')) return voltar();
   if (ev.target.tagName === 'INPUT' || modal || S.fase !== 'caso' || !$('#livro')) return;
   if (ev.key === 'ArrowLeft') virar(1); else if (ev.key === 'ArrowRight') virar(-1);
 });
-// Arrastar o dedo vira a página; como no mangá, para a direita avança.
-let dedo = null;
-document.addEventListener('touchstart', (ev) => { dedo = ev.target.closest('.area') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
+// Dedo na página: ela segue. Dedo no topo da folha de conversa, para baixo: fecha.
+let descida = null;
+document.addEventListener('touchstart', (ev) => {
+  const t = ev.touches[0];
+  if (ev.touches.length > 1) { arrasto && solta(); return; }
+  if (ev.target.closest('.area')) { agendaGuia(); comecaArrasto(t.clientX, t.clientY); }
+  const fio = ev.target.closest('.fio');
+  descida = !largo.matches && ev.target.closest('.painel') && !ev.target.closest('footer') && (!fio || fio.scrollTop <= 0) ? [t.clientX, t.clientY] : null;
+}, { passive: true });
+document.addEventListener('touchmove', (ev) => { if (arrasto) arrasta(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
 document.addEventListener('touchend', (ev) => {
-  if (!dedo) return;
-  const dx = ev.changedTouches[0].clientX - dedo[0], dy = ev.changedTouches[0].clientY - dedo[1]; dedo = null;
-  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  // Na primeira página, quem arrasta "do jeito ocidental" também avança.
-  ev.preventDefault(); virar(dx > 0 || visiveis()[0] === paginas(C())[0] ? 1 : -1);
+  const t = ev.changedTouches[0];
+  if (descida) {
+    const dx = t.clientX - descida[0], dy = t.clientY - descida[1]; descida = null;
+    if (dy > 70 && dy > Math.abs(dx) * 1.5) { if (ev.cancelable) ev.preventDefault(); som('folha'); return void voltar(); }
+  }
+  // Quem arrastou não quis tocar no quadro.
+  if (solta() && ev.cancelable) ev.preventDefault();
 });
-largo.addEventListener('change', () => { modal = null; desenha(); });
+document.addEventListener('touchcancel', () => { descida = null; if (arrasto) { arrasto.dx = 0; solta(); } });
+largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = null; desenha(); });
 
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
 function retomar(d) {
