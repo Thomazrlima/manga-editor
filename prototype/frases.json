@@ -1,99 +1,174 @@
+[
+[
 {
-"afinacao": [
-[
-"A1",
+"farol": true
+},
 "apaga o farol",
-"A1a"
-],
-[
-"A1",
-"o farol tem que estar apagado, escurece isso",
-"A1a"
-],
-[
-"A1",
-"conserta esse quadro",
-"A1a"
-],
-[
-"A1",
-"muda a fala dele",
-"A1b"
-],
-[
-"A1",
-"você deveria desenhar um monstro gigante",
-"kaiju"
-],
-[
-"A2",
-"devolve a barba dele",
-"A2a"
-],
-[
-"A2",
-"cadê a barba?",
-"A2a"
-],
-[
-"A2",
-"falta a barba",
-"A2a"
-],
-[
-"A2",
-"coloca a barba de volta",
-"A2a"
-],
-[
-"A2",
-"deixa ele sem barba",
-"A2b"
-],
-[
-"A3",
-"volta a ser de noite",
-"A3a"
-],
-[
-"A3",
-"tira o sol",
-"A3a"
-],
-[
-"A3",
-"escurece a janela",
-"A3a"
-],
-[
-"A3",
-"fala que amanheceu",
-"A3b"
-],
-[
-"A3",
-"põe um fantasma",
-"fantasma"
-],
-[
-"S",
-"explica o sal",
-"Sx"
-],
-[
-"A1",
-"ficou ruim",
-"?"
-],
-[
-"A2",
-"faz ele chorar",
-"chorando"
-],
-[
-"A3",
-"coloca um gatinho",
-"animal"
-]
-]
+{
+"cena": "apagado"
 }
+],
+[
+{
+"farol": true
+},
+"a luz tem que estar apagada",
+{
+"cena": "apagado"
+}
+],
+[
+{
+"farol": true
+},
+"sem luz",
+{
+"cena": "apagado"
+}
+],
+[
+{
+"farol": true
+},
+"acende o farol",
+{
+"cena": "feixe"
+}
+],
+[
+{
+"barba": true,
+"gente": true,
+"fala": ""
+},
+"cadê a barba?",
+{
+"barba": true
+}
+],
+[
+{
+"barba": true,
+"gente": true,
+"fala": ""
+},
+"devolve a barba dele",
+{
+"barba": true
+}
+],
+[
+{
+"barba": true,
+"gente": true,
+"fala": ""
+},
+"tira a barba",
+{
+"barba": false
+}
+],
+[
+{
+"janela": true,
+"gente": true,
+"fala": ""
+},
+"volta a ser de noite",
+{
+"cena": "sala"
+}
+],
+[
+{
+"janela": true,
+"gente": true,
+"fala": ""
+},
+"tira o sol",
+{
+"cena": "sala"
+}
+],
+[
+{
+"janela": true,
+"gente": true,
+"fala": ""
+},
+"de dia",
+{
+"cena": "salaDia"
+}
+],
+[
+{
+"janela": true,
+"gente": true,
+"fala": ""
+},
+"faz ela chorar",
+{
+"expr": "chorando"
+}
+],
+[
+{
+"gente": true
+},
+"você deveria desenhar um monstro gigante",
+{
+"ideia": "kaiju"
+}
+],
+[
+{
+"gente": true
+},
+"coloca um gatinho",
+{
+"ideia": "animal"
+}
+],
+[
+{
+"gente": true
+},
+"tira o monstro",
+{
+"ideia": null
+}
+],
+[
+{
+"fala": ""
+},
+"tira o balão",
+{
+"fala": ""
+}
+],
+[
+{
+"fala": ""
+},
+"ele devia dizer \"Eu vi tudo\"",
+{
+"fala": "Eu vi tudo"
+}
+],
+[
+{
+"gente": true
+},
+"essa cena está meio parada",
+null
+],
+[
+{
+"gente": true
+},
+"ficou ruim",
+null
+]
+]

@@ -34,29 +34,50 @@ const QUADROS = {
   '8-2': { t: 'alto', cena: 'pedras', alt: 'O feixe cruza as pedras' },
   '8-3': { cena: 'rocha', obj: 'luva', fala: [['Shiho', 'A luva do meu avô. A da mão esquerda.', 'te']], alt: 'Uma luva sobre a rocha' }
 };
-// Três erros de montagem. Cada um se prova marcando o quadro errado e um quadro que mostra como devia ser.
-const TEMAS = {
-  A1: { nome: 'O farol aceso', a: ['4-3'], b: ['4-2', '6-3'], alvo: '4-3', diz: 'Ai. Ele diz que apagou e eu deixei o farol aceso.', pergunta: 'Como a gente arruma?', opcoes: ['A1a', 'A1b'] },
-  A2: { nome: 'A barba sumiu', a: ['5-3'], b: ['2-3', '3-4', '4-1', '5-1'], alvo: '5-3', diz: 'Cadê a barba do Tetsu?! Desenhei esse quadro às três da manhã.', pergunta: 'O que eu faço?', opcoes: ['A2a', 'A2b'] },
-  A3: { nome: 'Sol no meio da noite', a: ['6-4'], b: ['2-4', '3-4', '5-1', '6-1', '7-4'], alvo: '6-4', diz: 'Sol? No meio da noite? Colei o fundo errado.', pergunta: 'Como fica?', opcoes: ['A3a', 'A3b'] },
-  S: { nome: 'O sal', falsa: true, a: ['2-1'], b: ['2-2'], alvo: '2-2', diz: 'Aqui não tem erro: o sal está dentro da lente de propósito. É o mistério da série.', pergunta: 'Confia em mim?', opcoes: ['nada', 'Sx'] }
-};
-const OPCOES = {
-  A1a: { nome: 'Apagar o farol', faz: 'O quadro fica escuro.', valor: 1, conf: 0, propoe: true, reage: 'Agora o desenho diz o mesmo que ele.', humor: 'sorriso', quadro: '4-3', muda: { '4-3': { cena: 'apagado', alt: 'O farol apagado' } } },
-  A1b: { nome: 'Trocar a fala', faz: 'Ele passa a dizer que continuou aceso.', valor: 0, conf: -1, reage: 'Mas na página 6 a Oku diz que apagou a luz...', humor: 'triste', quadro: '4-3', muda: { '4-3': { fala: [['Tetsu', 'E continuou aceso.', 'te']] } } },
-  A2a: { nome: 'Devolver a barba', faz: 'O Tetsu volta a ser o Tetsu.', valor: 1, conf: 0, propoe: true, reage: 'Pronto. Barba de volta, pescador de volta.', humor: 'sorriso', quadro: '5-3', muda: { '5-3': { gente: [g('tetsu', .5, .95, 'serio')], alt: 'Tetsu, com a barba' } } },
-  A2b: { nome: 'Dizer que ele fez a barba', faz: 'Uma fala explica a falta da barba.', valor: 0, conf: -1, reage: 'Fez a barba no meio da conversa? Se você diz...', humor: 'serio', quadro: '5-3', muda: { '5-3': { fala: [['Tetsu', 'Usava um lenço. E eu fiz a barba.', 'te']] } } },
-  A3a: { nome: 'Voltar a noite', faz: 'A janela fica escura como nos outros quadros.', valor: 1, conf: 0, propoe: true, reage: 'Noite de novo. Ninguém vai achar que dormiu no meio.', humor: 'sorriso', quadro: '6-4', muda: { '6-4': { cena: 'sala', alt: 'Shiho conclui, à noite' } } },
-  A3b: { nome: 'Dizer que amanheceu', faz: 'Uma legenda avisa que o dia nasceu.', valor: 0, conf: -1, reage: 'E na página 7 anoitece de novo? Está bem...', humor: 'triste', quadro: '6-4', muda: { '6-4': { fala: [['Narração', 'Amanheceu.', 'td'], ['Shiho', 'Então o Tetsu disse a verdade.', 'be']] } } },
-  Sx: { nome: 'Explicar o sal agora', faz: 'A Shiho conta de onde veio o sal.', valor: -1, conf: -1, reage: 'Pronto. Acabou o mistério.', humor: 'bravo', quadro: '2-2', muda: { '2-2': { fala: [['Shiho', 'É sal do mar. Entrou quando abriram a lente.', 'te']] } } },
-  nada: { nome: 'Deixar como está', faz: 'A autora tem razão.', valor: 0, conf: 0, propoe: true, reage: 'Obrigada por perguntar antes de riscar.', humor: 'sorriso', muda: {} }
-};
-const PISTAS = {
-  A1: ['Um desenho mostra o contrário do que a fala diz.', 'Página 4: compare o quadro 3 com o quadro 2.'],
-  A2: ['Alguém mudou de rosto de um quadro para outro.', 'Compare o Tetsu da página 5: quadro 3 e quadro 1.'],
-  A3: ['Olhe o que aparece nas janelas.', 'Compare a janela da página 6, quadro 4, com a do quadro 1.']
-};
-const EXEMPLOS = { A1: ['apaga o farol', 'coloca um monstro gigante'], A2: ['devolve a barba dele', 'faz ele chorar'], A3: ['volta a ser de noite', 'põe um fantasma'], S: ['explica o sal'] };
+// Três erros de montagem. Cada um se conserta mudando um quadro.
+const ERROS = [
+  { id: 'luz', quadro: '4-3', nome: 'O farol aceso', certo: (q) => q.cena === 'apagado', ok: ['Kiyo', '“Aí ele apagou” e a página escureceu junto. Senti o frio.'], ruim: ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!'] },
+  { id: 'barba', quadro: '5-3', nome: 'A barba sumiu', certo: (q) => !semBarba(q), ok: ['Kenta', 'Essa parte do lenço desceu redonda.'], ruim: ['Kenta', 'Quem é esse cara novo de gorro?'] },
+  { id: 'sol', quadro: '6-4', nome: 'Sol no meio da noite', certo: (q) => q.cena === 'sala', ok: ['Mei', 'A noite inteira no farol. Não respirei.'], ruim: ['Mei', 'Que sol é esse no meio da noite?'] }
+];
+// Mudanças que criam um erro novo num quadro que estava certo.
+const ESTRAGOS = [
+  [(q, o) => semBarba(q) && !semBarba(o), ['Kenta', 'Cadê a barba do pescador?']],
+  [(q, o) => q.cena === 'salaDia' && o.cena !== 'salaDia', ['Mei', 'Amanheceu do nada?']],
+  [(q, o) => q.cena === 'apagado' && o.cena === 'feixe' && !/apag/i.test(JSON.stringify(o.fala)), ['Kiyo', 'O feixe sumiu bem quando ele fala dele.']]
+];
+const semBarba = (q) => (q.gente || []).some((g) => g[0] === SEM_BARBA || g[0].barba === false);
+const temTetsu = (q) => (q.gente || []).some((g) => g[0] === 'tetsu' || g[0] === SEM_BARBA || g[0].barba === false);
+// Junta o quadro original com o que o editor mudou.
+function montar(id, e = {}) {
+  const o = QUADROS[id], q = { ...o };
+  if (e.cena) q.cena = e.cena;
+  if (e.ideia) q.ideia = e.ideia;
+  if (e.gente) q.gente = e.gente;
+  if (q.gente && (e.barba !== undefined || e.expr)) q.gente = q.gente.map(([p, x, s, expr, v]) => {
+    const tetsu = p === 'tetsu' || p === SEM_BARBA;
+    return [tetsu && e.barba !== undefined ? (e.barba ? 'tetsu' : SEM_BARBA) : p, x, s, e.expr || expr, v];
+  });
+  if (e.fala !== undefined) q.fala = e.fala === '' ? null : [[o.fala ? o.fala.at(-1)[0] : 'Narração', e.fala, o.fala ? o.fala.at(-1)[2] : 'te']];
+  return q;
+}
+function apurar(edits = {}) {
+  const cartas = [], achados = [];
+  let estragos = 0;
+  for (const er of ERROS) {
+    const bom = er.certo(montar(er.quadro, edits[er.quadro]));
+    achados.push({ ...er, bom });
+    cartas.push([...(bom ? er.ok : er.ruim), er.quadro, bom ? 'polegar' : 'dobra']);
+  }
+  for (const id in edits) {
+    const q = montar(id, edits[id]), o = QUADROS[id];
+    for (const [quebrou, carta] of ESTRAGOS) if (quebrou(q, o)) { estragos++; cartas.push([...carta, id, 'risco']); }
+    if (edits[id].ideia) cartas.push([...IDEIAS[edits[id].ideia].carta, id, 'polegar']);
+  }
+  const certos = achados.filter((a) => a.bom).length, total = certos - (3 - certos) - estragos;
+  const passo = total >= 2 ? 1 : total <= -2 ? -1 : 0;
+  return { certos, estragos, total, passo, achados, cartas, estado: ['Última chance', 'Por um fio', 'Respirando'][1 + passo] };
+}
 const IDEIAS = {
   kaiju: { nome: 'criatura gigante (kaiju)', ibuki: 'Um bicho desse tamanho? Coberto de sal, então. E ninguém na cena comenta.', humor: 'assustado', carta: ['Kenta', 'TINHA UM MONSTRO. Perdi a estação e não me arrependo.'] },
   animal: { nome: 'gato', ibuki: 'Um gato? Todo farol tem um gato. Eu devia saber.', humor: 'sorriso', carta: ['Mei', 'De quem é o gato? Já é o meu favorito.'] },
@@ -65,51 +86,7 @@ const IDEIAS = {
   desastre: { nome: 'onda gigante', ibuki: 'O mar respondendo por ela. Isso eu sei desenhar.', humor: 'sorriso', carta: ['Mei', 'Aquela onda me deu medo de virar a página.'] },
   explosao: { nome: 'explosão', ibuki: 'Explodir? O capítulo inteiro é sobre silêncio. ...Uma só.', humor: 'bravo', carta: ['Kenta', 'BUM. Finalmente.'] }
 };
-const EXPR = { triste: 'triste', chorando: 'chorando', bravo: 'com raiva', assustado: 'com medo', sorriso: 'sorrindo', serio: 'séria' };
-// Reação dos leitores: [quem, texto, quadro, rastro]
-const CARTAS = {
-  A1a: ['Kiyo', '“Aí ele apagou” e a página escureceu junto. Senti o frio.', '4-3', 'polegar'], A1b: ['Kiyo', 'Agora ficou aceso? Então quem apagou o quê?', '4-3', 'dobra'],
-  A1: ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!', '4-3', 'dobra'],
-  A2a: ['Kenta', 'Essa parte do lenço desceu redonda.', '5-3', 'polegar'], A2b: ['Kenta', 'Quando foi que ele fez a barba?!', '5-3', 'dobra'],
-  A2: ['Kenta', 'Quem é esse cara novo de gorro?', '5-3', 'dobra'],
-  A3a: ['Mei', 'A noite inteira no farol. Não respirei.', '6-4', 'polegar'], A3b: ['Mei', 'Amanheceu e anoiteceu em duas páginas?', '6-4', 'dobra'],
-  A3: ['Mei', 'Que sol é esse no meio da noite?', '6-4', 'risco'], Sx: ['Kiyo', 'Era só sal do mar? Eu passei um mês pensando nisso.', '2-2', 'risco']
-};
-const RASTROS = { dobra: 'Voltou para entender', polegar: 'Parou para olhar', risco: 'Passou direto', canto: 'Virou com pressa' };
-
-function julgar(n) { // n = {a, b}
-  for (const id in TEMAS) {
-    const t = TEMAS[id];
-    if (n.a !== n.b && ((t.a.includes(n.a) && t.b.includes(n.b)) || (t.a.includes(n.b) && t.b.includes(n.a)))) return { tema: id, estado: 'completa' };
-  }
-  return { tema: null, estado: 'fraca' };
-}
-// decisoes: [{tema, opcao}] ou [{tema, ideia:{tipo, valor, onde}}]
-function apurar(decisoes) {
-  let total = 0, conf = 1; const cartas = [], rastro = {}, muda = {};
-  const junta = (id, m) => { muda[id] = Object.assign({}, muda[id], m); };
-  const carta = (c) => { cartas.push(c); rastro[c[2]] = c[3]; };
-  for (const p of ['A1', 'A2', 'A3']) {
-    const d = decisoes.find((x) => x.tema === p && x.opcao);
-    if (d) { total += OPCOES[d.opcao].valor; carta(CARTAS[d.opcao]); } else { total -= 1; carta(CARTAS[p]); }
-  }
-  for (const d of decisoes) {
-    if (d.opcao) {
-      const o = OPCOES[d.opcao]; conf += o.conf;
-      for (const q in o.muda) junta(q, o.muda[q]);
-      if (d.opcao === 'Sx') { total += o.valor; carta(CARTAS[d.opcao]); }
-    }
-  }
-  for (const d of decisoes) if (d.ideia) {
-    const { tipo, valor, onde } = d.ideia;
-    if (tipo === 'coisa') { junta(onde, { ideia: valor }); cartas.push([...IDEIAS[valor].carta, onde, 'polegar']); rastro[onde] = 'polegar'; }
-    else { const q = Object.assign({}, QUADROS[onde], muda[onde]); junta(onde, { gente: (q.gente || []).map((x) => [x[0], x[1], x[2], valor, x[4]]) }); }
-  }
-  conf = Math.max(0, Math.min(2, conf));
-  const passo = total >= 2 ? 1 : total <= -2 ? -1 : 0;
-  return { total, conf: ['Fechada', 'Cautelosa', 'Aberta'][conf], estado: ['Última chance', 'Por um fio', 'Respirando'][1 + passo], passo, cartas, rastro, muda };
-}
-const DIRETORIA = { '-1': 'Os leitores voltaram páginas demais. Mais um número assim e a Maré acaba.', 0: 'Vendeu o mesmo de sempre. Ainda não sei se isso é bom.', 1: 'Pediram o próximo capítulo no balcão. Continue lendo desse jeito.' };
-const DESPEDIDA = { Fechada: 'O capítulo 5 está no correio. Pode responder por carta.', Cautelosa: 'Até o mês que vem. Leia com calma.', Aberta: 'Queria te mostrar o rascunho do 5 antes de todo mundo.' };
-globalThis.RP = Object.assign(globalThis.RP || {}, { caso: { QUADROS, PISTAS, EXEMPLOS, TEMAS, OPCOES, IDEIAS, EXPR, RASTROS, DIRETORIA, DESPEDIDA, julgar, apurar } });
+const RASTROS = { dobra: 'Voltou para entender', polegar: 'Parou para olhar', risco: 'Passou direto' };
+const DIRETORIA = { '-1': 'Os leitores voltaram páginas demais.', 0: 'Vendeu o mesmo de sempre.', 1: 'Pediram o próximo capítulo no balcão!' };
+globalThis.RP = Object.assign(globalThis.RP || {}, { caso: { QUADROS, ERROS, IDEIAS, RASTROS, DIRETORIA, SEM_BARBA, montar, apurar, semBarba, temTetsu } });
 })();

@@ -64,44 +64,24 @@ function trecho(s) {
   const compara = /\b(é|parece|parecia|lembra|era|seria)\b/.test(s.toLowerCase());
   return { c, tem, acao, coisa, vago, neg, expr: tipo('expr'), alvo: c.filter((x) => LEX[x][0] === 'alvo'), compara, nega: neg };
 }
-// Devolve {tipo:'caso',opcao} | {tipo:'coisa',valor} | {tipo:'expr',valor} | {tipo:'pergunta',motivo}
-function ler(texto, tema, ctx = {}) {
-  if (SEMPEDIDO.test(sem(texto))) return { tipo: 'pergunta', motivo: 'nada' };
-  const ts = texto.split(/[,.;!?\n]+|\bmas\b|\bporém\b|\bem vez\b/i).map(trecho).filter((x) => x.c.length);
-  if (!ts.length) return { tipo: 'pergunta', motivo: 'nada' };
-  const achados = [];
-  for (const x of ts) {
-    const r = doCaso(x, tema) || daIdeia(x, ctx); if (r) achados.push(r);
+// Lê a anotação escrita num quadro. ctx: {gente, fala, janela, farol, barba}.
+// Devolve a mudança a aplicar, ou null para guardar só como anotação.
+function interpretar(texto, ctx = {}) {
+  const aspas = texto.match(/["“](.+?)["”]/);
+  if (aspas && ctx.fala !== undefined) return { fala: aspas[1] };
+  if (SEMPEDIDO.test(sem(texto))) return null;
+  for (const parte of texto.split(/[,.;!?\n]+|\bmas\b|\bporém\b|\bem vez\b/i)) {
+    const x = trecho(parte); if (!x.c.length) continue;
+    const { tem, acao, neg, coisa } = x, tira = acao === 'remover' || acao === 'desligar' || neg;
+    if (coisa && COISAS.has(coisa)) { if (tira) return { ideia: null }; if (x.compara && !acao) continue; return { ideia: coisa }; }
+    if (ctx.barba && tem('barba')) return { barba: !tira && !tem('balao') };
+    if (ctx.farol && (tem('luz') || tem('noite') || acao === 'desligar')) return { cena: tira || tem('noite') || /apag|deslig|escur/.test(sem(parte)) ? 'apagado' : 'feixe' };
+    if (ctx.janela && tem('sol')) return { cena: tira ? 'sala' : 'salaDia' };
+    if (ctx.janela && tem('noite')) return { cena: tira ? 'salaDia' : 'sala' };
+    if (tira && tem('balao')) return { fala: '' };
+    if (ctx.gente && !neg) { if (x.expr) return { expr: x.expr }; if (tem('sorriso') && acao !== 'remover') return { expr: 'sorriso' }; }
   }
-  const unicos = [...new Map(achados.map((r) => [r.tipo + (r.opcao || r.valor), r])).values()];
-  if (unicos.length === 1) return unicos[0];
-  if (unicos.length > 1) { const caso = unicos.filter((r) => r.tipo === 'caso'); return caso.length === 1 ? caso[0] : { tipo: 'pergunta', motivo: 'duas', leituras: unicos }; }
-  return { tipo: 'pergunta', motivo: 'metade' };
-}
-function doCaso(x, tema) {
-  const { tem, acao, neg, coisa } = x, caso = (opcao) => ({ tipo: 'caso', opcao });
-  if (coisa) return null;
-  const conserta = acao === 'reescrever' && !tem('balao'), tira = acao === 'remover' || acao === 'desligar';
-  if (tema === 'A1') {
-    if (acao === 'reescrever' && tem('balao')) return caso('A1b');
-    if (tira || tem('noite') || (tem('luz') && neg) || (conserta && (tem('luz') || x.alvo.every((a) => a === 'quadro')))) return caso('A1a');
-  }
-  if (tema === 'A2') {
-    if (acao === 'reescrever' && tem('balao')) return caso('A2b');
-    if (tem('barba')) return caso(neg || tira || tem('balao') ? 'A2b' : 'A2a');
-    if (conserta && x.alvo.every((a) => a === 'quadro')) return caso('A2a');
-  }
-  if (tema === 'A3') {
-    if (tem('sol')) return caso(tira || neg ? 'A3a' : 'A3b');
-    if (tem('noite') || (conserta && x.alvo.every((a) => a === 'quadro'))) return caso('A3a');
-  }
-  if (tema === 'S' && tem('explicar')) return caso('Sx');
   return null;
 }
-function daIdeia(x, ctx) {
-  if (x.coisa && COISAS.has(x.coisa)) { if (x.neg || x.acao === 'remover' || (x.compara && !x.acao)) return null; return { tipo: 'coisa', valor: x.coisa, vago: x.vago }; }
-  if (ctx.gente && !x.neg) { if (x.expr) return { tipo: 'expr', valor: x.expr }; if (x.tem('sorriso') && x.acao !== 'remover') return { tipo: 'expr', valor: 'sorriso' }; }
-  return null;
-}
-globalThis.RP = Object.assign(globalThis.RP || {}, { ler });
+globalThis.RP = Object.assign(globalThis.RP || {}, { interpretar });
 })();

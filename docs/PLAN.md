@@ -67,6 +67,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-13 | Arte montada por peças desenhadas em código, combinadas conforme o pedido do editor; a biblioteca grande fica para versão posterior | Pedido do responsável | Sim |
 | D-14 | Páginas dos mangás coloridas; interface na identidade Duas Tintas | Pedido do responsável ao ver a prévia | Sim |
 | D-15 | Na prévia, os problemas são erros de montagem que se veem de relance; saem a questão de horário, o cartão de efeito e a ficha | Pedido do responsável: identificar o horário era muito difícil. Substitui, na prévia, o Caso A do GDD | Sim |
+| D-16 | Na prévia, o jogador toca num quadro e edita ali mesmo (botões ou anotação escrita). Saem as duas pontas, a pauta e a reunião | Pedido do responsável: o jogo precisa ser entendido de primeira, sem textos explicativos | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -114,3 +115,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | Extra | Prévia jogável em `prototype/`. Nela, a ideia digitada é publicada (variante de D-11), a confirmar pelo responsável depois de jogar |
 | 2026-12-29 | Extra | Prévia 2: páginas coloridas de mesmo formato, layout de PC com página dupla, marcação com um toque, pistas e interface refeita na identidade da proposta |
 | 2026-12-29 | Extra | Prévia 3: três erros visuais de montagem. O GDD ainda descreve a versão antiga e precisa ser atualizado depois do teste do responsável |
+| 2026-12-29 | Extra | Prévia 4: edição direta no quadro. O GDD precisa ser reescrito em torno disso depois que o responsável confirmar |

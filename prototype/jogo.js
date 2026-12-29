@@ -1,235 +1,160 @@
 (() => {
-const { arte, caso: K, ler } = RP;
+const { arte, caso: K, interpretar } = RP;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const nova = () => ({ v: 3, fase: 'capa', pg: 1, pontas: [], notas: [], volta: true, atual: 0, reuniao: null, pista: null, aviso: '' });
+const nova = () => ({ v: 4, fase: 'capa', pg: 1, edits: {}, aberto: null, reacao: null, pista: null });
 let S = nova();
 const largo = window.matchMedia('(min-width: 900px)');
 const pagina = (id) => Number(id.split('-')[0]);
 const nomeDe = (id) => `Página ${pagina(id)}, quadro ${id.split('-')[1]}`;
-const curto = (id) => `Pág. ${pagina(id)} · quadro ${id.split('-')[1]}`;
-const decisoes = () => S.notas.filter((n) => n.dec).map((n) => n.dec);
 const idQuadros = (p) => Object.keys(K.QUADROS).filter((id) => pagina(id) === p);
-const comMudancas = () => K.apurar(decisoes()).muda;
+const mudou = (id) => Object.keys(S.edits[id] || {}).length > 0;
 
-// modo: 'ler' amplia, 'marcar' marca, '' só mostra
-function quadro(id, extra = {}, modo = '', dim) {
-  const q = { ...K.QUADROS[id], ...extra, dim };
-  const ponta = modo === 'marcar' ? S.pontas.indexOf(id) : -1, usada = modo === 'marcar' && S.notas.some((n) => n.a === id || n.b === id);
-  const falas = (q.fala || []).map(([quem, t, c]) => `<span class="balao ${c}">${esc(t)}</span>`).join('');
+const LAPIS = '<svg class="lapis" viewBox="0 0 150 34" aria-hidden="true"><path d="M2 17L30 7H140V27H30Z" fill="#e2402b" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L30 7V27Z" fill="#fdfcf7" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L11 14V20Z" fill="#e2402b"/><path d="M123 8H139V26H123Z" fill="#1c2340"/></svg>';
+const RISCO = '<svg class="risco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 12C40 2 80 4 93 14C99 40 98 74 92 90C64 99 28 98 8 90C2 66 3 32 10 8"/></svg>';
+
+function quadro(id, { botao = false, dim, edits = S.edits, semMarca = false } = {}) {
+  const e = edits[id] || {}, q = { ...K.montar(id, e), dim };
+  const falas = (q.fala || []).map(([, t, c]) => `<span class="balao ${c}">${esc(t)}</span>`).join('');
   const rotulo = `${nomeDe(id)}. ${q.alt}. ${(q.fala || []).map((f) => f[0] + ': ' + f[1]).join(' ')}`;
-  const tag = modo ? 'button' : 'div';
-  return `<${tag} class="quadro ${dim ? 'na-pagina' : q.t || 'cheio'}${ponta >= 0 ? ' marcado' : ''}${usada ? ' usado' : ''}" ${modo ? `data-q="${id}" data-modo="${modo}"` : 'role="img"'} aria-label="${esc(rotulo)}" ${modo === 'marcar' ? `aria-pressed="${ponta >= 0}"` : ''}>${arte.quadro(q)}${falas}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub)}</small></span>` : ''}${q.nome ? `<span class="casco">${q.nome}</span>` : ''}<span class="ordem">${id.split('-')[1]}</span>${ponta >= 0 ? `<span class="cantos"></span><span class="selo-ponta">${ponta + 1}</span>` : ''}</${tag}>`;
+  const tag = botao ? 'button' : 'div', riscado = !semMarca && Object.keys(e).length;
+  return `<${tag} class="quadro ${dim ? 'na-pagina' : q.t || 'cheio'}" ${botao ? `data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${arte.quadro(q)}${falas}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub)}</small></span>` : ''}${q.nome ? `<span class="casco">${q.nome}</span>` : ''}${riscado ? RISCO : ''}${e.nota && !semMarca ? `<span class="postit">${esc(e.nota)}</span>` : ''}</${tag}>`;
 }
-// Toda página mede 320 x 560. As fiadas dividem a altura e cada quadro é desenhado no tamanho que recebe.
+// Toda página mede 320 x 560.
 const PESO = { alto: 260, cheio: 180, meio: 195 };
 function fiadas(p) {
   const f = [];
-  for (const id of idQuadros(p)) {
-    const t = K.QUADROS[id].t || 'cheio', ult = f.at(-1);
-    if (t === 'meio' && ult && ult.t === 'meio' && ult.ids.length === 1) ult.ids.push(id); else f.push({ t, ids: [id] });
-  }
+  for (const id of idQuadros(p)) { const t = K.QUADROS[id].t || 'cheio', u = f.at(-1); if (t === 'meio' && u && u.t === 'meio' && u.ids.length === 1) u.ids.push(id); else f.push({ t, ids: [id] }); }
   const total = f.reduce((s, x) => s + PESO[x.t], 0);
   return f.map((x) => ({ ...x, h: PESO[x.t] / total * 560 }));
 }
-const folha = (p, muda = {}, rastro = {}, modo = '') => `<figure class="folha"><div class="pagina">${fiadas(p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(id, muda[id], modo, [f.t === 'meio' ? 156 : 320, Math.round(f.h)])}${rastro[id] ? `<span class="rastro">${K.RASTROS[rastro[id]]}</span>` : ''}</div>`).join('')}</div>`).join('')}</div><figcaption>${p}</figcaption></figure>`;
-
-// No PC aparecem duas páginas, a da direita primeiro.
+const folha = (p, opc = {}, rastro = {}) => `<figure class="folha${S.pista === p && opc.botao ? ' pisca' : ''}"><div class="pagina">${fiadas(p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(id, { ...opc, dim: [f.t === 'meio' ? 156 : 320, Math.round(f.h)] })}${rastro[id] ? `<span class="rastro">${K.RASTROS[rastro[id]]}</span>` : ''}</div>`).join('')}</div>`).join('')}</div><figcaption>${p}</figcaption></figure>`;
 const visiveis = () => { if (!largo.matches) return [S.pg]; const i = S.pg - (S.pg % 2 ? 0 : 1); return [i, i + 1]; };
-const tecla = (t) => `<kbd aria-hidden="true">${t}</kbd>`;
-function livro(modo) {
-  const v = visiveis(), muda = comMudancas();
-  return `<p class="faixa">A leitura começa à direita e segue para a esquerda</p><div class="livro">${v.map((p) => folha(p, muda, {}, modo)).join('')}</div>`;
+
+// ---------- Folha de edição de um quadro
+function opcoes(id) {
+  const o = K.QUADROS[id], q = K.montar(id, S.edits[id]), grupos = [];
+  const par = (nome, chave, lista, atual) => grupos.push(`<div class="grupo"><span>${nome}</span><div class="${chave === 'expr' ? 'caras' : ''}">${lista.map(([v, r]) => `<button data-a="mudar" data-c="${chave}" data-v="${v}" aria-pressed="${v === atual}" class="${v === atual ? 'sel' : ''}">${r}</button>`).join('')}</div></div>`);
+  if (o.cena === 'sala' || o.cena === 'salaDia') par('Janela', 'cena', [['sala', '🌙 Noite'], ['salaDia', '☀️ Dia']], q.cena);
+  if (o.cena === 'feixe' || o.cena === 'apagado') par('Farol', 'cena', [['feixe', '💡 Aceso'], ['apagado', '⚫ Apagado']], q.cena);
+  if (K.temTetsu(o)) par('Barba', 'barba', [['1', 'Com'], ['0', 'Sem']], K.semBarba(q) ? '0' : '1');
+  if (q.gente && q.gente.length) par('Rosto', 'expr', [['neutro', '😐'], ['sorriso', '😊'], ['triste', '😢'], ['bravo', '😠'], ['assustado', '😨'], ['chorando', '😭']], (S.edits[id] || {}).expr);
+  grupos.push(`<div class="grupo"><span>Colocar</span><div class="selos">${Object.entries(K.IDEIAS).map(([k, v]) => `<button data-a="mudar" data-c="ideia" data-v="${k}" aria-pressed="${q.ideia === k}" class="${q.ideia === k ? 'sel' : ''}" aria-label="${v.nome}" title="${v.nome}">${arte.quadro({ cena: 'liso', ideia: k, dim: [200, 190] })}</button>`).join('')}</div></div>`);
+  if (o.fala) grupos.push(`<div class="grupo"><label for="fala">Fala</label><div><input id="fala" class="fala-quadro" maxlength="90" value="${esc((q.fala || []).map((f) => f[1]).join(' '))}" placeholder="sem fala"></div></div>`);
+  return grupos.join('');
 }
-function miniaturas() {
-  const v = visiveis(), muda = comMudancas();
-  const pontas = (p) => S.fase === 'mesa' ? S.pontas.map((id, i) => pagina(id) === p ? `<i>${i + 1}</i>` : '').join('') : '';
-  return `<nav class="cartao miniaturas" aria-label="Páginas"><b>Páginas (← avança)</b><div>${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `<button data-a="pg" data-v="${p}" class="${v.includes(p) ? 'sel' : ''}" aria-label="Ir para a página ${p}"><span class="mini-pagina" aria-hidden="true">${fiadas(p).map((f) => `<span style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => arte.quadro({ ...K.QUADROS[id], ...muda[id], dim: [f.t === 'meio' ? 156 : 320, Math.round(f.h)] })).join('')}</span>`).join('')}</span><em>${p}</em>${pontas(p)}</button>`).join('')}</div>
-    <div class="virar">${v.at(-1) < 8 ? `<button data-a="prox">← Virar</button>` : '<span></span>'}${v[0] > 1 ? '<button data-a="ant">Voltar →</button>' : '<span></span>'}</div></nav>`;
+function editor() {
+  const id = S.aberto, r = S.reacao;
+  return `<div class="editor" role="dialog" aria-modal="true" aria-label="${nomeDe(id)}">
+    <header><b>${nomeDe(id)}</b>${mudou(id) ? '<button data-a="desfazer">↺ Desfazer</button>' : ''}<button class="forte" data-a="fechar">Pronto ✓</button></header>
+    <div class="palco">${quadro(id, { semMarca: true })}${r ? `<div class="reacao" role="status">${arte.retrato('ibuki', r.humor)}<p>${esc(r.texto)}</p></div>` : ''}</div>
+    <div class="controles">
+      <form id="anota"><input id="texto" autocomplete="off" maxlength="80" placeholder="Escreva sua anotação" aria-label="Escreva sua anotação" value="">${LAPIS}<button class="forte" aria-label="Anotar">➤</button></form>
+      ${(S.edits[id] || {}).nota ? `<p class="postit solto">${esc(S.edits[id].nota)}</p>` : ''}
+      ${opcoes(id)}
+    </div></div>`;
 }
-const LAPIS = '<svg class="lapis" viewBox="0 0 150 34" aria-hidden="true"><path d="M2 17L30 7H140V27H30Z" fill="#e2402b" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L30 7V27Z" fill="#fdfcf7" stroke="#1c2340" stroke-width="3" stroke-linejoin="round"/><path d="M2 17L11 14V20Z" fill="#e2402b"/><path d="M122 7V27M30 17H122" stroke="#1c2340" stroke-width="2"/><path d="M123 8H139V26H123Z" fill="#1c2340"/></svg>';
-const POSTURA = ['fechada: responde curto', 'cautelosa: responde com medidas', 'aberta: conta o que pensa'];
-const retrato = (humor, texto) => `<div class="autora"><figure>${arte.retrato('ibuki', humor)}<figcaption><b>Ibuki Natsume</b><span>${POSTURA[['Fechada', 'Cautelosa', 'Aberta'].indexOf(K.apurar(decisoes()).conf)]}</span></figcaption></figure><div class="fala">${esc(texto)}</div></div>`;
-const PASSOS = [['leitura', 'Ler'], ['mesa', 'Marcar'], ['reuniao', 'Conversar'], ['fim', 'Publicar']];
+function reagir(id, patch) {
+  const er = K.ERROS.find((x) => x.quadro === id), q = K.montar(id, S.edits[id]);
+  if (er && er.certo(q) && !er.certo(K.QUADROS[id])) return { humor: 'sorriso', texto: 'Era um erro meu. Obrigada!' };
+  if (patch.ideia) return { humor: K.IDEIAS[patch.ideia].humor, texto: K.IDEIAS[patch.ideia].ibuki };
+  if (K.apurar({ [id]: S.edits[id] }).estragos) return { humor: 'triste', texto: 'Tem certeza? Antes batia com o resto.' };
+  return { humor: 'neutro', texto: 'Feito.' };
+}
+function mudar(patch) {
+  const id = S.aberto, e = { ...S.edits[id], ...patch }, o = K.QUADROS[id];
+  if (e.cena === o.cena) delete e.cena;
+  if (e.ideia === null) delete e.ideia;
+  if (e.barba !== undefined && e.barba === !K.semBarba(o)) delete e.barba;
+  if (e.fala !== undefined && e.fala === (o.fala || []).map((f) => f[1]).join(' ')) delete e.fala;
+  if (e.expr === 'neutro' && (o.gente || []).every((g) => g[3] === 'neutro')) delete e.expr;
+  if (Object.keys(e).length) S.edits[id] = e; else delete S.edits[id];
+  S.reacao = reagir(id, patch);
+}
+function anotar(texto) {
+  texto = texto.trim(); if (!texto) return;
+  const id = S.aberto, o = K.QUADROS[id], q = K.montar(id, S.edits[id]);
+  const patch = interpretar(texto, { gente: !!(q.gente && q.gente.length), fala: o.fala ? '' : undefined, janela: /^sala/.test(o.cena), farol: o.cena === 'feixe' || o.cena === 'apagado', barba: K.temTetsu(o) });
+  if (patch) mudar(patch);
+  else { S.edits[id] = { ...S.edits[id], nota: texto }; S.reacao = { humor: 'serio', texto: 'Anotado. Vou pensar nisso no próximo desenho.' }; }
+}
 
 const TELAS = {
-  capa: () => `<div class="capa"><div class="chamada"><h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span>${LAPIS}</h1>
-      <p class="legenda">Leia. Marque. Peça. Publique.</p><p class="grande">Você é o novo editor da <b>Maré</b>, uma revista de mangá quase cancelada.</p></div>
-    <div class="vitrine">${quadro('1-1', { ideia: 'kaiju', escala: .64, t: 'alto', titulo: '' })}<p class="legenda vermelha">“Isso aqui não estava no roteiro.”</p></div>
-    <ol class="como"><li class="cartao"><em>1</em><b>Leia</b> o capítulo de 8 páginas.</li><li class="cartao"><em>2</em><b>Ache 3 erros de montagem.</b> Toque no quadro errado e num quadro que mostra como devia ser.</li><li class="cartao"><em>3</em><b>Converse</b> com a autora: escolha ou escreva o que mudar.</li></ol>
-    <p class="exemplo"><b>Exemplo:</b> uma personagem de óculos aparece sem eles no quadro seguinte. Marque os dois.</p>
-    <button class="forte abrir" data-a="ler">Abrir o envelope ${tecla('Enter')}</button></div>`,
-  leitura: () => {
-    const fim = visiveis().includes(8);
-    return `<div class="mesa"><div class="esq"><div class="cartao"><h2>Primeiro, leia</h2><p>A desenhista deixou <b>3 erros de montagem</b>. Fique de olho.</p><p>Os números nos cantos mostram a ordem. Toque num quadro para ampliar.</p></div><button data-a="mesa" class="${fim ? 'forte' : ''}">${fim ? 'Pegar o lápis vermelho' : 'Já li, ir marcar'} ${tecla('R')}</button></div><div class="area">${livro('ler')}</div><div class="dir">${miniaturas()}</div></div>`;
-  },
+  capa: () => `<div class="capa"><h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>
+    <div class="vitrine">${arte.quadro({ cena: 'abertura', ideia: 'kaiju', escala: .64, dim: [320, 250] })}</div>
+    <p class="legenda">Ache os <b>3 erros</b> do mangá.<br>Toque no quadro e conserte.</p>
+    <button class="forte abrir" data-a="comecar">Começar</button></div>`,
   mesa: () => {
-    const c = S.pontas.length, n = S.notas.length, cheia = n >= 3;
-    const passo = cheia ? 'As 3 notas estão prontas. Chame a autora.' : c === 0 ? 'Há 3 erros de montagem. Toque num quadro errado.' : c === 1 ? 'Agora toque num quadro que mostra como devia ser.' : 'Esses dois não batem? Anote.';
-    const slot = (i) => S.pontas[i] ? `<button class="slot cheio" data-a="soltar" data-v="${i}"><span class="ponta">${i + 1}</span>${curto(S.pontas[i])}<span aria-label="remover">✕</span></button>` : `<div class="slot"><span class="ponta vazia">${i + 1}</span>${i ? 'segundo quadro' : 'primeiro quadro'}</div>`;
-    const linha = (i) => { const x = S.notas[i]; return x ? `<li class="${x.dec ? 'feita' : ''}"><em>${i + 1}</em><span>${curto(x.a)}<br>com ${curto(x.b)}</span>${x.dec ? '' : `<button data-a="tirar" data-v="${i}" aria-label="Apagar nota ${i + 1}">✕</button>`}</li>` : `<li class="livre"><em>${i + 1}</em><span>livre</span></li>`; };
-    return `<div class="mesa"><div class="esq">
-      <div class="cartao pauta"><h2>Pauta da reunião</h2><ul>${[0, 1, 2].map(linha).join('')}</ul></div>
-      <button data-a="pista">Me dá uma pista ${tecla('P')}</button>
-      ${S.pista ? `<div class="bilhete"><p>${esc(S.pista.texto)}</p><b>Yae, sua assistente</b></div>` : ''}
-      <button data-a="reuniao" class="${n && c < 2 ? 'forte' : ''}" ${n ? '' : 'disabled'}>Chamar a autora ${tecla('R')}</button>
-      <button class="discreto" data-a="fechar">Publicar sem mais mudanças</button></div>
-    <div class="area">${livro('marcar')}</div>
-    <div class="dir">${miniaturas()}</div>
-    <div class="bandeja" aria-live="polite"><div class="cabeca"><p class="passo">${passo}</p>${slot(0)}${slot(1)}</div>${S.aviso ? `<p class="aviso">${esc(S.aviso)}</p>` : ''}
-      ${c === 2 && !cheia ? `<button class="forte anotar" data-a="anotar">Anotar este erro ${tecla('Enter')}</button>` : ''}
-      ${n && c < 2 ? `<button class="forte chamar" data-a="reuniao">Chamar a autora (${n} ${n > 1 ? 'notas' : 'nota'})</button>` : ''}</div></div>`;
+    const v = visiveis(), r = K.apurar(S.edits);
+    return `<div class="livro">${v.map((p) => folha(p, { botao: true })).join('')}</div>
+    <div class="barra"><nav class="rodape" aria-label="Páginas">
+      <button class="seta" data-a="prox" ${v.at(-1) >= 8 ? 'disabled' : ''} aria-label="Próxima página">◀</button>
+      <div class="pontos">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `<button data-a="pg" data-v="${p}" class="${v.includes(p) ? 'sel' : ''}${idQuadros(p).some(mudou) ? ' riscada' : ''}" aria-label="Ir para a página ${p}">${p}</button>`).join('')}</div>
+      <button class="seta" data-a="ant" ${v[0] <= 1 ? 'disabled' : ''} aria-label="Página anterior">▶</button>
+    </nav>
+    <div class="acoes"><button data-a="pista">💡 Pista</button><button class="forte" data-a="publicar">Publicar ➜</button></div></div>`;
   },
-  reuniao: () => reuniao(),
   fim: () => {
-    const r = K.apurar(decisoes()), mudou = Object.keys(r.muda).length;
-    return `<div class="resultado"><div class="cartao"><p>A Maré nº 312 chegou às bancas</p><h2 class="estado">${r.estado}</h2><p>${K.DIRETORIA[r.passo]}</p><p class="mini">Antes desta edição: Por um fio. Confiança da autora: ${r.conf}.</p></div>
-      <div>${retrato(r.conf === 'Fechada' ? 'triste' : r.conf === 'Aberta' ? 'sorriso' : 'neutro', K.DESPEDIDA[r.conf])}<button class="forte" data-a="reiniciar">Jogar de novo ${tecla('Enter')}</button></div></div>
-    <h2 class="titulo-secao">Cartas dos leitores</h2><div class="cartas">${r.cartas.map(([quem, t, q]) => `<div class="cartao"><p class="carta">“${esc(t)}”</p><p><b>${quem}</b>, sobre ${curto(q).toLowerCase()}</p>${quadro(q, r.muda[q])}</div>`).join('')}</div>
-    <h2 class="titulo-secao">A edição impressa</h2><p class="legenda">${mudou ? 'Os quadros que você mudou já estão nela.' : 'Nada mudou.'} Em vermelho, como os leitores passaram pela página.</p><div class="edicao">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => folha(p, r.muda, r.rastro)).join('')}</div>`;
+    const r = K.apurar(S.edits), rastro = {};
+    r.cartas.forEach(([, , id, x]) => { rastro[id] = x; });
+    return `<div class="placar cartao"><h2 class="estado">${r.estado}</h2><p><b>${r.certos} de 3</b> erros consertados${r.estragos ? ` · ${r.estragos} erro novo criado` : ''}</p><p>${K.DIRETORIA[r.passo]}</p><button class="forte" data-a="reiniciar">Jogar de novo</button></div>
+    <div class="cartas">${r.cartas.map(([quem, t, id]) => `<div class="cartao">${quadro(id, { semMarca: true })}<p class="carta">“${esc(t)}”</p><p><b>${quem}</b></p></div>`).join('')}</div>
+    <h2 class="titulo-secao">A edição impressa</h2><div class="edicao">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => folha(p, { semMarca: true }, rastro)).join('')}</div>`;
   }
 };
-
-// ---------- Reunião
-function reuniao() {
-  const n = S.notas[S.atual], R = S.reuniao, j = K.julgar(n), t = K.TEMAS[j.tema];
-  const prova = [n.a, n.b].map((id, i) => `<div class="prova"><p><span class="ponta">${i + 1}</span>${nomeDe(id)}</p>${quadro(id, comMudancas()[id])}</div>`).join('');
-  const caixa = (h) => `<div class="reuniao"><div class="provas cartao"><p class="mini">Nota ${S.atual + 1} de ${S.notas.length}</p><h2>${t ? t.nome : 'Sua nota'}</h2>${prova}</div><div class="conversa">${h}</div></div>`;
-  const seguir = () => `<div class="linha"><button class="forte" data-a="seguir">${S.notas.slice(S.atual + 1).some((x) => !x.dec) ? 'Próximo assunto' : 'Mandar imprimir'}</button></div>`;
-  const podeVoltar = S.volta;
-  if (j.estado === 'fraca') return caixa(retrato('serio', 'Olhei os dois e não achei erro.') + (podeVoltar ? `<p>Esses quadros não mostram um erro de montagem.</p><div class="linha"><button class="forte" data-a="voltar">Voltar e marcar de novo (uma vez só)</button><button data-a="seguir">Deixar passar</button></div>` : seguir()));
-  if (decisoes().some((d) => d.tema === j.tema) && !R.feito) return caixa(retrato('neutro', 'Disso a gente já falou.') + seguir());
-  if (R.feito) return caixa(retrato(R.feito.humor, R.feito.texto) + (R.feito.quadro ? `<p><b>Como vai ficar</b></p>${quadro(R.feito.quadro, comMudancas()[R.feito.quadro])}` : '') + seguir());
-  let h = retrato(t.falsa ? 'serio' : 'neutro', `${t.diz}${t.pergunta ? ' ' + t.pergunta : ''}`);
-  if (R.leitura) return caixa(h + confirmar(j.tema, R.leitura));
-  const exemplos = K.EXEMPLOS[j.tema];
-  h += `<form id="recado" class="cartao"><label for="texto"><h2>Escreva a sua ideia</h2></label><div class="envio"><span class="campo"><input id="texto" autocomplete="off" maxlength="120" placeholder="o que entra, sai ou muda?" value="${esc(R.texto || '')}">${LAPIS}</span><button class="forte">Enviar ${tecla('Enter')}</button></div>${exemplos.length ? `<div class="exemplos"><span>Exemplos:</span>${exemplos.map((e) => `<button type="button" data-a="exemplo" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : ''}${R.erro ? `<p class="aviso" role="alert">${esc(R.erro)}</p>` : ''}</form>`;
-  if (t.falsa) h += '<div class="linha"><button data-a="opcao" data-v="nada">Deixar como está, ela tem razão</button></div>';
-  h += R.cartoes ? `<div class="saidas">${t.opcoes.map((id) => { const o = K.OPCOES[id]; return `<button data-a="opcao" data-v="${id}"><b>${o.nome}</b><small>${o.faz} ${o.propoe ? 'Ela topa.' : 'É imposição: custa confiança.'}</small></button>`; }).join('')}</div>` : '<div class="linha"><button data-a="cartoes">Ou ver as saídas prontas</button></div>';
-  return caixa(h);
-}
-const temGente = (id) => ((comMudancas()[id] || {}).gente || K.QUADROS[id].gente || []).length > 0;
-function confirmar(tema, l) {
-  const alvo = l.onde || K.TEMAS[tema].alvo;
-  const nao = '<button data-a="refazer">Não é isso</button>';
-  if (l.tipo === 'caso') {
-    const o = K.OPCOES[l.opcao], q = o.quadro;
-    return `<div class="cartao"><p>Ela entendeu:</p><h2>${o.nome}</h2><p>${o.faz}</p>${q ? quadro(q, o.muda[q]) : ''}${o.propoe ? '' : '<p class="aviso">Imposição: a confiança dela cai.</p>'}${o.aviso ? `<p class="aviso">${o.aviso}</p>` : ''}<div class="linha"><button class="forte" data-a="opcao" data-v="${l.opcao}">É isso, pode fazer</button>${nao}</div></div>`;
-  }
-  const coisa = l.tipo === 'coisa';
-  const lugares = idQuadros(pagina(alvo)).concat(idQuadros(8)).filter((v, i, x) => x.indexOf(v) === i && (coisa || temGente(v)));
-  const extra = coisa ? { ideia: l.valor } : { gente: ((comMudancas()[alvo] || {}).gente || K.QUADROS[alvo].gente).map((g) => [g[0], g[1], g[2], l.valor, g[4]]) };
-  const texto = coisa ? K.IDEIAS[l.valor].ibuki : `Com ela ${K.EXPR[l.valor] || l.valor}? Posso tentar. Mas isso não resolve o que você me mostrou.`;
-  const opcoes = coisa ? Object.entries(K.IDEIAS).map(([k, v]) => [k, v.nome]) : Object.entries(K.EXPR);
-  return retrato(coisa ? K.IDEIAS[l.valor].humor : 'serio', texto) + `<div class="cartao"><p>Ela entendeu: <b>${coisa ? 'acrescentar' : 'mudar a expressão'}</b></p>
-    <div class="chips"><label><span>o quê</span><select id="oque">${opcoes.map(([k, v]) => `<option value="${k}" ${k === l.valor ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label><span>onde</span><select id="onde">${lugares.map((id) => `<option value="${id}" ${id === alvo ? 'selected' : ''}>${nomeDe(id)}</option>`).join('')}</select></label></div>
-    ${quadro(alvo, { ...comMudancas()[alvo], ...extra })}<p class="mini">Ideia sua: usa esta nota. O problema que você achou continua na página.</p><div class="linha"><button class="forte" data-a="ideia">É isso, pode desenhar</button>${nao}</div></div>`;
-}
-function entregar(texto) {
-  const n = S.notas[S.atual], tema = K.julgar(n).tema, t = K.TEMAS[tema], R = S.reuniao;
-  R.texto = texto; R.erro = '';
-  const l = ler(texto, tema, { gente: temGente(t.alvo) });
-  if (l.tipo === 'pergunta') { R.erro = l.motivo === 'duas' ? 'Você pediu duas coisas. Qual delas primeiro?' : l.motivo === 'metade' ? 'Entendi só parte. Diga o que entra, sai ou muda, ou use as saídas prontas.' : 'Não entendi. Explique de outro jeito, ou use as saídas prontas.'; R.cartoes = true; return; }
-  if (l.tipo !== 'caso' && S.notas.some((x) => x.dec && x.dec.ideia)) { R.erro = 'Uma ideia nova por edição. Essa fica no caderno.'; return; }
-  R.leitura = l;
-}
-function aplicar(dec, feito) { S.notas[S.atual].dec = dec; S.reuniao.feito = feito; S.reuniao.leitura = null; }
-function proxima(de) {
-  let i = de; while (i < S.notas.length && S.notas[i].dec) i++;
-  if (i < S.notas.length) { S.atual = i; S.reuniao = {}; S.fase = 'reuniao'; } else S.fase = 'fim';
-}
-function marcar(id) {
-  S.aviso = '';
-  const i = S.pontas.indexOf(id);
-  if (i >= 0) S.pontas.splice(i, 1);
-  else if (S.notas.length >= 3) S.aviso = 'Você já tem 3 notas. Apague uma para marcar outra.';
-  else if (S.pontas.length < 2) S.pontas.push(id);
-  else S.pontas[1] = id;
-}
-function pista() {
-  const feitos = S.notas.map((n) => K.julgar(n)).filter((j) => j.estado === 'completa').map((j) => j.tema);
-  const tema = Object.keys(K.PISTAS).find((t) => !feitos.includes(t));
-  if (!tema) { S.pista = { texto: 'Você já achou os três erros.' }; return; }
-  const nivel = S.pista && S.pista.tema === tema ? 1 : 0;
-  S.pista = { tema, texto: K.PISTAS[tema][nivel] + (nivel ? '' : ' (Toque de novo para uma pista mais direta.)') };
-}
-
-// ---------- Ações
-const ir = (p) => { S.pg = Math.max(1, Math.min(8, p)); };
-const ACOES = {
-  ler: () => { S.fase = 'leitura'; S.pg = 1; }, prox: () => ir(visiveis().at(-1) + 1), ant: () => ir(visiveis()[0] - (largo.matches ? 2 : 1)), pg: (v) => ir(Number(v)), mesa: () => { S.fase = 'mesa'; S.pg = 1; },
-  soltar: (v) => S.pontas.splice(v, 1), tirar: (v) => { S.notas.splice(v, 1); S.aviso = ''; },
-  anotar: () => { if (S.pontas.length < 2 || S.notas.length >= 3) return; S.notas.push({ a: S.pontas[0], b: S.pontas[1] }); S.pontas = []; S.pista = null; S.aviso = 'Anotado.'; },
-  pista,
-  reuniao: () => { S.aviso = ''; proxima(0); }, fechar: () => { S.fase = 'fim'; },
-  voltar: () => { S.notas.splice(S.atual, 1); S.volta = false; S.fase = 'mesa'; S.pontas = []; },
-  seguir: () => proxima(S.atual + 1), cartoes: () => { S.reuniao.cartoes = true; }, refazer: () => { S.reuniao.leitura = null; },
-  exemplo: (v) => entregar(v),
-  opcao: (v) => { const o = K.OPCOES[v], tema = K.julgar(S.notas[S.atual]).tema; aplicar({ tema, opcao: v }, { humor: o.humor, texto: o.reage + (o.aviso ? ' ' + o.aviso : ''), quadro: o.quadro }); },
-  ideia: () => {
-    const tema = K.julgar(S.notas[S.atual]).tema, l = S.reuniao.leitura, onde = l.onde || K.TEMAS[tema].alvo;
-    aplicar({ tema, ideia: { tipo: l.tipo, valor: l.valor, onde } }, { humor: 'sorriso', texto: 'Está no rascunho. Vou finalizar para esta edição.', quadro: onde });
-  },
-  fecha: () => { $('gaveta').hidden = true; },
-  reiniciar: () => { S = nova(); }
-};
-function ampliar(id) {
-  $('gaveta').innerHTML = `<div role="dialog" aria-modal="true" aria-label="${nomeDe(id)}"><div class="lupa">${quadro(id, comMudancas()[id])}</div><button data-a="fecha">Fechar</button></div>`;
-  $('gaveta').hidden = false; $('gaveta').querySelector('button').focus();
-}
 function desenha(manter) {
-  const atual = PASSOS.findIndex((p) => p[0] === S.fase);
-  $('topo').innerHTML = `<b>Red <i>Pen</i></b><span class="parede">Redação · Maré nº 312</span><ol>${PASSOS.map(([, nome], i) => `<li class="${i === atual ? 'aqui' : i < atual ? 'feito' : ''}" ${i === atual ? 'aria-current="step"' : ''}><span>${i + 1}</span>${nome}</li>`).join('')}</ol>`;
+  const r = K.apurar(S.edits);
+  $('topo').innerHTML = `<b>Red <i>Pen</i></b>${S.fase === 'mesa' ? `<div class="placar-topo" aria-label="${r.certos} de 3 erros consertados"><span>Erros</span>${[0, 1, 2].map((i) => `<i class="${i < r.certos ? 'ok' : ''}">${i < r.certos ? '✓' : '?'}</i>`).join('')}</div>` : ''}`;
   $('topo').hidden = S.fase === 'capa';
-  const foco = document.activeElement && document.activeElement.dataset, chave = foco && foco.q;
   $('tela').dataset.fase = S.fase;
   $('tela').innerHTML = TELAS[S.fase]();
-  fio();
-  if (!manter) window.scrollTo(0, 0); else if (chave) $('tela').querySelector(`[data-q="${chave}"]`)?.focus({ preventScroll: true });
+  const g = $('gaveta'), rolagem = g.scrollTop;
+  g.hidden = !S.aberto; g.innerHTML = S.aberto ? editor() : ''; g.scrollTop = rolagem;
+  document.body.style.overflow = S.aberto ? 'hidden' : '';
+  if (!manter) window.scrollTo(0, 0);
 }
-// Fio vermelho ligando as duas pontas quando ambas estão na tela.
-function fio() {
-  const livroEl = $('tela').querySelector('.livro'); if (!livroEl || S.fase !== 'mesa' || S.pontas.length < 2) return;
-  const [a, b] = S.pontas.map((id) => livroEl.querySelector(`[data-q="${id}"]`)); if (!a || !b) return;
-  const o = livroEl.getBoundingClientRect(), meio = (el) => { const r = el.getBoundingClientRect(); return [r.right - o.left - 23, r.bottom - o.top - 40]; };
-  const [x1, y1] = meio(a), [x2, y2] = meio(b), d = `M${x1},${y1}C${x1},${y1 + 60} ${x2},${y2 + 60} ${x2},${y2}`;
-  livroEl.insertAdjacentHTML('beforeend', `<svg class="fio" aria-hidden="true"><path d="${d}" stroke="#fdfcf7" stroke-width="9"/><path d="${d}" stroke="#e2402b" stroke-width="5"/></svg>`);
-}
-let sobre = null;
-document.addEventListener('pointerover', (e) => { sobre = e.target.closest('[data-q]')?.dataset.q || null; });
+const ir = (p) => { S.pg = Math.max(1, Math.min(8, p)); S.pista = null; };
+const ACOES = {
+  comecar: () => { S.fase = 'mesa'; }, pg: (v) => ir(Number(v)),
+  prox: () => ir(visiveis().at(-1) + 1), ant: () => ir(visiveis()[0] - (largo.matches ? 2 : 1)),
+  pista: () => { const falta = K.apurar(S.edits).achados.find((a) => !a.bom); if (falta) { S.pg = pagina(falta.quadro); S.pista = S.pg; } },
+  publicar: () => { S.fase = 'fim'; }, reiniciar: () => { S = nova(); },
+  fechar: () => { S.aberto = null; S.reacao = null; },
+  desfazer: () => { delete S.edits[S.aberto]; S.reacao = null; },
+  mudar: (v, c) => {
+    const atual = K.montar(S.aberto, S.edits[S.aberto]);
+    mudar({ [c]: c === 'barba' ? v === '1' : c === 'ideia' && atual.ideia === v ? null : v });
+  }
+};
 document.addEventListener('click', (e) => {
   const q = e.target.closest('[data-q]');
-  if (q) { if (q.dataset.modo === 'ler') return ampliar(q.dataset.q); marcar(q.dataset.q); return desenha(true); }
-  if (e.target.id === 'gaveta') return ACOES.fecha();
+  if (q) { S.aberto = q.dataset.q; S.reacao = null; S.pista = null; $('gaveta').scrollTop = 0; return desenha(true); }
+  if (e.target.id === 'gaveta') { ACOES.fechar(); return desenha(true); }
   const b = e.target.closest('[data-a]'); if (!b) return;
   e.preventDefault();
-  const antes = [S.fase, S.pg, S.atual].join(), a = b.dataset.a;
-  ACOES[a](b.dataset.v);
-  if (a !== 'fecha') desenha(antes === [S.fase, S.pg, S.atual].join());
+  const antes = S.fase, a = b.dataset.a;
+  ACOES[a](b.dataset.v, b.dataset.c);
+  desenha(antes === S.fase);
 });
-document.addEventListener('submit', (e) => { e.preventDefault(); entregar($('texto').value); desenha(true); });
-document.addEventListener('change', (e) => {
-  const l = S.reuniao && S.reuniao.leitura; if (!l) return;
-  if (e.target.id === 'oque') l.valor = e.target.value; else if (e.target.id === 'onde') l.onde = e.target.value; else return;
-  desenha(true);
-});
+document.addEventListener('submit', (e) => { e.preventDefault(); anotar($('texto').value); desenha(true); });
+document.addEventListener('change', (e) => { if (e.target.id === 'fala' && S.aberto) { mudar({ fala: e.target.value.trim() }); desenha(true); } });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') ACOES.fecha();
-  if (e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.key.toLowerCase(), jogando = S.fase === 'leitura' || S.fase === 'mesa';
-  const alvo = document.activeElement?.dataset?.q || sobre;
-  if (k === 'z' && jogando && alvo) return ampliar(alvo);
-  if (k === 'enter' && S.fase === 'mesa' && S.pontas.length === 2 && !e.target.matches('[data-a]')) { e.preventDefault(); ACOES.anotar(); desenha(true); }
-  if (k === 'p' && S.fase === 'mesa') { pista(); desenha(true); }
-  if (k === 'r' && S.fase === 'leitura') { ACOES.mesa(); desenha(); }
-  else if (k === 'r' && S.fase === 'mesa' && S.notas.length) { ACOES.reuniao(); desenha(); }
-  if (k === 'enter' && (S.fase === 'capa' || S.fase === 'fim') && e.target === document.body) { ACOES[S.fase === 'capa' ? 'ler' : 'reiniciar'](); desenha(); }
-  if (jogando && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.key === 'ArrowLeft' ? ACOES.prox() : S.pg > 1 && ACOES.ant(); desenha(true); }
+  if (e.key === 'Escape' && S.aberto) { ACOES.fechar(); desenha(true); }
+  if (e.key === 'Enter' && e.target.id === 'fala') e.target.blur();
+  if (S.fase === 'mesa' && !S.aberto && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { if (e.key === 'ArrowLeft') ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true); }
+});
+// Arrastar o dedo vira a página; como no mangá, para a direita avança.
+let toque = null;
+document.addEventListener('touchstart', (e) => { toque = e.target.closest('.livro') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!toque) return;
+  const dx = e.changedTouches[0].clientX - toque[0], dy = e.changedTouches[0].clientY - toque[1]; toque = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  e.preventDefault(); if (dx > 0) ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true);
 });
 largo.addEventListener('change', () => desenha(true));
-window.addEventListener('resize', () => { $('tela').querySelector('.fio')?.remove(); fio(); });
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
-const comecar = (d) => { if (d && d.v === 3) S = { ...nova(), ...d }; desenha(); };
+const comecar = (d) => { if (d && d.v === 4) S = { ...nova(), ...d }; desenha(); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(comecar) : comecar(window.claude?.hot?.data);
 })();
