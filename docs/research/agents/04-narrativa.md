@@ -21,11 +21,11 @@ Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 | Caso B | Braço trocado e golpe na cabeça | Lados invertidos, ordem de balões e golpe pequeno; o preto é intencional |
 | Caso C | Página muda já pronta e falas cortadas | Três falas ainda na P7, caldo escuro e bilhete do punho |
 | Leitores | Um leitor recorrente | Kiyo, Kenta e Mei |
-| Memória | 14 variáveis | MVP: 6 estados (4 autorais) e 4 ecos. Campanha completa: 11 (9 autorais), além dos ecos |
+| Memória | 14 variáveis | MVP: 5 estados (4 autorais) e 2 ecos. Campanha completa: 10 (9 autorais), além dos ecos (valores após a terceira revisão) |
 | Campanha completa | 13 casos e 78 páginas-base | 10 casos e 76 páginas-base, pós-MVP e condicionada |
-| Texto com margem | 38.350 na campanha; 7.770 no MVP | cerca de 35.800 na campanha; 11.370 no MVP (valores após a segunda revisão) |
+| Texto com margem | 38.350 na campanha; 7.770 no MVP | cerca de 39.700 na campanha; 12.740 no MVP (valores após a terceira revisão) |
 
-O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinco fechos conforme o estado.
+O MVP ganhou texto porque agora tem três fechamentos, cartas por opção, reações ao pedido livre e seis fechos conforme o estado.
 
 ## Decisões
 
@@ -73,6 +73,7 @@ O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinc
 | HN-03 | Três níveis de confiança são percebidos, mesmo com um caso por autor | Comparar roteiros sem mostrar o estado | Ninguém percebe a diferença |
 | HN-04 | O encerramento da revista no MVP parece digno | Entrevista após o final | Descrita como derrota |
 | HN-05 | [pós-MVP] O tema do assédio é claro sem exibir insultos | Leitura sensível e teste | Confusão entre crítica e ataque |
+| HN-07 | As recusas ao pedido livre divertem em vez de frustrar | Teste em papel do pedido livre | A pessoa para de escrever depois da primeira recusa |
 | HN-06 | Os balões dos três casos cabem nos três idiomas | Diagramar uma página densa em cada um | Balões precisam de redesenho |
 
 ## Dúvidas para outros agentes
@@ -81,7 +82,7 @@ O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinc
 - **Agente 5 (arte):** textos dentro do desenho (PORTA, ESCADA, *ANDORINHA*) podem ficar em camada trocável por idioma?
 - **Agente 6 (UX):** como avisar o custo de C3a antes da escolha sem dizer qual opção é melhor?
 - **Agente 7 (técnica):** o formato de dados comporta camadas de fala, texto por idioma e escrita vertical?
-- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 11,4 mil palavras por idioma no MVP (36 mil na campanha completa) e leitura sensível?
+- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 12,7 mil palavras por idioma no MVP (40 mil na campanha completa) e leitura sensível?
 - **Agentes 1 e 2 (mercado e público):** inglês antes de japonês se confirma pelos dados?
 - **Responsável pelo projeto:** se houver campanha completa, o assédio de leitores deve permanecer no nº 315? O jogador deve ter identidade indefinida?
 
@@ -91,11 +92,24 @@ As quatro lacunas apontadas na conciliação foram resolvidas no GDD: confiança
 
 **Lanterna de Tetsu: validada, com condições.** Não contradiz o Caso A, porque o feixe de P4 passa a ser a imagem de uma mentira e Oku confirma o resto do relato. Convém à solução proposta: Genzo saiu de bote com a lanterna e, ao voltar molhado, deixou o sal na lente. Como a cena depende de A1b paga, ela não pode ser pista indispensável.
 
-**Pontos ainda abertos para o Agente 3**
+**Pontos então abertos para o Agente 3, já resolvidos no GDD**
 
 1. A ficha promete a resposta do sal no capítulo 6, que sai na nº 314, fora de foco. Sem ajuste, a pergunta central se resolve sem que o jogador veja. Proposta: uma carta de Kiyo na nº 314 conta como o sal entrou; quem o deixou fica em aberto.
 2. Não fixar a hora do naufrágio nem a ordem entre escuridão e barco partido em nenhum texto novo.
 3. Oku diz ter recebido a chave "naquela tarde", mas a ficha diz que Genzo dormia com ela no pescoço. Se "naquela tarde" é a do naufrágio, ele passou três anos sem a chave verdadeira. Pode ser proposital, mas convém uma linha na ficha para que não pareça um erro não previsto.
+
+## Terceira revisão, após a revisão crítica
+
+O jogo passou a se chamar Red Pen. A narrativa acompanhou as correções do GDD:
+
+- Ouvir ou impor substituem perguntar e prescrever; perguntas neutras e saídas só depois da resposta do autor.
+- Saíram vales, A3b, B3c e C3b, com falas e ecos. A promessa de Tetsu ocupa uma linha da pauta.
+- Entrou o fecho *Maré alta*, que cita a perda quando ela existe, para não virar "final verdadeiro".
+- O lenço é identificado pela onda. A chave falsa de Genzo foi incorporada à solução proposta da série.
+- Entraram reações ao pedido livre: 18 exemplos (6 coisas em 3 casos), regras de escrita e respostas para quando o autor não entende.
+- O texto do MVP foi de 11.370 para 12.740 palavras com margem; o pedido livre responde por 1.460 antes da margem.
+
+**Divergência encontrada, não editada:** `pedido-livre.md` diz que uma ideia aceita que atrapalha a história aparece no rastro de leitura e nas cartas. A decisão D-11 diz que ela é só esboço e não é publicada. A narrativa segue D-11. Falta também dizer por que um esboço não publicado ocuparia 1 quadro do calendário, como está no GDD.
 
 ## Fontes
 

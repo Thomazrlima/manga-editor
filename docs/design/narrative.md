@@ -1,4 +1,4 @@
-# Narrativa e universo
+# Narrativa e universo: Red Pen
 
 > Proposta do Agente 4. Nomes e limites seguem [`canon.md`](canon.md). Conciliado com [`game-design.md`](game-design.md) (GDD), que prevalece em regras, páginas e solução dos casos. Códigos como A1b ou C3a são as opções de lá.
 >
@@ -42,7 +42,7 @@ A chefia cuida diretamente do **caderno central de 32 páginas**, o espelho jog�
 |---|---|---|
 | 1–2 | Sumário, com **Quem Fez** (créditos), e **Boia**, a carta do editor | Autoria visível; no fechamento, o jogador encaixa uma de três tiras (ver 4.1) |
 | 3–26 | As três séries, 8 páginas cada | Um capítulo em foco por edição no MVP; os outros dois chegam aprovados |
-| 27–30 | Tirinhas de reserva | Espaço que uma cena nova pode ocupar |
+| 27–30 | Tirinhas de reserva | Respiro da edição; humor sem ligação com os casos |
 | 31–32 | Cartas (**Garrafa ao Mar**) e próxima edição (**Próxima Maré**) | A consequência em voz humana; a promessa pública do mês seguinte |
 
 ### 2.4 Séries
@@ -89,11 +89,12 @@ Plataforma digital da própria Tsuzuki, no segundo andar, dirigida por Reiko Min
 - **Modo de falar:** preciso, com horários e medidas. Responde a perguntas com outra pergunta. Quando insegura, dá detalhes demais.
 - **Falas de exemplo:**
   - "Nove e dez, página 1. Você tem outro relógio para me mostrar?"
-  - "Você quer que o Tetsu se corrija ou que a Shiho desconfie? São histórias diferentes."
+  - "São vinte minutos. A Shiho não reparou. Eu também não." Só depois: "Acerto a hora ou deixo a Shiho desconfiar?"
   - "Tenho três respostas para isso. É o mesmo que não ter nenhuma, eu sei."
 - **Como discorda:** o jogador pede que se explique o sal dentro da lente. "A Shiho já estranhou por você: 'com as janelas fechadas'. Está na página 2. Se eu responder ali, a série acaba ali. Deixe a pergunta e me cobre no capítulo 6."
 - **Limite pessoal:** não revela a solução por escrito, nem para a redação, e não responde a leitores nas redes. Se pressionada, conta pessoalmente; se a solução for divulgada sem consulta, para de contar.
-- **Onde ela erra:** no relato de Tetsu, que vê o farol aceso às nove e meia, vinte minutos depois de ele ter apagado. Não foi plano, foi descuido. A mentira de Tetsu (A1b) nasce da pergunta "Tetsu errou ou mentiu?", e Ibuki precisa admitir que não a tinha visto.
+- **Onde ela erra:** no relato de Tetsu, que vê o farol aceso às nove e meia, vinte minutos depois de ele ter apagado. Não foi plano, foi descuido. A pergunta do jogo é neutra, "O que aconteceu às nove e meia?", e nada antes da resposta dela sugere mentira. Quando escolhe a desconfiança (A1b), Ibuki fica melhor do que estava: "Gostei mais dele agora."
+- **Quando você impõe:** em A2, ela propõe tirar o rosto de Oku e confiar no lenço (A2b). Impor a mão no batente (A2a) rende uma virada melhor e fere essa confiança: "Está bem. Mas eu confiava em quem viu o lenço." Os dois lados têm razão.
 
 #### Goro Asakawa, 47 (ele), autor de *Punho de Vidro*
 
@@ -166,7 +167,7 @@ Plataforma digital da própria Tsuzuki, no segundo andar, dirigida por Reiko Min
 - **Fala:** só perguntas, até deixar de ser. "Quantos dedos ele tem? Não hoje. Em geral."
 - **Função no MVP:** é a ajuda opcional do GDD. Quando chamada, aponta a dupla de páginas em que "um leitor tropeçaria", sem dizer o problema.
 - **Como discorda:** "Você marcou a luva na pedra. Por que a esquerda, não é? Abriu a ficha do capítulo 2? Em que mão o avô usava luva? Antes de riscar, leia o que já publicamos."
-- **Limite:** não libera página alterada sem ciência registrada do autor. Não há opção de contorná-la às escondidas; o jogador pode publicar a versão anterior. Prescrever também passa por ela: o autor sabe da mudança, mesmo contrariado.
+- **Limite:** não libera página alterada sem ciência registrada do autor. Não há opção de contorná-la às escondidas; o jogador pode publicar a versão anterior. Impor também passa por ela: o autor sabe da mudança, mesmo contrariado.
 
 #### Reiko Minase, 39 (ela), chefe da *Faísca* **[pós-MVP]**
 
@@ -192,7 +193,7 @@ São os três do GDD. Comentam quadros, nunca notas, e discordam entre si. Nenhu
 ### 3.4 Fora de cena
 
 - **Shuji Hatanaka, diretor.** É a voz da "frase da diretoria" que acompanha a luminária da redação. Memorandos de até 40 palavras, claros e sem maldade. Quer uma decisão que consiga defender em reunião. "Não me peça para gostar da revista. Peça-me um motivo que caiba numa página."
-- **Nao Shirakawa, 24 (ele), assistente de Goro [pós-MVP em cena].** Fez fundos que os leitores elogiam. Quer o nome publicado, mas teme parecer ingrato. No MVP, pode ser a pessoa que Goro empresta ao Caso C, citada pelo nome num bilhete e em *Quem Fez*.
+- **Nao Shirakawa, 24 (ele), assistente de Goro [pós-MVP em cena].** Fez fundos que os leitores elogiam. Quer o nome publicado, mas teme parecer ingrato. No MVP, é quem Goro empresta ao Caso C (C3c), se terminou *Aberto*. Poupa dois dias a Saku e aparece pelo nome num bilhete e em *Quem Fez*.
 - **A chefia anterior.** Deixou uma gaveta vazia e um bilhete com o ramal da gráfica. Não há segredo a descobrir: quem se foi estava cansado.
 
 ### 3.5 Mapa de relações
@@ -241,30 +242,30 @@ Hatanaka dá três edições. A revista começa em *Por um fio*.
 
 | Edição | Caso e pergunta | Evidência na página | O que acontece entre as pessoas | O que volta depois |
 |---|---|---|---|---|
-| **Nº 312, "Erro ou mistério?"** | **A**, *O Farol de Sal* | Tetsu vê às 21h30 o feixe que apagou às 21h10; o rosto de Oku aparece antes da virada; Shiho perdoa num quadro. Três problemas, três linhas | Ibuki testa se você lê ou só corrige. Mitsuko apresenta o caderno | Se Tetsu mentiu (A1b), a promessa cobra 1 vale na 313, custo que Ibuki avisa na hora. A cena nova entre Shiho e Oku (A3b) ecoa na 314 |
-| **Nº 313, "Quem bateu em quem?"** | **B**, *Punho de Vidro* | A resposta "Então quebre" vem antes da ameaça; os lutadores trocam de lado sem travessia; o golpe ocupa o menor quadro; uma fala narra os cacos. Quatro problemas, três linhas | Goro divide a atenção com a capa colorida. A prova da lanterna de Tetsu chega antes do caso, se A1b foi publicada | Se você perguntou da travessia e acolheu a resposta (B2b), Goro empresta alguém ao Caso C. A página dupla (B3c) ecoa na 314 |
-| **Nº 314, "O que cabe em quatro dias?"** | **C**, *Cozinha das Nove Luas* | A narração chama de claro um caldo quase preto; três falas repetem o gesto; "Três anos, mãe?" antecipa o fim; três páginas estão a lápis. Quatro problemas, três linhas | Rin e Saku discordam pela margem. O punho dele entra na conta | O desfecho de C3 chega ao epílogo |
+| **Nº 312, "Erro ou mistério?"** | **A**, *O Farol de Sal* | Tetsu vê às 21h30 o feixe que apagou às 21h10; o rosto de Oku aparece antes da virada; Shiho perdoa num quadro. Três problemas, três linhas | Ibuki testa se você lê ou só corrige. Mitsuko apresenta o caderno | Se Tetsu mentiu (A1b), a promessa ocupa 1 linha da pauta na 313, custo que Ibuki avisa na hora |
+| **Nº 313, "Quem bateu em quem?"** | **B**, *Punho de Vidro* | A resposta "Então quebre" vem antes da ameaça; os lutadores trocam de lado sem travessia; o golpe ocupa o menor quadro; uma fala narra os cacos. Quatro problemas, três linhas, três dias | Goro divide a atenção com a capa colorida. A prova da lanterna de Tetsu chega antes do caso, se A1b foi publicada | Se você aceitou a travessia (B2b) e não impôs nada, Goro empresta Nao ao Caso C |
+| **Nº 314, "O que cabe em quatro dias?"** | **C**, *Cozinha das Nove Luas* | A narração chama de claro um caldo quase preto; três falas repetem o gesto; "Três anos, mãe?" antecipa o fim; três páginas estão a lápis. As três notas cabem na pauta; o fechamento é decisão obrigatória, fora dela | Rin e Saku discordam pela margem. O punho dele entra na conta | O fechamento escolhido chega ao epílogo |
 | **Nº 315, epílogo** | Sem caso | A estante com as três edições | Cada autor se despede ou combina o mês seguinte; os leitores escrevem | Hatanaka comunica a decisão |
 
-**O que fica de fora.** Em B e C, o jogador não consegue tratar tudo. Mitsuko não consola nem cobra: "Faltou uma. Sempre falta. Você sabe dizer por que foi essa?" O leitor afetado comenta o problema deixado, sem dizer que outro seria melhor.
+**O que fica de fora.** No Caso B, clareza, impacto e confiança não cabem juntos, e a promessa a Tetsu disputa a mesma pauta. Todo problema deixado pesa. Mitsuko não consola nem cobra: "Faltou uma. Sempre falta. Você sabe dizer por que foi essa?" O leitor afetado comenta o problema deixado, sem dizer que outro seria melhor. No Caso C, a renúncia é outra: o capítulo inteiro, o corpo de Saku ou a presença da série.
 
 #### A lanterna de Tetsu
 
-A cena da nº 313 é do GDD: "Às nove e meia não havia farol. O que você viu?" / "Uma lanterna, na água. Achei que ninguém acreditaria." Ela **é coerente com o Caso A**, com estes cuidados:
+A cena da nº 313 é do GDD: "Às nove e meia não havia farol. O que você viu?" / "Uma lanterna, na água. Achei que ninguém acreditaria." Cumprir a promessa ocupa uma linha da pauta: é uma conversa a menos com Goro. Deixá-la sem resposta desce um nível da confiança de Ibuki, e Kiyo pergunta por que ninguém voltou ao assunto. A cena **é coerente com o Caso A**, com estes cuidados:
 
 | Ponto | Leitura |
 |---|---|
 | O feixe desenhado em P4-Q2 | É a imagem da mentira. Em A1b, a fala nova de Shiho em P6-Q4 já desautoriza o relato |
-| O lenço azul e os passos na escada | Continuam verdadeiros: a própria Oku confirma. Tetsu mentiu sobre a luz, não sobre tudo |
+| O lenço com a onda e os passos na escada | Continuam verdadeiros: a própria Oku confirma. Tetsu mentiu sobre a luz, não sobre tudo |
 | Por que ele mentiu | O que diz é verdade incompleta. Ele viu um pedido de ajuda e não saiu ao mar. Isso fica para depois; não cabe na meia página |
 | Barco e lanterna | Nenhum texto deve fixar a hora exata do naufrágio nem garantir que a escuridão veio antes dele. A P4 é lembrança de quem mentiu |
 | Título do capítulo 4 | "A lanterna apagada" ganha segundo sentido sem alteração |
 
-**Solução proposta para a série (segredo de produção, com spoilers) `[HIPÓTESE]`.** Oku apagou o farol às 21h10 e fugiu. Genzo desceu logo depois, sem que ela soubesse, e saiu de bote com uma lanterna: era a luz que Tetsu viu. Voltou encharcado, abriu a lente para tentar reacendê-la e deixou **sal do lado de dentro, com as janelas fechadas**. Guardou silêncio por três anos, e a frase de Oku, "ele nunca desceu", é falsa sem que ela minta. A luva esquerda liga Genzo às pedras. O destino de Shun permanece aberto.
+**Solução proposta para a série (segredo de produção, com spoilers) `[HIPÓTESE]`.** Oku apagou o farol às 21h10 e fugiu. Genzo desceu logo depois, sem que ela soubesse, e saiu de bote com uma lanterna: era a luz que Tetsu viu. Voltou encharcado, encontrou aberta a porta que Oku largara, abriu a lente para tentar reacendê-la e deixou **sal do lado de dentro, com as janelas fechadas**. Guardou silêncio por três anos, e a frase de Oku, "ele nunca desceu", é falsa sem que ela minta. A chave estava com Oku desde aquela tarde; a que Genzo passou a usar no pescoço não abre a porta, detalhe proposital do GDD que sustenta o segredo. A luva esquerda liga Genzo às pedras. O destino de Shun permanece aberto.
 
-- O sal, a chave e a luva bastam para resolver. A lanterna **confirma**, mas não é indispensável, pois só existe com A1b paga. Assim, a solução vale nos ramos A1a, A1b e A1 ignorado.
+- O sal, a chave e a luva bastam para resolver. A lanterna **confirma**, mas não é indispensável, pois só é impressa se A1b foi escolhida e a promessa, cumprida. Assim, a solução vale nos ramos A1a, A1b e A1 ignorado.
 - Shiho só viu o sal agora porque Genzo mantinha a lente sob seu cuidado até sumir, no mês passado.
-- A ficha promete a resposta do sal no capítulo 6, que sai na nº 314, fora de foco. Proposta: ali se revela **como** o sal entrou (mãos molhadas tentaram reacender a luz), não **de quem** eram. Kiyo conta isso em uma carta da nº 314. A identidade fica para a campanha completa.
+- A ficha promete a resposta do sal no capítulo 6, que sai na nº 314, fora de foco. Ali se revela **como** o sal entrou (mãos molhadas tentaram reacender a luz), não **de quem** eram. Kiyo conta isso em uma carta dessa edição, como registra o GDD. A identidade fica para a campanha completa.
 
 #### O aviso do fim
 
@@ -272,7 +273,7 @@ Quando as escolhas em curso levam ao encerramento pelo eco, o aviso do GDD apare
 
 #### A carta do editor
 
-Três tiras de papel por edição, até 25 palavras cada. A escolha não altera valor, eco, confiança, vale nem estado. As três escolhidas voltam lado a lado no epílogo. As da nº 312 são do GDD; as demais são propostas daqui.
+Três tiras de papel por edição, até 25 palavras cada. A escolha não altera valor, eco, confiança nem estado. As três escolhidas voltam lado a lado no epílogo. As da nº 312 são do GDD; as demais são propostas daqui.
 
 | Edição | Ao leitor | Pelos autores | Sobre a revista |
 |---|---|---|---|
@@ -282,17 +283,18 @@ Três tiras de papel por edição, até 25 palavras cada. A escolha não altera 
 
 Nenhuma depende do que foi corrigido; a última fila vale mesmo se *Cozinha* for encurtada ou adiada.
 
-**Fechos do MVP.** Seguem o estado final da revista, já com o eco do epílogo. Não são cinco histórias: são cinco textos curtos sobre a mesma sala, combinados com o que cada autor diz conforme a confiança.
+**Fechos do MVP.** Seguem o estado final da revista, já com o eco do epílogo. Não são seis histórias: são seis textos curtos sobre a mesma sala, combinados com o que cada autor diz conforme a confiança.
 
 | Estado | Frase da diretoria | Imagem de fecho |
 |---|---|---|
+| *Maré alta* | "Aumentem a tiragem. Não acredito que escrevi isso." | De manhã, a luminária ainda está acesa: ninguém lembrou de apagar. Mitsuko desmonta a caixa de papelão |
 | *Firme* | "Não preciso mais de um motivo. Preciso do calendário." | O espelho do mês seguinte já preenchido |
 | *Respirando* | "Continuem. Não me façam explicar por quê." | A luminária acesa, metade do espelho vazia |
 | *Por um fio* | "Mais uma. Depois conversamos de novo." | Mitsuko guarda a caixa de papelão sem jogá-la fora |
 | *Última chance* | "Quero ver o próximo número antes da gráfica." | Um único capítulo no espelho |
 | **Encerrada** (abaixo de *Última chance*, em qualquer edição ou pelo eco do epílogo) | "Imprimam a última direito." | A última *Maré* sai com tudo o que você publicou. Mitsuko telefona a cada autor antes do anúncio |
 
-O encerramento é triste, não humilhante, e o jogador pode retomar do início da edição anterior. *Firme* não garante bons vínculos: a revista pode ir bem enquanto a porta de Saku tem o cartão "pausa por saúde".
+O encerramento é triste, não humilhante, e o jogador pode retomar do início da edição anterior. *Maré alta* é o melhor resultado para a revista, não o melhor final moral. Pode vir com um capítulo encerrado antes da hora e com Ibuki magoada; a ajuda de Goro, em troca, costuma levar só até *Firme*. O texto do fecho cita uma perda concreta quando ela existe. Quem termina *Fechado* se despede sem combinar o mês seguinte, inclusive aqui. Com C3a, a porta de Saku tem o cartão "pausa por saúde".
 
 **Fora do MVP:** Reiko em cena, oferta da *Faísca*, assédio de leitores, história de Nao, pausa de Goro e escolha de proposta final.
 
@@ -300,7 +302,7 @@ O encerramento é triste, não humilhante, e o jogador pode retomar do início d
 
 ### 4.2 Campanha completa [pós-MVP, condicionada]
 
-> **Condição:** só escrever depois que o MVP cumprir os critérios de `docs/production/validation.md` (a definir na etapa 8), com custo real por página medido. Se não cumprir, o MVP continua sendo uma história completa.
+> **Condição:** só escrever depois que o MVP cumprir os critérios de [`validation.md`](../production/validation.md), com custo real por página medido. Se não cumprir, o MVP continua sendo uma história completa.
 
 As edições 1 a 3 são as do MVP. A revista ganha mais três, e o epílogo do nº 315 se transforma na abertura da edição 4. São **10 casos** `[HIPÓTESE]`, o piso da faixa de 10 a 13 estimada pelo GDD: 3 do MVP + 2 + 2 + 3.
 
@@ -312,7 +314,7 @@ As edições 1 a 3 são as do MVP. A revista ganha mais três, e o epílogo do n
 
 *Cozinha* não fica em foco no nº 315 porque pode estar em pausa (C3a); o capítulo adiado em C3e ou o que recebe as páginas guardadas de C3d chega ali já aprovado, só no espelho; em caso de pausa, entra a reserva. Goro volta em 317 em todas as versões, com calendário combinado.
 
-**Páginas-base:** 24 do MVP + (8 + 4) + (8 + 8) + (8 × 3) = **76**. Como referência grosseira, o MVP prevê 5 páginas extras para 24; na mesma proporção, seriam cerca de 16 extras e **92 páginas finalizadas** `[HIPÓTESE]`.
+**Páginas-base:** 24 do MVP + (8 + 4) + (8 + 8) + (8 × 3) = **76**. Como referência grosseira, o MVP prevê 1 página refeita para 24; na mesma proporção, seriam cerca de 3 e **79 páginas finalizadas** `[HIPÓTESE]`, sem contar quadros isolados. A cena de Shiho e Oku e a página dupla de Goro, fora do MVP, aumentariam esse número se voltassem.
 
 **Consequência na página [pós-MVP]:** um quadro ou balão por edição pode mudar por decisão anterior, nunca um capítulo paralelo.
 
@@ -329,7 +331,7 @@ Os fechos do MVP estão na seção 4.1. Os finais abaixo são **[pós-MVP]**. No
 
 | Final | Disponível quando | Imagem final |
 |---|---|---|
-| **A próxima maré** | Revista *Respirando* ou *Firme* e ao menos três autores não *Fechados* | Nº 318 no espelho, com créditos completos |
+| **A próxima maré** | Revista *Respirando*, *Firme* ou *Maré alta* e ao menos três autores não *Fechados* | Nº 318 no espelho, com créditos completos |
 | **Casca cheia** | Mesmo estado, com dois ou mais autores *Fechados* | A revista segue com nomes novos; ninguém liga para se despedir |
 | **Mudança de casa** | Ao menos dois autores não *Fechados*, em qualquer estado; exige negociar crédito e formato com Reiko | Páginas remontadas para tela; uma dupla se recusa a caber |
 | **Barco próprio** | Ao menos dois autores *Abertos* e a dupla junta | Mesa alugada, tiragem pequena, um contrato lido em voz alta |
@@ -346,25 +348,32 @@ O MVP usa somente o que o GDD define. A narrativa não acrescenta variável.
 | Memória do MVP | Valores | Quantidade |
 |---|---|:--:|
 | **Confiança**, por autor | *Aberto*, *Cauteloso*, *Fechado* | 4 |
-| **Estado da revista** | *Última chance*, *Por um fio*, *Respirando*, *Firme* | 1 |
-| **Vales** restantes | 0 a 4 | 1 |
-| **Subtotal de estados** | | **6** |
-| **Ecos pendentes:** promessa de Tetsu (A1b), cena nova (A3b), página dupla (B3c), desfecho de C3 | Registro de decisão, lido uma ou duas vezes | 4 |
+| **Estado da revista** | *Última chance*, *Por um fio*, *Respirando*, *Firme*, *Maré alta* | 1 |
+| **Subtotal de estados** | | **5** |
+| **Ecos:** promessa de Tetsu (A1b) e fechamento do Caso C | Registro de decisão, lido uma ou duas vezes | 2 |
 
 Portanto, há **quatro estados autorais** no MVP, um por autor. Ibuki e Goro começam *Cautelosos*; Rin e Saku, *Abertos*. O cansaço de Saku não é variável: aparece no bilhete, na escolha de C3 e no eco.
 
-Confiança não é simpatia. Só três coisas a movem: fazer a **pergunta-chave** com prova completa **e acolher a resposta** sobe um nível; prescrever contra o ponto de honra desce um; esgotar ou expor o autor também a derruba. As demais perguntas bem provadas melhoram a página sem mexer no vínculo. A mudança vale ao fechar o calendário.
+Confiança não é simpatia. Toda nota exige a mesma prova; o que muda é **quem escolhe a solução**.
 
-| Autor | Pergunta-chave | O que a pessoa finalmente admite |
+- **Ouvir:** aceitar uma saída proposta pelo autor não custa confiança. Na questão-chave, sobe um nível.
+- **Impor:** escolher uma saída que ele não propôs desce **sempre** um nível, mesmo que a página melhore. O ponto de honra muda a fala, não a queda.
+- **Faltar com alguém:** deixar Tetsu sem resposta desce Ibuki; três dias de desenho deixam Saku *Cauteloso*, e quatro, *Fechado*.
+
+A ordem da conversa é fixa: pergunta neutra, resposta do autor, espaço para escrever e só então as saídas. Nenhuma pergunta contém a solução.
+
+| Autor | Pergunta neutra | O que a pessoa admite antes das saídas |
 |---|---|---|
-| Ibuki | "Tetsu errou ou mentiu?" (A1) | Que não tinha percebido |
-| Goro | "Como eles trocaram de lado?" (B2) | Que esqueceu de desenhar |
-| Rin | "O que a fala diz que a P6 não disse?" (C2) | Que tem medo de ser dispensável |
-| Saku | "Quanto você consegue desenhar bem?" (C3) | Que o "sem problema" era um problema |
+| Ibuki | "O que aconteceu às nove e meia?" (A1) | Que também não reparou |
+| Goro | "Onde cada um está nesta página?" (B2) | "Na minha cabeça eles cruzaram. Só esqueci de desenhar." |
+| Rin | "O que a página 7 precisa dizer?" (C2) | "Que ela perdoou. Ou a página 6 já disse?" |
+| Saku | "Como está o punho?" (abre o fechamento) | Que o "sem problema" era um problema |
 
-Perguntar e escolher outra saída não é ofensa: o autor aceita, e o vínculo fica onde estava. A confiança aparece em postura, letra dos bilhetes e no que a pessoa conta, nunca em barra. Vales são papel contado sobre a mesa: têm efeito, mas os autores não falam deles como dinheiro.
+**Quatro vozes para a imposição.** Ninguém grita nem sabota. Ibuki cumpre e para de explicar. Goro entrega exatamente o pedido, sem um traço a mais. Rin fica formal e manda a versão datilografada. Saku agradece, o que é pior. Impor às vezes é o certo, e o texto não trata o jogador como vilão.
 
-**[pós-MVP]** Entram mais cinco: uma **marca** por autor (nenhuma, promessa cumprida, promessa quebrada, ideia que virou dele), citada no máximo uma vez por edição, e a situação da **dupla** (junta, em disputa, separada). São **9 estados autorais** e **11 no total**, além dos ecos. As versões anteriores deste documento previam 14; "fôlego" e "linha da revista" foram removidos por duplicarem ecos e estado.
+A confiança aparece em postura, letra dos bilhetes e no que a pessoa conta, nunca em barra. Muda ao fechar o calendário.
+
+**[pós-MVP]** Entram mais cinco: uma **marca** por autor (nenhuma, promessa cumprida, promessa quebrada, ideia que virou dele), citada no máximo uma vez por edição, e a situação da **dupla** (junta, em disputa, separada). São **9 estados autorais** e **10 no total**, além dos ecos. As versões anteriores deste documento previam 14; "fôlego" e "linha da revista" foram removidos por duplicarem ecos e estado.
 
 ### 6.2 Da decisão à consequência
 
@@ -372,26 +381,34 @@ Perguntar e escolher outra saída não é ofensa: o autor aceita, e o vínculo f
 
 | Decisão | Na conversa | Na revista e depois | Memória |
 |---|---|---|---|
-| **A1a:** acertar o horário, mesmo depois de perguntar | Ibuki agradece, sem entusiasmo | Ninguém tropeça; o assunto se encerra | Confiança mantida; nenhum eco |
-| **A1b:** Tetsu mentiu, perguntando | "Eu não tinha percebido que era isso." Depois avisa: "a Shiho vai precisar perguntar por quê. No próximo número." | Na 313, 1 vale imprime a cena da lanterna, e Kiyo responde com uma teoria. Recusar deixa a prova na gaveta, e Kiyo pergunta por que ninguém voltou ao assunto | Ibuki *Aberta*; eco |
-| **A1b,** prescrevendo | Ibuki cumpre e fala menos | Mesma pista, sem a cumplicidade | Confiança cai; eco |
-| **Explicar o sal** | Ibuki cita a nota da ficha | O mistério murcha | Se prescrito, confiança cai |
-| **A3b:** cena entre Shiho e Oku | Ibuki pergunta se você tem certeza do prazo | A melhor cena do capítulo volta nas cartas da 314 | Eco |
-| **B2a:** espelhar os quadros | "Você trocou a mão dele." | Os lados fecham, e Kiyo nota o punho esquerdo | Goro *Cauteloso*; sem ajuda no Caso C |
-| **B2b:** mostrar a travessia, perguntando | "Na minha cabeça eles cruzaram. Só esqueci de desenhar." | Ação clara; ajuda no Caso C | Goro *Aberto* |
-| **B2c:** redesenhar sem a troca | Goro entrega três quadros corretos e não comenta | Clara, mais convencional | Goro *Cauteloso*; sem ajuda no Caso C |
-| **B4a:** cortar a fala dos cacos | "Os cacos falam melhor que eu." | Kenta para nos reflexos | Confiança mantida |
-| **B4 deixado na página** | Mitsuko pergunta por que foi essa | Kenta: "Ele me explicou o quadro que eu tinha acabado de ver." | Sem eco |
-| **B3c:** página dupla | Goro limpa a mesa | Kenta arranca a página para a parede | Eco na 314 |
-| **C2a,** perguntando | "Eu já disse isso, não disse?" | Mei demora, mas entende | Rin continua *Aberta* |
-| **C2a,** prescrevendo | Rin fica formal | A página é a mesma; o bilhete seguinte vem impresso | Rin cai um nível |
-| **C4a:** cortar "Três anos, mãe?" | Rin risca a fala e guarda a tira no bolso | Quem é Fumi fica suspenso; o polegar para em "Mãe." | Confiança mantida |
-| **C4b:** trocar a última fala | Rin propõe: "Eu acendo o fogo na oitava." | O fim convida em vez de revelar; Kiyo espera a volta | Confiança mantida |
-| **C4 deixado na página** | Rin não reclama; relê duas vezes | Mei: "No fim ela diz 'mãe'. Mas ela já tinha dito." | Sem eco |
+| **A1a:** acertar o horário | Proposta. Ibuki agradece, sem entusiasmo | Ninguém tropeça; o assunto se encerra | Confiança mantida |
+| **A1b:** Tetsu mentiu | Proposta. "Então ela tem que desconfiar. Gostei mais dele agora." Avisa: "alguém vai ter que perguntar por quê. No próximo número." | Kiyo cria uma teoria. Na 313, a promessa ocupa 1 linha da pauta | Ibuki sobe; promessa |
+| **Cumprir a promessa** | Goro recebe uma nota a menos | A lanterna sai impressa, e Kiyo responde | Eco |
+| **Deixá-la sem resposta** | Ibuki guarda a prova na gaveta, sem comentar | Kiyo pergunta por que ninguém voltou ao assunto | Ibuki desce |
+| **A2a:** só a mão no batente | Imposição. "Está bem. Mas eu confiava em quem viu o lenço." | Kenta perde a estação | Ibuki desce |
+| **A2b:** apostar no lenço | Proposta de Ibuki | Kiyo adora; Mei pergunta de onde Oku saiu | Confiança mantida |
+| **A3a:** Shiho não responde | Proposta. "Posso deixar isso doendo?" | O polegar para no quadro | Confiança mantida |
+| **A3c:** "Eu ainda não sei se perdoo." | Imposição. "Você mudou a fala. O sorriso continua lá." | Kenta nem nota; Kiyo estranha | Ibuki desce |
+| **Explicar o sal** | Ibuki defende com a ficha; só depois é possível impor | O mistério murcha | Ibuki desce |
+| **B1b:** cortar as duas falas | Imposição. "Rápido. Pronto. Vazio também é rápido." | A pergunta de Tora na P7 perde a preparação | Goro desce |
+| **B2a:** espelhar os quadros | Imposição. "Você trocou a mão dele." | Os lados fecham, e Kiyo nota o punho esquerdo | Goro desce; sem Nao |
+| **B2b:** mostrar a travessia | Proposta. "Eu desenho agora, antes que eu esqueça de novo." | Ação clara | Goro sobe; Nao ajuda, se nada for imposto |
+| **B2c:** redesenhar sem a troca | Imposição. Goro entrega três quadros corretos e não comenta | Clara, mais convencional | Goro desce; sem Nao |
+| **B3a:** ampliar sem refazer | Imposição. "Ampliado, meu traço parece carvão." | O golpe aparece, grosseiro | Goro desce; sem Nao |
+| **B3b:** refazer a página do golpe | Proposta. Goro rabisca durante a conversa | O polegar para no golpe | Confiança mantida |
+| **B4a:** cortar a fala dos cacos | Proposta. "Os cacos falam melhor que eu." | Kenta para nos reflexos | Confiança mantida |
+| **B4 deixado na página** | Mitsuko pergunta por que foi essa | Kenta: "Ele me explicou o quadro que eu tinha acabado de ver." | Nenhuma |
+| **C1a:** trocar a palavra | Proposta de Saku; Rin perde o trocadilho | O reflexo ganha sentido e sustenta o final curto | Confiança mantida |
+| **C1b:** clarear a panela | Proposta de Rin, para salvar a frase | O texto bate, mas os rostos somem | Mais um dia de desenho para Saku |
+| **C2a:** remover as três falas | Proposta de Saku. Rin: "A página 6 já disse, não disse?" | Mei demora, mas entende | Rin continua *Aberta* |
+| **C2b:** manter só uma | Proposta de Rin | Bonito e um pouco explicado | Rin continua *Aberta* |
+| **C4a:** cortar "Três anos, mãe?" | Proposta. Rin risca a fala e guarda a tira no bolso | O polegar para em "Mãe." | Confiança mantida |
+| **C4b:** trocar a última fala | Proposta. "Eu acendo o fogo na oitava." | O fim convida em vez de revelar; Kiyo espera a volta | Confiança mantida |
+| **C4 deixado na página** | Rin não reclama; relê duas vezes | Mei: "No fim ela diz 'mãe'. Mas ela já tinha dito." | Nenhuma |
 | **C3a:** Saku faz tudo | O jogo avisa antes; a luminária dele fica acesa | Capítulo completo; pausa por saúde no epílogo | Saku *Fechado*; eco |
-| **C3c:** ajuda suficiente | "Dormi." | Kenta não nota outra mão; *Quem Fez* a credita | Saku *Aberto* |
-| **C3d:** terminar na P6 | Rin e Saku aceitam o mesmo final por motivos diferentes | Kenta fica com fome e raiva; as páginas abrem o capítulo seguinte, e a questão do "mãe" vai com elas | Eco |
-| **C3e:** adiar com a reserva | Silêncio, depois alívio | A ausência custa agora e volta inteira depois | Saku *Aberto*; eco |
+| **C3c:** Nao ajuda | "Dormi." | Ninguém nota outra mão; *Quem Fez* a credita | Saku *Aberto* |
+| **C3d:** terminar na P6 | Rin e Saku aceitam o mesmo final por motivos diferentes | Kenta fica com fome e raiva; P7 e P8 abrem o capítulo seguinte | Eco só se C1a foi feito: o último rosto é o reflexo |
+| **C3e:** adiar com a reserva | Silêncio, depois alívio | A ausência custa agora; o capítulo volta inteiro | Saku *Aberto*; nenhum eco |
 
 **[pós-MVP]**
 
@@ -404,47 +421,82 @@ Perguntar e escolher outra saída não é ofensa: o autor aceita, e o vínculo f
 | Aceitar a pausa de Goro | "Quantas páginas eu deixo em branco?" | Espaço aberto e explicação a Hatanaka | Marca: promessa cumprida |
 | Ouvir Rin e Saku juntos | Uma linha da pauta vai para a reunião | Os dois assinam a mesma solução | Dupla: junta |
 
-### 6.3 Volume de texto
+### 6.3 Reações ao pedido livre
 
-Orçamento de palavras em português, não medição de roteiro pronto `[HIPÓTESE]`. Só o texto das 24 páginas-base foi contado: 240 palavras entre aspas nas tabelas do GDD (133 + 38 + 69), incluindo narrações e anotações a lápis.
+O jogador pode escrever o que quer depois da resposta do autor e antes das saídas ([proposta](pedido-livre.md)). As reações são escritas à mão, por autor e por coisa reconhecida. Pela decisão D-11, uma ideia fora do previsto vira **só esboço**: fica no caderno, não sai na revista e não recebe carta de leitor. O problema continua sem solução.
+
+| Pedido | Ibuki, Caso A | Goro, Caso B | Saku e Rin, Caso C |
+|---|---|---|---|
+| **Kaiju** | Recusa. "Se aparece um monstro, ninguém mais pergunta quem apagou a luz." | Aceita o esboço. "Um monstro? No meio da piscina? ...Deixa eu rabiscar." | Saku esboça um, minúsculo, saindo do vapor. Rin: "Ele pagou a conta?" |
+| **Explosão** | Recusa. "O farol apaga. É o contrário de explodir." | Aceita. "Pequena. Média. Está bem, grande." | Recusa. Saku: "Talvez a panela transborde. É o que eu tenho de explosão." |
+| **Chuva** | Aceita. "Já chove na lembrança. Se chover hoje também, os dois dias se misturam. Veja." | Recusa. "A piscina está vazia. Se chover, a história é outra." | Aceita. Saku: "Na janela, atrás delas. Talvez eu devesse ter pensado nisso." |
+| **Fogo** | Recusa. "Há óleo na prateleira. Não me dê ideias." | Aceita. "Vidro e fogo. Bonito. Errado, mas bonito." | Aceita. Rin: "Já existe fogo. Está embaixo da panela, trabalhando." |
+| **Multidão** | Recusa. "Quanto mais testemunhas, menos silêncio." | Aceita. "Já tenho um que grita demais." | Recusa. Rin: "O balcão tem um banco ocupado. É esse o capítulo." |
+| **Animal** | Aceita. "Uma gaivota sabe quem entrou. Não vai contar." | Aceita. "Um gato na escada. Ele não torce para ninguém." | Aceita. Saku já estava desenhando um gato |
+
+**Regras de escrita**
+
+1. **A resposta fala da página, não do jogador.** Nenhum autor zomba do pedido. O absurdo é recebido com curiosidade ou com um motivo de ofício.
+2. **Recusa também tem razão e evidência:** o óleo, a piscina vazia, o banco ocupado.
+3. **O texto digitado nunca é citado.** O autor usa a palavra do dicionário, não a frase da pessoa.
+4. **Quem chega sozinho é reconhecido.** Se o jogador escreve que Tetsu mentiu antes de ver as saídas, Ibuki responde: "Você também viu. Então não fui só eu que demorei." O resultado é o mesmo de aceitar A1b.
+5. **Saída que o autor não proporia** recebe o aviso de imposição antes de confirmar: "Eu faço. Mas é seu, não meu."
+6. **O que não foi entendido é culpa da conversa, não da pessoa.** Não gasta linha.
+
+| Autor | Quando não entende |
+|---|---|
+| Ibuki | "Essa eu não consigo ver. Em que quadro?" |
+| Goro | "Desenha no guardanapo. Ou aponta aqui." |
+| Rin | "Deve ser a palavra. Tente outra; eu faço isso o dia todo." |
+| Saku | "Talvez eu tenha entendido. Não. Me mostra?" |
+
+As seis coisas acima são amostra. A lista final de 20 depende do dicionário e do teste em papel. Se o pedido livre for cortado, nenhuma cena principal depende dele.
+
+### 6.4 Volume de texto
+
+Orçamento de palavras em português, não medição de roteiro pronto `[HIPÓTESE]`. Só o texto das 24 páginas-base foi contado: 242 palavras entre aspas nas tabelas do GDD (135 + 38 + 69), incluindo narrações e anotações a lápis.
 
 **MVP**
 
 | Bloco | Conta | Palavras |
 |---|---|---:|
 | Corpo das reuniões | 3 casos × 250 | 750 |
-| Respostas às provas | 11 problemas × 3 respostas × 25 | 825 |
-| Pistas falsas | 9 × 30 | 270 |
-| Opções, perguntando e prescrevendo | 28 opções × 55 | 1.540 |
+| Provas completas | 10 problemas × (pergunta neutra 10 + resposta 25 + fora de foco 15) | 500 |
+| Provas fracas | 4 autores × 2 × 15 | 120 |
+| Pistas falsas | 9 defesas × 30 + 6 correções impostas × 25 | 420 |
+| Saídas, propostas ou impostas | 24 × 55 | 1.320 |
 | Despedida conforme a confiança | 4 autores × 3 × 25 | 300 |
-| Cartas de leitores | 38 resultados × 2 leitores × 22 | 1.672 |
+| Cartas de leitores | 34 resultados × 2 leitores × 22 | 1.496 |
 | Redação | 3 × 250 + epílogo 150 | 900 |
-| Ajuda de Yae | 11 × 15 | 165 |
-| Memorandos | 3 edições × 4 estados × 40 | 480 |
-| Páginas de mangá | 240 + 15 variantes × 10 + 5 páginas × 15 | 465 |
+| Ajuda de Yae | 10 × 15 | 150 |
+| Memorandos | 3 edições × 5 estados × 40 | 600 |
+| Páginas de mangá | 242 + 15 variantes × 10 + 1 página × 15 | 407 |
 | Fichas e bilhetes | 3 × 70 | 210 |
 | Editorial *Boia* | 3 edições × 3 frases × 25 | 225 |
-| Ecos e avisos | Tetsu 2 × 60; A3b e B3c 2 × 40; C3 3 × 60; dois avisos × 20; carta do sal 40 | 460 |
-| Epílogo | 5 fechos × 90 + 4 autores × 3 × 60 + bilhete de 40 | 1.210 |
-| **Subtotal** | | **9.472** |
-| **Com 20% de margem** | | **≈ 11.370** |
+| Ecos e avisos | Tetsu 2 × 60 + aviso 20; fechamento de C 5 × 40; fim da revista 20; aviso de imposição 4 × 15; carta do sal 40 | 460 |
+| Pedido livre | 20 coisas × 3 casos × 20 + 4 autores × 3 perguntas × 15 + confirmações 80 | 1.460 |
+| Epílogo | 6 fechos × 90 + 4 autores × 3 × 60 + bilhete de 40 | 1.300 |
+| **Subtotal** | | **10.618** |
+| **Com 20% de margem** | | **≈ 12.740** |
 
-As 28 opções são 7 do Caso A, 9 do B e 12 do C, contando "não decidir". Os 38 resultados acrescentam 10 problemas ignorados; ignorar C3 já é "não decidir". Cada pessoa lê só uma parte em uma partida.
+As 24 saídas são 6 do Caso A, 8 do B e 10 do C, com os quatro fechamentos. Os 34 resultados acrescentam 10 problemas ignorados. Sem o pedido livre, o subtotal cai para 9.158, ou cerca de 10.990 com margem. Cada pessoa lê só uma parte em uma partida.
+
+As falas deste documento foram rascunhadas com IA. Reescrevê-las com uma pessoa ou declarar esse uso na loja é decisão pendente do responsável (R-07); a reescrita não está contada como custo aqui.
 
 **Acréscimo da campanha completa [pós-MVP]**
 
 | Bloco | Conta | Palavras |
 |---|---|---:|
-| Sete casos | 7 × 2.122 | 14.854 |
+| Sete casos | 7 × 2.403 | 16.821 |
 | Páginas | 52 × 10 + 7 × 30 em variantes | 730 |
-| Redação, memorandos e editorial | 3 × (500 + 160 + 75) | 2.205 |
+| Redação, memorandos e editorial | 3 × (500 + 200 + 75) | 2.325 |
 | Ecos | 7 × 100 | 700 |
 | Finais | 5 × 180 + 4 autores × 3 × 80 | 1.860 |
-| **Subtotal do acréscimo** | | **20.349** |
-| **Campanha inteira** | 9.472 + 20.349 | **29.821** |
-| **Com 20% de margem** | | **≈ 35.800** |
+| **Subtotal do acréscimo** | | **22.436** |
+| **Campanha inteira** | 10.618 + 22.436 | **33.054** |
+| **Com 20% de margem** | | **≈ 39.700** |
 
-As 2.122 palavras por caso, já supondo quatro problemas, são: reunião 250; provas 300; pistas falsas 90; nove opções 495; despedidas 75; cartas 13 × 2 × 22 = 572; Yae 60; ficha 70; aberturas por confiança 3 × 40 = 120; lembranças 3 × 30 = 90. A história de 4 páginas foi contada como caso inteiro, por cautela. Interface, tutorial, descrições de acessibilidade e nomes de botões ficam fora das duas contas.
+As 2.403 palavras por caso, já supondo quatro problemas, são: reunião 250; provas 200; provas fracas 30; pistas falsas 90; correções impostas 50; oito saídas 440; despedidas 75; cartas 12 × 2 × 22 = 528; Yae 60; ficha 70; aberturas por confiança 3 × 40 = 120; lembranças 3 × 30 = 90; pedido livre 20 × 20 = 400. A história de 4 páginas foi contada como caso inteiro, por cautela. Interface, tutorial, dicionário, descrições de acessibilidade e nomes de botões ficam fora das duas contas.
 
 O volume cabe porque o texto é escrito em **camadas**: um corpo comum recebe abertura, lembrança e despedida conforme a memória. Não há um diálogo inteiro para cada combinação.
 
@@ -509,7 +561,7 @@ A edição livre parece econômica, mas remonta páginas cujos problemas já sã
 - **Texto na arte:** balões e onomatopeias ficam em camadas editáveis. Balões precisam comportar escrita vertical em japonês e horizontal nos demais; reservar 30% de folga `[HIPÓTESE]`.
 - **Pistas não podem depender só de trocadilho, gênero gramatical ou forma de letra.** Cada pista textual leva nota ao tradutor. No Caso C, a prova é visual (caldo escuro contra a palavra "claro") e resiste; já a ligação com "tudo ficou claro" é jogo de palavras. Funciona em inglês com *clear*; em japonês precisará de equivalente, sem mudar a solução.
 - **Texto dentro do desenho:** PORTA, ESCADA, *ANDORINHA* e os horários em balão são provas dos casos e precisam ser trocáveis por idioma. As quebras de linha de P3-Q1, no Caso B, não podem inverter a ordem dos dois balões. "Três anos, mãe?" e "Mãe." precisam usar a mesma palavra em cada idioma, ou C4 deixa de ter prova.
-- **Volume:** cerca de 11,4 mil palavras por idioma no MVP e 36 mil na campanha completa, antes da interface.
+- **Volume:** cerca de 12,7 mil palavras por idioma no MVP e 40 mil na campanha completa, antes da interface. O dicionário do pedido livre não se traduz: cada idioma precisa do seu.
 
 **Nomes japoneses provisórios:** 夏目いぶき, 浅川吾郎, 橘凛, 森岡朔, 新井光子, 榎本大地, 黒須八重, 水瀬玲子, 畑中修二, 白川直. Uma busca rápida não encontrou mangaká correspondente a quatro deles, os autores, mas ausência em busca não garante ausência de homônimo. São combinações plausíveis; todos precisam de checagem por falante nativo e de marca. Trocar um nome é barato antes da arte final.
 
@@ -518,6 +570,8 @@ A edição livre parece econômica, mas remonta páginas cujos problemas já sã
 - Cada contestação contém razão, evidência na página e alternativa.
 - Num teste cego, leitores identificam ao menos três dos quatro autores por uma fala sem nome `[HIPÓTESE]`.
 - Nenhum testador descreve os autores como "obstáculos" por maioria; se acontecer, reescrever antes de produzir mais casos.
-- O epílogo do MVP lê corretamente nos cinco fechos e nas combinações extremas de confiança.
+- O epílogo do MVP lê corretamente nos seis fechos e nas combinações extremas de confiança.
+- Nenhuma pergunta ao autor contém a solução, e nenhuma saída aparece antes da resposta dele.
+- Nenhuma reação ao pedido livre zomba do jogador ou repete o que ele digitou.
 - Nenhuma fala entrega um problema antes de o jogador apresentar a prova, exceto a ajuda pedida a Yae, que indica apenas o lugar.
 - Nenhum fecho exige ter acertado todos os problemas.
