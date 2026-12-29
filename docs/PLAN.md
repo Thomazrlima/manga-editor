@@ -1,0 +1,79 @@
+# Plano mestre: Manga Editor
+
+> Fonte da verdade da pré-produção. Um item só recebe **concluído** com caminho de entregável existente e evidência verificável.
+
+- **Início:** 2026-12-29 (UTC)
+- **Fase:** pré-produção. Fora do escopo: engine, scaffolding, backend, frontend funcional e deploy.
+- **Portão de saída:** aprovação humana antes de qualquer implementação.
+
+## 1. Perguntas que esta fase responde
+
+1. Existe mercado, e qual é a evidência?
+2. Qual é o diferencial demonstrável?
+3. Como o jogo funciona em 30 segundos, 10 minutos e uma edição?
+4. Qual escopo é realista para um projeto indie?
+5. Em que condições a ideia deve ser reformulada ou abandonada?
+
+## 2. Convenções
+
+- **Rótulos:** `[FATO]` tem fonte citada; `[INFERÊNCIA]` é dedução a partir de fatos; `[HIPÓTESE]` ainda precisa de teste.
+- **Fontes:** cada agente usa um prefixo próprio de ID (ex.: `M-01`), consolidado em `docs/research/sources.md` com URL e data de acesso.
+- **Profundidade da fonte:** `página` (conteúdo lido) ou `resultado de busca` (somente resumo do buscador). Resumo de buscador nunca conta como leitura da fonte primária.
+- **Commits:** pequenos, por etapa, feitos pelo coordenador; sem force push.
+- **Status:** ⬜ pendente · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
+
+## 3. Etapas
+
+| # | Etapa | Responsável | Depende de | Entregável | Status | Evidência |
+|---|---|---|---|---|---|---|
+| 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
+| 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ⬜ | |
+| 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ⬜ | |
+| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ⬜ | |
+| 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ⬜ | |
+| 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ⬜ | |
+| 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | ⬜ | |
+| 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ⬜ | |
+| 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ⬜ | |
+| 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ⬜ | |
+| 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
+| 11 | Revisão final independente | Agente 10 | 10 | `docs/research/agents/10-coordenacao.md` | ⬜ | |
+
+Cada agente também entrega um relatório independente em `docs/research/agents/`.
+
+## 4. Bloqueios e limitações de acesso
+
+| Data | Limitação | Evidência | Contorno |
+|---|---|---|---|
+| 2026-12-29 | `store.steampowered.com`, `itch.io`, `docs.godotengine.org`, `www.reddit.com`, `en.wikipedia.org` recusados pela rede da sessão; `steamspy.com` também não resolveu na leitura de páginas | HTTP 403 do proxy (`connect_rejected`) e `ENOTFOUND` | Adiantar etapas que não dependem deles; pedir liberação dos hosts; usar a busca web com profundidade declarada |
+
+## 5. Decisões
+
+| ID | Decisão | Motivo | Reversível |
+|---|---|---|---|
+| D-01 | Documentação em português do Brasil | Idioma do responsável | Sim |
+| D-02 | Commits diretos em `main` | Repositório vazio e pedido explícito de versionar o plano imediatamente | Sim |
+| D-03 | Design, arte e técnica começam antes de mercado | Mercado e público dependem de sites hoje bloqueados | Sim |
+
+## 6. Hipóteses iniciais a testar
+
+| ID | Hipótese | Quem testa |
+|---|---|---|
+| H-01 | Encontrar problemas em páginas de mangá é divertido por si só, sem depender de números de gestão | 3, 9 |
+| H-02 | Leitores de mangá e fãs de jogos de documentos formam um público alcançável em comum | 1, 2 |
+| H-03 | Uma campanha curta feita à mão sustenta o preço pretendido | 3, 8 |
+| H-04 | O custo de páginas ilustradas é o principal gargalo de produção | 5, 8 |
+
+## 7. Riscos iniciais
+
+| Risco | Efeito | Resposta inicial |
+|---|---|---|
+| Custo de arte cresce com o número de casos | Escopo inviável | Reutilizar páginas em várias versões; limitar casos no MVP |
+| Decisões com uma única resposta certa | Vira jogo dos erros | Casos com soluções defensáveis e custos distintos |
+| Demanda superestimada por falta de concorrentes | Investimento mal direcionado | Critérios de abandono definidos antes do protótipo |
+
+## 8. Registro de progresso
+
+| Data | Etapa | Resultado |
+|---|---|---|
+| 2026-12-29 | 0 | Repositório inspecionado, plano criado, limitações de rede registradas |
