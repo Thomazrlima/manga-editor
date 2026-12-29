@@ -4,24 +4,41 @@
 
 ## Método
 
-1. Leitura de `PLAN.md` e `canon.md`. Na consulta, `game-design.md` ainda não existia; os detalhes dos casos são propostas a conciliar.
+1. Leitura de `PLAN.md` e `canon.md`. A primeira versão foi escrita antes do GDD. A segunda foi conciliada com `game-design.md` e com a decisão D-05 do coordenador.
 2. Buscas em inglês e japonês sobre redação, *name*, enquetes, pausas, condições de trabalho, assédio, direitos morais, localização e colisão de nomes.
 3. Tentativa de abrir oito páginas (Google Arts & Culture, Web Japan, Anime News Network, KAI-YOU, Automaton, Clip Studio, Kodansha Manga Academy e AdverTimes). **Todas falharam por restrição de rede.** Nenhuma fonte foi lida na íntegra; não se tentou contornar.
 4. Escrita do elenco a partir de desacordos sobre a página e cálculo do volume de texto por blocos.
 
 Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 
+## O que mudou na conciliação
+
+| Tema | Antes | Agora |
+|---|---|---|
+| MVP | Uma edição, três casos | Três edições (nº 312 a 314), um caso em cada, e epílogo |
+| Páginas | 192 tratadas em bloco, capítulos de 20 | Caderno central de 32; capítulos de 8; o resto é cenário |
+| Caso A | Enseada submersa | Farol visto aceso às 21h30, após apagar às 21h10; falas refeitas |
+| Caso B | Braço trocado e golpe na cabeça | Lados invertidos, ordem de balões e golpe pequeno; o preto é intencional |
+| Caso C | Página muda já pronta e falas cortadas | Três falas ainda na P7, caldo escuro e bilhete do punho |
+| Leitores | Um leitor recorrente | Kiyo, Kenta e Mei |
+| Memória | 14 variáveis | MVP: 6 estados (4 autorais) e 4 ecos. Campanha completa: 11 (9 autorais), além dos ecos |
+| Campanha completa | 13 casos e 78 páginas-base | 10 casos e 76 páginas-base, pós-MVP e condicionada |
+| Texto com margem | 38.350 na campanha; 7.770 no MVP | cerca de 33.000 na campanha; 10.530 no MVP |
+
+O MVP ganhou texto porque agora tem três fechamentos, cartas por opção e cinco fechos conforme o estado.
+
 ## Decisões
 
 | Decisão | Motivo |
 |---|---|
 | Presente próximo, bairro fictício de Tóquio | Crise do impresso e reações em rede ficam plausíveis sem reproduzir empresa real |
-| *Faísca*, plataforma da própria editora, como concorrente | Pressão com bons argumentos, sem vilão |
-| Oito personagens com retrato; cinco no MVP | Limita arte e texto |
+| *Faísca*, plataforma da própria editora, como concorrente (pós-MVP) | Pressão com bons argumentos, sem vilão |
+| Cinco retratos no MVP; oito na campanha completa | Limita arte e texto |
 | Contestação com razão, evidência e alternativa | Impede que o autor vire obstáculo |
-| 14 variáveis: 12 autorais e 2 gerais | Memória perceptível com texto em camadas |
-| Cinco finais por proposta escolhida, sem ranking | O fim é uma decisão, não uma nota |
-| Encerrar a revista bem está sempre disponível | Combina com o tema e evita beco sem saída |
+| Pistas falsas do GDD como momentos em que o autor tem razão | Une regra e personagem |
+| Nenhuma variável narrativa além do GDD no MVP | Evita duplicar ecos e estado da revista |
+| Cinco finais por proposta escolhida, só na campanha completa | O fim é uma decisão, não uma nota |
+| Encerrar a revista bem está sempre disponível nessa campanha | Combina com o tema e evita beco sem saída |
 | Campanha autoral, sem modo infinito | Respeita o limite de conteúdo feito à mão |
 
 ## Alternativas rejeitadas
@@ -30,7 +47,8 @@ Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 - **Diretor vilão ou sabotagem interna:** resolveria a crise com intriga, não com edição.
 - **Mistério sobre a chefia anterior:** disputaria atenção com *O Farol de Sal*.
 - **Barra de amizade:** incentivaria agradar, não argumentar.
-- **Diálogo próprio para cada combinação:** 109.200 palavras só no corpo das conversas, contra cerca de 38 mil na proposta inteira.
+- **Variáveis de fôlego e linha da revista:** repetiam o que ecos e estado já registram.
+- **Diálogo inteiro para cada combinação de memória:** multiplica texto sem multiplicar decisões.
 - **Mostrar o conteúdo dos ataques a Ibuki:** acrescenta choque, não decisão.
 - **Enquete como juiz:** reduziria a escolha a um número.
 
@@ -43,7 +61,7 @@ Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 | Excesso de trabalho | Média-baixa | Amostra de criadores em geral; resumo de imprensa, sem método lido |
 | Rotina de uma revista mensal pequena | **Baixa** | Não foram encontrados números de equipe, espelho ou calendário |
 | Direitos e legislação | Média-baixa | Material jurídico em resumo; sem revisão profissional |
-| Volume de texto | Média-baixa | A conta fecha; os tamanhos unitários são estimativas |
+| Volume de texto | Média-baixa | A conta fecha e as falas das páginas-base foram contadas; os demais tamanhos são estimativas |
 | Elenco e desacordos | A testar | Trabalho autoral, ainda sem leitores |
 
 ## Hipóteses a testar
@@ -52,20 +70,29 @@ Não houve teste com jogadores, entrevista com editores nem leitura sensível.
 |---|---|---|---|
 | HN-01 | Jogadores mudam de ideia por causa do argumento de um autor | Registrar a decisão antes e depois da contestação | Quase ninguém muda, ou todos sempre cedem |
 | HN-02 | Autores são lidos como pessoas com razão | Pedir que o jogador resuma a posição de Rin | Resumo do tipo "ela é teimosa" |
-| HN-03 | Três níveis de confiança bastam | Comparar roteiros sem mostrar o estado | Ninguém percebe a diferença |
-| HN-04 | *Última edição inteira* parece um final digno | Entrevista após o final | Descrita como derrota |
-| HN-05 | O tema do assédio é claro sem exibir insultos | Leitura sensível e teste | Confusão entre crítica e ataque |
-| HN-06 | 45 palavras por página cabem nos três idiomas | Diagramar uma página densa em cada um | Balões precisam de redesenho |
+| HN-03 | Três níveis de confiança são percebidos, mesmo com um caso por autor | Comparar roteiros sem mostrar o estado | Ninguém percebe a diferença |
+| HN-04 | O encerramento da revista no MVP parece digno | Entrevista após o final | Descrita como derrota |
+| HN-05 | [pós-MVP] O tema do assédio é claro sem exibir insultos | Leitura sensível e teste | Confusão entre crítica e ataque |
+| HN-06 | Os balões dos três casos cabem nos três idiomas | Diagramar uma página densa em cada um | Balões precisam de redesenho |
 
 ## Dúvidas para outros agentes
 
-- **Agente 3 (design):** 13 casos e cerca de 78 páginas-base cabem no escopo? A contradição da maré, o braço trocado e a página muda coincidem com as soluções dos casos? A reunião com a dupla consome uma rodada?
-- **Agente 5 (arte):** é viável trocar um quadro por edição como consequência? A arte aceita dois traços reconhecíveis nos fundos de *Punho*?
-- **Agente 6 (UX):** como explicar por que um final está disponível sem mostrar uma barra?
+- **Agente 3 (design):** ver os pontos do GDD abaixo.
+- **Agente 5 (arte):** textos dentro do desenho (PORTA, ESCADA, *ANDORINHA*) podem ficar em camada trocável por idioma?
+- **Agente 6 (UX):** como avisar o custo de C3a antes da escolha sem dizer qual opção é melhor?
 - **Agente 7 (técnica):** o formato de dados comporta camadas de fala, texto por idioma e escrita vertical?
-- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 38 mil palavras por idioma e leitura sensível?
+- **Agente 8 (produção):** há verba para edição de texto, tradução de cerca de 10,5 mil palavras por idioma no MVP (33 mil na campanha completa) e leitura sensível?
 - **Agentes 1 e 2 (mercado e público):** inglês antes de japonês se confirma pelos dados?
-- **Responsável pelo projeto:** o tema do assédio deve permanecer na edição 4? O jogador deve ter identidade indefinida?
+- **Responsável pelo projeto:** se houver campanha completa, o assédio de leitores deve permanecer no nº 315? O jogador deve ter identidade indefinida?
+
+## Pontos do GDD a resolver
+
+Encontrados na conciliação; o GDD não foi editado.
+
+1. **Confiança de Goro.** A seção 6 diz que perguntar com prova completa sobe um nível. Assim, perguntar sobre B1 já o deixaria *Aberto*. Mas a tabela do Caso B liga *Aberto* a B2b e diz que ele "segue *Cauteloso*" em B2c. Falta dizer se a subida vale por qualquer prova, uma vez por reunião, ou só por certos problemas. A ajuda ao Caso C depende disso.
+2. **Pista de Tetsu sem ativo.** Pagar 1 vale na nº 313 publica uma pista, mas *Farol* está fora de foco nessa edição e a lista de ativos não prevê quadro para ela. A narrativa resolve por cartas e chamada, o que serve se não houver arte nova.
+3. **Encerramento pelo epílogo.** Com a revista em *Última chance* após a nº 314 e eco negativo, a regra a faz cair abaixo do último estado. O GDD não diz se isso encerra a revista. A narrativa assumiu que sim.
+4. **Carta do editor.** O espelho reserva espaço para ela, mas o GDD não descreve interação. As três frases de abertura são proposta da narrativa, sem efeito nas contas.
 
 ## Fontes
 
