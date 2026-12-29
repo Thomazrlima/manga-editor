@@ -18,6 +18,8 @@ Capa → **mesa** (um envelope por autor, em qualquer ordem) → **leitura** (da
 
 Com os três publicados, abre a edição seguinte. A prévia tem **três edições**, e termina num balanço da temporada: o estado da revista e o que cada autor pensa de você.
 
+Se a pilha estiver vazia **no fim de uma edição**, a revista fecha. No meio da edição ainda dá para recuperar.
+
 ### A capa
 
 Antes de publicar o primeiro capítulo de cada edição, o editor escolhe qual série vai na capa. O resultado dela **conta em dobro**: +2 ou −2 exemplares. O autor da capa começa a edição seguinte com 1 de paciência a mais.

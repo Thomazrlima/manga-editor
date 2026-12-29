@@ -231,9 +231,9 @@ const TELAS = {
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button></div>`,
   mesa: () => {
-    if (S.pilha <= 0) return `<div class="fechou"><span class="carimbao">Fechou</span>${pilhaHTML(0, 'grande')}<h2>A revista fechou.</h2><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`;
+    if (S.pilha <= 0 && M.fechada(S)) return `<div class="fechou"><span class="carimbao">Fechou</span>${pilhaHTML(0, 'grande')}<h2>A revista fechou.</h2><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`;
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = S.edicao >= M.EDICOES;
-    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>Edição ${S.edicao}</h2></div>
+    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>Edição ${S.edicao}</h2></div>${S.pilha <= 1 ? '<p class="risco">A revista está por um fio.</p>' : ''}
     <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
       <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>

@@ -232,3 +232,4 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .temporada .selo{font-style:normal;font-weight:700;border:2px solid var(--vt);color:var(--vt);padding:0 8px;background:var(--p)}
 .temporada .selo.p-1{border-color:#44475f;color:var(--p);background:#44475f}
 .temporada .selo.p0{border-color:var(--i);color:var(--i)}
+.risco{margin:0 0 4px;text-align:center;font-weight:700;color:var(--vt)}

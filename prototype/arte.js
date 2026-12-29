@@ -98,8 +98,10 @@ const pescoco = F('M-13,36L-14,66Q0,80 14,66L13,36Z', PELE, 2.6);
 function deCostas(f, cab) {
   const [c] = f.cor, careca = f.cabelo === 'careca';
   return tronco(f) + pescoco + E(-40, 7, 7, 11, PELE, 2.4) + E(40, 7, 7, 11, PELE, 2.4) +
-    F('M-42,-6C-46,-68 46,-68 42,-6C44,28 28,48 0,50C-28,48 -44,28 -42,-6Z', careca ? PELE : c, 2.8) +
+    F('M-42,-6C-46,-68 46,-68 42,-6C44,28 28,48 0,50C-28,48 -44,28 -42,-6Z', c, 2.8) +
     (f.cabelo === 'coque' ? C(0, -54, 22, c, 2.6) + L('M-14,-62Q0,-74 15,-60M-10,-48Q4,-62 18,-48', 1.5) : careca || f.cabelo === 'curto' ? '' : cab.tras + L('M-14,-52Q-24,-10 -20,44M16,-50Q26,-6 20,46', 1.6)) +
+    // Careca de costas ganha o cabelo curto em volta, senão parece um rosto sem feições.
+    (careca ? L('M-28,-8q-2,20 4,36M-12,-6q-2,24 2,44M4,-6q0,24 -2,46M20,-8q2,22 -3,40M34,-10q1,14 -4,26', 1.6, I, .5) : '') +
     (f.extras.includes('gorro') ? EXTRAS.gorro : '');
 }
 // Perfil olhando para a direita do papel; para a esquerda, o quadro espelha.
