@@ -65,6 +65,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-11 | Ideia digitada fora do previsto vira só esboço; não é publicada | Evita exigir página final para cada combinação | Sim |
 | D-12 | Construir uma prévia jogável do Caso A antes das demais validações ([plano](production/plano-primeira-versao.md)) | Pedido do responsável. Orçamento deixa de orientar os próximos passos | Sim |
 | D-13 | Arte montada por peças desenhadas em código, combinadas conforme o pedido do editor; a biblioteca grande fica para versão posterior | Pedido do responsável | Sim |
+| D-14 | Páginas dos mangás coloridas; interface na identidade Duas Tintas | Pedido do responsável ao ver a prévia | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -110,3 +111,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 6 | Marca e paleta em `docs/design/brand/`, [tela 10](design/mockups/ux-10-pedido-escrito.png) e teste em script do pedido livre: 45 de 70 frases novas certas, abaixo da meta. Publicar ou não a ideia digitada aguarda o responsável |
 | 2026-12-29 | 10, 11 | Relatório executivo, matrizes, fontes e revisão final. Custo do esboço alinhado a D-11; não aprovar produção |
 | 2026-12-29 | Extra | Prévia jogável em `prototype/`. Nela, a ideia digitada é publicada (variante de D-11), a confirmar pelo responsável depois de jogar |
+| 2026-12-29 | Extra | Prévia 2: páginas coloridas de mesmo formato, layout de PC com página dupla, marcação com um toque, pistas e interface refeita na identidade da proposta |

@@ -14,7 +14,13 @@ Caso A, *O Farol de Sal*, do começo ao fim. Abra `index.html` num navegador (ce
 
 - Uma ideia fora do previsto, como o kaiju, **é publicada**. A decisão D-11 dizia "só esboço"; a prévia testa a variante. Ela não soma nem tira ponto.
 - Não há dias de desenho nem custo.
-- A arte é provisória.
+- As páginas são **coloridas**, a pedido do responsável. A direção aprovada antes ([Duas Tintas](../docs/design/visual-direction.md)) previa páginas em índigo sobre papel; a interface continua seguindo essa identidade.
+- Todas as páginas têm o mesmo formato (4:7).
+- A arte continua provisória.
+
+## Atalhos no PC
+
+`←` `→` viram a página · `Z` amplia o quadro sob o ponteiro · `F` ficha · `P` pista · `R` avança (marcar, chamar a autora) · `Enter` abre o envelope.
 
 ## Limite do interpretador
 

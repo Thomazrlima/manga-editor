@@ -23,7 +23,7 @@ const QUADROS = {
   '5-4': { cena: 'porta', gente: [g('oku', .5, 1, 'neutro')], alt: 'À porta, o rosto nítido da Sra. Oku' },
   '6-1': { t: 'alto', cena: 'sala', gente: [g('oku', .64, 1.4, 'serio')], fala: [['Oku', 'Vim buscar o meu lenço.', 'te']], alt: 'Quadro grande: a Sra. Oku aparece e olha para a prateleira' },
   '6-2': { t: 'meio', cena: 'liso', gente: [g('shiho', .5, .95, 'assustado')], fala: [['Shiho', 'Sra. Oku...', 'te']], alt: 'Shiho surpresa' },
-  '6-3': { t: 'meio', cena: 'noite', gente: [g('oku', .5, .78, 'triste')], fala: [['Oku', 'Apaguei a luz para o Genzo descer. Vinte anos, e ele nunca desceu.', 'be']], alt: 'Oku confessa' },
+  '6-3': { t: 'meio', cena: 'noite', gente: [g('oku', .5, .64, 'triste')], fala: [['Oku', 'Apaguei a luz para o Genzo descer. Vinte anos, e ele nunca desceu.', 'te']], alt: 'Oku confessa' },
   '6-4': { cena: 'sala', gente: [g('shiho', .74, 1, 'serio')], fala: [['Shiho', 'Então o Tetsu disse a verdade.', 'te']], alt: 'Shiho conclui' },
   '7-1': { cena: 'trama', gente: [g('oku', .28, 1, 'triste')], fala: [['Oku', 'Eu não sabia que havia um barco.', 'td']], alt: 'Oku abatida' },
   '7-2': { t: 'meio', cena: 'liso', obj: 'chaveMao', fala: [['Oku', 'Ele me deu naquela tarde.', 'te']], alt: 'Oku entrega a chave' },
@@ -41,6 +41,16 @@ const FICHA = {
   f5: 'Nota da autora: “O sal dentro da lente é a pergunta da série. Resposta no cap. 6.”'
 };
 const CARTOES = { contradiz: 'Contradiz', cedo: 'Entrega cedo', convence: 'Não convence', forca: 'Perde força' };
+const EXPLICA = { contradiz: 'Uma coisa desmente a outra', cedo: 'Conta antes da hora', convence: 'Não dá para acreditar', forca: 'O momento fica fraco' };
+const PISTAS = {
+  A1: ['Duas pessoas falam de horários. As contas batem?', 'Marque a página 4, quadro 1, e a página 1, quadro 2. Efeito: Contradiz.'],
+  A2: ['Uma surpresa da história aparece antes da hora.', 'Marque a página 5, quadro 4 (o rosto na porta), e a página 6, quadro 1. Efeito: Entrega cedo.'],
+  A3: ['Alguém perdoa rápido demais. Por que seria tão difícil?', 'Marque a página 7, quadro 4 (o sorriso), e a página 4, quadro 4 (o barco). Efeito: Não convence.']
+};
+const EXEMPLOS = {
+  A1: ['o Tetsu mentiu', 'acerta o horário', 'coloca um monstro gigante'], A2: ['mostra só a mão dela', 'destaca o lenço', 'põe um fantasma atrás dela'],
+  A3: ['ela não devia sorrir', 'faz ela chorar', 'coloca um gatinho'], S: ['explica o sal'], C: ['corta essa fala'], L: []
+};
 // Pares aceitos: qualquer ponta de `a` com qualquer ponta de `b`. Sem `cartoes`, aceita todos.
 const TEMAS = {
   A1: { a: ['4-1', '4-2'], b: ['1-2', 'f3', '6-4'], cartoes: ['contradiz', 'convence'], alvo: '4-2', paginas: [1, 4],
@@ -121,5 +131,5 @@ function apurar(decisoes) {
 }
 const DIRETORIA = { '-1': 'Os leitores voltaram páginas demais. Mais um número assim e a Maré acaba.', 0: 'Vendeu o mesmo de sempre. Ainda não sei se isso é bom.', 1: 'Pediram o próximo capítulo no balcão. Continue lendo desse jeito.' };
 const DESPEDIDA = { Fechada: 'O capítulo 5 está no correio. Pode responder por carta.', Cautelosa: 'Até o mês que vem. Leia com calma.', Aberta: 'Queria te mostrar o rascunho do 5 antes de todo mundo.' };
-globalThis.RP = Object.assign(globalThis.RP || {}, { caso: { QUADROS, FICHA, CARTOES, TEMAS, OPCOES, IDEIAS, EXPR, RASTROS, DIRETORIA, DESPEDIDA, julgar, apurar, chave } });
+globalThis.RP = Object.assign(globalThis.RP || {}, { caso: { QUADROS, FICHA, CARTOES, EXPLICA, PISTAS, EXEMPLOS, TEMAS, OPCOES, IDEIAS, EXPR, RASTROS, DIRETORIA, DESPEDIDA, julgar, apurar, chave } });
 })();
