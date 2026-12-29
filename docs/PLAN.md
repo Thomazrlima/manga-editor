@@ -29,7 +29,7 @@
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
 | 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ⬜ | |
 | 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ⬜ | |
-| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | 🔄 | |
+| 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliação com o GDD na etapa 10 |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | 🔄 | |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/mockups/` | ⬜ | |
@@ -54,6 +54,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-01 | Documentação em português do Brasil | Idioma do responsável | Sim |
 | D-02 | Commits diretos em `main` | Repositório vazio e pedido explícito de versionar o plano imediatamente | Sim |
 | D-03 | Design, arte e técnica começam antes de mercado | Mercado e público dependem de sites hoje bloqueados | Sim |
+| D-05 | MVP com três edições curtas, um caso em cada, mais epílogo | Uma única edição não mostra consequência, que é parte do diferencial | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -80,3 +81,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 0 | Repositório inspecionado, plano criado, limitações de rede registradas |
 | 2026-12-29 | 4 | Universo, 8 personagens, campanha de 6 edições e recorte de MVP. Pendente: conciliar 13 casos e 78 páginas-base com o GDD |
 | 2026-12-29 | 7 | Proposta: Godot 4 e Steam PC/Deck; 32 a 60 semanas-pessoa para o MVP sem arte, roteiro e som [HIPÓTESE]. Escolha de engine depende da experiência de quem programar |
+| 2026-12-29 | 3 | Verbo central "marcar, provar, pedir", três casos completos e orçamento de ativos. Divergência com a narrativa sobre o MVP resolvida em D-05; narrativa em ajuste |
