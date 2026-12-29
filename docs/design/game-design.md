@@ -46,7 +46,7 @@ Sem paciência, o autor para de redesenhar: "vai como está".
 
 ## 4. O que há num capítulo
 
-- **Erros de montagem** (3 na edição 1, 2 nas outras). Na edição 3 são de detalhe: uma cara que não combina com a fala, uma rachadura a menos, um par de hashi a mais. Cada um se resolve num quadro só. Alguns aceitam um **conserto ousado**: em vez de apagar o farol, fazer o personagem mentir.
+- **Erros de montagem** (3 por capítulo). Na edição 3 são de detalhe: uma cara que não combina com a fala, uma rachadura a menos, um par de hashi a mais. Cada um se resolve num quadro só. Alguns aceitam um **conserto ousado**: em vez de apagar o farol, fazer o personagem mentir.
 - **Um quadro de estilo** (edição 1): parece erro, mas é de propósito. O autor defende; insistir publica um quadro pior.
 - **Quadros certos**, que podem ser estragados.
 
@@ -78,9 +78,9 @@ O erro que virou fato também muda o que é erro: se o Tetsu raspou, agora o err
 
 | Autor | Série | Gênero e traço | Como reage | Edição 1 | Edição 2 | Edição 3 |
 |---|---|---|---|---|---|---|
-| Ibuki Natsume | *O Farol de Sal* | Mistério costeiro; noite e sal | Explica pela culpa dos personagens; guarda mágoa | cap. 4, 29 quadros | cap. 5, 6 quadros | cap. 6, 6 quadros |
-| Goro Asakawa | *Punho de Vidro* | Ação; traço anguloso, preto chapado, vermelho e vidro | Seco; defende o impacto | cap. 12, 17 quadros | cap. 13, 5 quadros | cap. 14, 6 quadros |
-| Rin Tachibana e Saku Morioka | *Cozinha das Nove Luas* | Drama culinário; linha fina, cores quentes | Rin enumera; Saku desvia para comida | cap. 7, 14 quadros | cap. 8, 5 quadros | cap. 9, 6 quadros |
+| Ibuki Natsume | *O Farol de Sal* | Mistério costeiro; noite e sal | Explica pela culpa dos personagens; guarda mágoa | cap. 4, 29 quadros | cap. 5, 9 quadros | cap. 6, 9 quadros |
+| Goro Asakawa | *Punho de Vidro* | Ação; traço anguloso, preto chapado, vermelho e vidro | Seco; defende o impacto | cap. 12, 17 quadros | cap. 13, 8 quadros | cap. 14, 9 quadros |
+| Rin Tachibana e Saku Morioka | *Cozinha das Nove Luas* | Drama culinário; linha fina, cores quentes | Rin enumera; Saku desvia para comida | cap. 7, 14 quadros | cap. 8, 8 quadros | cap. 9, 9 quadros |
 
 Nomes e mundo: [canon](canon.md) e [narrativa](narrative.md). Os capítulos jogáveis são os do código, não os casos da primeira proposta.
 
@@ -103,4 +103,4 @@ Problemas de horário ou de narrativa longa, cartão de efeito, ficha da série,
 
 ## 11. Próximas ideias, sem compromisso
 
-Mais edições e capítulos mais longos nas edições 2 e 3; autores que cobram decisões antigas; um segundo quadro como argumento para convencer o autor.
+Mais edições; autores que cobram decisões antigas; um segundo quadro como argumento para convencer o autor.

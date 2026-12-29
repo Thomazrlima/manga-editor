@@ -132,14 +132,17 @@ const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H, estado) + (e
 // Capítulo 9: erros pequenos, escondidos nos objetos.
 function terceiro(mem) {
   const semSombra = !!mem.semSombra;
-  const BASE = { '1-1': '1-1', '1-2': '1-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-3', '2-3': '4-4' };
+  const BASE = { '1-1': '1-1', '1-2': '1-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-3', '2-3': '4-4', '3-1': '2-1', '3-2': '3-1', '3-3': '1-1' };
   const Q = {
     '1-1': q('alto', 'O balcão, quase sem lua', mem.ideias.length ? 'Saku: aquilo agora é da casa.' : 'Rin: nona noite. A última.', { lua: 'minguante', ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 9: A nona lua' }),
     '1-2': q('meio', 'O caderno de receitas', 'Rin: ela reescreveu a página.', { mancha: true }, [['mancha', MANCHA]], { erro: true, fala: [['Hana', 'Passei a limpo.', 'te']] }),
     '1-3': q('meio', 'O visitante', 'Saku: o último cliente.', { cara: 'sorriso' }, [['cara', CARA]], { fala: [['Visitante', 'É a nona.', 'te']] }),
     '2-1': q('cheio', 'A tigela servida', 'Rin: a receita completa, enfim.', { nivel: 'cheia' }, [['nivel', NIVEL]]),
     '2-2': q('meio', 'Os hashi', 'Saku: a despedida.', { par: true }, [['par', PAR]], { erro: true, fala: [['Hana', 'Hoje, só o meu.', 'te']] }),
-    '2-3': { t: 'meio', alt: 'A cadeira da mãe', comento: 'Rin: a cadeira, pela última vez.', fala: [], estado: { sombra: !semSombra, lua: 'minguante' }, opcoes: LUA.map((o) => o.muda.lua === 'minguante' ? o : { ...o, quebra: QUEBRA.lua }) }
+    '2-3': { t: 'meio', alt: 'A cadeira da mãe', comento: 'Rin: a cadeira, pela última vez.', fala: [], estado: { sombra: !semSombra, lua: 'minguante' }, opcoes: LUA.map((o) => o.muda.lua === 'minguante' ? o : { ...o, quebra: QUEBRA.lua }) },
+    '3-1': q('alto', 'Hana na tábua', 'Saku: a última cena dela cozinhando.', { faca: 'sem', cara: 'sorriso' }, [['faca', FACA], ['cara', CARA]], { erro: true, fala: [['Hana', 'Uma última cebolinha.', 'te']] }),
+    '3-2': q('meio', 'A panela', 'Rin: o fogo descansa.', { fogo: false }, [['fogo', FOGO]], { fala: [['Hana', 'Por hoje chega.', 'te']] }),
+    '3-3': q('meio', 'O balcão fechando', 'Saku: e a luz fica.', { lua: 'minguante' }, [['lua', LUA]])
   };
   return {
     capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null,
@@ -147,14 +150,15 @@ function terceiro(mem) {
     autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
     erros: [
       { quadro: '1-2', certo: (e, fala) => !e.mancha || !fala.some((f) => /limpo/i.test(f[1])), ok: ['Kenta', 'A página limpa. Ela conseguiu.'], ruim: ['Kenta', '“Passei a limpo” e a mancha continua lá.'] },
-      { quadro: '2-2', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] }
+      { quadro: '2-2', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] },
+      { quadro: '3-1', certo: (e, fala) => e.faca === 'cabo' || !fala.some((f) => /cebolinha/i.test(f[1])), ok: ['Mei', 'Ouvi o último corte.'], ruim: ['Mei', 'Ela vai cortar a cebolinha com o quê?'] }
     ]
   };
 }
 function continuacao(mem, edicao) {
   if (edicao > 2) return terceiro(mem);
   const semSombra = mem.estilo, cheia = mem.erradas.includes('4-2');
-  const BASE = { '1-1': '1-1', '1-2': '4-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-4' };
+  const BASE = { '1-1': '1-1', '1-2': '4-3', '1-3': '2-3', '2-1': '3-2', '2-2': '4-4', '3-1': '3-1', '3-2': '3-4', '3-3': '1-2' };
   const Q = {
     '1-1': q('alto', 'O balcão sob a lua minguante', mem.ideias.length ? 'Rin: os leitores adotaram aquilo. Saku: então ficou.' : 'Rin: oitava noite. A lua já começou a sumir.', { lua: 'minguante', ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 8: A oitava lua' }),
     '1-2': q('meio', 'Os hashi no balcão', semSombra ? 'Rin: sem a sombra, ela só põe um par.' : 'Rin: ela já põe dois sem pensar.', { par: !semSombra }, [['par', PAR]], { fala: [['Hana', semSombra ? 'Ontem ela não veio.' : 'Um pra mim, um pra ela.', 'te']] }),
@@ -163,6 +167,10 @@ function continuacao(mem, edicao) {
     '2-2': { t: 'alto', alt: 'A cadeira da mãe', comento: 'Saku: a cadeira de novo.', fala: [['Narração', 'A lua tinha minguado.', 'te']], estado: { sombra: !semSombra, lua: 'cheia' }, opcoes: [
       ...LUA, op('semsombra', 'Tirar a sombra', { sombra: false }, ['tira a sombra', 'sem sombra'], !semSombra ? { quebra: ['Sr. Ueda', 'A sombra sumiu de um capítulo para o outro.'] } : {}), op('comsombra', 'Com a sombra', { sombra: true }, ['com sombra', 'com a sombra'], semSombra ? { quebra: ['Sr. Ueda', 'A sombra voltou sem motivo.'] } : {})
     ] }
+,
+    '3-1': q('alto', 'A panela', 'Rin: a segunda panela da noite.', { fogo: false }, [['fogo', FOGO]], { erro: true, fala: [['Hana', 'Já está fervendo.', 'te']] }),
+    '3-2': q('meio', 'Os olhos do visitante', 'Saku: os olhos de novo.', { cara: 'chorando' }, [['cara', CARA]]),
+    '3-3': q('meio', 'Hana se despede', 'Rin: até a próxima lua.', { cara: 'neutro' }, [['cara', CARA]], { fala: [['Hana', 'Volte amanhã.', 'te']] })
   };
   return {
     capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null,
@@ -170,7 +178,8 @@ function continuacao(mem, edicao) {
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [
       { quadro: '2-1', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
-      { quadro: '2-2', certo: (e) => e.lua !== 'cheia', ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] }
+      { quadro: '2-2', certo: (e) => e.lua !== 'cheia', ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] },
+      { quadro: '3-1', certo: (e, fala) => e.fogo || !fala.some((f) => /fervendo/i.test(f[1])), ok: ['Mei', 'O caldo borbulhando, que vontade.'], ruim: ['Mei', '“Já está fervendo” com o fogo apagado?'] }
     ]
   };
 }

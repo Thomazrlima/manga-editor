@@ -83,8 +83,45 @@ const FICHAS = {
   oku: { rosto: 'fino', olho: 'cansado', cabelo: 'coque', cor: ['#8d86a3', '#706a87', '#d4cfe2'], roupa: 'xale', extras: ['rugas', 'brinco'] },
   ibuki: { rosto: 'redondo', olho: 'redondo', cabelo: 'lateral', cor: ['#5a3a33', '#432b27', '#b98471'], roupa: 'gola', extras: ['sardas', 'oculos'] }
 };
-function pessoa(id, expr = 'neutro', vista) {
+const PANO = { capa: Y, casaco: '#34486b', xale: '#6d5a7c', gola: M };
+// Braço e mão por cima do corpo, para a figura não ficar sempre parada.
+const braco = (d, pano) => L(d, 31) + L(d, 26, pano);
+const GESTOS = {
+  peito: (c) => braco('M58,172Q62,128 14,116', c) + membros([['M14,114L2,110', 24], ['M8,104L-12,100', 9], ['M6,114L-16,113', 9], ['M8,123L-12,126', 9]]),
+  queixo: (c) => braco('M62,175Q58,128 30,92', c) + membros([['M30,90L20,72', 22], ['M20,72L6,62', 9], ['M26,70L22,54', 9]]),
+  aponta: (c) => braco('M-52,150Q-60,118 -74,100', c) + membros([['M-74,100L-82,90', 22], ['M-82,88L-96,66', 9]]),
+  boca: (c) => braco('M60,175Q64,100 24,62', c) + membros([['M22,58L8,48', 22], ['M10,46L-12,40', 9], ['M14,56L-8,54', 9]]),
+  erguida: (c) => braco('M58,150Q88,120 70,70', c) + membros([['M70,66L70,48', 24], ['M62,46L56,20', 9], ['M70,42L70,12', 9], ['M78,46L84,22', 9]])
+};
+const tronco = (f) => corpo(PANO[f.roupa]) + L('M-46,120Q-38,148 -44,175M46,120Q38,148 44,175', 1.8);
+const pescoco = F('M-13,36L-14,66Q0,80 14,66L13,36Z', PELE, 2.6);
+function deCostas(f, cab) {
+  const [c] = f.cor, careca = f.cabelo === 'careca';
+  return tronco(f) + pescoco + E(-40, 7, 7, 11, PELE, 2.4) + E(40, 7, 7, 11, PELE, 2.4) +
+    F('M-42,-6C-46,-68 46,-68 42,-6C44,28 28,48 0,50C-28,48 -44,28 -42,-6Z', careca ? PELE : c, 2.8) +
+    (f.cabelo === 'coque' ? C(0, -54, 22, c, 2.6) + L('M-14,-62Q0,-74 15,-60M-10,-48Q4,-62 18,-48', 1.5) : careca || f.cabelo === 'curto' ? '' : cab.tras + L('M-14,-52Q-24,-10 -20,44M16,-50Q26,-6 20,46', 1.6)) +
+    (f.extras.includes('gorro') ? EXTRAS.gorro : '');
+}
+// Perfil olhando para a direita do papel; para a esquerda, o quadro espelha.
+function dePerfil(f, cab, expr) {
+  const [c, e] = f.cor, careca = f.cabelo === 'careca', barba = f.extras.includes('barba'), bravo = expr === 'bravo', triste = expr === 'triste' || expr === 'chorando';
+  const atras = f.cabelo === 'longo' ? F('M-30,-40C-64,-10 -48,60 -66,120L-6,120C-20,70 0,20 -10,-20Z', e, 2.6) : f.cabelo === 'franja' || f.cabelo === 'lateral' ? F('M-28,-40C-62,-24 -58,44 -48,66Q-20,60 -8,38L0,-20Z', e, 2.6) : f.cabelo === 'coque' ? C(-40, -38, 20, c, 2.6) : '';
+  return atras + tronco(f) + pescoco +
+    F('M-32,-18C-34,-58 30,-62 36,-24L36,-6L50,15Q48,21 37,21L37,31Q34,36 37,40C36,52 22,57 8,54C-18,49 -32,22 -32,-18Z', PELE, 2.8) +
+    E(-6, 8, 7, 11, PELE, 2.4) + E(24, 24, 7, 4, '#ee8f8a', 0, .45) +
+    (expr === 'sorriso' ? L('M17,7Q24,-1 31,7', 3.2) : expr === 'chorando' ? L('M17,3Q24,11 31,3', 3.2) : F('M18,0Q26,-6 33,1Q30,10 22,9Q18,6 18,0Z', P, 1.6) + E(28, 2, 3.6, expr === 'assustado' ? 3 : 5, I) + L('M16,-1Q25,-9 35,0', 3)) +
+    L(bravo ? 'M14,-17L34,-7' : triste ? 'M14,-9L32,-16' : 'M15,-13Q24,-18 34,-13', 3) +
+    (expr === 'fala' || expr === 'assustado' ? F('M37,32L25,35L36,43Z', '#7c2f45', 1.8) : L(expr === 'sorriso' ? 'M37,33Q30,39 23,32' : triste ? 'M37,36Q30,33 24,39' : 'M37,35L25,36', 2.4)) +
+    (barba ? F('M-6,26C-2,52 14,70 34,62Q44,52 40,40L30,36Q16,44 6,34Z', '#c9c4b8', 2.6) + L('M32,33Q24,30 16,36', 4, '#e4e0d6') : '') +
+    (careca ? '' : F('M-36,8C-50,-42 -24,-68 6,-65C32,-62 46,-44 42,-18C28,-28 14,-26 4,-38C0,-22 -12,-16 -10,-2C-12,18 -22,30 -34,30Z', c, 2.6) + L('M-24,-40Q-8,-58 16,-54', 4, f.cor[2], .8)) +
+    (f.extras.includes('gorro') ? EXTRAS.gorro : '') + (f.extras.includes('rugas') ? L('M20,16Q26,20 33,16M18,-28Q26,-31 34,-27', 1.5, '#a76f62') : '') +
+    (f.extras.includes('brinco') ? C(-6, 22, 3.4, Y, 1.8) : '') + (expr === 'chorando' ? F('M28,12C26,22 20,32 26,38C34,40 36,30 32,24Z', '#9fd4e6', 1.6) : '');
+}
+function pessoa(id, expr = 'neutro', vista, gesto) {
   const f = typeof id === 'string' ? FICHAS[id] : id, cab = CABELOS[f.cabelo](...f.cor), b = SOBR[expr] || 0;
+  const mao = GESTOS[gesto] ? GESTOS[gesto](PANO[f.roupa]) : '';
+  if (vista === 'costas') return deCostas(f, cab) + mao;
+  if (vista === 'perfil') return dePerfil(f, cab, expr) + mao;
   const a = expr === 'assustado' ? 1.18 : expr === 'bravo' ? .72 : expr === 'triste' ? .82 : expr === 'serio' ? .86 : 1;
   const barba = f.extras.includes('barba'), miudo = expr === 'assustado';
   const um = (k) => expr === 'sorriso' || expr === 'chorando'
@@ -99,7 +136,7 @@ function pessoa(id, expr = 'neutro', vista) {
     (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + `<g transform="translate(-18,6)">${um(1)}</g><g transform="translate(18,6)">${um(-1)}</g>` +
     L('M2,17Q-1,23 -2,24L2,25', 1.7, '#a76f62') + (barba ? '' : BOCAS[expr] || BOCAS.neutro) + '</g>' + cab.frente + (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + sobr(-1) + sobr(1) + '</g>' +
     f.extras.map((e) => EXTRAS[e]).join('') + (barba && (expr === 'fala' || expr === 'assustado') ? E(0, 41, 7, 6, '#7c2f45', 2) : '') + lagrima +
-    (expr === 'bravo' ? L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a') : '') + (expr === 'assustado' ? L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4) : '');
+    (expr === 'bravo' ? L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a') : '') + (expr === 'assustado' ? L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4) : '') + mao;
 }
 // Mão: desenha o contorno de todos os dedos e depois o preenchimento por cima.
 const membros = (tracos) => tracos.map(([d, w]) => L(d, w + 5, I)).join('') + tracos.map(([d, w]) => L(d, w, PELE)).join('');
@@ -173,7 +210,7 @@ function estrela(n, a, b) { return 'M' + Array.from({ length: n * 2 }, (_, i) =>
 const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
 function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
-  const gente = (q.gente || []).map(([id, x, s, expr, vira, vista]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista), vira ? ' scale(-1,1)' : '')).join('');
+  const gente = (q.gente || []).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
   return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }

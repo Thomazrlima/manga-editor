@@ -46,6 +46,10 @@ for (const c of M.lista()) {
   assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert.equal(S.pilha, 1); assert(!M.escolherCapa(S, 'punho')); S.pilha = 5; joga(); S.pilha = 5;
   assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.pilha = 5; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
   assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
+// Texto livre: erro de digitação, ajuda e cumprimento
+{ const S = M.novo(); const e = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1');
+  M.enviar(S, 'o que posso fazer?'); assert(/lua cheia/.test(e.chat.at(-1).texto)); M.enviar(S, 'oi'); assert(/Oi/.test(e.chat.at(-1).texto));
+  M.enviar(S, 'deixa minguatne'); assert(e.duvida, 'digitação torta'); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

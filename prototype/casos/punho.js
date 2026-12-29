@@ -179,18 +179,23 @@ function terceiro(mem) {
     '1-3': conta(2, 1, true, [['Daigo', 'Duas.', 'te']]),
     '2-1': q('cheio', 'O soco', 'O último soco.', { dono, vidro: true, som: true }, [punho, som]),
     '2-2': q('meio', 'Os olhos de Tora', 'O olho dele antes de cair.', { cara: 'sorriso' }, [cara], { erro: true, fala: [['Narração', 'Tora teve medo.', 'te']] }),
-    '2-3': q('meio', 'O punho explode', 'Três. Acabou.', {}, [], {})
+    '2-3': q('meio', 'O punho explode', 'Três. Acabou.', {}, [], {}),
+    '3-1': q('alto', 'Tora depois do golpe', 'A queda. O quadro que encerra tudo.', { pose: 'comemora' }, [pose], { erro: true, fala: [['Narração', 'Tora foi ao chão.', 'te']] }),
+    '3-2': q('meio', 'Daigo de joelhos', 'Ele desaba junto.', { cara: 'chorando' }, [cara]),
+    '3-3': q('meio', 'Daigo olha o pulso', 'Sem punho. Fim do arco.', { cara: 'neutro' }, [cara], { fala: [['Daigo', 'Acabou.', 'te']] })
   };
+  const BASE = { '1-1': '1-1', '2-1': '4-4', '2-2': '1-3', '2-3': '5-1', '3-1': '5-2', '3-2': '3-3', '3-3': '5-3' };
   return {
     capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null,
     desenhar: (id, estado, W, H) => {
-      const d = id === '1-1' ? DESENHOS['1-1'](W, H)(estado) : id === '2-1' ? DESENHOS['4-4'](W, H)({ ...estado, rachas: 2 }) : id === '2-2' ? DESENHOS['1-3'](W, H)(estado) : id === '2-3' ? DESENHOS['5-1'](W, H)(estado) : close(W, H, estado, estado.rachas);
+      const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas);
       return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
     },
     autor: { ...RP.casos.punho.autor, saudacao: mem.passo > 0 ? 'Fim do arco. Conta as rachaduras comigo.' : 'Último capítulo. Olha os detalhes desta vez.' },
     erros: [
       { quadro: '1-3', certo: (e, fala) => e.rachas === 2 || !fala.some((f) => /duas/i.test(f[1])), ok: ['Kiyo', 'Uma, duas... eu contei junto.'], ruim: ['Kiyo', 'Ele diz “duas” e só tem uma rachadura.'] },
-      { quadro: '2-2', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Mei', 'O medo dele me arrepiou.'], ruim: ['Mei', '“Teve medo” sorrindo desse jeito?'] }
+      { quadro: '2-2', certo: (e, fala) => e.cara === 'assustado' || !fala.some((f) => /medo/i.test(f[1])), ok: ['Mei', 'O medo dele me arrepiou.'], ruim: ['Mei', '“Teve medo” sorrindo desse jeito?'] },
+      { quadro: '3-1', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /ch[aã]o/i.test(f[1])), ok: ['Kenta', 'Senti o chão tremer.'], ruim: ['Kenta', '“Foi ao chão” de braços para cima?'] }
     ]
   };
 }
@@ -198,13 +203,16 @@ function continuacao(mem, edicao) {
   if (edicao > 2) return terceiro(mem);
   const doTora = mem.erradas.includes('2-3'), ganhou = mem.erradas.includes('5-2');
   const dono = doTora ? 'tora' : 'daigo', outro = doTora ? 'daigo' : 'tora';
-  const BASE = { '1-1': '1-1', '1-2': '1-2', '1-3': '1-3', '2-1': '4-4', '2-2': '5-2' };
+  const BASE = { '1-1': '1-1', '1-2': '1-2', '1-3': '1-3', '2-1': '4-4', '2-2': '5-2', '3-1': '3-1', '3-2': '3-3', '3-3': '1-3' };
   const Q = {
     '1-1': q('alto', 'A piscina outra vez', mem.ideias.length ? 'Os leitores pediram aquilo de volta. Toma.' : 'Mesma piscina. Semana seguinte.', { dono, vidro: true, ...(mem.ideias.length ? { ideia: mem.ideias[0] } : {}) }, [punho], { titulo: 'Punho de Vidro', sub: 'Capítulo 13: Vidro novo' }),
     '1-2': q('meio', 'O punho de vidro novo', doTora ? 'Vocês deram vidro pro Tora. Então é dele. Aguentem.' : 'Vidro novo no Daigo. Sem rachadura.', { dono, vidro: true }, [punho], { fala: [[doTora ? 'Tora' : 'Daigo', doTora ? 'Agora é meu.' : 'Novo em folha.', 'te']] }),
     '1-3': q('meio', 'Os olhos de Tora', ganhou ? 'Ele acha que ganhou. Saiu na revista, né.' : 'Ele perdeu. Olha a cara.', { cara: ganhou ? 'sorriso' : 'bravo' }, [cara], { fala: [['Tora', ganhou ? 'Eu ganhei.' : 'Revanche.', 'te']] }),
     '2-1': q('cheio', 'O primeiro soco da revanche', 'O soco novo.', { dono: outro, vidro: true, som: true }, [punho, som], { erro: true }),
-    '2-2': q('alto', 'Tora depois do soco', 'E cai. Fim.', { pose: 'comemora' }, [pose], { erro: true, fala: [['Narração', 'E o gigante caiu.', 'te']] })
+    '2-2': q('alto', 'Tora depois do soco', 'E cai.', { pose: 'comemora' }, [pose], { erro: true, fala: [['Narração', 'E o gigante caiu.', 'te']] }),
+    '3-1': q('alto', 'Tora volta a atacar', 'Ele levanta. Claro que levanta.', { pose: 'ataca' }, [pose], { fala: [['Tora', 'De novo.', 'te']] }),
+    '3-2': q('meio', 'Daigo de joelhos', 'O Daigo sentiu essa.', { cara: 'sorriso' }, [cara], { erro: true, fala: [['Narração', 'Daigo chorou de dor.', 'te']] }),
+    '3-3': q('meio', 'Os olhos de Tora', 'Gancho para o fim.', { cara: 'bravo' }, [cara])
   };
   return {
     capitulo: 'Capítulo 13: Vidro novo', canon: { dono }, quadros: Q, estilo: null,
@@ -213,7 +221,8 @@ function continuacao(mem, edicao) {
     autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },
     erros: [
       { quadro: '2-1', certo: (e) => e.dono === dono && e.vidro, ok: ['Kenta', 'O vidro continuou com o mesmo dono. Que soco.'], ruim: ['Kenta', doTora ? 'O vidro não era do Tora agora?' : 'De novo o punho de vidro trocando de braço!'] },
-      { quadro: '2-2', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /caiu/i.test(f[1])), ok: ['Mei', 'Caiu de verdade. Ouvi o chão.'], ruim: ['Mei', '“O gigante caiu” e ele está comemorando?'] }
+      { quadro: '2-2', certo: (e, fala) => e.pose === 'caindo' || !fala.some((f) => /caiu/i.test(f[1])), ok: ['Mei', 'Caiu de verdade. Ouvi o chão.'], ruim: ['Mei', '“O gigante caiu” e ele está comemorando?'] },
+      { quadro: '3-2', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'O Daigo chorando... doeu.'], ruim: ['Kiyo', '“Chorou de dor” rindo?'] }
     ]
   };
 }

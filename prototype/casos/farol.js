@@ -9,7 +9,7 @@ const ABRE = {
   '6-1': 'Ela entra para buscar o que é dela.', '6-2': 'A cara de quem não acredita.', '6-3': 'A confissão. Desenhei ela bem pequena.', '6-4': 'A Shiho ligando os pontos.', '7-1': 'O arrependimento da Oku.', '7-2': 'A chave mudando de mãos.',
   '7-3': 'A mão fechando. Sem falar nada.', '7-4': 'Ainda não é perdão. Achei mais honesto.', '8-1': 'As duas acendendo a lâmpada.', '8-2': 'A luz voltando!', '8-3': 'O gancho para o próximo: a luva.'
 };
-const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz']]];
+const CARAS = [['chorando', 'Fazer chorar', ['chora', 'lagrima']], ['bravo', 'Com raiva', ['raiva', 'brav']], ['sorriso', 'Sorrindo', ['sorri', 'feliz', 'alegre', 'rindo']], ['assustado', 'Com medo', ['medo', 'assust', 'susto', 'apavorad']]];
 function opcoesDe(id, q) {
   const o = [];
   if (q.cena === 'sala' || q.cena === 'salaDia') {
@@ -31,10 +31,12 @@ function opcoesDe(id, q) {
   return o;
 }
 // Enquadramentos que o motor de arte acrescenta ao texto de caso.js: zoom = [fator, x, y]; vista 'tres' = três quartos.
-const tres = (id) => K.QUADROS[id].gente.map((a) => [a[0], a[1], a[2], a[3], a[4], 'tres']);
+const com = (id, vista, gesto) => K.QUADROS[id].gente.map((a) => [a[0], a[1], a[2], a[3], a[4], vista, gesto]);
 const CAMERA = {
-  '1-2': { gente: tres('1-2') }, '2-4': { gente: tres('2-4'), zoom: [1.12, .66, .6] }, '3-2': { gente: tres('3-2') },
-  '5-4': { gente: [], obj: 'batente' }, '6-2': { zoom: [1.9, .5, .6] }, '7-1': { gente: tres('7-1'), zoom: [1.3, .36, .58] }, '7-4': { zoom: [1.18, .66, .6] }
+  '1-2': { gente: com('1-2', 'perfil') }, '2-4': { gente: com('2-4', 'tres', 'aponta'), zoom: [1.12, .66, .6] }, '3-2': { gente: com('3-2', 'tres', 'peito') },
+  '3-4': { gente: com('3-4', 'perfil') }, '4-1': { gente: com('4-1', 'costas') }, '5-1': { gente: com('5-1', 'tres', 'erguida') }, '5-2': { gente: com('5-2', 'perfil') },
+  '5-4': { gente: [], obj: 'batente' }, '6-2': { gente: com('6-2', undefined, 'boca'), zoom: [1.7, .5, .6] }, '6-3': { gente: com('6-3', undefined, 'peito') }, '6-4': { gente: com('6-4', 'tres', 'queixo') },
+  '7-1': { gente: com('7-1', 'perfil', 'boca'), zoom: [1.3, .36, .58] }, '7-4': { zoom: [1.18, .66, .6] }, '8-1': { gente: [['shiho', .2, .8, 'serio', 0, 'perfil'], ['oku', .82, .8, 'triste', 1, 'perfil']] }
 };
 const QS = Object.fromEntries(Object.entries(K.QUADROS).map(([id, q]) => [id, { ...q, ...CAMERA[id] }]));
 // Por cima de um quadro: o que só este capítulo tem.
@@ -65,14 +67,18 @@ function terceiro(mem) {
     '1-3': { t: 'meio', cena: 'prateleira', alt: 'A prateleira com o retrato de Shun', comento: 'O retrato do Shun. Desenhei devagar.', fala: [['Shiho', 'Ele faria trinta.', 'te']] },
     '2-1': { t: 'cheio', cena: 'noite', gente: [['oku', .66, .8, 'sorriso']], alt: 'Oku na chuva', comento: 'A Oku sozinha depois de tudo.', fala: [['Narração', 'Oku chorou a noite inteira.', 'be']] },
     '2-2': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu de novo', comento: 'Ele se despedindo.', fala: [['Tetsu', 'Vou buscar o barco.', 'td']] },
-    '2-3': { t: 'cheio', cena: 'acender', gente: [['shiho', .2, .8, 'serio'], ['oku', .82, .8, 'triste']], alt: 'As duas acendem a lâmpada', comento: 'As duas de novo. Fim do arco.', fala: [] }
+    '2-3': { t: 'cheio', cena: 'acender', gente: [['shiho', .2, .8, 'serio', 0, 'perfil'], ['oku', .82, .8, 'triste', 1, 'perfil']], alt: 'As duas acendem a lâmpada', comento: 'As duas de novo.', fala: [] },
+    '3-1': { t: 'alto', cena: 'cais', gente: [['shiho', .3, .9, 'serio', 0, 'costas'], [raspou ? K.SEM_BARBA : 'tetsu', .68, 1, 'serio', 0, 'costas']], alt: 'Os dois olham o mar do cais', comento: 'De costas. Não precisa de cara.', fala: [['Tetsu', 'A maré está baixa.', 'te']] },
+    '3-2': { t: 'meio', cena: 'salaDia', gente: [['shiho', .66, .85, 'triste', 0, 'perfil']], alt: 'Shiho espera junto à janela', comento: 'Ela esperando.', fala: [['Narração', 'Ainda era noite fechada.', 'be']] },
+    '3-3': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A luva deixada na pedra', comento: 'A luva fica. Fim.', fala: [] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2'], raspou, {
+  return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
     capitulo: 'Capítulo 6: O barco', canon: { raspou },
     saudacao: mem.estilo ? 'Último do arco. Desta vez confia em mim.' : mem.passo > 0 ? 'Fim do arco, chefe. Lê com calma, os detalhes importam.' : 'Capítulo 6. Os leitores estão de olho em tudo.',
     erros: [
       er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?']),
-      er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!'])
+      er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!']),
+      er('3-2', (e, fala) => e.cena === 'sala' || !fala.some((f) => /noite/i.test(f[1])), ['Mei', 'A noite não acabava nunca.'], ['Mei', '“Noite fechada” com o sol na janela?'])
     ]
   });
 }
@@ -106,14 +112,18 @@ function continuacao(mem, edicao) {
     '1-3': { t: 'meio', cena: 'sala', gente: tetsu(!raspou), alt: raspou ? 'Tetsu de barba feita' : 'Tetsu com a barba de sempre', comento: raspou ? 'Saiu sem barba na revista. Agora ele raspou. Não posso voltar atrás.' : 'O Tetsu de sempre, com a barba.', fala: [['Tetsu', raspou ? 'Raspei. Saiu até no jornal.' : 'Essa luva não é daqui.', 'te']] },
     '2-1': { t: 'cheio', cena: 'sala', gente: tetsu(raspou), alt: 'Tetsu olha a luva', comento: 'Ele reconhecendo a luva.', fala: [['Tetsu', 'Eu já vi essa costura.', 'td']] },
     '2-2': { t: 'cheio', cena: 'feixe', alt: 'O farol ainda aceso', comento: 'O susto: apagou de novo.', fala: [['Narração', 'E a lâmpada apagou.', 'be']] },
-    '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'Fim do capítulo.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] }
+    '2-3': { t: 'cheio', cena: 'sala', gente: shiho, alt: 'Shiho assustada', comento: 'A dúvida.', fala: [['Shiho', 'Então quem está lá em cima?', 'te']] },
+    '3-1': { t: 'alto', cena: 'escada', gente: [['shiho', .28, .9, 'serio', 0, 'perfil']], alt: 'Shiho sobe de novo', comento: 'Ela sobe mesmo assim.', fala: [['Shiho', 'Vou ver.', 'td']] },
+    '3-2': { t: 'meio', cena: 'trama', gente: [['shiho', .5, .9, 'sorriso']], alt: 'O rosto de Shiho', comento: 'O rosto dela lá em cima.', fala: [['Narração', 'Shiho estava apavorada.', 'be']] },
+    '3-3': { t: 'meio', cena: 'porta', gente: [[raspou ? K.SEM_BARBA : 'tetsu', .5, .9, 'serio', 0, 'tres', 'erguida']], alt: 'Tetsu à porta', comento: 'Ele não deixa ela ir só.', fala: [['Tetsu', 'Espera por mim.', 'te']] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2'], raspou, {
+  return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
     capitulo: 'Capítulo 5: A luva', canon: { raspou },
     saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.',
     erros: [
       er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!']),
-      er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?'])
+      er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?']),
+      er('3-2', (e, fala) => e.gente?.[0]?.[3] === 'assustado' || !fala.some((f) => /apavorada/i.test(f[1])), ['Mei', 'O medo dela subiu a escada comigo.'], ['Mei', '“Apavorada” com esse sorriso?'])
     ]
   });
 }

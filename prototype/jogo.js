@@ -50,6 +50,18 @@ const SONS = {
   ruim: () => [392, 330, 262].forEach((f, i) => tom(f, .26, { de: i * .13, tipo: 'triangle' }))
 };
 const som = (n) => SONS[n]();
+// Música gerada na hora: cada série tem sua escala e seu andamento. Acompanha o botão de som.
+const TEMAS = { mesa: [[220, 261.6, 293.7, 329.6, 392], .9], farol: [[196, 233.1, 261.6, 293.7, 349.2], 1.2], punho: [[110, 130.8, 146.8, 164.8, 196], .36], cozinha: [[261.6, 293.7, 329.6, 392, 440], .7] };
+const MELODIA = [0, 2, 1, 3, 2, 4, 1, 2, 0, 3, 2, 1];
+let batida = 0, proxima = 0;
+setInterval(() => {
+  if (mudo || document.hidden || !ac || ac.state !== 'running' || ac.currentTime < proxima) return;
+  const [escala, passo] = TEMAS[S.fase === 'caso' ? S.atual : 'mesa'] || TEMAS.mesa;
+  const f = escala[MELODIA[batida % MELODIA.length]];
+  tom(f, passo * 1.8, { vol: .022, tipo: 'triangle' });
+  if (batida % 4 === 0) tom(escala[0] / 2, passo * 3.5, { vol: .03 });
+  batida++; proxima = ac.currentTime + passo;
+}, 120);
 const vibra = (p) => { try { navigator.vibrate?.(p); } catch { /* sem vibração */ } };
 
 // ---------- Páginas e quadros. Toda página mede 320 x 560.

@@ -13,8 +13,10 @@ Você é o editor-chefe. Três autores e três edições: toque num quadro, conv
 
 ## Regras da prévia
 
-- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; nas edições 2 e 3, 2 erros.
+- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; nas edições 2 e 3, também 3 erros.
 - O jogo não conta os erros nem diz se você acertou antes de publicar.
+- O pedido digitado aceita uma letra errada em palavras longas; "ajuda" lista o que o quadro permite.
+- A música é gerada na hora, uma por série, e segue o botão de som.
 - A série escolhida para a capa vende ou encalha em dobro.
 - A autora tem 3 de paciência. O que for publicado muda o capítulo seguinte.
 
@@ -22,4 +24,4 @@ As regras completas estão no [documento de design](../docs/design/game-design.m
 
 ## Limites
 
-A arte é provisória, as edições 2 e 3 são curtas e falta testar num Android real.
+A arte é provisória, as edições 2 e 3 são mais curtas que a primeira e falta testar num Android real.

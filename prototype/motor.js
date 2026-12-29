@@ -146,6 +146,8 @@ function enviar(S, texto) {
   if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
   if (/desfaz|como (estava|era)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
   const ops = c.quadros[qid].opcoes || [];
+  if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, 'Oi, chefe. O que achou desse quadro?', 'sorriso');
+  if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${ops.map((o) => o.rotulo.toLowerCase()).join(', ')}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
   // A palavra tem de começar onde começa uma palavra (as curtas, inteiras) e não pode vir depois de um "não".
   let negado = false;
   const casa = (p) => {
@@ -158,12 +160,23 @@ function enviar(S, texto) {
   const melhor = Math.max(0, ...pontos);
   if (melhor) return pedir(c, s, qid, ops[pontos.indexOf(melhor)]);
   if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
+  // Só em palavras longas, para não confundir "preto" com "perto".
+  const palavras = t.split(/[^a-z]+/).filter((w) => w.length >= 6);
+  const torto = !/\bnao\b/.test(t) && ops.find((op) => (op.palavras || []).some((p) => !p.includes(' ') && p.length >= 6 && palavras.some((w) => quase(w.slice(0, p.length + 1), sem(p)) || quase(w.slice(0, p.length), sem(p)))));
+  if (torto) return pedir(c, s, qid, torto);
   const p = RP.interpretar && RP.interpretar(texto, {});
   if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
   if (/por ?que|\bpq\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
   if (/gostei|adorei|otimo|lindo|perfeito|ficou bom/.test(t)) return diz(s, c.autor.gostei, 'sorriso');
   s.edits[qid] = { ...s.edits[qid], nota: texto };
   diz(s, c.autor.anotei, 'serio');
+}
+// Uma letra trocada, sobrando, faltando ou invertida ainda vale.
+function quase(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 // O resultado só aparece aqui.
 function publicar(S) {
