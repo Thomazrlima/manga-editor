@@ -18,17 +18,26 @@ const foco = (W, H, x, y, c = K, q = 44, o = 1) => rep(q, (i) => { const a = i /
 const velozes = (W, H, c = K) => rep(26, (i) => { const y = (i * 37) % H, x = (i * 71) % (W * .6), l = W * (.3 + (i % 4) * .14); return F(`M${n(x)},${n(y)}l${n(l)},${1 + i % 3}l${n(-l)},${1 + i % 2}Z`, c, 0, .8); });
 const pontos = (W, H, y0 = 0, c = V, o = .35) => { const p = 11; return `<g fill="${c}" opacity="${o}">` + rep(Math.ceil((H - y0) / p), (j) => rep(Math.ceil(W / p) + 1, (i) => `<circle cx="${i * p + (j % 2) * 5}" cy="${n(y0 + j * p)}" r="${n(.6 + 2.8 * j * p / (H - y0 || 1))}"/>`)) + '</g>'; };
 // Gente na beira da piscina: cada cabeça é um sorteio do catálogo, sem repetir.
-const publico = (W, y, q = Math.ceil(W / 30)) => `<g opacity=".5">` + rep(q, (i) => { const d = RP.boneco.sortear('publico' + i), x = (i + .5) * W / q + (i % 3 - 1) * 5, yy = y - (i % 2) * 7; return F(`M${n(x - 17)},${n(yy + 34)}Q${n(x - 14)},${n(yy + 10)} ${n(x)},${n(yy + 10)}Q${n(x + 14)},${n(yy + 10)} ${n(x + 17)},${n(yy + 34)}Z`, ['#2a2238', V, '#5a4f6e'][i % 3], 2) + G(x, yy, .42, RP.boneco.cabeca(d, ['bravo', 'assustado', 'sorriso', 'neutro'][(i * 7) % 4]), i % 2 ? ' scale(-1,1)' : ''); }) + '</g>';
+const publico = (W, y, q = Math.ceil(W / 30)) => `<g opacity=".42">` + rep(q, (i) => G((i + 1) * W / q, y - 22, .3, RP.boneco.cabeca(RP.boneco.sortear('fundo' + i), ['neutro', 'sorriso', 'assustado'][i % 3]))) + `</g><g opacity=".72">` + rep(q, (i) => { const d = RP.boneco.sortear('publico' + i), x = (i + .5) * W / q + (i % 3 - 1) * 5, yy = y - (i % 2) * 7; return F(`M${n(x - 17)},${n(yy + 34)}Q${n(x - 14)},${n(yy + 10)} ${n(x)},${n(yy + 10)}Q${n(x + 14)},${n(yy + 10)} ${n(x + 17)},${n(yy + 34)}Z`, ['#2a2238', V, '#5a4f6e'][i % 3], 2) + G(x, yy, .42, RP.boneco.cabeca(d, ['bravo', 'assustado', 'sorriso', 'neutro'][(i * 7) % 4]), i % 2 ? ' scale(-1,1)' : ''); }) + '</g>';
 // Poeira levantada e lascas passando na frente, para o lutador ficar dentro da cena.
 const poeira = (x, y, s) => rep(11, (i) => { const dx = (i - 5) * 13 * s, a = (3 + (i * 7) % 6) * s, yy = y - (i % 3) * 7 * s; return F(`M${n(x + dx - a)},${n(yy)}l${n(a * .7)},${n(-a * 1.1)}l${n(a * .9)},${n(a * .5)}l${n(-a * .4)},${n(a * .8)}Z`, i % 3 ? K : W0, 1.6); }) + L(rep(4, (i) => `M${n(x + (i - 2) * 34 * s)},${n(y - 4 * s)}q${n(14 * s)},${n(-16 * s)} ${n(30 * s)},${n(-4 * s)}`), 2.4, K, .7);
 const riscos = (W, H, q = 9) => rep(q, (i) => { const y = H * (.1 + (i * .137) % .85), x = i % 2 ? W * (.72 + (i % 3) * .07) : -W * .05, l = W * (.22 + (i % 3) * .08); return F(`M${n(x)},${n(y)}l${n(l)},${n(-H * .025)}l${n(-l)},${n(H * .033)}Z`, K, 0, .75); });
 const tinta = (W, H) => L(rep(12, (i) => `M${i * 7},0L0,${i * 7}`) + rep(12, (i) => `M${W - i * 7},${H}L${W},${H - i * 7}`), 1.3, K, .4);
 // Piscina vazia: azulejo, escada de um lado e porta listrada do outro.
-const piscina = (W, H) => { const h = H * .56; return R(0, 0, W, H, RSC) + L(rep(Math.ceil(W / 34) + 1, (i) => `M${i * 34},0V${n(h)}`) + rep(Math.ceil(h / 26), (j) => `M0,${j * 26}H${W}`), 1.4, V, .35) + R(0, h, W, H - h, W0) + L(`M0,${n(h)}H${W}`, 5) + L(rep(9, (i) => `M${n(W / 2 + (i - 4) * W * .09)},${n(h)}L${n(W / 2 + (i - 4) * W * .28)},${H}`), 1.6, K, .35) + L(`M${n(W * .06)},${n(H * .12)}V${n(h)}M${n(W * .14)},${n(H * .12)}V${n(h)}` + rep(5, (i) => `M${n(W * .06)},${n(H * .18 + i * H * .08)}H${n(W * .14)}`), 4) + R(W * .84, H * .2, W * .11, h - H * .2, W0, 4) + rep(4, (i) => R(W * .84, H * .23 + i * H * .085, W * .11, H * .036, V)) + pontos(W, H, h, K, .16); };
+const azulejos = (W, h) => rep(Math.ceil(W / 34) * Math.ceil(h / 26), (k) => { const c = Math.ceil(W / 34), x = (k % c) * 34, y = Math.floor(k / c) * 26, v = (k * 7 + (k >> 2) * 5) % 11; return (v < 3 ? F(`M${x},${y}h34v26h-34Z`, ['#f7cfca', '#f2b8b5', '#fdeeea'][v]) : '') + (v === 5 ? L(`M${x + 6},${y + 6}l9,7l-3,6l8,5`, 1.2, K, .5) : '') + L(`M${x + 3},${y + 21}V${y + 4}H${x + 22}`, 1.6, W0, .9); });
+const fundoPiscina = (W, H, h) => F(`M0,${n(h)}H${W}V${n(h + H * .045)}H0Z`, '#d9566a', 0, .55) + rep(5, (j) => L(`M0,${n(h + (H - h) * (j + 1) * (j + 1) / 30)}H${W}`, 1.3, K, .28)) + L(`M${n(W * .2)},${n(H * .9)}l${n(W * .05)},${n(-H * .03)}l${n(W * .03)},${n(H * .02)}l${n(W * .06)},${n(-H * .02)}M${n(W * .7)},${n(H * .97)}l${n(W * .04)},${n(-H * .04)}l${n(W * .05)},${n(H * .01)}`, 1.8, K, .55) + F(`M${n(W * .28)},0L${n(W * .44)},0L${n(W * .2)},${H}L${n(-W * .02)},${H}ZM${n(W * .66)},0L${n(W * .72)},0L${n(W * .52)},${H}L${n(W * .42)},${H}Z`, W0, 0, .28);
+const piscina = (W, H) => { const h = H * .56; return R(0, 0, W, H, RSC) + azulejos(W, h) + L(rep(Math.ceil(W / 34) + 1, (i) => `M${i * 34},0V${n(h)}`) + rep(Math.ceil(h / 26), (j) => `M0,${j * 26}H${W}`), 1.4, V, .35) + R(0, h, W, H - h, W0) + L(`M0,${n(h)}H${W}`, 5) + L(rep(9, (i) => `M${n(W / 2 + (i - 4) * W * .09)},${n(h)}L${n(W / 2 + (i - 4) * W * .28)},${H}`), 1.6, K, .35) + L(`M${n(W * .06)},${n(H * .12)}V${n(h)}M${n(W * .14)},${n(H * .12)}V${n(h)}` + rep(5, (i) => `M${n(W * .06)},${n(H * .18 + i * H * .08)}H${n(W * .14)}`), 4) + R(W * .84, H * .2, W * .11, h - H * .2, W0, 4) + rep(4, (i) => R(W * .84, H * .23 + i * H * .085, W * .11, H * .036, V)) + pontos(W, H, h, K, .16) + fundoPiscina(W, H, h); };
 
 // ---------- Punho de vidro e mão de carne. Centro em 0,0.
 const RACHAS = ['M-4,-26L2,-10L-8,-2L4,8L0,24', 'M26,-8L10,-4L14,6L-2,10L-22,6', 'M-24,-14L-10,-10L-6,-20'];
-const vidro = (r = 0) => F('M-22,-24L8,-30L28,-16L31,10L16,27L-14,29L-29,12L-31,-10Z', VID, 4.5) + F('M8,-30L28,-16L31,10L16,27L6,4Z', VID2) + F('M-22,-24L8,-30L6,4L-18,-4Z', '#c8f6fb') + L('M-31,-10L-18,-4L6,4L31,10M-18,-4L-14,29M6,4L16,27M8,-30L6,4', 2) + L('M-20,-15L-12,-22M-23,-7l3,-3', 4, W0) + RACHAS.slice(0, r).map((d) => L(d, 6.5) + L(d, 2, W0)).join('') + rep(3, (i) => G([-34, 36, 30][i], [-26, -28, 30][i], 1, F('M0,-9L2,-2L9,0L2,2L0,9L-2,2L-9,0L-2,-2Z', W0, 1.5)));
+const dedo = (x, y, w, h) => F(`M${x},${y + 5}L${x + 4},${y}H${x + w - 4}L${x + w},${y + 5}V${y + h - 4}L${x + w / 2},${y + h}L${x},${y + h - 4}Z`, VID, 3) +
+  F(`M${x + w * .62},${y + 1}L${x + w},${y + 5}V${y + h - 4}L${x + w / 2},${y + h}L${x + w * .62},${y + h - 9}Z`, VID2) + F(`M${x + 4},${y}H${x + w - 4}L${x + w - 2},${y + 7}L${x + 3},${y + 9}L${x},${y + 5}Z`, '#e4fcff') +
+  L(`M${x + 4},${y + 12}V${y + h - 9}`, 2.2, W0) + L(`M${x},${y + h * .58}L${x + w / 2},${y + h * .66}L${x + w},${y + h * .55}`, 1.6);
+const vidro = (r = 0) => F('M-28,-18L-22,-26L26,-28L34,-18L33,14L20,29L-14,30L-30,14Z', VID2, 5) + F('M26,-28L34,-18L33,14L20,29L22,6Z', '#1b7d99') +
+  [[-28, -27, 15, 34], [-13, -32, 16, 40], [3, -32, 16, 39], [19, -28, 14, 33]].map((d) => dedo(...d)).join('') +
+  F('M-30,8L-20,1L6,8L19,6L25,13L18,21L-4,22L-22,19Z', VID, 3) + F('M-22,19L-4,22L18,21L25,13L14,27L-12,28Z', VID2, 2) + F('M-27,8L-19,4L4,10L-8,13Z', '#e4fcff') + F('M10,10L19,8L22,13L16,17L9,15Z', '#e4fcff', 1.6) +
+  F('M-14,22L-4,23L-10,30ZM6,22L16,21L10,29Z', '#c8f6fb', 0, .8) + RACHAS.slice(0, r).map((d) => L(d, 6.5) + L(d, 2.2, W0)).join('') +
+  rep(3, (i) => G([-37, 39, 32][i], [-27, -31, 31][i], 1, F('M0,-9L2,-2L9,0L2,2L0,9L-2,2L-9,0L-2,-2Z', W0, 1.5)));
 
 // ---------- Lutadores: os presets do Goro, montados com as peças do boneco.js.
 const B = RP.boneco;
@@ -40,16 +49,59 @@ const LUT = {
   tora: { porte: 1.4, rosto: [26, 20, 31], olhos: [.75, 3.5, .85], corte: [5, 26, 8, 3], cabelo: 'espetado', corCabelo: '#f3b13c', tomCabelo: '#c9861d', iris: '#2f7d5b', sobrancelha: 6, cicatriz: true, cabecaGrande: 1.1, pele: '#d99a72', tom: '#b4724f', camisa: V, tomCamisa: '#a82a1c', calca: '#2a2238', tomCalca: K, meia: '#2a2238', tomMeia: K, faixa: '#f3b13c', bota: '#3a2f4d',
     detalhe: (p, lado, meio, k) => F(`M${p.n[0] - 15 * k},${p.n[1] - 3}L${meio(p.n, p.q, .72)}L${p.n[0] + 17 * k},${p.n[1] - 2}Z`, '#d99a72', 3) + L(`M${meio(p.n, p.q, .16)}L${meio(p.n, p.q, .6)}M${p.n[0] - 9 * k},${p.n[1] + 12}q9,8 ${9 * k},1q4,9 ${11 * k},-2`, 2.6) }
 };
+// Cada um atua do seu jeito: o Daigo se segura, o Tora é alto e aberto. O que não está aqui vem do boneco.js.
+const rc = (s, o, b, fx = [], olha, tomba = 0) => ({ s, o: Array.isArray(o) ? o : [o, o], b, fx, olha, tomba });
+LUT.daigo.caras = {
+  sorriso: rc('festa', 'arco', 'sorrisoBom', ['rubor']),
+  chorando: rc('suplica', ['aperto', 'agua'], 'choro', ['rios'], 0, 9),
+  assustado: rc('altas', 'largo', 'aberta', ['suor', 'hachura']),
+  grito: rc('furia', 'foco', 'grito', ['suor'], 0, -8),
+  esforco: rc('juntas', ['aperto', 'foco'], 'trincados', ['quente', 'suor'], 0, 8),
+  medo: rc('suplica', 'tremulo', 'treme', ['palido', 'suores', 'tremor'], 0, 7),
+  decidido: rc('bravas', 'foco', 'apertada', ['suor', 'sangue', 'brilho'], 0, 6)
+};
+LUT.tora.caras = {
+  bravo: rc('bravas', 'firme', 'dentes', ['veia']),
+  sorriso: rc('festa', 'arco', 'presa'),
+  chorando: rc('suplica', 'aperto', 'urro', ['rios']),
+  grito: rc('furia', 'ponto', 'urro', ['veia'], 0, -10),
+  furia: rc('furia', 'brasa', 'urro', ['sombra', 'veia'], 0, 9),
+  deboche: rc('deboche', 'cerrado', 'presa', [], [3, 0], -14),
+  desprezo: rc('uma', 'baixo', 'nojo', [], 0, -18),
+  concentracao: rc('pesadas', 'brasa', 'reta', ['sombra'], 0, 10),
+  esforco: rc('juntas', 'fenda', 'trincados', ['veia', 'quente'], 0, 8),
+  dor: rc('pena', ['aperto', 'ponto'], 'gemido', ['suores', 'tremor'], 0, -12),
+  choque: rc('espanto', 'ponto', 'queixo', ['palido', 'susto']),
+  medo: rc('altas', 'tremulo', 'trincados', ['palido', 'suores']),
+  respeito: rc('retas', 'fecho', 'torta', ['sangue'], 0, 18),
+  decidido: rc('furia', 'foco', 'lado', ['veia', 'sangue'], 0, -8)
+};
 const cabeca = (quem, cara) => B.cabeca(LUT[quem], cara);
-// o: { pose, cara, vidro: bool, rachas, quebrado }
+// As mãos do Goro, quadro a quadro: [a da frente, a de trás]. É o preset dele; outro autor faz o seu.
+// Onde o quadro não diz, vale a mão da pose (boneco.js). bf/bt movem um braço só naquele quadro.
+const MAOS = {
+  capa: { daigo: ['gancho', 'guarda_aberta'] },
+  '1-1': { daigo: ['punho', 'guarda_aberta'], tora: ['punho', 'punho'] },
+  '2-1': { daigo: ['punho', 'faca'] },
+  '2-2': { daigo: ['punho', 'guarda'], tora: [{ m: 'punho', esp: false }, 'aberta'], daigoBt: [[14, -106], [58, -128]], toraBt: [[2, -94], [48, -104]] },
+  '2-3': { tora: ['garra', 'punho'], daigo: ['guarda', 'guarda_aberta'], toraBt: [[-54, -114], [-58, -74]] },
+  '3-4': { daigo: [null, 'guarda_aberta'] },
+  '4-4': { daigo: ['gancho', 'fechando'], tora: ['tremendo', 'aberta'] },
+  '5-3': { daigo: ['quebrado', 'tremendo'], daigoBt: [[-34, -108], [-40, -72]] }
+};
+// As mãos acompanham o que o quadro conta: a pose do Tora e a cara do Daigo ajoelhado.
+const TORA_POSE = { ataca: ['vitoria', 'garra'], comemora: ['vitoria', 'aberta'], caindo: ['tremendo', 'frouxa'], voadora: ['garra', 'punho_palma'] };
+// Ajoelhado: o vidro pesa e descansa no chão; a outra mão diz o resto. A de trás apoia atrás dele, espelhada.
+const APOIO_F = { m: 'apoio', a: 0 }, APOIO_T = { m: 'apoio', a: 180, esp: true };
+const NO_CHAO = { daigoBf: [[46, -64], [62, -22]], daigoBt: [[-42, -54], [-50, -10]] };
+const DAIGO_CHAO = { chorando: [APOIO_F, APOIO_T], bravo: [APOIO_F, 'fechando'], assustado: [APOIO_F, { m: 'tremendo', a: 180, esp: true }], sorriso: [APOIO_F, 'relaxada'], neutro: [APOIO_F, 'relaxada'] };
+// o: { pose, cara, maos, vidro: bool, rachas, quadro }
+let QUADRO = '';
+// o: { pose, cara, vista, vidro: bool, rachas, quebrado, mp } — as mãos vêm da tabela do quadro que está sendo desenhado.
 function lutador(quem, o = {}) {
-  const caco = (i) => F(`M${20 + i * 9},${-20 + (i * 17) % 38}l9,3l-6,8Z`, VID, 2.4);
-  const mao = (deFrente) => {
-    if (!deFrente) return null;
-    if (o.quebrado) return `<g transform="scale(1.6)">${F('M-14,8L-11,-12L-2,-2L4,-22L10,-4L19,-11L15,11Z', VID, 3.4)}</g>` + rep(5, caco);
-    return o.vidro ? `<g transform="scale(.92)">${vidro(o.rachas || 0)}</g>` : null;
-  };
-  return B.figura(LUT[quem], { pose: o.pose, cara: o.cara, mao });
+  const t = MAOS[o.quadro || QUADRO] || {};
+  const maos = o.maos || (o.quebrado ? ['quebrado', 'tremendo'] : QUADRO === '3-3' && quem === 'daigo' ? DAIGO_CHAO[o.cara] : null) || t[quem] || (quem === 'tora' ? TORA_POSE[o.pose] : null) || B.MAOS_DA_POSE[o.pose || 'guarda'] || B.MAOS_DA_POSE.guarda;
+  return B.figura(LUT[quem], { ...o, maos: maos.map((x) => x || 'punho'), vidro: (o.vidro || o.quebrado) && { rachas: o.rachas || 0 } });
 }
 const olhos = (W, H, quem, cara) => B.olhar(LUT[quem], cara, W, H) + L(`M0,${n(H * .045)}H${W}M0,${n(H * .955)}H${W}`, H * .09, K);
 // Estrela do impacto, no ponto onde o golpe pega.
@@ -61,35 +113,69 @@ function nome(x, y, t, s, comVidro) {
   const w = 62, h = comVidro ? 66 : 26;
   return G(x, y, Math.max(.8, s * 1.5), R(-w / 2, -13, w, h, W0, 2.5) + `<text y="5" font-family="'Dela Gothic One',Impact,sans-serif" font-size="14" text-anchor="middle" fill="${K}">${t}</text>` + (comVidro ? G(0, 31, .58, vidro(0)) : ''));
 }
-// ---------- Quadros
-const DESENHOS = {
-  '1-1': (W, H) => { const s = Math.min(H / 330, W / 420); return (e) => piscina(W, H) + publico(W, H * .5) + chao(W * .72, H * .93, 62 * s) + chao(W * .28, H * .93, 84 * s) + G(W * .72, H * .93, s, lutador('daigo', { vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .28, H * .93, s * 1.1, lutador('tora', { vidro: e.dono === 'tora' && e.vidro })) + (e.nomes ? nome(W * .74, H * .14, 'DAIGO', s, e.dono === 'daigo' && e.vidro) + nome(W * .3, H * .14, 'TORA', s, e.dono === 'tora' && e.vidro) : ''); },
-  '1-2': (W, H) => (e) => close(W, H, e, 1),
-  '1-3': (W, H) => (e) => olhos(W, H, 'tora', e.cara),
-  '2-1': (W, H) => (e) => R(0, 0, W, H, RS) + (e.linhas ? velozes(W, H) : pontos(W, H, H * .5)) + G(W * .45, H * .88, Math.min(H / 250, W / 230), lutador('daigo', { pose: 'corre', vidro: true })) + (e.som ? onoma('DADADA', W * .5, H * .16, Math.min(30, W / 6.5), -8, K) : ''),
-  // Bloqueio seco: o direto do Daigo morre no antebraço do Tora.
-  '2-2': (W, H) => (e) => { const s = Math.min(H / 250, W / 200); return R(0, 0, W, H, W0) + (e.linhas ? foco(W, H, W * .52, H * .38, K) : pontos(W, H, H * .3)) + G(W * .9, H * .97, s, lutador('tora', { pose: 'bloqueio' }), ' scale(-1,1)') + G(W * .14, H * .99, s, lutador('daigo', { pose: 'direto', vidro: true })) + (e.som ? estouro(W * .66, H * .4, 26 * s) + onoma('TAC!', W * .5, H * .2, Math.min(46, W / 4)) : ''); },
-  // O golpe armado: Tora enorme em primeiro plano, Daigo pequeno lá no fundo fechando a guarda.
-  '2-3': (W, H) => (e) => { const s = Math.min(H / 250, W / 300); return R(0, 0, W, H, RSC) + foco(W, H, W * .62, H * .42, V, 40, .75) + chao(W * .8, H * .84, 46 * s) + G(W * .8, H * .84, s * .72, lutador('daigo', { pose: 'bloqueio', vidro: e.dono === 'daigo' && e.vidro, rachas: 1 }), ' scale(-1,1)') + G(W * .3, H * 1.08, s * 1.3, lutador('tora', { pose: 'preparo', vidro: e.dono === 'tora' && e.vidro })) + onoma('VUUUM', W * .7, H * .2, Math.min(34, W / 8), 8, K); },
-  '3-1': (W, H) => (e) => R(0, 0, W, H, V) + foco(W, H, W * .5, H * .45, K, 36) + G(W * .5, H * (e.pose === 'caindo' ? .9 : .98), Math.min(H / 255, W / 210), lutador('tora', { pose: e.pose, cara: e.pose === 'comemora' ? 'sorriso' : e.pose === 'caindo' ? 'assustado' : 'bravo' })) + (e.pose === 'ataca' ? L(`M${n(W * .7)},${n(H * .12)}q${n(W * .14)},${n(H * .1)} ${n(W * .1)},${n(H * .34)}M${n(W * .76)},${n(H * .06)}q${n(W * .16)},${n(H * .12)} ${n(W * .12)},${n(H * .4)}`, 6, W0) : ''),
-  '3-2': (W, H) => (e) => close(W, H, e, 2),
-  '3-3': (W, H) => (e) => piscina(W, H) + publico(W, H * .46) + chao(W * .5, H * .93, W * .34) + G(W * .5, H * .93, Math.min(H / 180, W / 140), lutador('daigo', { pose: 'agachado', cara: e.cara, vidro: true, rachas: 2 })) + onoma('HAA...', W * .35, H * .16, Math.min(22, W / 7), -10, K),
-  '3-4': (W, H) => (e) => { const s = Math.min(H / 130, W / 190), x = W * .5, tem = e.dono === 'daigo'; return R(0, 0, W, H, K) + foco(W, H, x, H * .55, RS, 40, .8) + G(x - 46 * s, H + 92 * s, s, lutador('daigo', { pose: 'guarda', cara: e.cara || 'bravo' })) + punhoNaCara(x + 34 * s, H * .68, s * 1.25, e); },
-  // O salto visto de baixo: a piscina fica para trás, ele no alto e a sombra pequena no chão.
-  '4-1': (W, H) => (e) => { const s = Math.min(H / 270, W / 220), ar = e.pose === 'ataca'; return R(0, 0, W, H, W0) + pontos(W, H, 0, V, .5) + foco(W, H, W * .5, H * .34, K, 30) + F(`M0,${H}V${n(H * .84)}Q${n(W * .5)},${n(H * .76)} ${W},${n(H * .84)}V${H}Z`, RSC) + L(`M0,${n(H * .84)}Q${n(W * .5)},${n(H * .76)} ${W},${n(H * .84)}`, 4) + chao(W * .5, H * .9, (ar ? 46 : 90) * s) + G(W * (ar ? .4 : .5), H * (ar ? .8 : e.pose === 'caindo' ? .82 : .9), s, lutador('tora', { pose: ar ? 'voadora' : e.pose, cara: e.pose === 'comemora' ? 'sorriso' : e.pose === 'caindo' ? 'assustado' : 'bravo' }), ar ? ' rotate(10)' : '') + (ar ? L(`M${n(W * .3)},${n(H * .97)}V${n(H * .86)}M${n(W * .38)},${H}V${n(H * .9)}M${n(W * .66)},${n(H * .97)}V${n(H * .87)}M${n(W * .72)},${H}V${n(H * .91)}`, 4) : ''); },
-  '4-2': (W, H) => (e) => olhos(W, H, 'daigo', e.cara),
-  '4-3': (W, H) => (e) => e.preto ? R(0, 0, W, H, K) + L(`M8,8H${W - 8}V${H - 8}H8Z`, 1.5, W0, .25) : R(0, 0, W, H, RSC) + foco(W, H, W * .5, H * .55) + G(W * .5, H * .6, Math.min(W, H) / 100, vidro(2)) + onoma('VUUM', W * .5, H * .2, Math.min(30, W / 5)),
-  '4-4': (W, H) => (e) => { const s = Math.min(H / 250, W / 300); return R(0, 0, W, H, V) + foco(W, H, W * .46, H * .36, K, 46) + estouro(W * .48, H * .34, 70 * s) + G(W * .46, H * .75, s * 1.05, lutador('tora', { pose: 'lancado', cara: 'assustado', vidro: e.dono === 'tora' && e.vidro })) + G(W * .74, H * 1.27, s * 1.3, lutador('daigo', { pose: 'gancho', vidro: e.dono === 'daigo' && e.vidro, rachas: e.rachas ?? 2 }), ' scale(-1,1)') + (e.som ? onoma('CRAC!', W * .3, H * .94, Math.min(46, W / 6), -8, K) : ''); },
-  '5-1': (W, H) => () => { const x = W * .5, y = H * .5, s = Math.min(W, H) / 200; return R(0, 0, W, H, K) + foco(W, H, x, y, W0, 52, .9) + rep(22, (i) => { const a = i * 2.4, r = (26 + (i * 17) % 80) * s; return G(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r, s * (.5 + (i % 4) * .35), F('M-10,-4L4,-14L13,3L-2,10Z', i % 3 ? VID : '#c8f6fb', 3) + L('M-3,-6L5,-9', 2, W0), ` rotate(${i * 49})`); }) + G(x, y, s * .9, vidro(3)) + onoma('PAAAM', W * .5, H * .92, Math.min(46, W / 6), -4, VID); },
-  '5-2': (W, H) => (e) => R(0, 0, W, H, RSC) + (e.pose === 'comemora' ? foco(W, H, W * .5, H * .45, '#f3b13c', 30, .8) : velozes(W, H, V)) + G(W * .5, H * (e.pose === 'caindo' ? .82 : .96), Math.min(H / 250, W / 160), lutador('tora', { pose: e.pose, cara: e.pose === 'comemora' ? 'sorriso' : e.pose === 'caindo' ? 'chorando' : 'bravo' })) + (e.pose === 'caindo' ? onoma('DOOM', W * .5, H * .93, Math.min(34, W / 4), -4, K) : e.pose === 'comemora' ? onoma('É!!', W * .5, H * .2, Math.min(38, W / 3.6), -10) : ''),
-  '5-3': (W, H) => (e) => piscina(W, H) + publico(W, H * .46) + G(W * .42, H * .97, Math.min(H / 230, W / 170), lutador('daigo', { pose: 'guarda', cara: e.cara, quebrado: true }))
-};
+// ---------- Encenação: cada quadro muda ângulo de cabeça, enquadramento e corpo.
+const cab = (quem, cara, vista, x, y, s, rot = 0, espelho) => `<g transform="translate(${n(x)},${n(y)}) rotate(${rot}) scale(${n(s * LUT[quem].cabecaGrande * (espelho ? -1 : 1))},${n(s * LUT[quem].cabecaGrande)})">${B.cabeca(LUT[quem], cara, vista)}</g>`;
 const braco = (d, a, b, c, l) => B.membro(a, b, c, l, d.pele, d.pele, d.tom, d.tom, 4.5);
-function close(W, H, e, rachas) {
-  const d = LUT[e.dono], s = Math.min(W, H) / 92, x = W * .5, y = H * .5;
-  return R(0, 0, W, H, e.dono === 'tora' ? '#f6c86a' : RS) + foco(W, H, x, y, K, 34, .9) + G(x, y, s, braco(d, [-30, 82], [-8, 46], [-2, 14], [46 * d.porte, 32 * d.porte, 24 * d.porte, 6]) + L('M-19,36L8,42M-20,45L7,51M-21,54L5,60', 6, d.faixa === V ? K : d.faixa) + (e.vidro ? vidro(rachas) : `<g transform="rotate(-90) scale(1.5)">${B.punho(d.pele, d.tom)}</g>`)) + (rachas ? onoma(rachas === 1 ? 'TRINC' : 'TRAC!', W * .68, H * .92, Math.min(26, W / 7), -8, K) : '');
+const punhoDe = (quem, x, y, s, rot = 0) => `<g transform="translate(${n(x)},${n(y)}) rotate(${rot}) scale(${n(s)})">${B.punho(LUT[quem].pele, LUT[quem].tom)}</g>`;
+// Ombros vistos de costas, para a câmera ficar atrás de alguém. Base do pescoço em 0,0.
+const ombros = (quem, x, y, s, rot = 0) => { const d = LUT[quem]; return G(x, y, s, F('M-12,-14H12L14,2Q46,6 52,28L44,110H-44L-52,28Q-46,6 -14,2Z', d.camisa, 4) + F('M-12,-14H12L13,0Q0,9 -13,0Z', d.pele, 3) + F('M-52,28Q-46,6 -14,2L-24,110H-44Z', d.tomCamisa) + L('M0,12Q-4,50 2,100M-30,24Q-20,34 -8,32M30,24Q20,34 8,32', 2.4, K) + L('M18,8Q40,12 47,30', 3, W0, .6) + cab(quem, 'bravo', 'costas', 0, -34, 1), ` rotate(${rot})`); };
+// Chão visto de cima: azulejos grandes fugindo para o alto.
+const chaoDeCima = (W, H) => R(0, 0, W, H, RSC) + rep(30, (k) => { const x = (k % 6) * W / 5 - W * .06, y = Math.floor(k / 6) * H / 4.4; return (k * 7) % 5 < 2 ? F(`M${n(x)},${n(y)}h${n(W / 5)}v${n(H / 4.4)}h${n(-W / 5)}Z`, '#f2b8b5', 0, .6) : ''; }) + L(rep(9, (i) => `M${n(W * .5 + (i - 4) * W * .15)},0L${n(W * .5 + (i - 4) * W * .25)},${H}`) + rep(5, (j) => `M0,${n(H * (j + .3) * (j + 4) / 34)}H${W}`), 2.4, V, .45) + L(`M${n(W * .34)},${n(H * .14)}l14,9l-4,10l13,7M${n(W * .7)},${n(H * .62)}l-12,8l6,9`, 2, K, .6);
+// Perna do adversário em primeiro plano, de borda a borda.
+const perna = (quem, x, y0, y1, s, espelho) => { const d = LUT[quem]; return G(x, y1, s, B.membro([-8, (y0 - y1) / s], [8, -70], [0, -6], [60, 40, 24, 6], d.calca, d.meia ?? d.pele, d.tomCalca, d.tomMeia ?? d.tom, 4) + G(0, 0, 2, F('M-9,-17L8,-17L10,-9Q24,-7 26,0L-10,1Z', d.bota, 2.4) + L('M-9,-12H8', 2.6, d.faixa)), espelho ? ' scale(-1,1)' : ''); };
+// Janela dentro do quadro: um detalhe do mesmo instante.
+const janela = (x, y, w, h, vb, x2) => `<svg x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${x2}</svg>` + R(x, y, w, h, 'none', 4);
+const arranque = (d) => R(-70, -90, 150, 120, W0) + L('M-70,12H80', 4) + L('M-40,30L-26,12M4,30L10,12M52,30L40,12', 2, K, .5) + B.membro([44, -86], [22, -46], [-12, -26], [26, 19, 14, 3], d.calca, d.meia ?? d.pele, d.tomCalca, d.tomMeia ?? d.tom, 3) + `<g transform="translate(-8,-24) rotate(42) scale(1.35)">${F('M-9,-13L8,-13L10,-7Q25,-6 27,5L-11,6Z', d.bota, 3)}${L('M-9,-8H8', 4, d.faixa)}${L('M-9,6H26', 3, W0)}</g>` + poeira(-30, 14, .55) + L('M-58,-52H-30M-62,-36H-38M-56,-20H-42M30,2H60', 3.5);
+
+const DESENHOS = {
+  '1-1': (W, H) => { const s = Math.min(H / 345, W / 400); return (e) => piscina(W, H) + publico(W, H * .5) + chao(W * .74, H * .95, 62 * s) + chao(W * .27, H * .95, 84 * s) + G(W * .74, H * .95, s, lutador('daigo', { pose: 'encarada', cara: 'firme.4', esc: 1.1, vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .27, H * .95, s, lutador('tora', { pose: 'encarada', cara: 'deboche.3', vidro: e.dono === 'tora' && e.vidro })) + (e.nomes ? nome(W * .87, H * .08, 'DAIGO', s * .85, e.dono === 'daigo' && e.vidro) + nome(W * .13, H * .08, 'TORA', s * .85, e.dono === 'tora' && e.vidro) : ''); },
+  '1-2': (W, H) => (e) => close(W, H, e, 1, 'baixo'),
+  '1-3': (W, H) => (e) => olhos(W, H, 'tora', e.cara),
+  // De lado, em disparada; a janela mostra o pé que dá o arranque.
+  '2-1': (W, H) => (e) => { const s = Math.min(H / 215, W / 270); return R(0, 0, W, H, RS) + (e.linhas ? velozes(W, H) : pontos(W, H, H * .5)) + G(W * .54, H * .98, s, lutador('daigo', { pose: 'corrida.8', cara: 'grito.2', esc: 1.15, vista: 'perfil', incl: 12, vidro: true }), ' rotate(7)') + janela(W * .03, H * .05, W * .31, H * .47, '-54 -62 100 80', arranque(LUT.daigo)) + (e.som ? onoma('DADADA', W * .2, H * .9, Math.min(28, W / 7.5), -8, K) : ''); },
+
+  // Por cima do ombro do Daigo: o direto morre no antebraço do Tora, que nem pisca.
+  '2-2': (W, H) => (e) => { const s = Math.min(H / 185, W / 215), tx = W * .66, ty = H * .5 + 124 * s, ix = tx - 16 * s, iy = ty - 116 * s, d = LUT.daigo, k = Math.min(H / 140, W / 200), ox = W * .16, oy = H * .74; return R(0, 0, W, H, W0) + (e.linhas ? foco(W, H, ix, iy, K) : pontos(W, H, H * .3)) + G(tx, ty, s, lutador('tora', { pose: 'apara', vista: 'frente', cara: 'desprezo.5' })) + braco(d, [ox + 30 * k, oy + 20 * k], [ox + 66 * k, oy + 20 * k], [ix - 36 * s, iy + 14 * s], [30 * k, 21 * k, 14 * k, 5]) + ombros('daigo', ox, oy, k, 8) + G(ix - 24 * s, iy + 9 * s, s * .66, vidro(0), ' rotate(72)') + (e.som ? estouro(ix - 4 * s, iy, 17 * s) + G(ix - 30 * s, iy + 11 * s, s * .62, vidro(0), ' rotate(72)') + onoma('TAC!', W * .27, H * .17, Math.min(46, W / 5)) : ''); },
+
+  // De baixo: Tora enorme olha para baixo com o golpe no alto; Daigo, pequeno, ergue o rosto.
+  '2-3': (W, H) => (e) => { const s = Math.min(H / 270, W / 320); return R(0, 0, W, H, RSC) + foco(W, H, W * .32, H * .34, V, 40, .75) + chao(W * .82, H * .88, 40 * s) + G(W * .83, H * .88, s * .7, lutador('daigo', { pose: 'bloqueio.3', cara: 'medo.7', esc: 1.2, vista: 'cima', incl: -16, vidro: e.dono === 'daigo' && e.vidro, rachas: 1 }), ' scale(-1,1)') + G(W * .28, H * 1.01, s * 1.04, lutador('tora', { pose: 'arma', cara: 'loucura.2', vista: 'baixo', incl: 14, pes: [1.5, 1.1], mp: e.dono === 'tora' ? [.95, 1] : [1.25, 1], vidro: e.dono === 'tora' && e.vidro })) + onoma('VUUUM', W * .8, H * .2, Math.min(30, W / 10.5), 8, K); },
+
+  // De frente e de perto quando ataca: o braço gira em cima do leitor.
+  '3-1': (W, H) => (e) => { const s = Math.min(H / 255, W / 210), at = e.pose === 'ataca', cai = e.pose === 'caindo'; return R(0, 0, W, H, V) + foco(W, H, W * .5, H * .45, K, 36) + G(W * (at ? .48 : .5), H * (at ? 1.2 : cai ? .9 : 1), s * (at ? 1.26 : 1), lutador('tora', { pose: e.pose, vista: at ? 'frente' : 'cima', cara: e.pose === 'comemora' ? 'orgulho.2' : cai ? 'dor.4' : 'furia.6', mp: at ? [1.35, 1] : undefined })) + (at ? L(`M${n(W * .67)},${n(H * .03)}q${n(W * .24)},${n(H * .08)} ${n(W * .24)},${n(H * .42)}M${n(W * .73)},${n(H * -.02)}q${n(W * .24)},${n(H * .1)} ${n(W * .25)},${n(H * .4)}`, 6, W0) : ''); },
+  '3-2': (W, H) => (e) => close(W, H, e, 2, 'perfil'),
+  // Do alto, por entre as pernas do Tora.
+  '3-3': (W, H) => (e) => { const s = Math.min(H / 190, W / 200); return chaoDeCima(W, H) + chao(W * .5, H * .84, 58 * s) + G(W * .49, H * .87, s * .92, lutador('daigo', { pose: 'joelhos', vista: 'baixo', incl: 8, esc: 1.45, cara: e.cara, vidro: true, rachas: 2 })) + perna('tora', W * .07, -10, H * .97, s * .95) + perna('tora', W * .94, -10, H * 1.03, s * 1.05, true) + onoma('HAA...', W * .3, H * .14, Math.min(22, W / 7), -10, K); },
+  // Bem de frente: o rosto em cima, o punho na lente.
+  '3-4': (W, H) => (e) => { const s = Math.min(H / 130, W / 154), x = W * .5; return R(0, 0, W, H, K) + foco(W, H, x, H * .5, RS, 40, .8) + G(x - 24 * s, H * .3 + 172 * s, s, lutador('daigo', { pose: 'encarada', vista: 'frente', cara: e.cara || 'bravo' })) + punhoNaCara(x + 14 * s, H * .76, s * 1.12, e); },
+  // Atacando: ele no alto, a sola vindo, e a nuca do Daigo grande no primeiro plano.
+  '4-1': (W, H) => (e) => { const s = Math.min(H / 270, W / 240), ar = e.pose === 'ataca', cai = e.pose === 'caindo', h = H * .82; return R(0, 0, W, H, W0) + pontos(W, H, 0, V, .5) + foco(W, H, W * .56, H * .34, K, 30) + F(`M0,${H}V${n(h)}H${W}V${H}Z`, RSC) + L(`M0,${n(h)}H${W}` + rep(7, (i) => `M${n(W * .5 + (i - 3) * W * .1)},${n(h)}L${n(W * .5 + (i - 3) * W * .28)},${H}`), 2.4, K, .6) + chao(W * .66, H * .92, (ar ? 46 : 80) * s) + G(W * (ar ? .62 : .66), H * (ar ? .78 : cai ? .76 : .92), s * (ar ? .94 : .9), lutador('tora', { pose: ar ? 'mergulho' : e.pose, vista: ar ? 'baixo' : 'cima', incl: ar ? -6 : 0, pes: ar ? [2.1, 1] : undefined, cara: e.pose === 'comemora' ? 'sorriso' : cai ? 'apagado.3' : 'raiva.9' })) + ombros('daigo', W * .2, H * .72, s * 1.5, 14) + (ar ? L(`M${n(W * .55)},${n(H * .9)}V${n(H * .77)}M${n(W * .68)},${n(H * .87)}V${n(H * .76)}M${n(W * .84)},${n(H * .86)}V${n(H * .72)}`, 4) : ''); },
+
+  // Rosto inteiro virado para cima; a sombra dele chegando.
+  '4-2': (W, H) => (e) => { const s = Math.min(H / 66, W / 80); return R(0, 0, W, H, RS) + foco(W, H, W * .5, H * .55, K, 30, .55) + F(`M${n(W * .5 - 30 * s)},${H}L${n(W * .5 - 14 * s)},${n(H * .5 + 20 * s)}H${n(W * .5 + 14 * s)}L${n(W * .5 + 30 * s)},${H}Z`, LUT.daigo.camisa, 5) + cab('daigo', e.cara, 'cima', W * .5, H * .56, s, -9) + F(`M0,0H${W}V${n(H * .1)}L${n(W * .72)},${n(H * .2)}L${n(W * .6)},${n(H * .07)}L${n(W * .4)},${n(H * .18)}L0,${n(H * .3)}Z`, K, 0, .55); },
+  '4-3': (W, H) => (e) => e.preto ? R(0, 0, W, H, K) + L(`M8,8H${W - 8}V${H - 8}H8Z`, 1.5, W0, .25) : R(0, 0, W, H, RSC) + foco(W, H, W * .5, H * .55) + G(W * .5, H * .6, Math.min(W, H) / 100, vidro(2)) + onoma('VUUM', W * .5, H * .2, Math.min(30, W / 5)),
+  // O queixo: a cabeça do Tora joga para trás, o Daigo de perfil empurra de baixo.
+  '4-4': (W, H) => (e) => { const s = Math.min(H / 270, W / 320), d = LUT.daigo, t = LUT.tora, X = (v) => W * .5 + (v - 160) * s, Y = (v) => H * .5 + (v - 135) * s, qx = X(128), qy = Y(150), vt = e.dono === 'tora' && e.vidro;
+    const mao = (x, y, k, rot, quem, vd) => vd ? G(x, y, k * s, vidro(quem === 'daigo' ? e.rachas ?? 2 : 0), ` rotate(${rot})`) : punhoDe(quem, x, y, k * s * 1.7, rot - 90);
+    return R(0, 0, W, H, V) + foco(W, H, qx, qy, K, 46) +
+      F(`M${n(X(56))},${n(Y(146))}L${n(X(112))},${n(Y(140))}L${n(X(150))},${n(Y(190))}L${n(X(128))},${n(Y(290))}H${n(X(20))}L${n(X(34))},${n(Y(190))}Z`, t.camisa, 4) + F(`M${n(X(78))},${n(Y(146))}L${n(X(108))},${n(Y(150))}L${n(X(96))},${n(Y(214))}Z`, t.pele, 3) + braco(t, [X(84), Y(178)], [X(26), Y(162)], [X(46), Y(212)], [38 * s, 28 * s, 20 * s, 6]) + mao(X(48), Y(222), 1.05, 180, 'tora', vt) +
+      cab('tora', 'apagado.5', 'cima', X(102), Y(96), 2.15 * s / t.cabecaGrande, -26) + estouro(qx, qy, 46 * s) +
+      F(`M${n(X(232))},${n(Y(196))}Q${n(X(290))},${n(Y(190))} ${n(X(316))},${n(Y(240))}V${n(Y(290))}H${n(X(196))}Z`, d.camisa, 4) +
+      braco(d, [X(236), Y(218)], [X(196), Y(250)], [X(146), Y(182)], [38 * s, 28 * s, 19 * s, 6]) + L(`M${n(X(176))},${n(Y(226))}L${n(X(152))},${n(Y(190))}`, 19 * s, V) +
+      mao(X(140), Y(172), 1.05, -34, 'daigo', e.dono === 'daigo' && e.vidro) +
+      cab('daigo', 'esforco.11', 'perfil', X(246), Y(158), 1.6 * s, 14, true) + (e.som ? onoma('CRAC!', X(196), Y(260), Math.min(46, W / 6), -8, K) : ''); },
+
+  '5-1': (W, H) => () => { const x = W * .5, y = H * .5, s = Math.min(W, H) / 200; return R(0, 0, W, H, K) + foco(W, H, x, y, W0, 52, .9) + rep(22, (i) => { const a = i * 2.4, r = (26 + (i * 17) % 80) * s; return G(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r, s * (.5 + (i % 4) * .35), F('M-10,-4L4,-14L13,3L-2,10Z', i % 3 ? VID : '#c8f6fb', 3) + L('M-3,-6L5,-9', 2, W0), ` rotate(${i * 49})`); }) + G(x, y, s * .9, vidro(3)) + onoma('PAAAM', W * .5, H * .92, Math.min(46, W / 6), -4, VID); },
+  // Comemorando: de baixo, da cintura para cima, queixo no ar.
+  '5-2': (W, H) => (e) => { const s = Math.min(H / 250, W / 160), com = e.pose === 'comemora', cai = e.pose === 'caindo'; return R(0, 0, W, H, RSC) + (com ? foco(W, H, W * .5, H * .45, '#f3b13c', 30, .8) : velozes(W, H, V)) + G(W * .5, H * (cai ? .82 : com ? 1.24 : .98), s * (com ? 1.3 : 1), lutador('tora', { pose: cai ? 'caindo' : com ? 'comemora' : 'mergulho', vista: com ? 'cima' : cai ? 'cima' : 'baixo', incl: com ? -10 : 0, cara: com ? 'riso.7' : cai ? 'apagado.8' : 'furia.12' })) + (cai ? onoma('DOOM', W * .5, H * .93, Math.min(34, W / 4), -4, K) : com ? onoma('É!!', W * .84, H * .22, Math.min(38, W / 5), 8) : ''); },
+  // Meio corpo, cabeça baixa sobre o pulso.
+  '5-3': (W, H) => (e) => { const s = Math.min(H / 150, W / 150); return piscina(W, H) + publico(W, H * .46) + G(W * .4, H * .42 + 164 * s, s, lutador('daigo', { pose: 'pulso', vista: 'baixo', incl: 16, esc: 1.12, cara: e.cara, quebrado: true })); }
+};
+function close(W, H, e, rachas, vista = 'baixo') {
+  const d = LUT[e.dono], deitado = W > H, perfil = vista === 'perfil', s = deitado ? H / 92 : W / 80, x = W * (deitado ? (perfil ? .72 : .73) : (perfil ? .66 : .62)), y = H * (deitado ? (perfil ? .45 : .5) : .65);
+  const cara = rachas === 1 ? 'firme.9' : 'esforco.5'; const rosto = deitado ? cab(e.dono, cara, vista, W * (perfil ? .25 : .24), H * (perfil ? .48 : .5), H / (perfil ? 80 : 96), perfil ? 6 : 8) : cab(e.dono, cara, vista, W * (perfil ? .36 : .42), H * .26, W / 74, perfil ? 6 : 12);
+  return R(0, 0, W, H, e.dono === 'tora' ? '#f6c86a' : RS) + foco(W, H, x, y, K, 34, .9) + (deitado && !perfil ? F(`M${n(W * .02)},${n(H)}C${n(W * .03)},${n(H * .76)} ${n(W * .12)},${n(H * .72)} ${n(W * .19)},${n(H * .7)}L${n(W * .2)},${n(H * .6)}H${n(W * .29)}L${n(W * .3)},${n(H * .7)}C${n(W * .4)},${n(H * .72)} ${n(W * .47)},${n(H * .78)} ${n(W * .48)},${n(H)}Z`, K, 3) + F(`M${n(W * .2)},${n(H * .62)}H${n(W * .29)}L${n(W * .3)},${n(H * .72)}L${n(W * .245)},${n(H * .82)}L${n(W * .19)},${n(H * .72)}Z`, d.pele, 3) : '') + rosto + G(x, y, s, braco(d, [perfil ? 34 : -24, 82], [perfil ? 14 : -8, 46], [-2, 14], [46 * d.porte, 32 * d.porte, 24 * d.porte, 6]) + L(perfil ? 'M-3,36L20,32M1,45L23,42' : 'M-19,36L8,42M-20,45L7,51', 6, d.faixa === V ? K : d.faixa) + (e.vidro ? vidro(rachas) : `<g transform="scale(1.7)">${B.mao('punho_frente', d)}</g>`)) + (rachas ? onoma(rachas === 1 ? 'TRINC' : 'TRAC!', W * (deitado ? .24 : .3), H * .93, Math.min(26, W / 7), -8, K) : '');
 }
-function punhoNaCara(x, y, s, e) { const d = LUT[e.dono]; return G(x, y, s, braco(d, [-62, 68], [-30, 50], [-2, 12], [22, 24, 30, 4]) + (e.vidro ? `<g transform="scale(1.15)">${vidro(2)}</g>` : `<g transform="rotate(-24) scale(2)">${B.punho(d.pele, d.tom)}</g>`)); }
+function punhoNaCara(x, y, s, e) { const d = LUT[e.dono]; return G(x, y, s, braco(d, [46, 62], [26, 40], [2, 12], [22, 24, 30, 4]) + (e.vidro ? `<g transform="scale(1.15)">${vidro(2)}</g>` : `<g transform="scale(2.1)">${B.mao('punho_frente', d)}</g>`)); }
 
 // ---------- Autor
 const retrato = (h = 'neutro') => {
@@ -169,7 +255,7 @@ function frente(id, e, W, H) {
   const s = Math.min(W, H) / 200, luta = ['2-1', '2-2', '2-3', '3-1', '4-4'].includes(id);
   return (['2-3', '3-1'].includes(id) ? poeira(W * .3, H * .99, s) + poeira(W * .8, H * 1.01, s * .7) : '') + (luta && e.linhas !== false ? riscos(W, H) : '') + tinta(W, H);
 }
-const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H)(estado) + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+const desenhar = (id, estado, W, H) => (QUADRO = id) && svg(W, H, DESENHOS[id](W, H)(estado) + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
 
 // Capítulo 13: o que saiu impresso vale. Se o Tora apareceu com o vidro, agora o vidro é dele também.
 const RACHADURAS = () => [1, 2, 3].map((r) => op('r' + r, ['Uma rachadura', 'Duas rachaduras', 'Três rachaduras'][r - 1], { rachas: r }, [['uma rachadura', 'so uma'], ['duas'], ['tres']][r - 1]));
@@ -204,7 +290,7 @@ function terceiro(mem) {
     capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null, eco: () => [],
     pedeEnquadre: { quadro: '4-1', id: 'inclinado', fala: 'Entorta esse salto. Quero o leitor tonto.', obrigado: 'Isso! Girou tudo:', post: ['Kenta', 'O salto torto me deu vertigem!'] },
     desenhar: (id, estado, W, H) => {
-      const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas);
+      const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas, id === '1-3' ? 'perfil' : 'baixo');
       return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
     },
     autor: { ...RP.casos.punho.autor, saudacao: mem.passo > 0 ? 'Fim do arco. Conta as rachaduras comigo.' : 'Último capítulo. Olha os detalhes desta vez.' },
@@ -251,7 +337,7 @@ function continuacao(mem, edicao) {
   };
 }
 RP.casos.punho = {
-  continuacao,
+  lutadores: LUT, continuacao,
   id: 'punho', ordem: 2, fila: 2, bocas: [[0, 30]], arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
   tom: {
     receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.' },
@@ -266,7 +352,7 @@ RP.casos.punho = {
     saudacao: 'Chefe, o punho de vidro é do Daigo. Tora é o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',
     duvida: 'Espera. Isso troca o golpe. Vai mesmo?', cansou: 'Minha mão acabou. Vai do jeito que está.', refiz: 'Pronto. Olha.', ideia: 'Na minha piscina? ...Tá. Aguenta.'
   },
-  capa: () => svg(320, 250, R(0, 0, 320, 250, V) + foco(320, 250, 190, 120, K, 40) + G(92, 318, 1.3, lutador('daigo', { pose: 'guarda' })) + G(226, 126, 2.1, braco(LUT.daigo, [-64, 74], [-36, 40], [-6, 6], [30, 24, 20, 4]) + vidro(2)) + onoma('CRAC', 232, 232, 40, -8, VID)),
+  capa: () => svg(320, 250, R(0, 0, 320, 250, V) + foco(320, 250, 190, 120, K, 40) + G(92, 318, 1.3, lutador('daigo', { quadro: 'capa', pose: 'guarda' })) + G(226, 126, 2.1, braco(LUT.daigo, [-64, 74], [-36, 40], [-6, 6], [30, 24, 20, 4]) + vidro(2)) + onoma('CRAC', 232, 232, 40, -8, VID)),
   quadros, desenhar,
   erros: [
     { quadro: '2-3', dica: 'Quem é o dono do vidro? Olhe os dois braços.', certo: (e) => e.dono === 'daigo' && e.vidro, ok: ['Kenta', 'O choque dos dois! Vidro contra osso, doeu em mim.'], ruim: ['Kenta', 'Desde quando o TORA tem punho de vidro?!'] },

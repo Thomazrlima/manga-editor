@@ -27,17 +27,86 @@ const GENTE = {
   hana: { cab: '#8a4b32', roupa: FO, avental: true },
   visita: { cab: '#4a4f63', roupa: AZ, capuz: true }
 };
+// ---------- O catálogo do Saku: olhos de conta, sobrancelhas curtas, bocas pequenas e mãos de luva.
+const OLHOS_S = {
+  conta: (x) => E(x, 2, 3.8, 5.4) + C(x - 1, 0, 1.4, CR), miudo: (x) => C(x, 3, 3) + C(x - 1, 2, 1, CR), grande: (x) => E(x, 1, 5.6, 7.4) + C(x - 2, -2, 2.2, CR) + C(x + 2, 4, 1, CR),
+  brilhante: (x) => E(x, 1, 6, 7.6) + C(x - 2, -2, 2.6, CR) + C(x + 2.4, 3, 1.5, CR) + C(x - 2, 4, .8, CR), arco: (x) => L(`M${x - 6},4q6,-8 12,0`, 2.6), baixo: (x) => L(`M${x - 6},1q6,7 12,0`, 2.6),
+  traco: (x) => L(`M${x - 6},2h12`, 2.8), meia: (x) => F(`M${x - 5},1h10q0,8 -5,8t-5,-8Z`, T) + L(`M${x - 7},1h14`, 2.4), aperto: (x) => L(x < 0 ? `M${x - 5},-3l9,5l-9,5` : `M${x + 5},-3l-9,5l9,5`, 2.6),
+  redondo: (x) => C(x, 2, 6.5, CR, 1.8) + C(x, 2, 2.6), ponto: (x) => C(x, 2, 7, CR, 1.8) + C(x, 2, 1.4), espiral: (x) => L(`M${x},2q3,-3 3,1q-2,5 -6,1q-3,-6 4,-7q8,0 6,8`, 1.6)
+};
+const SOBR_S = { nada: null, reta: [0, 0], alta: [-3, -3], baixa: [2, 2], pena: [3, -4], brava: [-4, 4], uma: [-5, 1], triste: [2, -5], surpresa: [-6, -6] };
+const sobrS = (s) => (SOBR_S[s] ? [-15, 15].map((x) => { const [fora, dentro] = SOBR_S[s], e = x < 0; return L(`M${x - 7},${-9 + (e ? fora : dentro)}L${x + 7},${-9 + (e ? dentro : fora)}`, 2.4); }).join('') : '');
+const BOCAS_S = {
+  leve: L('M-5,18q5,4 10,0', 2), reta: L('M-5,20h10', 2), sorriso: L('M-8,16q8,9 16,0', 2.2), riso: F('M-8,16q8,14 16,0Z', '#a5455a', 1.6), gargalhada: F('M-12,15q12,22 24,0Z', '#a5455a', 1.8) + E(0, 24, 5, 2.6, '#ee8f7a'),
+  o: E(0, 20, 4.5, 6, '#a5455a', 1.6), ozinho: E(0, 20, 2.6, 3, '#a5455a', 1.4), aberta: E(0, 21, 8, 9, '#a5455a', 1.8), onda: L('M-7,22q3,-5 7,0t7,0', 2), triste: L('M-6,23q6,-7 12,0', 2.2),
+  gato: L('M-9,17q4.5,6 9,0q4.5,6 9,0', 2), lingua: L('M-7,17q7,6 14,0', 2) + F('M0,20q7,0 6,6q-3,4 -6,0Z', '#ee8f7a', 1.4), dentes: F('M-8,16h16l-2,7h-12Z', CR, 1.6) + L('M-7,19.5h14M0,16v7', 1),
+  torta: L('M-7,22q6,-6 14,-4', 2.2), bico: C(0, 19, 3, '#ee8f7a', 1.6), choro: F('M-9,25q9,-16 18,0q-9,-5 -18,0Z', '#a5455a', 1.6), baba: E(0, 19, 6, 5, '#a5455a', 1.6) + F('M5,20q6,6 2,11q-5,-2 -2,-11Z', '#a9d8e8', 1.2),
+  mordida: L('M-6,19h12', 2) + F('M-3,19h6l-1.5,5h-3Z', CR, 1.2), grande: F('M-10,14q10,-4 20,0q-2,18 -10,18t-10,-18Z', '#a5455a', 1.8), cantinho: L('M-2,20q7,2 11,-5', 2.2)
+};
+const EFEITOS_S = {
+  '-': '', rubor: E(-23, 14, 11, 6.5, '#ee6f6a', 0, .6) + E(23, 14, 11, 6.5, '#ee6f6a', 0, .6), lagrima: F('M22,9c8,16 10,26 2,27c-8,-1 -6,-14 -2,-27Z', '#a9d8e8', 1.4),
+  rios: F('M-20,9c-8,16 -10,26 -2,27c8,-1 6,-14 2,-27ZM20,9c8,16 10,26 2,27c-8,-1 -6,-14 -2,-27Z', '#a9d8e8', 1.4), suor: F('M32,-22q10,16 2,19q-10,-2 -2,-19Z', '#a9d8e8', 1.4),
+  brilhos: [[-46, -26], [48, -14], [40, -40]].map(([x, y]) => F(`M${x},${y - 8}l2,6l6,2l-6,2l-2,6l-2,-6l-6,-2l6,-2Z`, CR, 1.4)).join(''), sombra: L('M-16,-20v14M-8,-22v15M0,-23v15M8,-22v15M16,-20v14', 1.6, '#56679a'),
+  coracoes: [[-48, -20], [46, -30]].map(([x, y]) => F(`M${x},${y}c-8,-12 -20,2 0,12c20,-10 8,-24 0,-12Z`, '#ee6f7a', 1.4)).join(''), pergunta: L('M38,-42q2,-10 10,-8q8,4 0,11q-4,3 -3,8M45,-23v1', 3),
+  vapor: L('M40,20q14,-4 10,-14q-4,-8 6,-14', 3, CR), raiva: L('M22,-32l8,5M34,-35l-2,9M39,-26l-9,1', 2.4, '#a5455a'), notas: L('M42,-18v-20l10,-4v18', 2) + E(39, -18, 4, 3) + E(49, -22, 4, 3)
+};
+// família: cara de base | sobrancelhas | olhos | bocas | efeitos | inclinações
+const FAMILIAS_S = {
+  neutro: 'neutro|nada reta alta|conta miudo grande meia|leve reta ozinho bico|-|0 5 -5', calma: 'neutro|nada reta alta pena|baixo traco conta meia|leve gato cantinho reta|- vapor|0 -7 7',
+  alegria: 'sorriso|nada alta reta|conta arco grande|sorriso riso gato leve|- rubor brilhos notas|0 8 -8', riso: 'sorriso|alta nada surpresa|arco aperto baixo|gargalhada grande riso dentes|- rubor lagrima notas|-10 10 -5',
+  encanto: 'sorriso|alta pena nada|brilhante grande|ozinho sorriso aberta baba|brilhos coracoes rubor -|-8 8 0', surpresa: 'surpresa|surpresa alta|redondo ponto grande brilhante|o aberta grande ozinho|- suor brilhos|-6 0 6',
+  susto: 'surpresa|surpresa pena|ponto redondo espiral|onda aberta dentes o|suor sombra -|0 -9 9', tristeza: 'chorando|triste pena|baixo conta traco meia|triste reta onda bico|- sombra lagrima|9 -9 12',
+  choro: 'chorando|triste pena surpresa|baixo aperto brilhante|onda choro triste grande|rios lagrima|10 -10 0', vergonha: 'neutro|pena triste|baixo traco miudo aperto|ozinho onda mordida bico|rubor suor|11 -11 6',
+  duvida: 'neutro|uma reta pena|conta meia miudo|torta reta bico cantinho|pergunta suor -|12 -12 8', gosto: 'sorriso|alta nada pena|arco baixo brilhante aperto|lingua baba sorriso aberta|rubor vapor brilhos coracoes|-9 9 0',
+  raiva: 'neutro|brava baixa|conta miudo meia|triste reta dentes torta|raiva sombra -|0 6 -6', cansaco: 'neutro|pena baixa nada|traco meia baixo espiral|ozinho aberta onda reta|suor vapor sombra|13 -13 7',
+  firme: 'neutro|brava reta baixa|conta grande brilhante|reta cantinho dentes leve|- brilhos suor|0 -5 5', saudade: 'chorando|triste pena alta|baixo brilhante conta|leve triste ozinho gato|- lagrima rubor|8 -8 14'
+};
+const EXP_S = {};
+for (const [fam, linha] of Object.entries(FAMILIAS_S)) {
+  const [base, S, O, B, X, G_] = linha.split('|').map((c) => c.split(' '));
+  RP.arte.combinar('s' + fam, [S, O, B, X, G_], 40, undefined, 2).forEach(([s, o, b, fx, t], i) => { EXP_S[`${fam}.${i + 1}`] = { base: base[0], s, o, b, fx, t: Number(t) }; });
+}
+// Braços: [cotovelo x, y, mão x, y] do lado direito do papel; o esquerdo é o espelho.
+const LUGARES_S = {
+  nada: null, peito: [56, 110, 16, 90], coracao: [54, 116, 8, 100], junta: [56, 122, 10, 112], bochecha: [64, 92, 46, 26], boca: [52, 94, 14, 42], queixo: [50, 100, 18, 56], cabeca: [96, 46, 46, -36],
+  erguida: [86, 94, 66, 26], acena: [92, 82, 84, 14], aponta: [66, 110, 94, 62], oferece: [70, 122, 86, 88], frente: [58, 122, 34, 92], cintura: [90, 100, 54, 124], cruzado: [64, 112, -22, 104]
+};
+const MAOS_S = {
+  luva: F('M-13,-8C-6,-17 10,-15 15,-6C19,4 13,13 1,13S-18,5 -13,-8Z', PELE, 2.2) + L('M-4,-13q3,9 0,17M5,-13q4,9 2,18', 1.6), punho: C(0, 0, 13, PELE, 2.2) + L('M-7,-6h11M-7,0h12M-6,6h10', 1.6),
+  aberta: F('M-10,10C-18,-2 -20,-14 -13,-13L-7,-4L-8,-22Q-3,-27 1,-21L2,-6L7,-22Q14,-24 13,-17L8,-3L17,-12Q22,-8 17,0L9,11Z', PELE, 2.2),
+  aponta: C(0, 3, 11, PELE, 2.2) + F('M-4,-4V-22Q1,-27 5,-22V-4Z', PELE, 2.2) + L('M-5,4h10M-4,9h8', 1.4), concha: F('M-15,-6Q-16,14 1,14T16,-6Q8,4 1,3T-15,-6Z', PELE, 2.2)
+};
+const bracoS = ([ex, ey, mx, my], forma, pano, k) => `<g transform="scale(${k},1)">${L(`M44,100Q${ex},${ey} ${mx},${my}`, 23, T)}${L(`M44,100Q${ex},${ey} ${mx},${my}`, 18, pano)}<g transform="translate(${mx},${my})">${MAOS_S[forma]}</g></g>`;
+const GESTOS_S = {};
+RP.arte.combinar('sg', [Object.keys(LUGARES_S), Object.keys(MAOS_S), Object.keys(LUGARES_S), Object.keys(MAOS_S), [0, 3, -3, 6, -6]], 520,
+  ([a, fa, b, fb]) => (a !== 'nada' || b !== 'nada') && a !== b && !(a === 'nada' && fa !== 'luva') && !(b === 'nada' && fb !== 'luva') && !(a === 'cruzado' && b === 'cruzado'), 2)
+  .forEach(([a, fa, b, fb, t], i) => { GESTOS_S[`g.${i + 1}`] = { d: [a, fa], e: [b, fb], t }; });
 function rosto(cara) {
+  const v = EXP_S[cara];
+  if (v) return OLHOS_S[v.o](-15) + OLHOS_S[v.o](15) + E(-23, 14, 8, 4.5, '#ee8f7a', 0, .5) + E(23, 14, 8, 4.5, '#ee8f7a', 0, .5) + sobrS(v.s) + BOCAS_S[v.b] + EFEITOS_S[v.fx];
   const olho = (x) => cara === 'sorriso' ? L(`M${x - 6},4q6,-8 12,0`, 2.6) : cara === 'chorando' ? L(`M${x - 6},1q6,7 12,0`, 2.6) : cara === 'surpresa' ? C(x, 2, 6, CR, 1.8) + C(x, 2, 2.6) : E(x, 2, 3.8, 5.4) + C(x - 1, 0, 1.4, CR);
   return olho(-15) + olho(15) + E(-23, 14, 8, 4.5, '#ee8f7a', 0, .5) + E(23, 14, 8, 4.5, '#ee8f7a', 0, .5) +
     (cara === 'sorriso' ? F('M-8,16q8,14 16,0Z', '#a5455a', 1.6) : cara === 'surpresa' ? E(0, 20, 4.5, 6, '#a5455a', 1.6) : cara === 'chorando' ? L('M-7,22q3,-5 7,0t7,0', 2) : L('M-5,18q5,4 10,0', 2)) +
     (cara === 'chorando' ? F('M-20,9c-8,16 -10,26 -2,27c8,-1 6,-14 2,-27ZM20,9c8,16 10,26 2,27c-8,-1 -6,-14 -2,-27Z', '#a9d8e8', 1.4) : '');
 }
-function pessoa(quem, cara = 'neutro') {
-  const d = GENTE[quem];
-  return F('M-56,130C-56,70 -36,44 0,44S56,70 56,130Z', d.roupa, 2) + (d.avental ? F('M-28,66H28L34,130H-34Z', CR, 1.8) + L('M-28,66L-16,46M28,66L16,46M-14,96h28', 1.8) : L('M0,50V130M-18,54L0,74L18,54', 1.8)) +
-    (d.capuz ? C(0, -6, 52, d.roupa, 2) : C(0, -10, 48, d.cab, 2)) + E(0, 2, 40, 39, PELE, 2) +
+function pessoa(quem, cara = 'neutro', gesto) {
+  const d = GENTE[quem], v = EXP_S[cara], g = GESTOS_S[gesto];
+  const gira = (x) => v?.t ? `<g transform="rotate(${v.t} 0 40)">${x}</g>` : x;
+  const corpo = F('M-56,130C-56,70 -36,44 0,44S56,70 56,130Z', d.roupa, 2) + (d.avental ? F('M-28,66H28L34,130H-34Z', CR, 1.8) + L('M-28,66L-16,46M28,66L16,46M-14,96h28', 1.8) : L('M0,50V130M-18,54L0,74L18,54', 1.8));
+  const cabeca = (d.capuz ? C(0, -6, 52, d.roupa, 2) : C(0, -10, 48, d.cab, 2)) + E(0, 2, 40, 39, PELE, 2) +
     (quem === 'hana' ? F('M-40,0C-44,-44 44,-44 40,0C24,-6 20,-20 14,-24C4,-10 -20,-4 -40,0Z', d.cab, 1.8) + F('M-46,-18C-34,-60 34,-60 46,-18C20,-34 -20,-34 -46,-18Z', FO, 2) + F('M40,-30l22,-10l-6,16l12,8l-26,-4Z', FO, 1.8) : F('M-38,-10C-34,-42 34,-42 38,-10C22,-22 4,-18 -4,-30C-10,-18 -24,-12 -38,-10Z', d.cab, 1.8) + rep(5, (i) => F(`M${-50 + i * 25},${-34 + (i % 2) * 58}q-7,12 0,14q7,-2 0,-14Z`, '#a9d8e8', 1.2))) + rosto(cara);
+  const bracos = g ? [['e', -1], ['d', 1]].map(([l, k]) => LUGARES_S[g[l][0]] ? bracoS(LUGARES_S[g[l][0]], g[l][1], d.roupa, k) : '').join('') : '';
+  const figura = corpo + gira(cabeca) + bracos;
+  return g?.t ? `<g transform="rotate(${g.t} 0 130)">${figura}</g>` : figura;
+}
+// Cada quadro tira do catálogo uma variação da cara pedida, com um gesto que combina.
+const ATUA_S = { neutro: ['neutro', 'nada peito junta'], sorriso: ['alegria', 'nada peito oferece frente erguida'], surpresa: ['surpresa', 'boca peito bochecha coracao'], chorando: ['choro', 'coracao junta bochecha'] };
+function atuar(quem, cara = 'neutro', semente = '', bracos = true) {
+  const [fam, lugares] = ATUA_S[cara] || ATUA_S.neutro, l = lugares.split(' ');
+  let h = 7; for (const ch of quem + cara + semente) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rostos = Object.keys(EXP_S).filter((k) => k.startsWith(fam + '.'));
+  const gestos = Object.keys(GESTOS_S).filter((k) => l.includes(GESTOS_S[k].d[0]) && l.includes(GESTOS_S[k].e[0]));
+  return pessoa(quem, rostos[h % rostos.length], bracos ? gestos[(h >>> 5) % gestos.length] : undefined);
 }
 const mao = (x, y, s = 1) => G(x, y, s, F('M-18,-10C-8,-22 14,-20 20,-8C26,4 18,18 2,18S-24,6 -18,-10Z', PELE, 2.2) + L('M-6,-17q4,12 0,22M6,-17q5,12 2,24', 1.6));
 
@@ -60,17 +129,17 @@ const escala = (W, H, w, h) => Math.min(W / w, H / h);
 const balcao = (W, H) => parede(W, H) + madeira(W, H * .72, H);
 
 const DESENHOS = {
-  '1-1': (W, H, e) => R(0, 0, W, H, AZ2) + bolhas(W, H, AZ) + janela(W * .56, H * .08, W * .36, H * .42, e.lua) + R(W * .06, H * .18, W * .42, H * .5, AM, 2.4, 6) + rep(3, (i) => R(W * .07 + i * W * .137, H * .18, W * .125, H * .2, '#b9533f', 1.8, 4)) + rep(3, (i) => lanterna(W * (.12 + i * .3), H * .1)) + G(W * .27, H * .56, escala(W, H, 420, 300), pessoa('hana', 'sorriso')) + madeira(W, H * .7, H) + G(W * .7, H * .76, escala(W, H, 520, 380), tigela('cheia')),
-  '1-2': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .52, escala(W, H, 140, 220), pessoa('hana', e.cara)) + mao(W * .36, H * .86, escala(W, H, 170, 260)) + mao(W * .64, H * .86, escala(W, H, 170, 260)) + L(`M${n(W * .36)},${n(H * .86)}q${n(W * .14)},${n(H * .08)} ${n(W * .28)},0`, 4, CR),
+  '1-1': (W, H, e) => R(0, 0, W, H, AZ2) + bolhas(W, H, AZ) + janela(W * .56, H * .08, W * .36, H * .42, e.lua) + R(W * .06, H * .18, W * .42, H * .5, AM, 2.4, 6) + rep(3, (i) => R(W * .07 + i * W * .137, H * .18, W * .125, H * .2, '#b9533f', 1.8, 4)) + rep(3, (i) => lanterna(W * (.12 + i * .3), H * .1)) + G(W * .27, H * .56, escala(W, H, 420, 300), atuar('hana', 'sorriso', '1-1')) + madeira(W, H * .7, H) + G(W * .7, H * .76, escala(W, H, 520, 380), tigela('cheia')),
+  '1-2': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .52, escala(W, H, 140, 220), atuar('hana', e.cara, '1-2', false)) + mao(W * .36, H * .86, escala(W, H, 170, 260)) + mao(W * .64, H * .86, escala(W, H, 170, 260)) + L(`M${n(W * .36)},${n(H * .86)}q${n(W * .14)},${n(H * .08)} ${n(W * .28)},0`, 4, CR),
   '1-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + G(W * .5, H * .55, escala(W, H, 200, 210), F('M-86,-70Q-40,-82 0,-68Q40,-82 86,-70V70Q40,58 0,72Q-40,58 -86,70Z', CR, 2.6) + L('M0,-68V72', 2) + rep(6, (i) => L(`M-70,${-46 + i * 17}q28,-6 56,0M14,${-46 + i * 17}q28,-6 56,0`, 2, T, .6)) + (e.mancha ? F('M14,-10c10,-24 48,-18 46,6c18,8 6,34 -12,26c-8,20 -40,12 -34,-6c-18,-4 -16,-24 0,-26Z', '#b9772f', 0, .75) + L('M20,4c4,-18 32,-16 34,0c8,12 -6,24 -18,14', 1.6, '#8a4b32') : '')),
-  '2-1': (W, H, e) => { const s = escala(W, H, 340, 230); return parede(W, H, '#fbe6c0') + G(W * .7, H * .42, s * 1.1, pessoa('hana', e.cara)) + madeira(W, H * .66, H) + R(W * .1, H * .72, W * .64, H * .16, '#dcae74', 2.4, 10) + rep(5, (i) => E(W * .2 + i * 9 * s, H * .76 + (i % 2) * 5, 10 * s, 6 * s, FO, 1.4)) + G(W * .42, H * .62, s * 1.15, faca(e.faca)) + (e.faca !== 'sem' ? onoma('toc toc', W * .16, H * .56, Math.max(14, 28 * s)) : ''); },
+  '2-1': (W, H, e) => { const s = escala(W, H, 340, 230); return parede(W, H, '#fbe6c0') + G(W * .7, H * .42, s * 1.1, atuar('hana', e.cara, '2-1', false)) + madeira(W, H * .66, H) + R(W * .1, H * .72, W * .64, H * .16, '#dcae74', 2.4, 10) + rep(5, (i) => E(W * .2 + i * 9 * s, H * .76 + (i % 2) * 5, 10 * s, 6 * s, FO, 1.4)) + G(W * .42, H * .62, s * 1.15, faca(e.faca)) + (e.faca !== 'sem' ? onoma('toc toc', W * .16, H * .56, Math.max(14, 28 * s)) : ''); },
   '2-2': (W, H, e) => R(0, 0, W, H, '#f4cf8a') + bolhas(W, H, CB) + G(W * .5, H * .62, escala(W, H, 215, 215), panela(e.fogo)) + onoma('blop blop', W * .5, H * .93, Math.min(22, W / 7)),
-  '2-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + R(W * .18, H * .08, W * .64, H, AZ2, 3, 8) + L(rep(20, (i) => `M${n(W * .2 + (i * 29) % (W * .6))},${n(H * .1 + (i * 47) % (H * .8))}l-4,16`), 1.6, '#a9d8e8', .8) + G(W * .5, H * .54, escala(W, H, 170, 230), pessoa('visita', e.cara)),
+  '2-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + R(W * .18, H * .08, W * .64, H, AZ2, 3, 8) + L(rep(20, (i) => `M${n(W * .2 + (i * 29) % (W * .6))},${n(H * .1 + (i * 47) % (H * .8))}l-4,16`), 1.6, '#a9d8e8', .8) + G(W * .5, H * .54, escala(W, H, 170, 230), atuar('visita', e.cara, '2-3')),
   '3-1': (W, H, e) => R(0, 0, W, H, e.fogo ? '#f6d596' : '#cfd3d8') + bolhas(W, H, e.fogo ? CB : AZ) + G(W * .5, H * .62, escala(W, H, 230, 200), panela(e.fogo)) + onoma('blop blop', W * .2, H * .46, Math.min(24, W / 8)),
   '3-2': (W, H, e) => balcao(W, H) + G(W * .5, H * .64, escala(W, H, 210, 220), tigela(e.nivel)) + mao(W * .12, H * .72, escala(W, H, 200, 220)) + mao(W * .88, H * .72, escala(W, H, 200, 220)),
-  '3-3': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .46, escala(W, H, 140, 220), pessoa('visita', e.cara)) + madeira(W, H * .76, H) + G(W * .5, H * .83, escala(W, H, 250, 350), tigela('cheia')),
-  '3-4': (W, H, e) => R(0, 0, W, H, PELE) + bolhas(W, H, '#ee8f7a') + G(W * .5, H * .46, escala(W, H, 82, 74), rosto(e.cara)) + L(`M0,${n(H * .1)}q${n(W * .3)},${n(H * .1)} ${n(W * .5)},0t${n(W * .5)},0`, 14, GENTE.visita.cab),
-  '4-1': (W, H, e) => { const s = escala(W, H, 280, 200); return parede(W, H, '#f6d596') + G(W * .5, H * .46, s * 1.05, pessoa('visita', 'sorriso')) + madeira(W, H * .82, H) + G(W * .5, H * .66, s * .72, tigela(e.nivel), e.nivel === 'cheia' ? '' : ' rotate(-16)') + mao(W * .5 - 66 * s, H * .7, s * 1.2) + mao(W * .5 + 66 * s, H * .66, s * 1.2) + onoma(e.nivel === 'cheia' ? 'hmm...' : 'glup glup', W * .18, H * .3, Math.max(14, 26 * s)); },
+  '3-3': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .46, escala(W, H, 140, 220), atuar('visita', e.cara, '3-3')) + madeira(W, H * .76, H) + G(W * .5, H * .83, escala(W, H, 250, 350), tigela('cheia')),
+  '3-4': (W, H, e) => R(0, 0, W, H, PELE) + bolhas(W, H, '#ee8f7a') + G(W * .5, H * .46, escala(W, H, 82, 74), rosto(Object.keys(EXP_S).filter((k) => k.startsWith((ATUA_S[e.cara] || ATUA_S.neutro)[0] + '.'))[2])) + L(`M0,${n(H * .1)}q${n(W * .3)},${n(H * .1)} ${n(W * .5)},0t${n(W * .5)},0`, 14, GENTE.visita.cab),
+  '4-1': (W, H, e) => { const s = escala(W, H, 280, 200); return parede(W, H, '#f6d596') + G(W * .5, H * .46, s * 1.05, atuar('visita', 'sorriso', '4-1', false)) + madeira(W, H * .82, H) + G(W * .5, H * .66, s * .72, tigela(e.nivel), e.nivel === 'cheia' ? '' : ' rotate(-16)') + mao(W * .5 - 66 * s, H * .7, s * 1.2) + mao(W * .5 + 66 * s, H * .66, s * 1.2) + onoma(e.nivel === 'cheia' ? 'hmm...' : 'glup glup', W * .18, H * .3, Math.max(14, 26 * s)); },
   '4-2': (W, H, e) => balcao(W, H) + G(W * .5, H * .68, escala(W, H, 200, 220), tigela(e.nivel)) + hashi(W * .5, H * .94, -3) + onoma('toc', W * .24, H * .3, Math.min(30, W / 6)),
   '4-3': (W, H, e) => R(0, 0, W, H, CB) + madeira(W, 0, H) + hashi(W * .5, H * .36, -12) + (e.par ? hashi(W * .5, H * .64, -12) + L(`M${n(W * .12)},${n(H * .8)}l-10,8M${n(W * .88)},${n(H * .5)}l10,-8`, 3, CR) : '') + vapor(W * .5, H * .22, .7, 2),
   '4-4': (W, H, e) => { const s = escala(W, H, 320, 240), x = W * .34; return R(0, 0, W, H, AZ2) + bolhas(W, H, AZ) + janela(W * .6, H * .1, W * .3, H * .38, e.lua) + F(`M${n(W * .6)},${n(H * .48)}L${n(x - 80 * s)},${n(H)}H${n(x + 100 * s)}L${n(W * .9)},${n(H * .48)}Z`, AM, 0, .2) + (e.sombra ? G(x - 26 * s, H * .4, s * 1.35, C(6, -36, 17, '#10152c', 0, .92) + L('M-10,-46L26,-30', 4, '#10152c') + C(0, 0, 38, '#10152c', 0, .92) + F('M-58,130C-58,66 -32,32 0,32S58,66 58,130Z', '#10152c', 0, .92)) : '') + G(x, H * .92, s, R(-52, -116, 12, 116, '#a8653f', 2, 4) + R(40, -116, 12, 116, '#a8653f', 2, 4) + R(-44, -112, 88, 14, '#a8653f', 2, 5) + R(-44, -84, 88, 12, '#a8653f', 2, 5) + R(-58, -40, 116, 16, '#c9825b', 2.2, 6) + L('M-44,-24L-50,20M44,-24L50,20', 9, '#a8653f')) + madeira(W, H * .86, H) + G(W * .74, H * .84, s * .5, tigela('cheia')); }
@@ -239,8 +308,8 @@ RP.casos.cozinha = {
     saudacao: 'Rin: Chefe, chegou o capítulo 7. Saku: quer dizer... quase no prazo.', porque: 'Rin: Três razões. A primeira é a Hana. Saku: as outras duas também, talvez.', gostei: 'Rin: Obrigada. Saku: vou comemorar com um bolinho.',
     duvida: 'Rin: Primeiro, isso não bate. Segundo, tem certeza?', cansou: 'Saku: a mão não vai mais hoje. Rin: então fecha assim.', refiz: 'Saku: sem problema. Olha:', ideia: 'Rin: Isso não está no roteiro. Saku: ...ficou fofo. Olha:'
   },
-  capa: () => svg(320, 250, R(0, 0, 320, 250, AZ2) + bolhas(320, 250, AZ) + lua(236, 62, 40, 'cheia') + rep(3, (i) => lanterna(38 + i * 52, 40 + (i % 2) * 14)) + G(100, 128, 1.05, pessoa('hana', 'sorriso')) + madeira(320, 186, 250) + G(220, 176, .7, tigela('cheia'))),
-  quadros, desenhar,
+  capa: () => svg(320, 250, R(0, 0, 320, 250, AZ2) + bolhas(320, 250, AZ) + lua(236, 62, 40, 'cheia') + rep(3, (i) => lanterna(38 + i * 52, 40 + (i % 2) * 14)) + G(100, 128, 1.05, atuar('hana', 'sorriso', '1-1')) + madeira(320, 186, 250) + G(220, 176, .7, tigela('cheia'))),
+  quadros, desenhar, catalogo: { EXP: EXP_S, GESTOS: GESTOS_S, pessoa },
   erros: [
     { quadro: '3-1', dica: 'Fiquei pensando no que faz esse caldo ferver.', certo: (e) => e.fogo, ok: ['Mei', 'O caldo subindo me deu fome de verdade.'], ruim: ['Mei', 'Fervendo com o fogo apagado? É mágica?'] },
     { quadro: '3-2', dica: 'Releia o que a Hana diz ao servir e olhe o que ela serve.', certo: (e) => e.nivel !== 'vazia', ok: ['Mei', 'A tigela fumegando na mão dela. Que fome.'], ruim: ['Kenta', '“Cuidado, está quente” numa tigela VAZIA?'] },

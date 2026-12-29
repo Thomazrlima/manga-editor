@@ -119,26 +119,121 @@ function dePerfil(f, cab, expr) {
     (f.extras.includes('gorro') ? EXTRAS.gorro : '') + (f.extras.includes('rugas') ? L('M20,16Q26,20 33,16M18,-28Q26,-31 34,-27', 1.5, '#a76f62') : '') +
     (f.extras.includes('brinco') ? C(-6, 22, 3.4, Y, 1.8) : '') + (expr === 'chorando' ? F('M28,12C26,22 20,32 26,38C34,40 36,30 32,24Z', '#9fd4e6', 1.6) : '');
 }
+// ---------- Variedade. combinar() é só a conta; as peças são de cada autor.
+// eixos: listas de peças; fica quem difere das anteriores em pelo menos 'min' eixos. Sempre o mesmo resultado.
+function combinar(semente, eixos, quantos, vale = () => true, min = 2) {
+  let h = 0; for (const ch of semente) h = (h * 131 + ch.charCodeAt(0)) >>> 0;
+  const um = (l) => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return l[(h >>> 16) % l.length]; };
+  const feitos = [];
+  for (let t = 0; feitos.length < quantos && t < quantos * 400; t++) {
+    const v = eixos.map(um);
+    if (!vale(v) || feitos.some((f) => f.filter((x, i) => x !== v[i]).length < min)) continue;
+    feitos.push(v);
+  }
+  return feitos;
+}
+
+// Rostos da Natsume: olho (abertura ou traço), sobrancelha (giro e altura), boca, efeito e inclinação da cabeça.
+const risco = (d, w = 3) => L(d, w);
+const OLHOS_N = {
+  aberto: 1, atento: 1.14, arregalado: 1.3, manso: .86, pesado: .68, fenda: .5, fino: .36,
+  riso: () => F('M-14,5Q0,-13 14,5Q0,-4 -14,5Z', I, 1.6), choro: () => F('M-14,-1Q0,13 14,-1Q0,6 -14,-1Z', I, 1.6),
+  fechado: () => L('M-13,2Q0,8 13,2', 3.4), linha: () => L('M-12,2H12', 3.4), aperto: (k) => L(`M${-11 * k},-7L${9 * k},1L${-11 * k},8`, 3.4)
+};
+const bocaN = (d, c = '#a5455a') => F(d, c, 2);
+const BOCAS_N = {
+  ...BOCAS, linha: risco('M-9,36H9', 2.6), leve: risco('M-8,34Q0,39 9,33'), torta: risco('M-9,37Q-1,33 9,35'), muxoxo: risco('M-9,39Q0,31 10,37'), onda: risco('M-10,37q5,-5 10,0q5,5 10,0', 2.4),
+  bico: E(0, 37, 3.5, 4, '#a5455a', 2), o: E(0, 38, 6.5, 8, '#7c2f45', 2), grito: bocaN('M-13,29Q0,25 13,29Q11,52 0,52Q-11,52 -13,29Z', '#7c2f45') + F('M-10,30Q0,27 10,30L9,34Q0,32 -9,34Z', P),
+  dentes: F('M-12,31Q0,28 12,31L10,41Q0,44 -10,41Z', P, 2) + L('M-11,36H11M-4,30V42M4,30V42', 1.4), rindo: bocaN('M-14,28Q0,33 14,28Q12,50 0,50Q-12,50 -14,28Z') + E(0, 45, 6, 3.5, '#ee8f8a'),
+  canto: risco('M-8,37Q3,39 12,30'), choramingo: bocaN('M-11,42Q0,26 11,42Q0,34 -11,42Z'), suspiro: bocaN('M-6,33Q0,30 6,33Q4,42 0,42Q-4,42 -6,33Z'),
+  mordida: risco('M-9,34Q0,37 9,34') + F('M-4,35h8l-2,5h-4Z', P, 1.4), aberta: bocaN('M-9,31Q0,30 9,31Q7,46 0,46Q-7,46 -9,31Z', '#7c2f45'), presa: risco('M-10,35Q0,40 11,33') + F('M5,36l3,6l3,-7Z', P, 1.2)
+};
+const EFEITOS_N = {
+  lagrima: G(19, 0, 1, F('M-7,9C-6,22 -13,36 -7,42C0,48 7,40 3,30C0,22 2,14 5,9Z', '#9fd4e6', 1.6) + C(-4, 36, 2, P)),
+  rios: rep(2, (i) => G(i ? 19 : -19, 0, 1, F('M-7,9C-6,22 -13,36 -7,42C0,48 7,40 3,30C0,22 2,14 5,9Z', '#9fd4e6', 1.6) + C(-4, 36, 2, P), i ? ' scale(-1,1)' : '')),
+  suor: F('M38,-28Q48,-10 40,-6Q30,-9 38,-28Z', '#9fd4e6', 1.8), suores: F('M38,-28Q48,-10 40,-6Q30,-9 38,-28ZM-40,-34Q-32,-20 -39,-17Q-47,-20 -40,-34Z', '#9fd4e6', 1.8),
+  rubor: E(-25, 23, 11, 6, '#e2606a', 0, .55) + E(25, 23, 11, 6, '#e2606a', 0, .55) + L('M-30,26l5,-7M-23,26l5,-7M19,26l5,-7M26,26l5,-7', 1.4, '#a5455a'),
+  sombra: L('M-22,-27v12M-13,-29v13M-4,-30v12M5,-30v13M14,-29v12M23,-27v11', 1.6, '#4a5f9a', .7), gelo: L('M-24,-26v18M-16,-28v22M-8,-29v17M26,-26v18M18,-28v20', 2, '#4a5f9a'),
+  veia: L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a'), tremor: L('M-48,-6q-6,7 0,14q-6,7 0,14M48,-6q6,7 0,14q6,7 0,14', 2.2),
+  susto: L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4), brilho: F('M36,-30l3,8l8,3l-8,3l-3,8l-3,-8l-8,-3l8,-3Z', P, 1.6),
+  ar: F('M30,44q-1,-8 8,-7q5,-7 12,-1q10,-1 8,8q5,9 -6,10q-5,6 -12,1q-10,2 -10,-11Z', P, 1.8)
+};
+// família: base (a cara de sempre, usada de perfil) | giros | alturas | olhos | bocas | efeitos | inclinações
+const FAMILIAS_N = {
+  neutro: 'neutro|0 3 -3|0 -2 2|aberto manso atento|neutro linha leve bico|- |0 4 -4', serio: 'serio|6 9 4|0 2 -1|manso pesado aberto fenda|serio linha torta mordida|- sombra|0 5 -5 2',
+  alegria: 'sorriso|-3 -6 0|-2 -5 0|riso aberto atento manso|sorriso leve canto presa|- rubor brilho|0 7 -7', riso: 'sorriso|-6 -10 -2|-5 -7|riso aperto fechado|rindo sorriso presa|- rubor lagrima|-9 9 -5 0',
+  tristeza: 'triste|-13 -17 -9|0 2 -2|manso pesado fechado aberto|triste muxoxo linha onda|- lagrima gelo sombra|7 -7 11 0', choro: 'chorando|-16 -19 -11|-2 0|choro aperto fino fechado|chorando choramingo grito onda|rios lagrima|8 -8 0',
+  raiva: 'bravo|17 21 13|1 3 -1|fenda pesado aberto fino|bravo dentes muxoxo serio|- veia sombra|0 5 -5', furia: 'bravo|22 26 18|3 1|fenda arregalado fino|grito dentes bravo|veia sombra|0 -6 8',
+  medo: 'assustado|-9 -13 -6|-4 -6 -2|arregalado atento aberto|onda o assustado mordida|suor suores gelo tremor|0 -6 6', susto: 'assustado|-5 -8 0|-7 -9|arregalado atento|o assustado aberta grito|susto suor -|-8 0 6',
+  fala: 'fala|0 6 -6|0 -3|aberto atento manso fenda|fala aberta o suspiro|- brilho suor|0 5 -5 8', duvida: 'neutro|-12 12 0|-6 3 0|manso atento pesado linha|torta bico muxoxo onda|- suor|10 -10 6',
+  cansaco: 'triste|-6 -10 0|1 3|pesado fino linha fechado|suspiro aberta linha o|suor ar gelo -|11 -11 6', vergonha: 'triste|-10 -13 -4|-1 2|fechado manso fino aperto|onda mordida bico linha|rubor suores|9 -9 13',
+  determinacao: 'bravo|12 15 9|0 -2|aberto atento fenda|serio leve canto dentes|- brilho suor|0 4 -4 -8', desprezo: 'serio|8 4 12|-4 2 0|pesado fino fenda|torta canto muxoxo|- sombra|-10 10 -6',
+  alivio: 'sorriso|-10 -13 -6|-2 0|fechado riso manso|leve suspiro sorriso|ar rubor -|-6 6 0', choque: 'assustado|-2 -7 4|-9 -11|arregalado linha|grito o aberta|gelo susto sombra|0 -5 5'
+};
+const EXP_N = {};
+for (const [fam, linha] of Object.entries(FAMILIAS_N)) {
+  const [base, S, A, O, B, X, T] = linha.split('|').map((c) => c.trim().split(' '));
+  combinar('n' + fam, [S, A, O, B, X, T], 30, undefined, 2).forEach(([s, sy, o, b, fx, t], i) => { EXP_N[`${fam}.${i + 1}`] = { base: base[0], s: Number(s), sy: Number(sy), o, b, fx, t: Number(t) }; });
+}
+
+// Gestos: cada braço em um lugar, um formato de mão, e o busto pende para um lado.
+// [cotovelo x, y, mão x, y, giro da mão] do lado direito do papel; o esquerdo é o espelho.
+const LUGARES = {
+  nada: null, peito: [62, 150, 16, 116, -70], coracao: [58, 158, 8, 134, -80], queixo: [56, 140, 24, 74, -30], boca: [62, 118, 16, 52, -50], rosto: [70, 108, 44, 40, -10], nuca: [96, 66, 56, -6, -40], testa: [88, 60, 34, -34, -70],
+  erguida: [90, 136, 72, 66, 0], acena: [96, 122, 90, 48, 25], aponta: [66, 150, 98, 92, 55], oferece: [72, 160, 92, 126, 80], frente: [60, 162, 44, 120, 10], junta: [58, 164, 10, 142, -60], cintura: [96, 144, 62, 164, -110],
+  ombro: [44, 150, -30, 96, -55], cruzado: [68, 158, -26, 138, -85]
+};
+const MAOS_N = {
+  aberta: [['M-10,-4L-14,-22', 9], ['M-3,-6L-3,-28', 9], ['M4,-6L8,-27', 9], ['M10,-2L18,-18', 9], ['M-8,6L-18,-4', 9], ['M-3,4L3,4', 22]],
+  punho: [['M-4,0L4,0', 28], ['M-9,-10L-8,-4', 10], ['M-1,-12L0,-4', 10], ['M7,-11L8,-4', 10], ['M-12,4L2,8', 9]],
+  aponta: [['M-3,3L3,3', 22], ['M2,-6L6,-30', 9], ['M10,-2L11,-8', 9], ['M-9,0L-12,-8', 9]],
+  relaxada: [['M0,2L2,-6', 22], ['M-6,-6L-12,-18', 9], ['M1,-8L-1,-21', 9], ['M8,-7L12,-17', 9]],
+  pinca: [['M-2,4L4,2', 20], ['M-4,-4L-4,-20', 9], ['M6,0L10,-16', 9]],
+  paz: [['M-2,4L2,4', 22], ['M-4,-6L-12,-30', 9], ['M3,-6L8,-30', 9], ['M10,0L11,-6', 9]]
+};
+const bracoN = ([ex, ey, mx, my, giro], forma, pano, k) => `<g transform="scale(${k},1)">` + braco(`M${ex > 80 ? 56 : 58},178Q${ex},${ey} ${mx},${my}`, pano) + `<g transform="translate(${mx},${my}) rotate(${giro})">${membros(MAOS_N[forma])}</g></g>`;
+const GESTOS_N = {};
+const NOMES_LUGAR = Object.keys(LUGARES), FORMAS = Object.keys(MAOS_N);
+combinar('gestos', [NOMES_LUGAR, FORMAS, NOMES_LUGAR, FORMAS, [0, 4, -4, 7, -7]], 520,
+  ([a, fa, b, fb]) => (a !== 'nada' || b !== 'nada') && a !== b && !(a === 'nada' && fa !== 'aberta') && !(b === 'nada' && fb !== 'aberta') && !(['cruzado', 'ombro'].includes(a) && ['cruzado', 'ombro', 'coracao', 'junta'].includes(b)), 2)
+  .forEach(([a, fa, b, fb, t], i) => { GESTOS_N[`g.${i + 1}`] = { d: [a, fa], e: [b, fb], t }; });
+// Em cada quadro a mesma cara pedida vira uma variação da família, com um gesto que combina.
+const ATUA = {
+  neutro: ['neutro', 'nada peito cintura'], serio: ['serio', 'nada cintura cruzado peito'], triste: ['tristeza', 'nada coracao junta'], sorriso: ['alegria', 'nada frente oferece peito'],
+  bravo: ['raiva', 'nada cintura aponta frente'], assustado: ['medo', 'boca coracao peito rosto'], chorando: ['choro', 'rosto coracao junta'], fala: ['fala', 'nada frente oferece peito']
+};
+function atuar(q, [id, x, s, expr = 'neutro', vira, vista, gesto]) {
+  const [fam, lugares] = ATUA[expr] || ATUA.neutro, l = lugares.split(' ');
+  let h = 7; for (const ch of `${q.alt}${typeof id === 'string' ? id : 'x'}${expr}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rostos = Object.keys(EXP_N).filter((k) => k.startsWith(fam + '.'));
+  const gestos = Object.keys(GESTOS_N).filter((k) => l.includes(GESTOS_N[k].d[0]) && l.includes(GESTOS_N[k].e[0]));
+  return [id, x, s, rostos[h % rostos.length], vira, vista, gesto || (vista === 'costas' || !gestos.length ? undefined : gestos[(h >>> 5) % gestos.length])];
+}
 function pessoa(id, expr = 'neutro', vista, gesto) {
+  const v = EXP_N[expr], g = GESTOS_N[gesto];
+  if (v) expr = v.base;
   const f = typeof id === 'string' ? FICHAS[id] : id, cab = CABELOS[f.cabelo](...f.cor), b = SOBR[expr] || 0;
-  const mao = GESTOS[gesto] ? GESTOS[gesto](PANO[f.roupa]) : '';
+  const pano = PANO[f.roupa];
+  const mao = g ? [['e', -1], ['d', 1]].map(([l, k]) => LUGARES[g[l][0]] ? bracoN(LUGARES[g[l][0]], g[l][1], pano, k) : '').join('') : GESTOS[gesto] ? GESTOS[gesto](pano) : '';
   if (vista === 'costas') return deCostas(f, cab) + mao;
   if (vista === 'perfil') return dePerfil(f, cab, expr) + mao;
   const a = expr === 'assustado' ? 1.18 : expr === 'bravo' ? .72 : expr === 'triste' ? .82 : expr === 'serio' ? .86 : 1;
   const barba = f.extras.includes('barba'), miudo = expr === 'assustado';
-  const um = (k) => expr === 'sorriso' || expr === 'chorando'
+  const um = (k) => v ? (typeof OLHOS_N[v.o] === 'number' ? OLHOS[f.olho](k, OLHOS_N[v.o], v.o === 'arregalado') : OLHOS_N[v.o](k)) : expr === 'sorriso' || expr === 'chorando'
     ? (expr === 'sorriso' ? F('M-14,5Q0,-13 14,5Q0,-4 -14,5Z', I, 1.6) : F('M-14,-1Q0,13 14,-1Q0,6 -14,-1Z', I, 1.6))
     : OLHOS[f.olho](k, a, miudo);
-  const lagrima = expr === 'chorando' ? rep(2, (i) => G(i ? 19 : -19, 0, 1, F('M-7,9C-6,22 -13,36 -7,42C0,48 7,40 3,30C0,22 2,14 5,9Z', '#9fd4e6', 1.6) + C(-4, 36, 2, P), i ? ' scale(-1,1)' : '')) : '';
-  const sobr = (k) => `<g transform="translate(${18 * k},-15) rotate(${-b * k}) scale(${-k},1)">${F('M-12,1Q-1,-6 11,-1L11,1Q-1,-2 -12,1Z', I, 1.4)}</g>`;
-  return cab.tras + ROUPAS[f.roupa] + F('M-13,36L-14,66Q0,80 14,66L13,36Z', PELE, 2.6) + F('M-13,42Q0,62 13,42L13.5,55Q0,70 -13.5,55Z', PELE2) +
-    E(-40, 7, 7, 11, PELE, 2.4) + E(40, 7, 7, 11, PELE, 2.4) + F(ROSTOS[f.rosto], PELE, 2.8) +
+  const lagrima = !v && expr === 'chorando' ? rep(2, (i) => G(i ? 19 : -19, 0, 1, F('M-7,9C-6,22 -13,36 -7,42C0,48 7,40 3,30C0,22 2,14 5,9Z', '#9fd4e6', 1.6) + C(-4, 36, 2, P), i ? ' scale(-1,1)' : '')) : '';
+  const sobr = (k) => `<g transform="translate(${18 * k},${-15 + (v ? v.sy : 0)}) rotate(${-(v ? v.s : b) * k}) scale(${-k},1)">${F('M-12,1Q-1,-6 11,-1L11,1Q-1,-2 -12,1Z', I, 1.4)}</g>`;
+  const gira = (x) => v?.t ? `<g transform="rotate(${v.t} 0 55)">${x}</g>` : x;
+  const figura = gira(cab.tras) + ROUPAS[f.roupa] + F('M-13,36L-14,66Q0,80 14,66L13,36Z', PELE, 2.6) + F('M-13,42Q0,62 13,42L13.5,55Q0,70 -13.5,55Z', PELE2) +
+    gira(E(-40, 7, 7, 11, PELE, 2.4) + E(40, 7, 7, 11, PELE, 2.4) + F(ROSTOS[f.rosto], PELE, 2.8) +
     F('M38,-10C39,16 28,34 12,49C24,30 33,14 32,-8Z', PELE2, 0, .85) + F('M-36,-22Q0,-38 36,-22L35,-10Q0,-28 -35,-10Z', PELE2, 0, .6) +
     E(-25, 23, 9, 4.5, '#ee8f8a', 0, .4) + E(25, 23, 9, 4.5, '#ee8f8a', 0, .4) +
     (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + `<g transform="translate(-18,6)">${um(1)}</g><g transform="translate(18,6)">${um(-1)}</g>` +
-    L('M2,17Q-1,23 -2,24L2,25', 1.7, '#a76f62') + (barba ? '' : BOCAS[expr] || BOCAS.neutro) + '</g>' + cab.frente + (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + sobr(-1) + sobr(1) + '</g>' +
-    f.extras.map((e) => EXTRAS[e]).join('') + (barba && (expr === 'fala' || expr === 'assustado') ? E(0, 41, 7, 6, '#7c2f45', 2) : '') + lagrima +
-    (expr === 'bravo' ? L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a') : '') + (expr === 'assustado' ? L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4) : '') + mao;
+    L('M2,17Q-1,23 -2,24L2,25', 1.7, '#a76f62') + (barba ? (v && ['grito', 'o', 'aberta', 'rindo'].includes(v.b) ? E(0, 41, 7, 7, '#7c2f45', 2) : '') : v ? BOCAS_N[v.b] : BOCAS[expr] || BOCAS.neutro) + '</g>' + cab.frente + (vista === 'tres' ? '<g transform="translate(8,0)">' : '<g>') + sobr(-1) + sobr(1) + '</g>' +
+    f.extras.map((e) => EXTRAS[e]).join('') + (barba && (expr === 'fala' || expr === 'assustado') ? E(0, 41, 7, 6, '#7c2f45', 2) : '') + lagrima + (v ? EFEITOS_N[v.fx] || '' : '') +
+    (!v && expr === 'bravo' ? L('M27,-38l8,6M35,-40l-2,10M42,-32l-10,1', 2.6, '#a5455a') : '') + (!v && expr === 'assustado' ? L('M-46,-34l-9,-7M-49,-18l-11,-2M46,-34l9,-7M49,-18l11,-2', 2.4) : '') ) + mao;
+  return g?.t ? `<g transform="rotate(${g.t} 0 175)">${figura}</g>` : figura;
 }
 // Mão: desenha o contorno de todos os dedos e depois o preenchimento por cima.
 const membros = (tracos) => tracos.map(([d, w]) => L(d, w + 5, I)).join('') + tracos.map(([d, w]) => L(d, w, PELE)).join('');
@@ -214,7 +309,7 @@ const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
 const anoitecer = (W, H) => R(0, 0, W, H, '#141a3c', 0, .62) + estrelas(W, H * .55, 26) + C(W * .24, H * .34, 27, Y, 2) + C(W * .24 + 11, H * .34 - 8, 22, '#2a3157');
 function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
-  const gente = (q.gente || []).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
+  const gente = (q.gente || []).map((p) => atuar(q, p)).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
   return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
@@ -228,5 +323,5 @@ const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="t
   grad('gSol', [[0, '#fbeeb8'], [1, '#f3c56b']], true) + grad('gVidro', [[0, '#f4fdfb'], [.6, '#a9dcd4'], [1, '#5f9e9b']], true) + grad('gVinheta', [['55%', I, 0], ['100%', I, .75]], true) +
   `<pattern id="t1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.4" fill="${I}"/></pattern></defs></svg>`;
 const PECAS = { rostos: ROSTOS, olhos: OLHOS, bocas: BOCAS, cabelos: CABELOS, roupas: ROUPAS, extras: EXTRAS, cenas: CENAS, objetos: OBJ, ideias: IDEIAS };
-globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { quadro, retrato, pessoa, ideia, DEFS, PECAS } });
+globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { quadro, retrato, pessoa, ideia, DEFS, PECAS, combinar, EXP_N, GESTOS_N } });
 })();
