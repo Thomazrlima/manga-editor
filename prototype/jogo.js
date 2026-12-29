@@ -17,19 +17,25 @@ const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
 
 // ---------- Som e vibração: tudo sintetizado, nada para baixar.
-let ac = null;
+let ac = null, saida = null;
 function audio() {
   if (mudo) return null;
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
-  try { ac = ac || new A(); if (ac.state === 'suspended') ac.resume(); } catch { return null; }
+  try {
+    ac = ac || new A();
+    // Tudo passa por um filtro que corta o agudo: som abafado, de papel, sem susto.
+    if (!saida) { saida = ac.createBiquadFilter(); saida.type = 'lowpass'; saida.frequency.value = 1100; saida.Q.value = .5; saida.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+  } catch { return null; }
   return ac;
 }
 function tom(f, dur, { de = 0, tipo = 'sine', vol = .12, fim = f } = {}) {
   const a = audio(); if (!a) return;
   const t = a.currentTime + de, o = a.createOscillator(), g = a.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fim, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+  // Entra em rampa: começar no volume cheio faz um estalo.
+  g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(saida); o.start(t); o.stop(t + dur);
 }
 function chiado(f, dur, { de = 0, vol = .18, fim = f, q = 1 } = {}) {
   const a = audio(); if (!a) return;
@@ -37,17 +43,17 @@ function chiado(f, dur, { de = 0, vol = .18, fim = f, q = 1 } = {}) {
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = a.createBufferSource(), flt = a.createBiquadFilter(), g = a.createGain();
   s.buffer = buf; flt.type = 'bandpass'; flt.Q.value = q; flt.frequency.setValueAtTime(f, t); flt.frequency.exponentialRampToValueAtTime(fim, t + dur);
-  g.gain.value = vol; s.connect(flt).connect(g).connect(a.destination); s.start(t);
+  g.gain.value = vol; s.connect(flt).connect(g).connect(saida); s.start(t);
 }
 const SONS = {
-  toque: () => tom(420, .06, { tipo: 'triangle', vol: .08 }),
-  folha: () => chiado(900, .2, { fim: 3200, q: .7 }),
-  lapis: () => { chiado(2600, .09, { q: 3 }); chiado(1900, .16, { de: .1, q: 3, fim: 3400 }); },
-  balao: () => tom(520, .09, { fim: 880 }),
-  alerta: () => { tom(300, .12, { tipo: 'square', vol: .05 }); tom(230, .18, { de: .13, tipo: 'square', vol: .05 }); },
-  carimbo: () => { tom(150, .22, { fim: 45, vol: .4 }); chiado(500, .12, { vol: .3 }); },
-  bom: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .22, { de: i * .09, tipo: 'triangle' })),
-  ruim: () => [392, 330, 262].forEach((f, i) => tom(f, .26, { de: i * .13, tipo: 'triangle' }))
+  toque: () => tom(190, .09, { vol: .07, fim: 140 }),
+  folha: () => chiado(500, .2, { fim: 1100, q: .7, vol: .1 }),
+  lapis: () => { chiado(900, .09, { q: 1.5, vol: .09 }); chiado(700, .14, { de: .1, q: 1.5, fim: 1100, vol: .09 }); },
+  balao: () => tom(260, .11, { fim: 360, vol: .07 }),
+  alerta: () => { tom(220, .14, { vol: .09 }); tom(175, .2, { de: .14, vol: .09 }); },
+  carimbo: () => { tom(130, .22, { fim: 45, vol: .28 }); chiado(300, .12, { vol: .18 }); },
+  bom: () => [262, 330, 392, 523].forEach((f, i) => tom(f, .24, { de: i * .09, vol: .08 })),
+  ruim: () => [262, 220, 175].forEach((f, i) => tom(f, .28, { de: i * .13, vol: .09 }))
 };
 const som = (n) => SONS[n]();
 // Música gerada na hora: cada série tem sua escala e seu andamento. Acompanha o botão de som.
@@ -58,7 +64,7 @@ setInterval(() => {
   if (mudo || document.hidden || !ac || ac.state !== 'running' || ac.currentTime < proxima) return;
   const [escala, passo] = TEMAS[S.fase === 'caso' ? S.atual : 'mesa'] || TEMAS.mesa;
   const f = escala[MELODIA[batida % MELODIA.length]];
-  tom(f, passo * 1.8, { vol: .022, tipo: 'triangle' });
+  tom(f, passo * 1.8, { vol: .022 });
   if (batida % 4 === 0) tom(escala[0] / 2, passo * 3.5, { vol: .03 });
   batida++; proxima = ac.currentTime + passo;
 }, 120);
