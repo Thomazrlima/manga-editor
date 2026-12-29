@@ -1,4 +1,4 @@
-# Viabilidade técnica e arquitetura proposta
+# Red Pen: viabilidade técnica e arquitetura proposta
 
 > Documento de pré-produção. Nada aqui foi implementado, e os trechos de dados são ilustrativos.
 > Rótulos: `[FATO]` tem fonte citada; `[INFERÊNCIA]` é dedução; `[HIPÓTESE]` precisa de teste.
@@ -13,6 +13,7 @@
 4. **O conteúdo deve ser independente da engine:** páginas em PNG, casos em JSON, textos em PO. Isso reduz o custo de trocar de engine após as provas de conceito.
 5. **Página = base + recortes de variante + texto vivo.** Guardar uma imagem inteira por versão multiplicaria memória, disco e trabalho de arte.
 6. **O validador de casos vem antes do segundo caso.** Ele detecta problema sem evidência, decisão sem consequência e caso sem saída.
+7. **O pedido digitado é viável sem IA generativa**, com dicionário e regras. Ele entende um vocabulário finito e soma de 3 a 6 semanas de programação `[HIPÓTESE]`.
 
 ## 2. Requisitos derivados do jogo
 
@@ -20,7 +21,8 @@
 |---|---|---|
 | Ler a página | Imagem grande, página simples e dupla, sentido de leitura por obra | Lettering legível em 1080p e no Deck, com zoom quando necessário |
 | Ampliar e arrastar | Zoom contínuo no cursor ou foco, sem moiré na retícula | Quadro abaixo de 16,7 ms no PC mínimo escolhido |
-| Marcar um problema | Regiões poligonais por página, categoria e par de evidências (página 7 contra página 9) | Acerto igual em qualquer zoom, resolução e forma de entrada |
+| Marcar e provar | Alvos são objetos (quadro, balão ou linha da ficha), nunca pixels. Toda nota liga **duas pontas** e um cartão de efeito | Acerto igual em qualquer zoom, resolução e forma de entrada |
+| Pedir | Opção pronta ou texto digitado; postura de perguntar ou prescrever | O jogo mostra o que entendeu antes de valer |
 | Comparar versões | Duas versões com zoom e posição sincronizados, alternância no mesmo lugar | Troca sem tela de carregamento |
 | Conversar com autores | Diálogo que lê marcações, decisões e relação | Nenhuma fala contradiz o estado do caso |
 | Fechar a edição | Ordenar capítulos, contar páginas, aplicar prazo e orçamento | Mesmo estado e mesmas decisões dão o mesmo resultado |
@@ -203,7 +205,7 @@ Texto vivo permite tradução, tamanho ajustável, leitura por voz e casos de le
 | Retratos, mesa e fontes [HIPÓTESE] | reserva | 64,0 |
 | **Total** | | **273,7** |
 
-Teto proposto: **512 MiB** de texturas no PC e 256 MiB na web, onde as vizinhas ficam em meia resolução. Na abordagem ingênua, 36 páginas com quatro imagens inteiras cada, todas carregadas, ocupariam 36 × 4 × 30,21 = **4.350 MiB**.
+Teto proposto: **512 MiB** de texturas no PC e 256 MiB na web, onde as vizinhas ficam em meia resolução. Na abordagem ingênua, as 29 páginas finalizadas do MVP com quatro imagens inteiras cada, todas carregadas, ocupariam 29 × 4 × 30,21 = **3.504 MiB**.
 
 **Disco.** Foi feita uma medição de ordem de grandeza com três páginas sintéticas de 2048 × 2900, geradas por script com traços aleatórios e retícula. Não são arte real [HIPÓTESE até medir páginas do estúdio].
 
@@ -219,11 +221,13 @@ Estimativa de pacote, com 3 MiB por página (base 2,0, recortes 0,7, storyboard 
 
 | Escopo ilustrativo | Páginas | Imagens |
 |---|---:|---:|
-| Demo web, 1 caso | 12 | 36 MiB |
-| MVP, 3 casos | 36 | 108 MiB |
-| Jogo completo, 12 casos de 16 páginas | 192 | 576 MiB |
+| Demo web, Caso B (8 páginas-base + 3 refeitas) | 11 | 33 MiB |
+| MVP (29 finalizadas + 3 a lápis + 1 rosto) | 33 | 99 MiB |
+| Campanha completa, segundo o roadmap | ~92 | ~276 MiB |
 
-O disco não é gargalo. O gargalo é desenhar. As quantidades servem só para a conta; o GDD define o escopo.
+Os 60 esboços do pedido livre (20 coisas × 3 traços) somam cerca de 6 MiB, a 0,1 MiB cada `[HIPÓTESE]`, e carregam sob demanda.
+
+O disco não é gargalo. O gargalo é desenhar. As quantidades vêm do [GDD §12](../design/game-design.md#12-mvp-e-ativos) e do [roadmap](../production/roadmap.md).
 
 ### 5.4 Política de carga
 
@@ -243,6 +247,7 @@ O disco não é gargalo. O gargalo é desenhar. As quantidades servem só para a
 | **Conteúdo** | Carrega casos, textos e páginas; resolve versões | Não decide regra |
 | **Visor de página** | Composição, zoom, regiões, comparação, memória | Não sabe se a marcação está certa |
 | **Mesa editorial** | Fluxo ler, marcar, conversar, decidir | Não altera estado sem passar pelo domínio |
+| **Intérprete de pedido** | Transforma texto digitado em intenção (ação, coisa, modificador, alvo) | Não muda estado, não julga a ideia, não usa rede |
 | **Conversas** | Executa diálogo e envia comandos ao domínio | Não guarda estado próprio |
 | **Fechamento** | Monta a edição, prazo e orçamento | |
 | **Persistência** | Salva, migra e recupera | |
@@ -268,6 +273,9 @@ flowchart LR
     CON --> DOM["Domínio"]
     VIS -->|região marcada| MESA["Mesa editorial"]
     CONV["Conversas"] -->|comando| DOM
+    MESA -->|texto digitado| INT["Intérprete de pedido"]
+    CON --> INT
+    INT -->|intenção a confirmar| MESA
     MESA -->|comando| DOM
     DOM -->|eventos| MESA
     DOM -->|eventos| CONV
@@ -277,62 +285,115 @@ flowchart LR
   end
 ```
 
-### 6.3 Exemplo ilustrativo de caso editorial
+### 6.3 Modelo de dados de um caso
 
-Trecho para mostrar a forma dos dados. O conteúdo do Caso A é definido pelo GDD e pode ser outro.
+São três arquivos com ritmos de mudança diferentes: **páginas** (geometria), **caso** (regras) e **textos** (PO). O exemplo cobre as regras do Caso A inteiro, conforme o [GDD §8](../design/game-design.md#8-caso-a-o-farol-de-sal). Falas e arte ficam fora. Se houver diferença, vale o GDD.
+
+**Páginas:** cada quadro e balão é um alvo com ID. Trecho:
+
+```json
+{ "pagina": "p5", "tamanho": [2048, 2900], "base": "p5_base.png", "descricao": "a.p5.desc",
+  "alvos": [
+    { "id": "p5/q4", "tipo": "quadro", "poligono": [[120,2100],[980,2100],[980,2780],[120,2780]],
+      "area_esboco": [200, 2160, 700, 560] } ] }
+```
+
+**Caso:**
 
 ```json
 {
-  "schema": 1,
-  "id": "farol_de_sal_c01",
-  "obra": "farol_de_sal",
-  "leitura": "direita_para_esquerda",
-  "paginas": [
-    { "id": "p07", "tamanho": [2048, 2900], "base": "p07_base.png",
-      "descricao": "farol_c01.p07.desc",
-      "baloes": [ { "id": "b1", "caixa": [1410, 220, 420, 300], "texto": "farol_c01.p07.b1" } ] },
-    { "id": "p09", "tamanho": [2048, 2900], "base": "p09_base.png",
-      "descricao": "farol_c01.p09.desc",
-      "recortes": [ { "id": "lampada_apagada", "arquivo": "p09_lampada.png", "pos": [620, 340] } ],
-      "baloes": [] }
-  ],
-  "versoes": [
-    { "id": "v1", "recortes": [], "textos": {} },
-    { "id": "v2_arte", "recortes": ["p09/lampada_apagada"], "textos": {} },
-    { "id": "v2_fala", "recortes": [], "textos": { "p07/b1": "farol_c01.p07.b1_alt" } }
-  ],
+  "schema": 2, "id": "farol_c04", "edicao": 312, "autor": "ibuki",
+  "dias_livres": 4, "linhas_pauta": 3, "coracao": null, "descarta_pior": false,
+  "ficha": ["ficha/cap1_shun", "ficha/cap1_chave", "ficha/cap2_2110", "ficha/cap2_luva", "ficha/nota_sal"],
   "problemas": [
-    { "id": "luz_do_farol", "categoria": "continuidade", "gravidade": 3,
-      "evidencias": [
-        { "pagina": "p07", "poligono": [[1410,220],[1830,220],[1830,520],[1410,520]] },
-        { "pagina": "p09", "poligono": [[600,320],[980,320],[980,760],[600,760]] }
-      ],
-      "minimo_evidencias": 2,
-      "presente_em": ["v1"] }
-  ],
-  "decisoes": [
-    { "id": "resolver_luz", "requer": ["problema_marcado:luz_do_farol"],
+    { "id": "A1", "cartoes": ["contradiz"], "pergunta_chave": true,
+      "provas": [ { "a": ["p4/q1", "p4/q2"], "b": ["p1/q2", "ficha/cap2_2110", "p6/q4"] } ],
       "opcoes": [
-        { "id": "redesenhar", "custo": { "dias": 3 }, "versao": "v2_arte",
-          "efeitos": [ { "tipo": "relacao", "autor": "natsume", "valor": -1 } ] },
-        { "id": "mudar_fala", "custo": { "dias": 1 }, "versao": "v2_fala",
-          "efeitos": [ { "tipo": "marca", "id": "misterio_enfraquecido" } ] },
-        { "id": "publicar_assim", "custo": { "dias": 0 }, "versao": "v1",
-          "efeitos": [ { "tipo": "marca", "id": "leitores_notam_luz" } ] }
-      ] }
-  ]
+        { "id": "A1a", "valor": 1, "trabalho": { "letra": 1 } },
+        { "id": "A1b", "valor": 1, "trabalho": { "letra": 1 },
+          "confianca": { "perguntar": 1, "prescrever": -1 },
+          "promessa": { "id": "pista_tetsu", "edicao": 313, "vales": 1,
+                        "eco_cumprida": 1, "eco_recusada": -1 } } ] },
+    { "id": "A2", "cartoes": ["entrega_cedo"],
+      "provas": [ { "a": ["p5/q4"], "b": ["p6/q1"] } ],
+      "opcoes": [
+        { "id": "A2a", "valor": 1, "trabalho": { "desenho": 1 } },
+        { "id": "A2b", "valor": 0, "trabalho": { "letra": 1 } } ] },
+    { "id": "A3", "cartoes": ["nao_convence"],
+      "provas": [ { "a": ["p7/q4"], "b": ["p4/q4", "ficha/cap1_shun"] } ],
+      "opcoes": [
+        { "id": "A3a", "valor": 1, "trabalho": { "desenho": 1 } },
+        { "id": "A3b", "valor": 1, "trabalho": { "pagina_nova": 2 }, "paginas": 2,
+          "eco": { "edicao": 314, "valor": 1 } },
+        { "id": "A3c", "valor": 0, "trabalho": { "letra": 1 } } ] }
+  ],
+  "pistas_falsas": [
+    { "id": "sal_na_lente", "alvos": ["p2/q1", "p2/q2"], "se_prescrita": { "valor": -1 } },
+    { "id": "chave_unica", "alvos": ["p3/q2"], "se_prescrita": { "valor": -1 } },
+    { "id": "luva", "alvos": ["p8/q3"], "se_prescrita": { "valor": 0 } } ],
+  "ignorado": -1
 }
 ```
 
-Pontos importantes:
+Regras de leitura:
 
-- **IDs estáveis, nunca texto.** Saves, traduções e telemetria apontam para eles.
-- **Coordenadas em pixels da página de jogo.** O visor converte toque ou cursor para esse espaço. A margem de tolerância é medida em pixels de tela.
-- **Evidência pode ser um par.** Isso separa o jogo de um "jogo dos erros": o problema está na relação entre dois quadros.
-- **Não existe campo "resposta certa".** Há custos, efeitos e marcas.
-- **Efeitos são uma lista fechada.** Script livre dentro do caso impediria a validação automática.
+- **Pares alternativos.** `provas` é uma lista. Cada prova tem dois lados, e basta um alvo de cada lado, em qualquer ordem. A1 aceita, portanto, 2 × 3 = 6 pares.
+- **Ficha é ponta.** `ficha/...` vale como qualquer quadro.
+- **Toda nota exige duas pontas**, nas duas posturas. Decisão recebida da coordenação após a revisão; prevalece aqui sobre o "basta uma marca" que o GDD §2.1 ainda traz para prescrever.
+- **Cartões aceitos** são uma lista, para admitir mais de uma leitura justa. O GDD hoje prevê um por problema.
+- **Postura** só altera confiança. Sem o campo `confianca`, o nível se mantém. Não existe "−1 por redesenhar".
+- **Trabalho é declarado em operações, não em dias.** O domínio monta os lotes: letra e montagem, até 4 por dia; desenho, até 3 quadros por dia; página nova, 2 dias. O quadro silencioso de A3b já está incluído.
+- **Vales são opcionais.** Sem `vales` na campanha, o domínio ignora desconto de dias e custo de promessa (ver 6.4).
+- **Coração e descarte** servem a B e C: `"coracao": "B3", "descarta_pior": true`.
+- **IDs estáveis.** Saves, traduções e o registro local de testes apontam para eles.
+- **Efeitos são uma lista fechada.** Script livre no caso impediria a validação.
 
-Marcação sem correspondência é aceita como "observação" e o autor responde a ela. O jogo não apita certo ou errado na hora, para não premiar varredura de cliques.
+Prova sem correspondência gasta a linha da pauta e o autor defende a página; uma nota por reunião volta de graça. O autor nunca diz se a solução é ótima.
+
+### 6.4 Conferência do modelo
+
+Um script descartável, fora do repositório, leu o JSON acima e enumerou as 36 combinações de opções do Caso A.
+
+| Pacote | Dias antes de vales | Vales | Valor | Eco | Igual ao GDD |
+|---|---:|---:|---:|---:|---|
+| Publicar como está | 0 | 0 | −3 | 0 | Sim |
+| A1a + A2b + A3c | 1 | 0 | +1 | 0 | Sim |
+| A1a (ou A1b) + A2a + A3a | 2 | 0 | +3 | 0 | Sim |
+| Só A3b | 4 | 0 | −1 | +1 | Sim |
+| A1a + A2b + A3b | 5 | 1 | +2 | +1 | Sim |
+| A1a + A2a + A3b | 6 | 2 | +3 | +1 | Sim |
+
+**Efeito de retirar os vales:** 28 das 36 combinações continuam cabendo nos 4 dias. As outras 8 são todas as que juntam A3b a qualquer correção; a cena nova só caberia sozinha, com −1. A promessa de A1b perde seu custo, e C3b, C3c e C3e do Caso C dependem de vale. O campo é opcional, mas a retirada exige redesenho dessas opções.
+
+Isto prova que o formato expressa as contas do Caso A. Não prova diversão, e B e C ainda não foram transcritos: coautores com duas faixas e adiamento de problemas (C3d, C3e) pedem campos próprios, a definir na PoC-2.
+
+### 6.5 Pedido livre
+
+Implementa a proposta de [pedido-livre.md](../design/pedido-livre.md). Entra só no **pedir**, depois das duas pontas, e o alvo é o quadro já marcado.
+
+| Etapa | Entrada e saída | Cuidado técnico |
+|---|---|---|
+| Normalizar | Texto → palavras sem acento nem caixa | Limite de 140 caracteres; tirar acento funde "avó" e "avô" |
+| Reconhecer | Palavras → IDs, da expressão mais longa à mais curta | Plurais e conjugações entram como formas no dicionário |
+| Tolerar erro | Distância 1; 2 em palavras longas | Só a partir de 5 letras, para "sol" não virar "sal"; empate vira pergunta |
+| Preencher | Ação, coisa, modificador, negação | A negação alcança só a coisa seguinte da mesma oração |
+| Decidir | Zero, uma ou várias leituras | Nada vale antes de o jogador confirmar |
+| Responder | Caso > coisa > não entendi | Um pedido de nível 1 aponta para uma opção já existente |
+
+```json
+{ "idioma": "pt_BR",
+  "coisas": [ { "id": "CRIATURA_COLOSSAL", "formas": ["monstro gigante", "kaiju", "bicho enorme"],
+                "esbocos": { "ibuki": "kaiju_i.png", "goro": "kaiju_g.png", "saku": "kaiju_s.png" } } ],
+  "acoes": [ { "id": "tirar", "formas": ["tirar", "tira", "remover", "cortar", "corta"] } ],
+  "caso": [ { "alvo": "p5/q4", "acao": "tirar", "coisa": "QUADRO", "opcao": "A2b" } ],
+  "respostas": [ { "autor": "goro", "coisa": "CRIATURA_COLOSSAL", "texto": "goro.livre.kaiju", "aceita": true } ] }
+```
+
+- **Esboço:** desenho com transparência, recortado pelo polígono do quadro e encaixado em `area_esboco`. O modificador muda só a escala.
+- **Pontuação:** um pedido que cai em nível 1 executa a opção correspondente, com custo e valor dela. Nível 2 não pontua.
+- **Privacidade:** o save guarda só a intenção (IDs), nunca a frase. Com Steam Cloud, gravar a frase a tiraria do computador, o que a proposta proíbe.
+- **Entrada:** teclado físico, teclado virtual do Deck e cartões equivalentes. O campo é um controle comum, legível por leitor de tela.
+- **Lacuna de regra:** a proposta diz que uma ideia aceita pode atrapalhar a história, mas não define dias, valor nem arte final na página publicada. Até decisão do design, o nível 2 fica **só no esboço**. Publicar qualquer coisa em qualquer quadro exigiria arte acabada para cada combinação.
 
 ## 7. Dados narrativos
 
@@ -349,7 +410,7 @@ No plano B, a escolha muda para ink com `inkjs`, que está ativo [FATO T-53].
 
 ## 8. Salvamento e versionamento
 
-- **Conteúdo do save:** versão do formato, versão do conteúdo, estado do domínio e registro de decisões. Nunca textos nem imagens.
+- **Conteúdo do save:** versão do formato, versão do conteúdo, estado do domínio e registro de decisões. Nunca textos, imagens nem frases digitadas.
 - **Formato:** JSON em `user://`, padrão documentado em Godot [FATO T-55]. Um save deve ficar abaixo de 1 MB.
 - **Gravação segura:** escrever em arquivo temporário, conferir e então substituir. Manter as três últimas cópias.
 - **Quando:** após cada decisão e a cada mudança de tela. Três perfis.
@@ -374,19 +435,21 @@ No plano B, a escolha muda para ink com `inkjs`, que está ativo [FATO T-53].
 |---|---|---|
 | Estrutura | Esquema válido, IDs únicos, referências existentes | Bloqueia |
 | Imagem | Tamanho, perfil de cor, recorte dentro da página, nome no padrão | Bloqueia |
-| Evidência | Todo problema tem polígono em página presente na versão; área mínima; evidência visual não fica coberta por balão | Bloqueia |
-| Decisão | Toda opção tem custo ou efeito; duas opções nunca são idênticas; toda marca é usada depois | Bloqueia |
-| Solução | Do início se chega a um fechamento; existe caminho dentro do prazo; nenhuma opção domina todas as outras em custo e efeito | Bloqueia ou alerta |
+| Evidência | Toda prova tem dois lados não vazios; todo alvo existe em página ou ficha; evidência visual não fica coberta por balão; um mesmo par não prova dois problemas com o mesmo cartão | Bloqueia |
+| Decisão | Toda opção tem trabalho ou efeito; duas opções nunca são idênticas; toda promessa e todo eco têm edição de destino; coração existe entre os problemas | Bloqueia |
+| Solução | Do início se chega a um fechamento; existe pacote dentro dos dias; a revista fecha em 32 páginas | Bloqueia |
+| Dominância | Um pacote que cabe nos dias e vence os outros em valor, eco, vales e confiança | **Só alerta**, com motivo registrado. O Caso A aceita isso de propósito |
+| Pedido livre | Nenhuma forma pertence a duas coisas; toda coisa tem resposta de cada autor e esboço no traço de quem desenha; todo mapeamento de caso aponta para opção real | Bloqueia |
 | Texto | Tradução completa, texto cabe no balão em cada idioma, fonte tem os caracteres | Alerta na produção, bloqueia no lançamento |
 | Acessibilidade | Toda página tem descrição; nenhuma categoria depende só de cor | Bloqueia |
 
-O esquema básico pode ser conferido com JSON Schema; `jsonschema` para Python é MIT e está na versão 4.26.0 [FATO T-54]. As regras de solução devem usar o próprio domínio do jogo, sem tela, para não existirem duas versões da regra. Seis decisões com quatro opções dão 4⁶ = 4.096 combinações, o que permite testar todas em um caso. Entre casos, o número explode e usa-se amostragem.
+O esquema básico pode ser conferido com JSON Schema; `jsonschema` para Python é MIT e está na versão 4.26.0 [FATO T-54]. As regras de solução devem usar o próprio domínio do jogo, sem tela, para não existirem duas versões da regra. O Caso A tem 3 × 3 × 4 = 36 combinações, antes de postura e pistas falsas, o que permite testar todas. Entre casos, o número cresce e parte pode exigir amostragem.
 
 **O validador não sabe** se o problema é interessante, justo ou visível para uma pessoa. Isso exige teste humano.
 
 ### 9.3 Ferramenta de autoria
 
-Começar pequeno: um plugin de uso interno que abre a página, desenha polígonos, liga evidências, alterna versões e roda o validador. JSON continua editável à mão. Não construir editor de nós, editor de diálogo nem ferramenta pública de mods no MVP. Construir a ferramenta só depois de um caso ter sido feito à mão, quando a dor real estiver clara.
+Começar pequeno: um plugin de uso interno que abre a página, desenha os alvos, liga provas, alterna versões e roda o validador. JSON continua editável à mão. Não construir editor de nós, editor de diálogo nem ferramenta pública de mods no MVP. Construir a ferramenta só depois de um caso ter sido feito à mão, quando a dor real estiver clara.
 
 ## 10. Interface, acessibilidade e idiomas
 
@@ -412,7 +475,9 @@ Começar pequeno: um plugin de uso interno que abre a página, desenha polígono
 | Nível | O que cobre | Ferramenta proposta |
 |---|---|---|
 | Domínio | Regras, custos, efeitos, determinismo | GUT ou gdUnit4 |
+| Contas | Pacotes de cada caso e os seis percursos do GDD §11 | Resultados esperados guardados |
 | Conteúdo | Validador em todos os casos | Execução sem tela |
+| Pedido livre | Frases reais dos testes em papel com a intenção esperada, separadas em grupo de montagem e grupo de conferência; erros de digitação, negação, ambiguidade e texto sem sentido | Acerto ≥ 80% no grupo de conferência; nenhuma frase executa sem confirmação |
 | Saves | Abrir saves de todas as versões publicadas | Arquivos guardados |
 | Visual | Capturas em 1280×800, 1080p e 4K | Comparação com tolerância e olho humano |
 | Desempenho | Tempo de quadro e memória na pior cena | PC mínimo e Deck físicos |
@@ -429,22 +494,23 @@ Começar pequeno: um plugin de uso interno que abre a página, desenha polígono
 | Bloco | Mínimo | Máximo |
 |---|---:|---:|
 | Provas de conceito | 3 | 5 |
-| Domínio e carga de conteúdo | 2 | 4 |
+| Domínio e carga de conteúdo (lotes, postura, ecos, descarte) | 3 | 5 |
 | Visor de página | 3 | 5 |
-| Marcação e decisão | 3 | 5 |
+| Marcação, ligação de pontas e decisão | 3,5 | 6 |
 | Comparador de versões | 1 | 2 |
 | Conversas | 1,5 | 3 |
 | Fechamento da edição | 2 | 4 |
 | Salvamento e migração | 1 | 2 |
-| Validador e simulador | 2 | 4 |
+| Pedido livre: intérprete, tela, esboço e corpus | 3 | 6 |
+| Validador e simulador | 3 | 5 |
 | Ferramenta de autoria | 3 | 6 |
 | Interface, controle e acessibilidade | 4 | 7 |
 | Idiomas | 1 | 2 |
 | Steam, exportação e CI | 1,5 | 3 |
 | Correções após testes com jogadores | 4 | 8 |
-| **Total** | **32** | **60** |
+| **Total** | **37,5** | **69** |
 
-A 4,33 semanas por mês, são **7,4 a 13,9 meses** de uma pessoa em tempo integral. Para reduzir, cortar primeiro a ferramenta de autoria e depois o fechamento detalhado. O visor, a marcação e o validador não devem ser cortados. As PoCs devem recalibrar esta tabela.
+A 4,33 semanas por mês, são **8,7 a 15,9 meses** de uma pessoa em tempo integral. A versão anterior dizia 32 a 60 semanas: o modelo corrigido somou 2,5 a 3, e o pedido livre, 3 a 6. Ficam fora os desenhos (120 h, segundo a proposta), a escrita das respostas e o dicionário de cada idioma. Para reduzir, cortar primeiro a ferramenta de autoria, depois o pedido livre e depois o fechamento detalhado. O visor, a marcação e o validador não devem ser cortados. As PoCs devem recalibrar esta tabela.
 
 ## 13. Decisões propostas
 
@@ -481,6 +547,10 @@ Todas aguardam aprovação humana.
 - **Decisão:** dados de teste ficam em arquivo local, enviado pelo testador por vontade própria.
 - **Alternativa:** telemetria automática, que traria consentimento, servidor e obrigações de privacidade.
 
+### ADR-09: Pedido livre por dicionário e regras
+- **Alternativas:** modelo local de similaridade escolhendo entre respostas escritas (reavaliar se o acerto ficar entre 60% e 80%); modelo de linguagem gerando resposta (rejeitado: contraria o canon e não garante coerência).
+- **Condição:** só programar depois do teste em papel definido em [pedido-livre.md](../design/pedido-livre.md).
+
 ## 14. Agentes de programação e pessoas
 
 As linhas abaixo são [INFERÊNCIA], a confirmar nas PoCs.
@@ -489,6 +559,7 @@ As linhas abaixo são [INFERÊNCIA], a confirmar nas PoCs.
 |---|---|---|
 | Domínio, custos e efeitos | Sim, com regra escrita | Testes e simulação exaustiva por caso |
 | Validador e migração de saves | Sim | Casos quebrados de propósito são recusados; saves antigos abrem |
+| Intérprete de pedido | Sim, com frases esperadas; o dicionário vem de jogadores reais | Corpus de conferência que o agente não viu |
 | Carga, formatos e exportação | Sim | CI verde a partir de cópia limpa |
 | Telas comuns e remapeamento | Em parte | Percurso completo só com teclado e só com controle |
 | Visor, zoom e retícula | Em parte | Medição em aparelho real e olho humano |
@@ -517,6 +588,7 @@ As linhas abaixo são [INFERÊNCIA], a confirmar nas PoCs.
 | Explosão de variantes | Média | Alto | Limite de recortes por página; estado finito por caso | Mais de quatro variantes em uma página |
 | Efeitos cruzados entre casos geram contradição | Média | Alto | Marcas declaradas; simulação por amostragem | Fala citando fato que não ocorreu |
 | Travadas ao virar página, sobretudo na web | Média | Médio | Carga antecipada; demo carrega tudo no início | Quadro acima de 50 ms |
+| Jogador digita e o jogo raramente entende | Média | Alto | Teste em papel antes; confirmação; cartões sempre visíveis | Acerto abaixo de 80% |
 | Ferramenta de autoria vira projeto próprio | Média | Médio | Só após um caso manual; teto de seis semanas | Pedido de editor genérico |
 | Extensão de terceiros para de ser mantida | Média | Médio | Camada fina; versões fixadas e copiadas | Sem suporte à versão estável |
 | Atualização da engine quebra o projeto | Média | Médio | Fixar versão; atualizar em marco planejado | Testes de captura mudam |
@@ -530,7 +602,7 @@ São descartáveis e não viram base do produto. Prazos `[HIPÓTESE]`.
 | PoC | Pergunta | Aprovada se | Prazo |
 |---|---|---|---|
 | **1. Página** | Uma página real fica nítida e fluida? | Quatro páginas de arte real, zoom e comparação; quadro abaixo de 16,7 ms no Deck e no PC mínimo; texturas abaixo de 512 MiB; cinco pessoas leem sem reclamar de moiré | 1 a 2 semanas |
-| **2. Caso** | Os dados suportam decisões reais? | Um caso com storyboard rústico, três soluções e consequências; validador recusa dez erros plantados | 1 a 2 semanas |
+| **2. Caso** | Os dados suportam decisões reais? | Casos A e C transcritos, com storyboard rústico; contas iguais às do GDD; validador recusa dez erros plantados | 1 a 2 semanas |
 | **3. Entrega** | Exporta e roda onde importa? | Builds Windows, Linux e web a partir da linha de comando; percurso só com controle no Deck; sobreposição da Steam testada | 1 semana |
 | **4. Japonês** (opcional) | Vertical com furigana é viável? | Seis balões aprovados por leitor nativo | 0,5 a 1 semana, fora do total |
 
@@ -544,3 +616,5 @@ São descartáveis e não viram base do produto. Prazos `[HIPÓTESE]`.
 2. O japonês é meta de lançamento, de pós-lançamento ou apenas ambientação?
 3. Haverá acesso a um Steam Deck físico para as provas de conceito?
 4. Consoles são desejo ou requisito comercial?
+5. Os vales saem do MVP? O formato suporta os dois casos, mas a retirada exige rever o Caso C e a promessa de A1b.
+6. Uma ideia digitada e aceita (nível 2) pode ser publicada? Se sim, com que custo e valor?

@@ -62,6 +62,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-08 | O responsável é o autor de todos os commits; Claude entra só como coautor e continua enviando para `main` | Pedido do responsável. A autoria dos 13 primeiros commits foi corrigida com um único force push autorizado, sem mudar conteúdo; os hashes anteriores deixaram de valer | Sim |
 | D-09 | O jogo se chama **Red Pen** | Escolha do responsável. Sem verificação de marca | Sim |
 | D-10 | Pedido livre digitado, interpretado por dicionário e respostas escritas à mão ([proposta](design/pedido-livre.md)) | Pedido do responsável; mantém o jogo sem IA generativa em execução | Sim |
+| D-11 | Ideia digitada fora do previsto vira só esboço; não é publicada | Evita exigir página final para cada combinação | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
@@ -101,3 +102,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 8 | Portões: papel, um caso, três edições, campanha. Proposta: não vender o MVP. Custo base do MVP estimado em R$ 407 mil (R$ 146 mil sem remunerar fundadores) [HIPÓTESE] |
 | 2026-12-29 | 9 | 14 achados. Correções R-01 a R-06 e R-08 (design) e R-02 (portões) em andamento; R-07 e R-11 dependem do responsável |
 | 2026-12-29 | Extra | Nome Red Pen, pedido livre e README com identidade visual. Correções R-01 a R-10 retomadas após interrupção por limite de uso |
+| 2026-12-29 | 7 | Modelo de dados corrigido (R-10) e módulo de pedido livre; esforço passa a 37,5 a 69 semanas-pessoa [HIPÓTESE] |

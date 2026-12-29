@@ -4,7 +4,7 @@ Entregável principal: [docs/technical/architecture.md](../../technical/architec
 
 ## Método
 
-1. Requisitos derivados do plano e do canon. O GDD ainda não existia durante este trabalho.
+1. Requisitos derivados do plano e do canon. A primeira versão foi escrita antes do GDD; a revisão abaixo a alinhou a ele.
 2. Leitura de fontes primárias em `raw.githubusercontent.com` (documentação, licenças, READMEs), tags por `git ls-remote` e versões em npm e PyPI.
 3. Busca web para Unity, Steam, itch.io e notícias. Esses itens têm profundidade "resultado de busca": só o resumo foi visto.
 4. Contas de memória e legibilidade feitas por script.
@@ -23,13 +23,23 @@ Entregável principal: [docs/technical/architecture.md](../../technical/architec
 | Casos em JSON com efeitos em lista fechada, validador e simulador | Alta |
 | Dialogue Manager para conversas | Média |
 | Sem rede no jogo | Alta |
+| Pedido livre por dicionário e regras, após teste em papel | Média |
+
+## Revisão após a crítica e o pedido livre
+
+- **R-10 corrigido:** o modelo agora tem pares de prova alternativos, ficha como ponta, cartões aceitos, postura, promessa, eco, coração e vales opcionais. Toda nota exige duas pontas. Saiu o −1 por redesenhar, e a dominância só gera alerta.
+- **Conferência:** um script descartável leu o JSON do Caso A e enumerou 36 combinações. Os pacotes do GDD §8 bateram. B e C ainda não foram transcritos.
+- **R-13 corrigido:** a conta de 36 páginas deu lugar aos números do GDD, e a menção a telemetria virou registro local, coerente com o ADR-08.
+- **Pedido livre:** módulo, dados, testes e ADR-09 incluídos. O save guarda a intenção, nunca a frase, porque o Steam Cloud a tiraria do computador.
+- **Esforço:** de 32–60 para 37,5–69 semanas-pessoa `[HIPÓTESE]`: 2,5 a 3 pelo modelo e 3 a 6 pelo pedido livre.
+- **A propagar por outros agentes:** o roadmap ainda usa 160 a 300 dias (agora 187,5 a 345) e exclui texto livre; o GDD §2.1 ainda aceita prescrever com uma só marca.
 
 ## Rejeições
 
 - **C# em Godot:** não exporta para web.
 - **Texture streaming da Godot 4.8:** experimental e só para 3D.
 - **Compressão de textura na GPU:** a documentação desaconselha em 2D por artefatos.
-- **Imagem inteira por versão:** 4.350 MiB no exemplo de 36 páginas com quatro imagens, contra 274 MiB na pior cena proposta.
+- **Imagem inteira por versão:** 3.504 MiB para as 29 páginas finalizadas do MVP com quatro imagens cada, contra 274 MiB na pior cena proposta.
 - **Tauri:** três motores de renderização diferentes.
 - **Ren'Py:** ótimo em texto e acessibilidade, distante da mesa interativa.
 - **Unity:** custo de assinatura para console, sem vantagem decisiva no MVP.
@@ -47,13 +57,16 @@ Entregável principal: [docs/technical/architecture.md](../../technical/architec
 2. A pior cena cabe em 512 MiB de texturas.
 3. Página real ocupa cerca de 3 MiB com recortes.
 4. Recortes não denunciam o erro ao jogador.
-5. O MVP técnico custa de 32 a 60 semanas-pessoa, sem arte nem roteiro.
+5. O MVP técnico custa de 37,5 a 69 semanas-pessoa, sem arte nem roteiro.
+6. O dicionário do pedido livre acerta ao menos 80% das frases de um segundo grupo de jogadores.
 
 ## Dúvidas
 
 - Experiência de quem vai programar, que pode inverter a escolha da engine.
 - Japonês como idioma de lançamento.
-- Quantidade de casos, páginas e variantes, a alinhar com o GDD.
+- Se os vales saem do MVP, o Caso C e a promessa de A1b precisam de redesenho.
+- Se uma ideia digitada de nível 2 pode ser publicada, e com que custo e valor.
+- Se sal na lente, prescrito, também derruba a confiança de Ibuki: o GDD dá só −1, mas lacuna é o ponto de honra.
 - Acesso a Steam Deck físico.
 
 ## Fontes
