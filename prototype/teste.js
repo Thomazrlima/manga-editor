@@ -39,17 +39,24 @@ for (const c of M.lista()) {
   console.log(`${c.serie}: ${Object.keys(c.quadros).length} quadros, ${c.erros.length} erros. Certo.`);
 }
 // Só passa de edição com os três publicados, e o que foi publicado vai junto
-{ const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; } assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
-{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; delete S.casos[c.id].resultado.memoria; } M.proximaEdicao(S); assert.equal(S.pilha, 3); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
+{ const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; } S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
+{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; delete S.casos[c.id].resultado.memoria; } S.notas[1] = { valor: 9 }; M.proximaEdicao(S); assert.equal(S.pilha, 3); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
 // Três edições: o cânone atravessa, e a capa conta em dobro
 { const S = M.novo(); const joga = () => { for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } };
   assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert.equal(S.pilha, 1); assert(!M.escolherCapa(S, 'punho')); S.pilha = 5; joga(); S.pilha = 5;
-  assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.pilha = 5; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
+  S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.pilha = 5; S.notas[2] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
   assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
 // Texto livre: erro de digitação, ajuda e cumprimento
 { const S = M.novo(); const e = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1');
   M.enviar(S, 'o que posso fazer?'); assert(/lua cheia/.test(e.chat.at(-1).texto)); M.enviar(S, 'oi'); assert(/Oi/.test(e.chat.at(-1).texto));
   M.enviar(S, 'deixa minguatne'); assert(e.duvida, 'digitação torta'); }
+// Nota da edição: tudo errado leva à falência; tudo certo, não
+{ const joga = (conserta) => { const S = M.novo(); for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); if (conserta) for (const er of c.erros) { const o = c.quadros[er.quadro].opcoes.find((o) => { const m = M.montar(c, er.quadro, { estado: o.muda, fala: o.fala }); return !o.quebra && er.certo(m.estado, m.fala); }); s.edits[er.quadro] = { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; } M.publicar(S); } return S; };
+  for (const sorte of [0, .5, .999]) {
+    const mal = joga(false), bem = joga(true);
+    assert(M.fechamento(mal, () => sorte).valor < 3); assert(M.faliu(mal)); mal.pilha = 5; assert(!M.proximaEdicao(mal));
+    assert(M.fechamento(bem, () => sorte).valor >= 8); assert(!M.faliu(bem)); assert(M.proximaEdicao(bem));
+  } }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

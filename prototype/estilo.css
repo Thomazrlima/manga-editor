@@ -232,4 +232,41 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .temporada .selo{font-style:normal;font-weight:700;border:2px solid var(--vt);color:var(--vt);padding:0 8px;background:var(--p)}
 .temporada .selo.p-1{border-color:#44475f;color:var(--p);background:#44475f}
 .temporada .selo.p0{border-color:var(--i);color:var(--i)}
-.risco{margin:0 0 4px;text-align:center;font-weight:700;color:var(--vt)}
+.por-um-fio{margin:0;text-align:center;font-weight:700;color:var(--vt)}
+
+/* Celular deitado: a página usa a largura e rola; a conversa vira duas colunas. */
+@media(orientation:landscape) and (max-height:520px){
+  .area{overflow-y:auto;touch-action:pan-y}
+  .livro{height:auto;min-height:100%;align-items:flex-start}
+  .folha{width:min(calc(100cqw / var(--n) - 10px),430px)}
+  .conversa{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .conversa .em-foco{grid-column:1;grid-row:1/-1;height:auto;min-height:0}
+  .conversa header,.conversa .fio,.conversa footer{grid-column:2}
+  .conversa header{grid-row:1;padding:2px 8px;border-bottom-width:3px}
+  .conversa header small{display:none}
+  .conversa header .cara{width:34px;height:34px}
+  .conversa .fio{grid-row:2}
+  .conversa footer{grid-row:3;padding:4px 6px}
+  .conversa.sem-foco header,.conversa.sem-foco .fio,.conversa.sem-foco footer{grid-column:1/-1}
+  .rapidas button{min-height:30px;padding:0 6px;font-size:12px}
+  .opcoes{padding-bottom:4px}
+  .mini{height:30px}
+  #lado .conversa{display:flex}
+  #lado .opcoes{flex-wrap:nowrap;overflow-x:auto}
+  #lado .conversa.sem-foco header{flex-direction:row;text-align:left;padding:4px 8px}
+  #lado .conversa.sem-foco .cara{width:40px;height:40px}
+}
+
+.boletim{width:min(100%,360px);background:var(--p);border:3px solid var(--i);box-shadow:8px 8px 0 var(--v);padding:8px 16px 10px;text-align:center}
+.boletim.t1{box-shadow:8px 8px 0 var(--y)}
+.boletim.t-1{box-shadow:8px 8px 0 var(--vt)}
+.boletim .valor{margin:0;display:flex;justify-content:center;align-items:baseline;gap:8px;line-height:1}
+.boletim .valor b{font:400 56px var(--t)}
+.boletim .valor i{font-style:normal;font-size:22px}
+.boletim .sobe{color:#2d7d5a}.boletim .desce{color:var(--vt)}
+.boletim h3{margin:2px 0 6px;font:400 19px var(--t)}
+.boletim ul{list-style:none;margin:0;padding:6px 0 0;border-top:2px dashed var(--i)}
+.boletim li{display:flex;justify-content:space-between;font:600 14px/1.6 var(--k)}
+.notas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}
+.notas span{border:2px solid var(--i);background:var(--p);padding:2px 10px}
+.fechou p{background:var(--p);border:2px solid var(--i);padding:4px 10px}

@@ -18,6 +18,19 @@ Capa → **mesa** (um envelope por autor, em qualquer ordem) → **leitura** (da
 
 Com os três publicados, abre a edição seguinte. A prévia tem **três edições**, e termina num balanço da temporada: o estado da revista e o que cada autor pensa de você.
 
+### A nota da edição
+
+Com os três capítulos publicados, a edição recebe uma nota de 0 a 10:
+
+| Parcela | Peso |
+|---|---|
+| Tropeços pegos | de 1 (nenhum) a 9 (todos) |
+| Acréscimos do editor | +0,5 por final ousado; +0,5 por elemento que combina com a série e −0,5 pelo que não combina (até ±1,5) |
+| Mexidas ruins | −0,7 cada |
+| Humor da banca | sorteio entre −0,5 e +0,5 |
+
+Combinam: fantasma e desastre no *Farol*; monstro gigante, explosão e máquina no *Punho*; animal e fantasma na *Cozinha*. Nota **abaixo de 3** leva a revista à falência: quem deixa todos os tropeços passarem não chega à segunda edição.
+
 Se a pilha estiver vazia **no fim de uma edição**, a revista fecha. No meio da edição ainda dá para recuperar.
 
 ### A capa

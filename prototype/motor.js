@@ -19,12 +19,33 @@ function caso(S, id) {
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
 function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
-const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, historico: [], casos: {} });
+const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
 // A capa se escolhe antes de publicar o primeiro capítulo da edição; o que ela vender ou encalhar conta em dobro.
 const podeCapa = (S) => !lista().some((c) => S.casos[c.id]?.resultado);
 function escolherCapa(S, id) { if (!podeCapa(S)) return false; S.capa = id; return true; }
+// A nota da edição: pesa o que você pegou, o que estragou, o que acrescentou e um pouco de sorte.
+const NOTA_MINIMA = 3;
+function fechamento(S, sorteio = Math.random) {
+  if (!fechada(S)) return null;
+  S.notas = S.notas || {};
+  if (S.notas[S.edicao]) return S.notas[S.edicao];
+  let total = 0, pegos = 0, estragos = 0, acrescimos = 0;
+  for (const c of lista()) {
+    const r = S.casos[c.id].resultado, m = r.memoria || {};
+    total += r.total; pegos += r.total - r.restantes; estragos += r.estragos;
+    // Final ousado agrada; um elemento novo só agrada se combinar com a série.
+    acrescimos += .5 * (m.ousou || []).length;
+    for (const k of new Set(m.ideias || [])) acrescimos += (c.combina || []).includes(k) ? .5 : -.5;
+  }
+  const limite = (v, a, b) => Math.max(a, Math.min(b, v)), um = (v) => Math.round(v * 10) / 10;
+  const erros = um(1 + 8 * pegos / total), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5);
+  const anterior = S.notas[S.edicao - 1]?.valor;
+  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + sorte, 0, 10)), pegos, total, extra, ruins, sorte, anterior });
+}
+// Com a pilha vazia ou a nota muito baixa no fim de uma edição, a revista vai à falência.
+const faliu = (S) => fechada(S) && (S.pilha <= 0 || fechamento(S).valor < NOTA_MINIMA);
 function proximaEdicao(S) {
   if (S.edicao >= EDICOES || !fechada(S) || S.pilha <= 0) return false;
   // Publicação salva por uma versão sem memória: refaz a conta sem mexer na pilha.
@@ -36,7 +57,9 @@ function proximaEdicao(S) {
     // O que já era cânone continua valendo, a menos que este capítulo tenha mudado.
     nova[c.id] = { ...caso(S, c.id).canon, ...s.resultado.memoria };
   }
-  S.memoria = nova; S.pilha = pilha;
+  S.pilha = pilha;
+  if (faliu(S)) return false;
+  S.memoria = nova;
   S.casos = {}; S.atual = null; S.capa = null; S.edicao += 1;
   return true;
 }
@@ -209,5 +232,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
 })();

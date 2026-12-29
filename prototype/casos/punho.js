@@ -228,7 +228,7 @@ function continuacao(mem, edicao) {
 }
 RP.casos.punho = {
   continuacao,
-  id: 'punho', ordem: 2, serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
+  id: 'punho', ordem: 2, combina: ['kaiju', 'explosao', 'maquina'], serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
   autor: {
     nome: 'Goro Asakawa', papel: 'autor de Punho de Vidro', retrato,
     saudacao: 'Chefe. Terceira rachadura: Daigo, o do punho de vidro, contra Tora, o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',

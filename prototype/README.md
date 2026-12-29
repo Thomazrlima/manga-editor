@@ -17,6 +17,7 @@ Você é o editor-chefe. Três autores e três edições: toque num quadro, conv
 - O jogo não conta os erros nem diz se você acertou antes de publicar.
 - O pedido digitado aceita uma letra errada em palavras longas; "ajuda" lista o que o quadro permite.
 - A música é gerada na hora, uma por série, e segue o botão de som.
+- No fim de cada edição sai uma nota de 0 a 10. Abaixo de 3, a revista vai à falência.
 - A série escolhida para a capa vende ou encalha em dobro.
 - A autora tem 3 de paciência. O que for publicado muda o capítulo seguinte.
 

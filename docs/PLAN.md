@@ -74,6 +74,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-20 | O documento de design passa a descrever o jogo atual; a primeira proposta vira `game-design-v1.md` | Pedido do responsável: próximo passo 6 | Sim |
 | D-21 | Capa escolhida pelo editor, que conta em dobro; terceira edição com erros de detalhe; o Farol passa a nomear Shun, explicar o avô e não resolver o perdão de graça | O responsável pediu para continuar o roteiro por conta própria; são escolhas do Claude, sujeitas a revisão | Sim |
 | D-22 | Personagens ganham perfil, costas e gestos; edições 2 e 3 com 3 páginas e 3 erros; música gerada em código | Pedido do responsável para atacar os pontos fracos do protótipo | Sim |
+| D-23 | Nota por edição (erros pegos, acréscimos, mexidas ruins e um pouco de sorte); abaixo de 3 a revista vai à falência; layout próprio para celular deitado | Pedido do responsável; os pesos são escolha do Claude e devem ser calibrados no teste | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar

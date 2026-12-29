@@ -135,7 +135,7 @@ function comEspaco(q, estado) {
 }
 RP.casos.farol = {
   continuacao,
-  id: 'farol', ordem: 1, serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
+  id: 'farol', ordem: 1, combina: ['fantasma', 'desastre'], serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
   autor: {
     nome: 'Ibuki Natsume', papel: 'autora de O Farol de Sal', retrato: (h) => A().retrato('ibuki', h),
     saudacao: 'Chefe, o capítulo 4 chegou. Lê e me diz o que achou.', porque: 'Porque é a lembrança e a culpa de alguém. Se não dá pra sentir, me diz o que mudar.', gostei: 'Sério? Vou guardar essa. Obrigada!',

@@ -185,7 +185,7 @@ function continuacao(mem, edicao) {
 }
 RP.casos.cozinha = {
   continuacao,
-  id: 'cozinha', ordem: 3, serie: 'Cozinha das Nove Luas', capitulo: 'Capítulo 7: A sétima lua', tema: { papel: AM, tinta: T, destaque: CB },
+  id: 'cozinha', ordem: 3, combina: ['animal', 'fantasma'], serie: 'Cozinha das Nove Luas', capitulo: 'Capítulo 7: A sétima lua', tema: { papel: AM, tinta: T, destaque: CB },
   autor: {
     nome: 'Rin Tachibana e Saku Morioka', papel: 'roteiro e arte de Cozinha das Nove Luas', retrato,
     saudacao: 'Rin: Chefe, chegou o capítulo 7. Saku: quer dizer... quase no prazo.', porque: 'Rin: Três razões. A primeira é a Hana. Saku: as outras duas também, talvez.', gostei: 'Rin: Obrigada. Saku: vou comemorar com um bolinho.',
