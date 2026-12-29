@@ -59,6 +59,7 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | D-05 | MVP com três edições curtas, um caso em cada, mais epílogo | Uma única edição não mostra consequência, que é parte do diferencial | Sim |
 | D-06 | Direção visual A, Duas Tintas, como recomendação | Lidera nos cinco cenários de pesos e é a de menor custo estimado; aprovação final é do responsável | Sim |
 | D-07 | Lápis editorial vermelho | A direção A depende do vermelho como cor da ação do jogador | Sim |
+| D-08 | O responsável é o autor de todos os commits; Claude entra só como coautor e continua enviando para `main` | Pedido do responsável. A autoria dos 13 primeiros commits foi corrigida com um único force push autorizado, sem mudar conteúdo; os hashes anteriores deixaram de valer | Sim |
 | D-04 | Base comum de nomes e limites em `docs/design/canon.md` | Evita contradição entre agentes paralelos | Sim |
 
 ## 6. Hipóteses iniciais a testar
