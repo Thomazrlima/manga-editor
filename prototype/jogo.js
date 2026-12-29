@@ -1,8 +1,8 @@
 (() => {
-const { arte, caso: K, interpretar } = RP;
+const { arte, caso: K, conversa } = RP;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const nova = () => ({ v: 4, fase: 'capa', pg: 1, edits: {}, aberto: null, reacao: null, pista: null });
+const nova = () => ({ v: 5, fase: 'capa', pg: 1, edits: {}, chat: [{ de: 'ela', texto: 'Chefe, o capítulo 4 chegou! Tem 3 erros meus aí, eu sei. Toca num quadro e me fala.', humor: 'sorriso' }], foco: null, duvida: null, aberto: false, pista: null });
 let S = nova();
 const largo = window.matchMedia('(min-width: 900px)');
 const pagina = (id) => Number(id.split('-')[0]);
@@ -18,7 +18,7 @@ function quadro(id, { botao = false, dim, edits = S.edits, semMarca = false } = 
   const falas = (q.fala || []).map(([, t, c]) => `<span class="balao ${c}">${esc(t)}</span>`).join('');
   const rotulo = `${nomeDe(id)}. ${q.alt}. ${(q.fala || []).map((f) => f[0] + ': ' + f[1]).join(' ')}`;
   const tag = botao ? 'button' : 'div', riscado = !semMarca && Object.keys(e).length;
-  return `<${tag} class="quadro ${dim ? 'na-pagina' : q.t || 'cheio'}" ${botao ? `data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${arte.quadro(q)}${falas}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub)}</small></span>` : ''}${q.nome ? `<span class="casco">${q.nome}</span>` : ''}${riscado ? RISCO : ''}${e.nota && !semMarca ? `<span class="postit">${esc(e.nota)}</span>` : ''}</${tag}>`;
+  return `<${tag} class="quadro ${dim ? 'na-pagina' : q.t || 'cheio'}" ${botao ? `data-q="${id}"` : 'role="img"'} aria-label="${esc(rotulo)}">${arte.quadro(q)}${falas}${q.titulo ? `<span class="titulo">${esc(q.titulo)}<small>${esc(q.sub)}</small></span>` : ''}${q.nome ? `<span class="casco">${q.nome}</span>` : ''}${riscado ? RISCO : ''}${botao && S.foco === id ? '<span class="cantos"></span>' : ''}${e.nota && !semMarca ? `<span class="postit">${esc(e.nota)}</span>` : ''}</${tag}>`;
 }
 // Toda página mede 320 x 560.
 const PESO = { alto: 260, cheio: 180, meio: 195 };
@@ -31,68 +31,39 @@ function fiadas(p) {
 const folha = (p, opc = {}, rastro = {}) => `<figure class="folha${S.pista === p && opc.botao ? ' pisca' : ''}"><div class="pagina">${fiadas(p).map((f) => `<div class="fiada" style="flex-grow:${f.h.toFixed(1)}">${f.ids.map((id) => `<div class="vaga">${quadro(id, { ...opc, dim: [f.t === 'meio' ? 156 : 320, Math.round(f.h)] })}${rastro[id] ? `<span class="rastro">${K.RASTROS[rastro[id]]}</span>` : ''}</div>`).join('')}</div>`).join('')}</div><figcaption>${p}</figcaption></figure>`;
 const visiveis = () => { if (!largo.matches) return [S.pg]; const i = S.pg - (S.pg % 2 ? 0 : 1); return [i, i + 1]; };
 
-// ---------- Folha de edição de um quadro
-function opcoes(id) {
-  const o = K.QUADROS[id], q = K.montar(id, S.edits[id]), grupos = [];
-  const par = (nome, chave, lista, atual) => grupos.push(`<div class="grupo"><span>${nome}</span><div class="${chave === 'expr' ? 'caras' : ''}">${lista.map(([v, r]) => `<button data-a="mudar" data-c="${chave}" data-v="${v}" aria-pressed="${v === atual}" class="${v === atual ? 'sel' : ''}">${r}</button>`).join('')}</div></div>`);
-  if (o.cena === 'sala' || o.cena === 'salaDia') par('Janela', 'cena', [['sala', '🌙 Noite'], ['salaDia', '☀️ Dia']], q.cena);
-  if (o.cena === 'feixe' || o.cena === 'apagado') par('Farol', 'cena', [['feixe', '💡 Aceso'], ['apagado', '⚫ Apagado']], q.cena);
-  if (K.temTetsu(o)) par('Barba', 'barba', [['1', 'Com'], ['0', 'Sem']], K.semBarba(q) ? '0' : '1');
-  if (q.gente && q.gente.length) par('Rosto', 'expr', [['neutro', '😐'], ['sorriso', '😊'], ['triste', '😢'], ['bravo', '😠'], ['assustado', '😨'], ['chorando', '😭']], (S.edits[id] || {}).expr);
-  grupos.push(`<div class="grupo"><span>Colocar</span><div class="selos">${Object.entries(K.IDEIAS).map(([k, v]) => `<button data-a="mudar" data-c="ideia" data-v="${k}" aria-pressed="${q.ideia === k}" class="${q.ideia === k ? 'sel' : ''}" aria-label="${v.nome}" title="${v.nome}">${arte.quadro({ cena: 'liso', ideia: k, dim: [200, 190] })}</button>`).join('')}</div></div>`);
-  if (o.fala) grupos.push(`<div class="grupo"><label for="fala">Fala</label><div><input id="fala" class="fala-quadro" maxlength="90" value="${esc((q.fala || []).map((f) => f[1]).join(' '))}" placeholder="sem fala"></div></div>`);
-  return grupos.join('');
+// ---------- Conversa
+const rosto = (humor) => arte.retrato('ibuki', humor);
+function bolha(m, i, ultima) {
+  const corpo = m.quadro ? `<div class="anexo">${quadro(m.quadro, { edits: { [m.quadro]: m.e }, semMarca: true })}<small>${nomeDe(m.quadro)}</small></div>` : `<p>${esc(m.texto)}</p>`;
+  return `<li class="${m.de}${i >= ultima ? ' nova' : ''}">${m.de === 'ela' && m.texto ? rosto(m.humor) : ''}${corpo}</li>`;
 }
-function editor() {
-  const id = S.aberto, r = S.reacao;
-  return `<div class="editor" role="dialog" aria-modal="true" aria-label="${nomeDe(id)}">
-    <header><b>${nomeDe(id)}</b>${mudou(id) ? '<button data-a="desfazer">↺ Desfazer</button>' : ''}<button class="forte" data-a="fechar">Pronto ✓</button></header>
-    <div class="palco">${quadro(id, { semMarca: true })}${r ? `<div class="reacao" role="status">${arte.retrato('ibuki', r.humor)}<p>${esc(r.texto)}</p></div>` : ''}</div>
-    <div class="controles">
-      <form id="anota"><input id="texto" autocomplete="off" maxlength="80" placeholder="Escreva sua anotação" aria-label="Escreva sua anotação" value="">${LAPIS}<button class="forte" aria-label="Anotar">➤</button></form>
-      ${(S.edits[id] || {}).nota ? `<p class="postit solto">${esc(S.edits[id].nota)}</p>` : ''}
-      ${opcoes(id)}
-    </div></div>`;
-}
-function reagir(id, patch) {
-  const er = K.ERROS.find((x) => x.quadro === id), q = K.montar(id, S.edits[id]);
-  if (er && er.certo(q) && !er.certo(K.QUADROS[id])) return { humor: 'sorriso', texto: 'Era um erro meu. Obrigada!' };
-  if (patch.ideia) return { humor: K.IDEIAS[patch.ideia].humor, texto: K.IDEIAS[patch.ideia].ibuki };
-  if (K.apurar({ [id]: S.edits[id] }).estragos) return { humor: 'triste', texto: 'Tem certeza? Antes batia com o resto.' };
-  return { humor: 'neutro', texto: 'Feito.' };
-}
-function mudar(patch) {
-  const id = S.aberto, e = { ...S.edits[id], ...patch }, o = K.QUADROS[id];
-  if (e.cena === o.cena) delete e.cena;
-  if (e.ideia === null) delete e.ideia;
-  if (e.barba !== undefined && e.barba === !K.semBarba(o)) delete e.barba;
-  if (e.fala !== undefined && e.fala === (o.fala || []).map((f) => f[1]).join(' ')) delete e.fala;
-  if (e.expr === 'neutro' && (o.gente || []).every((g) => g[3] === 'neutro')) delete e.expr;
-  if (Object.keys(e).length) S.edits[id] = e; else delete S.edits[id];
-  S.reacao = reagir(id, patch);
-}
-function anotar(texto) {
-  texto = texto.trim(); if (!texto) return;
-  const id = S.aberto, o = K.QUADROS[id], q = K.montar(id, S.edits[id]);
-  const patch = interpretar(texto, { gente: !!(q.gente && q.gente.length), fala: o.fala ? '' : undefined, janela: /^sala/.test(o.cena), farol: o.cena === 'feixe' || o.cena === 'apagado', barba: K.temTetsu(o) });
-  if (patch) mudar(patch);
-  else { S.edits[id] = { ...S.edits[id], nota: texto }; S.reacao = { humor: 'serio', texto: 'Anotado. Vou pensar nisso no próximo desenho.' }; }
+let vistas = 0;
+function chat() {
+  const humor = [...S.chat].reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
+  const chips = S.duvida ? ['Faz assim mesmo', 'Deixa como está'] : S.foco ? conversa.sugestoes(S.foco, S.edits[S.foco]) : [];
+  const h = `<section class="conversa" aria-label="Conversa com a autora">
+    <header>${rosto(humor)}<div><b>Ibuki Natsume</b><small>autora de O Farol de Sal</small></div>${largo.matches ? '' : '<button class="forte" data-a="fechar">Ver o mangá</button>'}</header>
+    <ol id="fio-conversa" aria-live="polite">${S.chat.map((m, i) => bolha(m, i, vistas)).join('')}</ol>
+    <footer>${chips.length ? `<div class="rapidas">${chips.map((c) => `<button data-a="dizer" data-v="${esc(c)}">${esc(c)}</button>`).join('')}${S.foco && !S.duvida && K.QUADROS[S.foco].fala ? '<button data-a="fala">Mudar a fala…</button>' : ''}${mudou(S.foco) ? '<button data-a="dizer" data-v="Desfaz">↺ Desfazer</button>' : ''}</div>` : ''}
+      <form id="anota"><input id="texto" autocomplete="off" maxlength="90" placeholder="${S.foco ? 'Fale com a autora' : 'Toque num quadro para falar dele'}" aria-label="Mensagem para a autora">${LAPIS}<button class="forte" aria-label="Enviar">➤</button></form></footer>
+  </section>`;
+  return h;
 }
 
 const TELAS = {
   capa: () => `<div class="capa"><h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>
     <div class="vitrine">${arte.quadro({ cena: 'abertura', ideia: 'kaiju', escala: .64, dim: [320, 250] })}</div>
-    <p class="legenda">Ache os <b>3 erros</b> do mangá.<br>Toque no quadro e conserte.</p>
+    <p class="legenda">Ache os <b>3 erros</b> do mangá.<br>Toque no quadro e fale com a autora.</p>
     <button class="forte abrir" data-a="comecar">Começar</button></div>`,
   mesa: () => {
     const v = visiveis(), r = K.apurar(S.edits);
-    return `<div class="livro">${v.map((p) => folha(p, { botao: true })).join('')}</div>
+    return `<div class="mesa"><div class="area"><div class="livro">${v.map((p) => folha(p, { botao: true })).join('')}</div>
     <div class="barra"><nav class="rodape" aria-label="Páginas">
       <button class="seta" data-a="prox" ${v.at(-1) >= 8 ? 'disabled' : ''} aria-label="Próxima página">◀</button>
       <div class="pontos">${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `<button data-a="pg" data-v="${p}" class="${v.includes(p) ? 'sel' : ''}${idQuadros(p).some(mudou) ? ' riscada' : ''}" aria-label="Ir para a página ${p}">${p}</button>`).join('')}</div>
       <button class="seta" data-a="ant" ${v[0] <= 1 ? 'disabled' : ''} aria-label="Página anterior">▶</button>
     </nav>
-    <div class="acoes"><button data-a="pista">💡 Pista</button><button class="forte" data-a="publicar">Publicar ➜</button></div></div>`;
+    <div class="acoes"><button data-a="pista">💡 Pista</button><button data-a="abrir-conversa" class="so-celular">💬 Natsume</button><button class="forte" data-a="publicar">Publicar ➜</button></div></div></div>${largo.matches ? chat() : ''}</div>`;
   },
   fim: () => {
     const r = K.apurar(S.edits), rastro = {};
@@ -108,9 +79,14 @@ function desenha(manter) {
   $('topo').hidden = S.fase === 'capa';
   $('tela').dataset.fase = S.fase;
   $('tela').innerHTML = TELAS[S.fase]();
-  const g = $('gaveta'), rolagem = g.scrollTop;
-  g.hidden = !S.aberto; g.innerHTML = S.aberto ? editor() : ''; g.scrollTop = rolagem;
-  document.body.style.overflow = S.aberto ? 'hidden' : '';
+  const g = $('gaveta'), aberta = S.fase === 'mesa' && S.aberto && !largo.matches;
+  g.hidden = !aberta; g.innerHTML = aberta ? chat() : '';
+  document.body.style.overflow = aberta ? 'hidden' : '';
+  const lista = $('fio-conversa');
+  if (lista) {
+    lista.scrollTop = lista.scrollHeight;
+    vistas = S.chat.length;
+  }
   if (!manter) window.scrollTo(0, 0);
 }
 const ir = (p) => { S.pg = Math.max(1, Math.min(8, p)); S.pista = null; };
@@ -118,30 +94,25 @@ const ACOES = {
   comecar: () => { S.fase = 'mesa'; }, pg: (v) => ir(Number(v)),
   prox: () => ir(visiveis().at(-1) + 1), ant: () => ir(visiveis()[0] - (largo.matches ? 2 : 1)),
   pista: () => { const falta = K.apurar(S.edits).achados.find((a) => !a.bom); if (falta) { S.pg = pagina(falta.quadro); S.pista = S.pg; } },
-  publicar: () => { S.fase = 'fim'; }, reiniciar: () => { S = nova(); },
-  fechar: () => { S.aberto = null; S.reacao = null; },
-  desfazer: () => { delete S.edits[S.aberto]; S.reacao = null; },
-  mudar: (v, c) => {
-    const atual = K.montar(S.aberto, S.edits[S.aberto]);
-    mudar({ [c]: c === 'barba' ? v === '1' : c === 'ideia' && atual.ideia === v ? null : v });
-  }
+  publicar: () => { S.fase = 'fim'; }, reiniciar: () => { S = nova(); vistas = 0; },
+  'abrir-conversa': () => { S.aberto = true; }, fechar: () => { S.aberto = false; },
+  dizer: (v) => conversa.enviar(S, v),
+  fala: () => {}
 };
 document.addEventListener('click', (e) => {
   const q = e.target.closest('[data-q]');
-  if (q) { S.aberto = q.dataset.q; S.reacao = null; S.pista = null; $('gaveta').scrollTop = 0; return desenha(true); }
-  if (e.target.id === 'gaveta') { ACOES.fechar(); return desenha(true); }
+  if (q) { conversa.abrir(S, q.dataset.q); S.aberto = true; S.pista = null; return desenha(true); }
   const b = e.target.closest('[data-a]'); if (!b) return;
   e.preventDefault();
   const antes = S.fase, a = b.dataset.a;
-  ACOES[a](b.dataset.v, b.dataset.c);
+  if (a === 'fala') { const c = $('texto'); c.value = 'A fala devia ser ""'; c.focus(); c.setSelectionRange(c.value.length - 1, c.value.length - 1); return; }
+  ACOES[a](b.dataset.v);
   desenha(antes === S.fase);
 });
-document.addEventListener('submit', (e) => { e.preventDefault(); anotar($('texto').value); desenha(true); });
-document.addEventListener('change', (e) => { if (e.target.id === 'fala' && S.aberto) { mudar({ fala: e.target.value.trim() }); desenha(true); } });
+document.addEventListener('submit', (e) => { e.preventDefault(); conversa.enviar(S, $('texto').value); desenha(true); if (matchMedia('(hover:hover)').matches) $('texto')?.focus({ preventScroll: true }); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && S.aberto) { ACOES.fechar(); desenha(true); }
-  if (e.key === 'Enter' && e.target.id === 'fala') e.target.blur();
-  if (S.fase === 'mesa' && !S.aberto && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { if (e.key === 'ArrowLeft') ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true); }
+  if (S.fase === 'mesa' && e.target.tagName !== 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { if (e.key === 'ArrowLeft') ACOES.prox(); else if (visiveis()[0] > 1) ACOES.ant(); desenha(true); }
 });
 // Arrastar o dedo vira a página; como no mangá, para a direita avança.
 let toque = null;
@@ -154,7 +125,7 @@ document.addEventListener('touchend', (e) => {
 });
 largo.addEventListener('change', () => desenha(true));
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
-const comecar = (d) => { if (d && d.v === 4) S = { ...nova(), ...d }; desenha(); };
+const comecar = (d) => { if (d && d.v === 5) S = { ...nova(), ...d }; desenha(); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(comecar) : comecar(window.claude?.hot?.data);
 })();

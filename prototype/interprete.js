@@ -83,5 +83,5 @@ function interpretar(texto, ctx = {}) {
   }
   return null;
 }
-globalThis.RP = Object.assign(globalThis.RP || {}, { interpretar });
+globalThis.RP = Object.assign(globalThis.RP || {}, { interpretar, sem });
 })();
