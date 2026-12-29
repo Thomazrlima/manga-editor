@@ -27,14 +27,14 @@
 | # | Etapa | Responsável | Depende de | Entregável | Status | Evidência |
 |---|---|---|---|---|---|---|
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
-| 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | 🔄 | |
+| 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ✅ | [Mercado](research/market.md), [matriz de concorrentes](research/competitors.csv) e [relatório](research/agents/01-mercado.md). itch.io, consoles e celular só por busca |
 | 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ✅ | [Público](research/audience.md) e [relatório](research/agents/02-publico.md). Avaliações da Steam, sem testes com jogadores |
 | 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliada com o GDD |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ✅ | [Direção visual](design/visual-direction.md), quatro imagens em [mockups](design/mockups/) e [relatório](research/agents/05-direcao-de-arte.md). Imagens inspecionadas também pelo coordenador |
 | 6 | UX/UI e wireframes | Agente 6 | 3, 5 | `docs/design/ux.md`, `docs/design/mockups/` | ✅ | [UX](design/ux.md), nove wireframes no [índice visual](design/mockups/README.md) e [relatório](research/agents/06-ux-ui.md). Sem teste com jogadores |
 | 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ✅ | [Arquitetura](technical/architecture.md) e [relatório](research/agents/07-viabilidade-tecnica.md). Engine quase empatada; exemplo de dados a revisar contra o GDD na etapa 10 |
-| 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ⬜ | |
+| 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | 🔄 | |
 | 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ⬜ | |
 | 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
 | 11 | Revisão final independente | Agente 10 | 10 | `docs/research/agents/10-coordenacao.md` | ⬜ | |
@@ -95,3 +95,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 4, 6 | Narrativa e UX alinhadas às regras finais. Três ajustes finos no GDD (carta sobre o sal, hora do naufrágio, entrega da chave) ficam para a rodada de correções após a etapa 9 |
 | 2026-12-29 | 3 | Três ajustes de coerência no Caso A (chave, hora do naufrágio, resposta do sal) |
 | 2026-12-29 | 2 | Demanda por dedução e documentos comprovada; por editor de mangá, não. H-02 parcialmente apoiada. MVP de ~125 min próximo do limite de reembolso |
+| 2026-12-29 | 1 | 63 itens comparados. Nenhum concorrente igual encontrado. Veredito: protótipo barato, não produção. Nome público a rever |
