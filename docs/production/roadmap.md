@@ -54,7 +54,7 @@ Três casos no MVP (A, B, C) e epílogo; dez na campanha completa `[HIPÓTESE]`.
 | Variantes de balões | 15 | GDD | 6 + 3 + 6 ✓ |
 | Página de rosto da reserva | 1 | GDD | ✓ |
 | Desenhos do pedido livre (20 coisas × 3 traços) | 60 | [pedido livre](../design/pedido-livre.md) | 60 × 2 h = 120 h ✓ |
-| Palavras em português, com 20% de margem | ~11.370 + 3.000 | [Narrativa §6.3](../design/narrative.md#63-volume-de-texto) + pedido livre `[HIPÓTESE]` | A narrativa ainda não reflete os cortes; manter até revisar |
+| Palavras em português, com 20% de margem | ~11.370 + 3.000 | [Narrativa §6.4](../design/narrative.md#64-volume-de-texto) + pedido livre `[HIPÓTESE]` | A narrativa ainda não reflete os cortes; manter até revisar |
 | Frases de carta do editor | 9 | GDD | 3 × 3 ✓ |
 | Duração da 1ª partida | 60 a 125 min `[HIPÓTESE]` | GDD | (15–35) + (15–35) + (20–45) + 10 ✓ |
 

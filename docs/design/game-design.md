@@ -87,7 +87,7 @@ O bloco de recados fica aberto desde a resposta do autor, **antes de as saídas 
 |---|---|
 | Saída prevista que o autor proporia | Igual a ouvir: mesmos custo, valor e confiança |
 | Saída prevista que ele não proporia | Aviso de que é imposição, antes de confirmar |
-| Ideia reconhecida, mas fora do caso, como um kaiju | O autor dá sua opinião. Se aceitar, faz o esboço e a ideia ocupa o pedido daquela nota: 1 quadro de desenho. O problema continua sem solução |
+| Ideia reconhecida, mas fora do caso, como um kaiju | O autor dá sua opinião. Se aceitar, faz só o esboço, que não é publicado, não custa quadro nem gera carta (D-11). O problema continua sem solução |
 | Nada reconhecido | O autor pede para explicar e mostra os cartões, sem gastar a linha |
 
 O pedido livre não dá ponto por si. Pontua apenas quando coincide com uma solução prevista para o problema provado. O jogador sempre confirma o que o jogo entendeu. Digitar nunca é obrigatório.

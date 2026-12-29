@@ -393,7 +393,7 @@ Implementa a proposta de [pedido-livre.md](../design/pedido-livre.md). Entra só
 - **Pontuação:** um pedido que cai em nível 1 executa a opção correspondente, com custo e valor dela. Nível 2 não pontua.
 - **Privacidade:** o save guarda só a intenção (IDs), nunca a frase. Com Steam Cloud, gravar a frase a tiraria do computador, o que a proposta proíbe.
 - **Entrada:** teclado físico, teclado virtual do Deck e cartões equivalentes. O campo é um controle comum, legível por leitor de tela.
-- **Lacuna de regra:** a proposta diz que uma ideia aceita pode atrapalhar a história, mas não define dias, valor nem arte final na página publicada. Até decisão do design, o nível 2 fica **só no esboço**. Publicar qualquer coisa em qualquer quadro exigiria arte acabada para cada combinação.
+- **Regra (D-11):** o nível 2 fica **só no esboço**, sem custo de quadro, publicação ou carta. Publicar qualquer coisa em qualquer quadro exigiria arte acabada para cada combinação.
 
 ## 7. Dados narrativos
 

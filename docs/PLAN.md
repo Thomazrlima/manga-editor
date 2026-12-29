@@ -36,8 +36,8 @@
 | 7 | Viabilidade técnica | Agente 7 | 0 | `docs/technical/architecture.md` | ✅ | [Arquitetura](technical/architecture.md) e [relatório](research/agents/07-viabilidade-tecnica.md). Engine quase empatada; exemplo de dados a revisar contra o GDD na etapa 10 |
 | 8 | Produção e negócio | Agente 8 | 1, 3, 5, 7 | `docs/production/roadmap.md`, `validation.md`, `risks.md` | ✅ | [Roteiro](production/roadmap.md), [validação](production/validation.md), [riscos](production/risks.md) e [relatório](research/agents/08-producao-negocio.md). Custos e receitas são hipóteses |
 | 9 | Revisão crítica | Agente 9 | 1 a 8 | `docs/research/agents/09-revisao-critica.md` | ✅ | [Revisão crítica](research/agents/09-revisao-critica.md): não aprovar produção; só teste em papel após corrigir R-01 a R-03 |
-| 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ⬜ | |
-| 11 | Revisão final independente | Agente 10 | 10 | `docs/research/agents/10-coordenacao.md` | ⬜ | |
+| 10 | Integração, matrizes e fontes | Agente 10 | 1 a 9 | `docs/research/README.md`, `docs/research/sources.md` | ✅ | [Relatório executivo](research/README.md) com quatro matrizes recalculadas por script e [fontes consolidadas](research/sources.md) (218 linhas, geradas por script) |
+| 11 | Revisão final independente | Agente 10 | 10 | `docs/research/agents/10-coordenacao.md` | ✅ | [Revisão final](research/agents/10-coordenacao.md), com links relativos checados por script. Feita pelo mesmo agente da etapa 10; contradições abertas registradas nela |
 
 Cada agente também entrega um relatório independente em `docs/research/agents/`.
 
@@ -106,3 +106,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 8 | R-02, R-07, R-08, R-09 e R-11 atendidos. MVP base R$ 462 mil com pedido livre; primeiro degrau menor de ~R$ 61 mil e tetos aguardam aprovação [HIPÓTESE] |
 | 2026-12-29 | 3 | R-01, R-03 a R-06 e R-08 corrigidos; vales retirados; 25 páginas finalizadas; pedido livre integrado. Alinhamento dos demais documentos em andamento |
 | 2026-12-29 | 6 | Marca e paleta em `docs/design/brand/`, [tela 10](design/mockups/ux-10-pedido-escrito.png) e teste em script do pedido livre: 45 de 70 frases novas certas, abaixo da meta. Publicar ou não a ideia digitada aguarda o responsável |
+| 2026-12-29 | 10, 11 | Relatório executivo, matrizes, fontes e revisão final. Custo do esboço alinhado a D-11; não aprovar produção |

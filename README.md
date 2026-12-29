@@ -16,7 +16,7 @@
 
 [![Um pedido digitado vira um kaiju na página](docs/design/mockups/ux-10-pedido-escrito.png)](docs/design/pedido-livre.md)
 
-*O jogador digita, confere o que foi entendido e o autor adapta a ideia à própria história. [Como funciona](docs/design/pedido-livre.md).*
+*O jogador digita e confere o que foi entendido. A imagem mostra uma variante ainda não aprovada, em que a ideia é publicada; na regra atual, ela vira só um esboço. [Como funciona](docs/design/pedido-livre.md).*
 
 ## Identidade visual: Duas Tintas
 
@@ -51,6 +51,7 @@ As imagens são arte conceitual feita por código com assistência de IA. Não s
 
 | Para entender | Leia |
 |---|---|
+| Resumo executivo | [Relatório de pré-produção](docs/research/README.md) |
 | Situação e decisões | [Plano mestre](docs/PLAN.md) |
 | Próximo passo | [Plano da primeira versão jogável](docs/production/plano-primeira-versao.md) |
 | Regras e casos completos | [Game design](docs/design/game-design.md) |

@@ -265,7 +265,7 @@ Exemplo do monstro, depois de confirmar: Natsume diz "Se aparece um monstro, nin
 - **Escrever não rende vantagem escondida.** A mesma saída vale o mesmo por cartão ou por escrito.
 - **Se a promessa for grande demais, o recado frustra.** O texto de ajuda diz "Escreva uma ideia curta para este quadro", e não "peça o que quiser".
 
-**A conciliar.** O GDD diz que a ideia aceita ocupa o pedido da nota e 1 quadro de desenho; a decisão D-11 e a tabela de [pedido-livre.md](pedido-livre.md#decisão-em-aberto-publicar-a-ideia) dizem que o esboço não custa nada nem é publicado. O wireframe 4.4 para antes desse ponto. Os cartões também diferem: *o quê, tamanho e onde* em 4.4; *fazer, o quê e onde* em 4.10. O ideal é mostrar só as partes que a frase trouxe.
+**Custo do esboço.** Vale a decisão D-11: o esboço não custa quadro, não é publicado nem gera carta ([tabela](pedido-livre.md#decisão-em-aberto-publicar-a-ideia)). O wireframe 4.4 para antes desse ponto. **A conciliar:** os cartões diferem entre wireframes: *o quê, tamanho e onde* em 4.4; *fazer, o quê e onde* em 4.10. O ideal é mostrar só as partes que a frase trouxe.
 
 ## 8. Leitura, zoom e transcrição
 
