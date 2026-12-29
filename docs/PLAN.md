@@ -27,8 +27,8 @@
 | # | Etapa | Responsável | Depende de | Entregável | Status | Evidência |
 |---|---|---|---|---|---|---|
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
-| 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | ⬜ | |
-| 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ⬜ | |
+| 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | 🔄 | |
+| 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | 🔄 | |
 | 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliada com o GDD |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ✅ | [Direção visual](design/visual-direction.md), quatro imagens em [mockups](design/mockups/) e [relatório](research/agents/05-direcao-de-arte.md). Imagens inspecionadas também pelo coordenador |
@@ -46,6 +46,8 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | Data | Limitação | Evidência | Contorno |
 |---|---|---|---|
 | 2026-12-29 | `store.steampowered.com`, `itch.io`, `docs.godotengine.org`, `www.reddit.com`, `en.wikipedia.org` recusados pela rede da sessão; `steamspy.com` também não resolveu na leitura de páginas | HTTP 403 do proxy (`connect_rejected`) e `ENOTFOUND` | Adiantar etapas que não dependem deles; pedir liberação dos hosts; usar a busca web com profundidade declarada |
+| 2026-12-29 | Responsável liberou Steam, itch.io, Wikipedia e docs do Godot. Reddit não pode ser adicionado | Resposta da ferramenta de ambiente | Reddit só por resultado de busca, com profundidade declarada |
+| 2026-12-29 | itch.io responde com verificação anti-robô (HTTP 403 do próprio site) | Página "Just a moment..." | Não contornar; usar resultado de busca e declarar a lacuna |
 
 ## 5. Decisões
 
