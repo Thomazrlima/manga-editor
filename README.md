@@ -53,7 +53,8 @@ As imagens são arte conceitual feita por código com assistência de IA. Não s
 |---|---|
 | Resumo executivo | [Relatório de pré-produção](docs/research/README.md) |
 | Situação e decisões | [Plano mestre](docs/PLAN.md) |
-| Próximo passo | [Plano da primeira versão jogável](docs/production/plano-primeira-versao.md) |
+| Jogar | [Prévia jogável do Caso A](prototype/README.md) |
+| Próximo passo | [Plano de ação](docs/production/plano-primeira-versao.md) |
 | Regras e casos completos | [Game design](docs/design/game-design.md) |
 | Pedido digitado e algoritmo | [Pedido livre](docs/design/pedido-livre.md) |
 | Arte e telas | [Direção visual](docs/design/visual-direction.md) · [UX](docs/design/ux.md) |

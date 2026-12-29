@@ -1,41 +1,37 @@
-# Plano da primeira versão jogável
+# Plano de ação: da prévia jogável ao montador de arte
 
-Objetivo: chegar o mais rápido possível a algo que se jogue no navegador e responda a uma pergunta: **é divertido achar o problema, provar e discutir com o autor?** Este plano aguarda aprovação; nada foi implementado.
+Em 2026-12-29 o responsável pediu uma **prévia funcional da jogabilidade** e um plano concreto do que dá para ir fazendo. Este documento substitui a proposta anterior, que aguardava aprovação.
 
-## Recorte
+Pergunta que a prévia precisa responder: **é divertido achar o problema, provar e discutir com a autora?**
 
-Um caso só, o Caso A (*O Farol de Sal*), cujo roteiro já está no [GDD](../design/game-design.md#8-caso-a-o-farol-de-sal). Cerca de 15 a 25 minutos de jogo `[HIPÓTESE]`.
+## Pronto: prévia 1
 
-| Entra | Fica para depois |
-|---|---|
-| Ler as 8 páginas e ampliar quadros | Casos B e C |
-| Marcar, ligar duas pontas, escolher um dos 4 cartões | Edições seguintes e promessa a cumprir |
-| Pauta de 3 linhas e conversa com Ibuki | Calendário completo, espelho da revista |
-| Ouvir ou impor | Salvamento, controle, Steam Deck |
-| Pedido digitado com dicionário pequeno (inclui kaiju) | Outros idiomas, som |
-| Página alterada e reação de três leitores | Arte final |
+Código em [`prototype/`](../../prototype/README.md). JavaScript simples, sem servidor e sem IA.
 
-## Técnica
+- Caso A completo: 8 páginas, lápis vermelho, duas pontas, cartões, pauta de 3, reunião, impressão e leitores.
+- Pedido digitado, com confirmação antes de valer. "Monstro gigante" desenha o kaiju no quadro.
+- Arte montada em tempo real por peças: rosto, olhos, boca, cabelo, roupa, acessórios, cenário e objetos.
+- Testes automáticos das regras, das provas e dos desenhos.
 
-Navegador, TypeScript, sem servidor. Textos e regras ficam em arquivos de dados, reaproveitáveis. É uma escolha para o protótipo: a [arquitetura](../technical/architecture.md) recomenda Godot para o jogo final, e essa decisão continua aberta. A arte é provisória, desenhada em SVG a partir dos wireframes.
+Ficou de fora: dias de desenho, confiança por nota além do total, promessa na edição seguinte, casos B e C, salvamento entre visitas e som.
 
-## Etapas
+## Próximos passos, em ordem
 
-| # | Etapa | O que é feito | Pronto quando |
-|---|---|---|---|
-| 1 | Ler | Base do projeto, mesa, 8 páginas, sentido da direita para a esquerda, zoom | Dá para ler o capítulo inteiro |
-| 2 | Marcar e provar | Lápis vermelho, fio entre duas pontas, cartões, pauta | Os 3 problemas e as pistas falsas respondem certo |
-| 3 | Reunião | Falas de Ibuki, propostas, imposição, confiança, dias | Os pacotes do GDD dão os mesmos totais, por teste automático |
-| 4 | Pedido digitado | Dicionário, confirmação "você quis dizer?" com correção por um toque, esboço do kaiju | Confirmação funciona; o acerto em frases novas é medido (hoje cerca de 2/3 no [teste em script](../design/pedido-livre.md#teste-do-algoritmo), meta de 80%) |
-| 5 | Na banca | Página alterada, rastro de leitura, cartas, resultado | Do começo ao fim sem travar |
-| 6 | Testar com gente | Link privado, 5 pessoas, anotar o que fazem e digitam | Decisão: seguir, mudar ou parar |
+| # | O que faço | Pronto quando |
+|---|---|---|
+| 1 | Corrigir o que o responsável achar ao jogar a prévia 1 | Ele joga até o fim sem travar em nada |
+| 2 | Registrar as frases digitadas e não entendidas, com um botão para copiá-las | As frases reais entram no dicionário e nos testes |
+| 3 | **Montador de arte:** o pedido escolhe peças (expressão, cabelo, enquadramento, cenário, coisa) e a autora mostra 2 ou 3 versões sorteadas | "Close nela, chorando, de noite" gera opções coerentes e repetíveis |
+| 4 | **Biblioteca de peças:** crescer em lotes, começando por rostos, olhos, cabelos e enquadramentos, com uma folha de amostras para aprovar cada lote | Lote 1: 12 rostos, 16 olhos, 20 cabelos e 6 enquadramentos aprovados |
+| 5 | Casos B (comédia) e C (slice of life) | Três mangás jogáveis na mesma edição |
+| 6 | Teste com outras pessoas | 5 pessoas jogam e anotamos o que fazem e digitam |
 
-Cada etapa termina com versão jogável, teste e commit. A ordem permite parar na etapa 3 e já testar o verbo central.
+A meta de longo prazo do responsável é da ordem de 100 rostos, 80 olhos e 90 cabelos. Parte pode vir de variação por número (largura, queixo, inclinação), mas cada lote precisa de revisão visual para não sair rosto repetido ou estranho.
+
+Os passos 3 e 4 são o que o responsável chamou de versão posterior. A prévia 1 já usa o mesmo método, em escala pequena, para que nada seja jogado fora.
 
 ## Como decidir depois do teste
 
-- **Seguir** (Casos B e C): pelo menos 4 de 5 pessoas resolvem um problema sem ajuda e dizem querer outro caso.
+- **Seguir** (casos B e C): pelo menos 4 de 5 pessoas resolvem um problema sem ajuda e dizem querer outro caso.
 - **Mudar:** entendem, mas acham que é caça a erros.
 - **Parar ou repensar:** não entendem o "provar" depois de duas tentativas de ajuste.
-
-Cinco pessoas é uma amostra pequena: serve para achar falhas, não para provar demanda.
