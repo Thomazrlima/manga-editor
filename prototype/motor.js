@@ -24,7 +24,14 @@ function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
 function proximaEdicao(S) {
   if (S.edicao >= EDICOES || !fechada(S) || S.pilha <= 0) return false;
-  for (const c of lista()) S.memoria[c.id] = S.casos[c.id].resultado.memoria;
+  // Publicação salva por uma versão sem memória: refaz a conta sem mexer na pilha.
+  const pilha = S.pilha;
+  for (const c of lista()) {
+    const s = S.casos[c.id];
+    if (!s.resultado.memoria) { S.atual = c.id; s.resultado = null; publicar(S); }
+    S.memoria[c.id] = s.resultado.memoria;
+  }
+  S.pilha = pilha;
   S.casos = {}; S.atual = null; S.edicao += 1;
   return true;
 }

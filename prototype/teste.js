@@ -40,6 +40,7 @@ for (const c of M.lista()) {
 }
 // Só passa de edição com os três publicados, e o que foi publicado vai junto
 { const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; } assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
+{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; delete S.casos[c.id].resultado.memoria; } M.proximaEdicao(S); assert.equal(S.pilha, 3); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);
