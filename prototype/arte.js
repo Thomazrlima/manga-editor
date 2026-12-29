@@ -210,11 +210,13 @@ const IDEIAS = {
 function estrela(n, a, b) { return 'M' + Array.from({ length: n * 2 }, (_, i) => { const r = (i % 2 ? b : a) * (1 + ((i * 7) % 5) / 18), q = i * Math.PI / n; return `${(Math.cos(q) * r).toFixed(1)},${(Math.sin(q) * r).toFixed(1)}`; }).join('L') + 'Z'; }
 
 const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
+// Anoitece uma cena de dia: véu azul, lua no lugar do sol e estrelas.
+const anoitecer = (W, H) => R(0, 0, W, H, '#141a3c', 0, .62) + estrelas(W, H * .55, 26) + C(W * .24, H * .34, 27, Y, 2) + C(W * .24 + 11, H * .34 - 8, 22, '#2a3157');
 function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
   const gente = (q.gente || []).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
-  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
+  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
 // Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
 const ideia = (chave, W, H) => IDEIAS[chave] ? `<g transform="translate(${W * .5},${H}) scale(.42) translate(${-W * .56},${-H})">${IDEIAS[chave](W, H)}</g>` : '';

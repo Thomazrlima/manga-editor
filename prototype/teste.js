@@ -6,7 +6,7 @@ const assert = require('node:assert'); const { motor: M, casos, interpretar } = 
 const ok = (s, onde) => assert(typeof s === 'string' && s.length > 150 && !/NaN|undefined/.test(s), onde);
 for (const c of M.lista()) {
   ok(c.capa(), c.id + ' capa'); ok(c.autor.retrato('neutro'), c.id + ' retrato');
-  for (const k of ['saudacao', 'porque', 'gostei', 'duvida', 'cansou', 'refiz', 'ideia', 'anotei']) assert(c.autor[k], c.id + ' ' + k);
+  for (const k of ['saudacao', 'porque', 'gostei', 'duvida', 'cansou', 'refiz', 'ideia']) assert(c.autor[k], c.id + ' ' + k);
   for (const [id, q] of Object.entries(c.quadros)) {
     assert(q.comento, `${c.id} ${id} sem comento`);
     const dim = q.t === 'meio' ? [156, 195] : [320, 200];
@@ -63,6 +63,14 @@ for (const c of M.lista()) {
 // Depois de uma revisão ruim o autor chega receoso; depois de uma limpa, confiante
 { const S = M.novo(); S.edicao = 2; const mem = { erradas: ['a', 'b'], ousou: [], ideias: [], estilo: false, passo: -1, capa: false };
   S.memoria = { farol: mem }; assert.equal(M.caso(S, 'farol').autor.postura, 'receio'); S.memoria = { farol: { ...mem, erradas: [], passo: 1 } }; assert.equal(M.caso(S, 'farol').autor.postura, 'confia'); }
+// A frase digitada nunca vai para o quadro; pergunta pede confirmação; "não era pra" não proíbe
+{ const S = M.novo(); M.abrirCaso(S, 'farol'); const s = S.casos.farol, ult = () => s.chat.at(-1).texto;
+  M.abrirQuadro(S, '1-1');
+  M.enviar(S, 'não era pra estar de noite?'); assert(s.duvida?.pergunta, ult()); assert(!s.edits['1-1']); M.insistir(S, true); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
+  M.enviar(S, 'não era pra estar de noite'); M.insistir(S, true); assert(!s.edits['1-1']?.estado?.ceu);
+  M.enviar(S, 'deixa de noite'); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
+  M.desfazer(S); M.enviar(S, 'sei lá, tá estranho isso'); assert(!s.edits['1-1'], 'não pode colar no quadro'); assert(/Não entendi/.test(ult()));
+  M.enviar(S, 'não deixa de noite'); assert(!s.edits['1-1']); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);

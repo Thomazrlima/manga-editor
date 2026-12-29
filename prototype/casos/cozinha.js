@@ -187,8 +187,8 @@ RP.casos.cozinha = {
   continuacao,
   id: 'cozinha', ordem: 3, arroba: '@rin_e_saku', tag: '#NoveLuas',
   tom: {
-    receio: { saudacao: 'Rin: Primeiro: estamos apreensivos. Saku: um pouco muito.', duvida: 'Rin: Da última vez concordamos e não deu certo. Tem certeza?', refiz: 'Saku: refiz... vê se agora vai.', gostei: 'Rin: Obrigada. Saku: ufa.', anotei: 'Rin: Anotado. Sem promessas.' },
-    confia: { saudacao: 'Saku: a gente confia! Rin: pela primeira vez, sem ressalvas.', duvida: 'Rin: Normalmente você tem razão. Ainda assim: tem certeza?', refiz: 'Saku: pronto, rapidinho:', gostei: 'Rin: Sabíamos que ia gostar. Saku: eu não sabia.', anotei: 'Rin: Anotado. Sua sugestão costuma ser boa.' }
+    receio: { saudacao: 'Rin: Primeiro: estamos apreensivos. Saku: um pouco muito.', duvida: 'Rin: Da última vez concordamos e não deu certo. Tem certeza?', refiz: 'Saku: refiz... vê se agora vai.', gostei: 'Rin: Obrigada. Saku: ufa.' },
+    confia: { saudacao: 'Saku: a gente confia! Rin: pela primeira vez, sem ressalvas.', duvida: 'Rin: Normalmente você tem razão. Ainda assim: tem certeza?', refiz: 'Saku: pronto, rapidinho:', gostei: 'Rin: Sabíamos que ia gostar. Saku: eu não sabia.' }
   }, combina: ['animal', 'fantasma'],
   eco: (m) => [
     m.estilo && 'Sem a sombra na cadeira: a Hana passa a pôr um só par de hashi.',
@@ -197,7 +197,7 @@ RP.casos.cozinha = {
   autor: {
     nome: 'Rin Tachibana e Saku Morioka', papel: 'roteiro e arte de Cozinha das Nove Luas', retrato,
     saudacao: 'Rin: Chefe, chegou o capítulo 7. Saku: quer dizer... quase no prazo.', porque: 'Rin: Três razões. A primeira é a Hana. Saku: as outras duas também, talvez.', gostei: 'Rin: Obrigada. Saku: vou comemorar com um bolinho.',
-    duvida: 'Rin: Primeiro, isso não bate. Segundo, tem certeza?', cansou: 'Saku: a mão não vai mais hoje. Rin: então fecha assim.', refiz: 'Saku: sem problema. Olha:', ideia: 'Rin: Isso não está no roteiro. Saku: ...ficou fofo. Olha:', anotei: 'Rin: Anotado na margem. Se é pra mudar agora, diga o que entra ou sai.'
+    duvida: 'Rin: Primeiro, isso não bate. Segundo, tem certeza?', cansou: 'Saku: a mão não vai mais hoje. Rin: então fecha assim.', refiz: 'Saku: sem problema. Olha:', ideia: 'Rin: Isso não está no roteiro. Saku: ...ficou fofo. Olha:'
   },
   capa: () => svg(320, 250, R(0, 0, 320, 250, AZ2) + bolhas(320, 250, AZ) + lua(236, 62, 40, 'cheia') + rep(3, (i) => lanterna(38 + i * 52, 40 + (i % 2) * 14)) + G(100, 128, 1.05, pessoa('hana', 'sorriso')) + madeira(320, 186, 250) + G(220, 176, .7, tigela('cheia'))),
   quadros, desenhar,

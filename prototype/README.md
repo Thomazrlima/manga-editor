@@ -27,3 +27,8 @@ As regras completas estão no [documento de design](../docs/design/game-design.m
 ## Limites
 
 A arte é provisória, as edições 2 e 3 são mais curtas que a primeira e falta testar num Android real.
+
+## O que o autor entende
+
+- Pergunta ou reclamação ("não era pra estar de noite?") vira uma confirmação antes de mexer.
+- O que ele não entende, ele diz que não entendeu e lista o que dá para fazer. O texto digitado nunca vai para o quadro.

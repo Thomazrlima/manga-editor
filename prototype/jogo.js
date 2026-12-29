@@ -181,7 +181,7 @@ function atualizaChat() {
   }
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
   if (e.duvida) {
-    ops.innerHTML = '<div class="duvida"><button type="button" data-a="insistir" data-v="0">Deixa como está</button><button type="button" class="vermelho" data-a="insistir" data-v="1">Faz assim mesmo</button></div>';
+    ops.innerHTML = `<div class="duvida"><button type="button" data-a="insistir" data-v="0">${e.duvida.pergunta ? 'Não, deixa' : 'Deixa como está'}</button><button type="button" class="vermelho" data-a="insistir" data-v="1">${e.duvida.pergunta ? 'Isso, faz' : 'Faz assim mesmo'}</button></div>`;
     rap.innerHTML = '';
   } else {
     const dim = qid && dimDe(c, qid);

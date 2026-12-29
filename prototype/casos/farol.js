@@ -17,13 +17,17 @@ function opcoesDe(id, q) {
     o.push({ id: 'noite', rotulo: 'Janela de noite', muda: { cena: 'sala' }, palavras: ['noite', 'lua', 'tira o sol'] });
     o.push({ id: 'dia', rotulo: 'Janela de dia', muda: { cena: 'salaDia' }, palavras: ['de dia', 'sol', 'amanhec'], quebra: dia ? undefined : ['Mei', 'Amanheceu do nada?'] });
   }
+  if (q.cena === 'abertura' || q.cena === 'rocha') {
+    o.push({ id: 'noite', rotulo: 'Deixar de noite', muda: { ceu: 'noite' }, palavras: ['noite', 'escur', 'lua', 'anoitec'] });
+    o.push({ id: 'dia', rotulo: 'Deixar de dia', muda: { ceu: null }, palavras: ['de dia', 'sol', 'amanhec', 'claro'] });
+  }
   if (q.cena === 'feixe' || q.cena === 'apagado') {
     o.push({ id: 'apagar', rotulo: 'Farol apagado', muda: { cena: 'apagado' }, palavras: ['apag', 'sem luz', 'deslig', 'escur'], quebra: id === '4-2' ? ['Kiyo', 'Cadê o feixe de que ele fala?'] : undefined });
     o.push({ id: 'acender', rotulo: 'Farol aceso', muda: { cena: 'feixe' }, palavras: ['acend', 'aceso', 'liga'] });
   }
   if (K.temTetsu(q)) {
     const com = (b) => q.gente.map((a) => Object.assign(a.slice(), { 0: a[0] === 'tetsu' || a[0] === K.SEM_BARBA ? (b ? 'tetsu' : K.SEM_BARBA) : a[0] }));
-    o.push({ id: 'combarba', rotulo: 'Com barba', muda: { gente: com(true) }, palavras: ['com barba', 'devolve a barba', 'cade a barba', 'poe a barba', 'bota a barba'] });
+    o.push({ id: 'combarba', rotulo: 'Com barba', muda: { gente: com(true) }, palavras: ['com barba', 'devolve a barba', 'cade a barba', 'poe a barba', 'bota a barba', 'tinha barba', 'tinha uma barba'] });
     o.push({ id: 'sembarba', rotulo: 'Sem barba', muda: { gente: com(false) }, palavras: ['sem barba', 'tira a barba'], quebra: K.semBarba(q) ? undefined : ['Kenta', 'Cadê a barba do pescador?'] });
   }
   if (q.gente && q.gente.length && !K.temTetsu(q)) for (const [expr, rotulo, palavras] of CARAS) o.push({ id: expr, rotulo, muda: { gente: q.gente.map((a) => Object.assign(a.slice(), { 3: expr })) }, palavras });
@@ -139,8 +143,8 @@ RP.casos.farol = {
   continuacao,
   id: 'farol', ordem: 1, arroba: '@ibuki_n', tag: '#FarolDeSal',
   tom: {
-    receio: { saudacao: 'Chefe... antes de ler: desta vez me avisa antes de mexer, tá?', duvida: 'De novo? Da última vez não ficou bom. Tem certeza mesmo?', refiz: 'Refiz. Espero que dessa vez seja isso:', gostei: 'Jura? Depois da última, eu precisava ouvir.', anotei: 'Anotei. Vou pensar com calma antes.' },
-    confia: { saudacao: 'Chefe! Depois da última, pode riscar à vontade.', duvida: 'Se é você falando, eu escuto... mas tem certeza?', refiz: 'Na hora. Você tem olho:', gostei: 'Eu sabia que você ia ver!', anotei: 'Anotado, chefe. Sua ideia eu não jogo fora.' }
+    receio: { saudacao: 'Chefe... antes de ler: desta vez me avisa antes de mexer, tá?', duvida: 'De novo? Da última vez não ficou bom. Tem certeza mesmo?', refiz: 'Refiz. Espero que dessa vez seja isso:', gostei: 'Jura? Depois da última, eu precisava ouvir.' },
+    confia: { saudacao: 'Chefe! Depois da última, pode riscar à vontade.', duvida: 'Se é você falando, eu escuto... mas tem certeza?', refiz: 'Na hora. Você tem olho:', gostei: 'Eu sabia que você ia ver!' }
   }, combina: ['fantasma', 'desastre'],
   eco: (m) => [
     m.erradas.includes('5-3') && 'O Tetsu saiu sem barba na revista: agora ele raspou de vez.',
@@ -150,7 +154,7 @@ RP.casos.farol = {
   autor: {
     nome: 'Ibuki Natsume', papel: 'autora de O Farol de Sal', retrato: (h) => A().retrato('ibuki', h),
     saudacao: 'Chefe, o capítulo 4 chegou. Lê e me diz o que achou.', porque: 'Porque é a lembrança e a culpa de alguém. Se não dá pra sentir, me diz o que mudar.', gostei: 'Sério? Vou guardar essa. Obrigada!',
-    duvida: 'Peraí... aí não bate com os outros quadros. Tem certeza?', cansou: 'Chega por hoje. O resto vai como está.', refiz: 'Refiz. Olha:', ideia: 'No MEU farol?! ...Tá. Olha:', anotei: 'Anotei no quadro. Se for pra mudar agora, me diz o que entra ou sai.'
+    duvida: 'Peraí... aí não bate com os outros quadros. Tem certeza?', cansou: 'Chega por hoje. O resto vai como está.', refiz: 'Refiz. Olha:', ideia: 'No MEU farol?! ...Tá. Olha:'
   },
   capa: () => A().quadro({ cena: 'abertura', dim: [320, 250] }),
   quadros,

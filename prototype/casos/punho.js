@@ -231,8 +231,8 @@ RP.casos.punho = {
   continuacao,
   id: 'punho', ordem: 2, arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
   tom: {
-    receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.', anotei: 'Guardei. Não prometo nada.' },
-    confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.', anotei: 'Já anotei. Sua ideia vai pro ringue.' }
+    receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.' },
+    confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.' }
   }, combina: ['kaiju', 'explosao', 'maquina'],
   eco: (m) => [
     m.erradas.includes('2-3') && 'O Tora saiu com o punho de vidro: agora o vidro é dele.',
@@ -241,7 +241,7 @@ RP.casos.punho = {
   autor: {
     nome: 'Goro Asakawa', papel: 'autor de Punho de Vidro', retrato,
     saudacao: 'Chefe. Terceira rachadura: Daigo, o do punho de vidro, contra Tora, o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',
-    duvida: 'Espera. Isso troca o golpe. Vai mesmo?', cansou: 'Minha mão acabou. Vai do jeito que está.', refiz: 'Pronto. Olha.', ideia: 'Na minha piscina? ...Tá. Aguenta.', anotei: 'Rabisquei no guardanapo. Se quer mudar já, diz o que sai.'
+    duvida: 'Espera. Isso troca o golpe. Vai mesmo?', cansou: 'Minha mão acabou. Vai do jeito que está.', refiz: 'Pronto. Olha.', ideia: 'Na minha piscina? ...Tá. Aguenta.'
   },
   capa: () => svg(320, 250, R(0, 0, 320, 250, V) + foco(320, 250, 190, 120, K, 40) + G(92, 318, 1.3, lutador('daigo', { pose: 'guarda' })) + G(226, 126, 2.1, membro('M-60,70L-6,8', 30, LUT.daigo.pele) + vidro(2)) + onoma('CRAC', 232, 232, 40, -8, VID)),
   quadros, desenhar,

@@ -166,9 +166,12 @@ function escolher(S, i) {
 }
 function insistir(S, sim) {
   const c = caso(S, S.atual), s = S.casos[S.atual], d = s.duvida; if (!d) return;
-  s.duvida = null; eu(s, sim ? 'Faz assim mesmo.' : 'Deixa como está.');
-  if (!sim) return diz(s, 'Ufa. Fica como estava.', 'sorriso');
-  aplicar(c, s, d.qid, c.quadros[d.qid].opcoes[d.i], d.custo);
+  s.duvida = null;
+  eu(s, d.pergunta ? (sim ? 'Isso, faz.' : 'Não, deixa.') : sim ? 'Faz assim mesmo.' : 'Deixa como está.');
+  if (!sim) return diz(s, d.pergunta ? 'Tá, fica como está.' : 'Ufa. Fica como estava.', 'sorriso');
+  const op = c.quadros[d.qid].opcoes[d.i];
+  if (d.pergunta) return pedir(c, s, d.qid, op);
+  aplicar(c, s, d.qid, op, d.custo);
 }
 function desfazer(S) {
   const s = S.casos[S.atual]; if (!s.foco || !s.edits[s.foco]) return;
@@ -185,42 +188,56 @@ function enviar(S, texto) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   texto = texto.trim(); if (!texto) return;
   const t = sem(texto), qid = s.foco;
+  // "Não era pra estar de noite?" é reclamação: o "não" ali não proíbe nada.
+  const queixa = /\bnao (era|deveria|devia|tinha|seria|e pra|e para)\b|\bera (pra|para)\b|\b(deveria|devia)\b|por ?que nao|^(mas )?(por ?que|pq) (ta|esta|tem) /.test(t);
+  const pergunta = queixa || t.includes('?');
   if (s.duvida) {
-    if (!t.includes('?')) {
+    if (!pergunta) {
       if (/^(nao|deixa|esquece|cancela)\b/.test(t)) return insistir(S, false);
-      if (/^(sim|faz|pode|manda|insisto|quero)( fazer)?( assim)?( mesmo)?( assim)?[.!]*$/.test(t)) return insistir(S, true);
+      if (/^(sim|isso|faz|pode|manda|insisto|quero)( fazer| faz)?( assim)?( mesmo)?( assim)?[.!]*$/.test(t.replace(',', ''))) return insistir(S, true);
     }
     s.duvida = null;
   }
   eu(s, texto);
   if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
-  if (/desfaz|como (estava|era)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
-  const ops = c.quadros[qid].opcoes || [];
+  if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, 'Voltei como estava:'); return foto(s, 'ela', qid); }
+  const ops = c.quadros[qid].opcoes || [], lista = () => ops.map((o) => o.rotulo.toLowerCase()).join(', ');
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, 'Oi, chefe. O que achou desse quadro?', 'sorriso');
-  if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${ops.map((o) => o.rotulo.toLowerCase()).join(', ')}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
+  if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${lista()}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
+  if (/^(mas )?(por ?que|pq)\b/.test(t) && !queixa) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
   // A palavra tem de começar onde começa uma palavra (as curtas, inteiras) e não pode vir depois de um "não".
+  const frase = queixa ? t.replace(/\bnao (?=era|deveria|devia|tinha|seria|e pra|e para)|por ?que nao/g, '') : t;
   let negado = false;
   const casa = (p) => {
-    const m = new RegExp('\\b' + sem(p) + (p.length <= 3 ? '\\b' : '')).exec(t);
+    const m = new RegExp('\\b' + sem(p) + (p.length <= 3 ? '\\b' : '')).exec(frase);
     if (!m) return false;
-    if (/\bnao\b[^,.;!?]*$/.test(t.slice(0, m.index))) { negado = true; return false; }
+    if (/\bnao\b[^,.;!?]*$/.test(frase.slice(0, m.index))) { negado = true; return false; }
     return true;
   };
   const pontos = ops.map((op) => (op.palavras || []).filter(casa).reduce((n, p) => n + p.length, 0));
   const melhor = Math.max(0, ...pontos);
-  if (melhor) return pedir(c, s, qid, ops[pontos.indexOf(melhor)]);
-  if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
+  let op = melhor ? ops[pontos.indexOf(melhor)] : null;
   // Só em palavras longas, para não confundir "preto" com "perto".
-  const palavras = t.split(/[^a-z]+/).filter((w) => w.length >= 6);
-  const torto = !/\bnao\b/.test(t) && ops.find((op) => (op.palavras || []).some((p) => !p.includes(' ') && p.length >= 6 && palavras.some((w) => quase(w.slice(0, p.length + 1), sem(p)) || quase(w.slice(0, p.length), sem(p)))));
-  if (torto) return pedir(c, s, qid, torto);
+  const palavras = frase.split(/[^a-z]+/).filter((w) => w.length >= 6);
+  if (!op && !negado && !/\bnao\b/.test(frase)) op = ops.find((o) => (o.palavras || []).some((p) => !p.includes(' ') && p.length >= 6 && palavras.some((w) => quase(w.slice(0, p.length + 1), sem(p)) || quase(w.slice(0, p.length), sem(p)))));
+  if (op) {
+    const jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
+    // "Não era pra estar de noite" num quadro que já é noite: quer o contrário.
+    if (jaEsta(op) && queixa) op = ops.find((o) => o.id === OPOSTO[op.id] && !jaEsta(o)) || op;
+    if (jaEsta(op)) return diz(s, queixa ? `Então como fica? Aqui eu consigo: ${lista()}.` : 'Já está assim, chefe. O que mais incomoda?', 'serio');
+    // Pergunta não é ordem: confirma antes de mexer.
+    if (pergunta) { s.duvida = { qid, i: ops.indexOf(op), custo: 0, pergunta: true }; return diz(s, `Entendi: quer “${op.rotulo.toLowerCase()}”?`, 'neutro'); }
+    return pedir(c, s, qid, op);
+  }
+  if (/^(mas )?(por ?que|pq)\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
+  if (negado) return diz(s, 'Tá, não mexo.', 'sorriso');
   const p = RP.interpretar && RP.interpretar(texto, {});
   if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
-  if (/por ?que|\bpq\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
   if (/gostei|adorei|otimo|lindo|perfeito|ficou bom/.test(t)) return diz(s, c.autor.gostei, 'sorriso');
-  s.edits[qid] = { ...s.edits[qid], nota: texto };
-  diz(s, c.autor.anotei, 'serio');
+  // Não entendeu: diz isso e mostra o que dá para fazer. O texto não vai para o quadro.
+  diz(s, ops.length ? `Não entendi o que mudar aí. Neste quadro eu consigo: ${lista()}. Me diz de outro jeito?` : 'Não entendi. Neste quadro só dá para pôr algo novo: um gato, um monstro, uma tempestade...', 'serio');
 }
+const OPOSTO = { noite: 'dia', dia: 'noite', apagar: 'acender', acender: 'apagar', combarba: 'sembarba', sembarba: 'combarba' };
 // Uma letra trocada, sobrando, faltando ou invertida ainda vale.
 function quase(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false;
