@@ -111,7 +111,7 @@ function q(t, alt, comento, estado, assuntos, extra = {}) {
 const quadros = {
   '1-1': q('alto', 'O balcão da Hana à noite, sob a lua cheia', 'O balcão abrindo. Primeiro: é a sétima lua. Segundo: ela está sozinha.', { lua: 'cheia' }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 7: A sétima lua' }),
   '1-2': q('meio', 'Hana amarra o avental', 'O avental era da mãe. Eu... talvez tenha desenhado o nó torto.', { cara: 'neutro' }, [['cara', CARA]]),
-  '1-3': q('meio', 'O caderno de receitas com uma mancha', 'O caderno da Fumi. A mancha cobre um ingrediente.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'Falta uma linha.', 'te']] }),
+  '1-3': q('meio', 'O caderno de receitas com uma mancha', 'O caderno da Fumi. A mancha cobre um ingrediente.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'A mancha que a mãe deixou.', 'te']] }),
   '2-1': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'cabo', cara: 'sorriso' }, [['faca', FACA], ['cara', CARA]]),
   '2-2': q('meio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]]),
   '2-3': q('meio', 'Um homem encharcado à porta', 'O visitante da lua. Chegou molhado, talvez com fome.', { cara: 'neutro' }, [['cara', CARA]], { fala: [['Visitante', 'Ainda dá tempo?', 'te']] }),
@@ -197,6 +197,13 @@ function continuacao(mem, edicao) {
     ]
   };
 }
+// A mancha é da história, não sujeira: quem pede para limpar ouve o motivo antes.
+const DA_MAE = 'Rin: Não é sujeira. É a mancha da mãe, em cima do ingrediente que a Hana tenta descobrir. Limpar mesmo?';
+function defendeMancha(q) {
+  q.porque = 'Rin: a mãe manchou a receita cozinhando. É o que sobrou dela na página. Saku: e esconde o ingrediente.';
+  q.opcoes.find((o) => o.id === 'limpo').duvida = DA_MAE;
+}
+
 // A prova de teste da primeira partida: uma página, um erro que salta aos olhos.
 const PROVA = { '1-1': '1-3', '1-2': '2-1', '1-3': '2-2' };
 RP.casos.prova = {
@@ -209,7 +216,7 @@ RP.casos.prova = {
   },
   capa: () => RP.casos.cozinha.capa(),
   quadros: {
-    '1-1': q('cheio', 'O caderno de receitas com uma mancha', 'O caderno da mãe. Só ele, por enquanto.', { mancha: true }, [['mancha', MANCHA]]),
+    '1-1': q('cheio', 'O caderno de receitas com uma mancha', 'O caderno da mãe. Só ele, por enquanto.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'A mancha que a mãe deixou.', 'te']] }),
     '1-2': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'lamina', cara: 'sorriso' }, [['faca', FACA]], { erro: true }),
     '1-3': q('cheio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]])
   },
@@ -241,4 +248,6 @@ RP.casos.cozinha = {
   ],
   estilo: { quadro: '4-4', defesa: 'Rin: Não é erro. Ninguém está na cadeira, e a sombra está. É a única linha que não escrevi. Mexer mesmo?', ok: ['Sr. Ueda', 'Voltei duas vezes para a sombra. Depois liguei para a minha mãe.'], ruim: ['Sr. Ueda', 'Uma cadeira é só uma cadeira. Faltou alguém ali.'] }
 };
+defendeMancha(quadros['1-3']);
+defendeMancha(RP.casos.prova.quadros['1-1']);
 })();

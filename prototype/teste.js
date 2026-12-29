@@ -128,6 +128,10 @@ for (const c of M.lista()) {
   const S = M.novo(); M.abrirCaso(S, 'cozinha'); const s = S.casos.cozinha; M.abrirQuadro(S, '2-1');
   M.enviar(S, 'coloca uma onda'); M.insistir(S, true); M.enviar(S, 'e essa onda do mar?'); assert(s.duvida, 'pergunta sobre a onda'); M.insistir(S, true); assert(!s.edits['2-1']?.estado?.ideia);
   M.enviar(S, 'coloca uma onda'); M.insistir(S, true); s.paciencia = 0; const ops = M.opcoes(S, '2-1'); assert.equal(ops.length, 1); M.escolher(S, ops[0].i); assert(!s.edits['2-1']?.estado?.ideia); }
+// A mancha é da história: antes de limpar, o autor diz por quê
+for (const [caso, q] of [['prova', '1-1'], ['cozinha', '1-3']]) { const S = M.novo(), s = M.abrirCaso(S, caso); M.abrirQuadro(S, q); M.enviar(S, 'limpa a página');
+  assert.match(s.chat.at(-1).texto, /mancha da mãe/); assert(!s.edits[q], caso + ': limpou sem avisar');
+  M.enviar(S, 'por quê?'); assert.match(s.chat.at(-1).texto, /a mãe manchou/); }
 // Frases por quadro (corpus.js)
 { const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }
 let certas = 0; const frases = require('./frases.json');
