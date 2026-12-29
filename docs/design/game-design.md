@@ -31,11 +31,23 @@ Com os três capítulos publicados, a edição recebe uma nota de 0 a 10:
 
 Combinam: fantasma e desastre no *Farol*; monstro gigante, explosão e máquina no *Punho*; animal e fantasma na *Cozinha*. Nota **abaixo de 3** leva a revista à falência: quem deixa todos os tropeços passarem não chega à segunda edição.
 
-Se a pilha estiver vazia **no fim de uma edição**, a revista fecha. No meio da edição ainda dá para recuperar.
+A nota é a única medida da revista: não há mais pilha de exemplares. A tela mostra "de 10" e de onde cada ponto saiu.
+
+### A pista
+
+O botão de lupa aponta um quadro que ainda tem tropeço. Cada pista tira 0,3 da nota.
+
+### O mural
+
+Depois de publicar, os leitores comentam num mural no jeito de uma rede social clara (nome e interface próprios), cada comentário com o quadro de que fala, e o autor responde no fim.
+
+### O que segue na história
+
+O mural termina dizendo o que o próximo capítulo vai herdar, e ao abri-lo aparece "Por causa de você". O autor também muda de postura: **desconfiado** (mexeram no quadro de estilo ou passaram dois tropeços) ou **confiante** (capítulo esgotado), com outras falas.
 
 ### A capa
 
-Antes de publicar o primeiro capítulo de cada edição, o editor escolhe qual série vai na capa. O resultado dela **conta em dobro**: +2 ou −2 exemplares. O autor da capa começa a edição seguinte com 1 de paciência a mais.
+Antes de publicar o primeiro capítulo de cada edição, o editor escolhe qual série vai na capa. Os tropeços dela **contam em dobro** na nota. O autor da capa começa a edição seguinte com 1 de paciência a mais.
 
 ## 3. A conversa
 
@@ -67,15 +79,15 @@ Sem paciência, o autor para de redesenhar: "vai como está".
 
 ## 5. Publicação
 
-A banca mostra cada erro (consertado ou não), cada estrago e cada ideia publicada, na voz de um leitor. Depois vem o veredito:
+O mural mostra cada erro (consertado ou não), cada estrago e cada ideia publicada, na voz de um leitor. No topo vai o veredito do capítulo:
 
-| Resultado | Condição | Exemplares |
-|---|---|---|
-| Esgotou | nenhum erro e nenhum estrago | +1 |
-| Vendeu o de sempre | um tropeço | 0 |
-| Encalhou | 2 ou mais erros, ou 2 ou mais estragos | −1 |
+| Resultado | Condição |
+|---|---|
+| Esgotou | nenhum erro e nenhum estrago |
+| Vendeu o de sempre | um tropeço |
+| Encalhou | 2 ou mais erros, ou 2 ou mais estragos |
 
-A revista começa com **3** exemplares, vai até 5 e fecha em 0.
+O veredito muda o humor do autor; quem mede a revista é a nota da edição (seção acima).
 
 ## 6. Consequência entre edições
 

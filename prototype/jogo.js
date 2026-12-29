@@ -134,7 +134,7 @@ function montaChat() {
   const c = C();
   chatCaso = S.atual; mostradas = 0; clearTimeout(digitando); digitando = null;
   chat.innerHTML = `<div class="em-foco"><div class="foco-arte"></div><button type="button" class="redondo fechar" data-a="fechar" aria-label="Voltar ao mangá">✕</button></div>
-    <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
+    <header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${c.autor.postura === 'receio' ? '😟 Está com um pé atrás' : c.autor.postura === 'confia' ? '😄 Confia em você' : esc(c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><div class="opcoes"></div><div class="rapidas"></div>
       <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer>`;
@@ -236,10 +236,11 @@ function anima(tipo, fn) {
 const vai = (tipo = 'frente') => anima(tipo, () => { desenha(); window.scrollTo(0, 0); });
 
 // ---------- Telas
-const pilhaHTML = (n, extra = '') => `<div class="pilha ${extra}" role="img" aria-label="Exemplares: ${n} de 5">${[4, 3, 2, 1, 0].map((i) => `<i class="${i < n ? 'tem' : ''}" style="--n:${i}"></i>`).join('')}</div>`;
-const titulo = '<h1><span>RED</span><span class="circulado">PEN<svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M36 22C110 2 230 6 270 30C304 56 292 104 236 114C160 130 62 126 26 104C-6 82 4 34 46 18C110 6 220 10 292 30"/></svg></span></h1>';
-// A marca do topo é a mesma da capa em miniatura: o PEN circulado à caneta.
-const marca = '<b class="logo" aria-label="Red Pen">RED <span>PEN<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><path d="M20 9C48 1 96 3 111 15C124 28 103 43 66 45C32 48 5 40 7 27C9 14 34 6 70 5C88 5 101 8 110 11"/></svg></span></b>';
+
+// Logo: o lápis vermelho acabando de riscar o nome. Ponta na origem, corpo para a direita.
+const LAPIS = '<g stroke="#1c2340" stroke-width="3" stroke-linejoin="round"><path d="M0 0L26-11V11Z" fill="#f0cfa0"/><path d="M0 0L10-4.2V4.2Z" fill="#e2402b"/><path d="M26-11H128V11H26Z" fill="#e2402b"/><path d="M26-3.6H128V3.6H26Z" fill="#f4705c" stroke="none"/><path d="M26 3.6H128V11H26Z" fill="#b92d1c" stroke="none"/><path d="M26-11H128V11H26Z" fill="none"/><path d="M128-11H142V11H128Z" fill="#c9c4b8"/><path d="M142-11H152Q158-11 158-5V5Q158 11 152 11H142Z" fill="#f2b8b5"/></g>';
+const titulo = `<h1 aria-label="Red Pen"><svg viewBox="0 0 320 190" aria-hidden="true"><text x="160" y="70">RED</text><text x="160" y="140" class="v">PEN</text><path class="risca" pathLength="1" d="M40 170C90 156 150 160 205 162"/><g transform="translate(205 162) rotate(-9) scale(.68)">${LAPIS}</g></svg></h1>`;
+const marca = `<b class="logo" aria-label="Red Pen"><svg viewBox="-4 -16 170 32" aria-hidden="true"><g transform="rotate(-38 80 0) scale(1)">${LAPIS}</g></svg><span>RED <i>PEN</i></span></b>`;
 const TELAS = {
   capa: () => `<div class="capa">${titulo}
     <div class="vitrine">${M.lista().map((c, i, l) => `<div style="--k:${i};--t:${l.length}">${c.capa()}</div>`).join('')}</div>
@@ -248,7 +249,7 @@ const TELAS = {
   mesa: () => {
     if (M.faliu(S)) { salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais tropeços antes de publicar.</p><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = S.edicao >= M.EDICOES;
-    return `<div class="mesa-redacao"><div class="estoque">${pilhaHTML(S.pilha)}<h2>Edição ${S.edicao}</h2></div>${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}${S.pilha <= 1 ? '<p class="por-um-fio">A revista está por um fio.</p>' : ''}
+    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}
     <div class="envelopes">${l.map((c) => { const r = S.casos[c.id]?.resultado; return `<button type="button" class="envelope${r ? ' lido' : ''}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}">
       <span class="arte-capa">${c.capa()}<span class="foto">${c.autor.retrato(r ? (r.passo < 0 ? 'triste' : 'sorriso') : 'neutro')}</span></span>
       <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : ''}</span></button>`; }).join('')}</div>
@@ -256,13 +257,13 @@ const TELAS = {
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
   },
   temporada: () => {
-    const nota = S.pilha >= 5 ? ['A revista está salva', 1] : S.pilha >= 3 ? ['A revista respira', 0] : ['Por um fio', -1];
+    const nota = media() >= 7 ? ['A revista está salva', 1] : media() >= 5 ? ['A revista respira', 0] : ['Por um fio', -1];
     const linhas = M.lista().map((c) => {
       const h = S.historico.filter((x) => x.caso === c.id), saldo = h.reduce((n, x) => n + x.passo, 0);
       const fala = saldo > 0 ? 'Quero você no próximo arco.' : saldo < 0 ? 'Acho que vou procurar outra revista.' : 'Foi puxado. Mas a gente fecha.';
       return `<li><span class="quem">${c.autor.retrato(saldo > 0 ? 'sorriso' : saldo < 0 ? 'triste' : 'neutro')}</span><div><b>${esc(c.serie)}</b><p>“${fala}”</p><span class="selos">${h.map((x) => `<em class="selo p${x.passo}">${x.edicao}${x.capa ? ' ★' : ''}</em>`).join('')}</span></div></li>`;
     }).join('');
-    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span>${pilhaHTML(S.pilha, 'grande')}<p class="notas">${Object.entries(S.notas || {}).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b></span>`).join('')}</p><ul>${linhas}</ul><button type="button" class="forte grande" data-a="reiniciar">Nova temporada</button></div>`;
+    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10</span>`).join('')}</p><ul>${linhas}</ul><button type="button" class="forte grande" data-a="reiniciar">Nova temporada</button></div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -273,31 +274,38 @@ const TELAS = {
         <button type="button" class="redondo" data-a="prox" aria-label="Próxima página">◀</button>
         <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
         <button type="button" class="redondo" data-a="ant" aria-label="Página anterior">▶</button>
-        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="forte publicar" data-a="publicar">Publicar</button>'}
+        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pista: mostra um quadro com problema, custa 0,3 da nota">🔍</button><button type="button" class="forte publicar" data-a="publicar">Publicar</button>'}
       </nav></div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
 };
-// A banca: uma reação por tela, e o veredito no fim.
+// Depois de publicar: o que os leitores postam. Rede inventada, no jeito de um mural claro.
+const LEITORES = { Kenta: ['@kenta_le_tudo', '#3f7f74'], Kiyo: ['@kiyo.manga', '#7b5ea7'], Mei: ['@meizinha', '#d9668b'], 'Sr. Ueda': ['@ueda1952', '#8a6a52'], 'Dona Fumi': ['@fumi_avo', '#c47a2c'], Haru: ['@haru_haru', '#2f6db5'], Nina: ['@nina_capista', '#a5455a'] };
+const PAPO = {
+  1: [['Haru', 'Acabou de sair e já reli duas vezes. Que capítulo.'], ['Nina', 'Comprei a última da banca. Desculpa aí.']],
+  0: [['Haru', 'Capítulo ok. Espero mais do próximo.'], ['Nina', 'Li no ônibus. Deu pro gasto.']],
+  '-1': [['Haru', 'Gente... alguém revisou isso antes de imprimir?'], ['Nina', 'Deixei na banca. Semana que vem eu vejo.']]
+};
+const DO_AUTOR = { 1: 'Obrigado por lerem. E obrigado a quem revisou. 🙏', 0: 'Obrigado por lerem. Dá para fazer melhor.', '-1': 'Vi os comentários. Preciso conversar com a redação...' };
+const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONES = ['M4 5h16v11H9l-5 4z', 'M7 7h11v8M7 17h-1V9M15 4l3 3-3 3M9 14l-3 3 3 3', 'M12 20S4 15 4 9.5A4 4 0 0 1 12 7a4 4 0 0 1 8 2.5C20 15 12 20 12 20z'];
+function postHTML({ nome, arroba, avatar, texto, imagem, autor }, i) {
+  const n = [...texto].reduce((a, l) => (a * 31 + l.charCodeAt(0)) % 997, 7);
+  return `<article class="post${autor ? ' do-autor' : ''}" style="--i:${i}">${avatar}<div><p class="quem-postou"><b>${esc(nome)}</b><span>${esc(arroba)} · ${i + 1} min</span></p><p class="texto">${esc(texto)}</p>${imagem || ''}<p class="acoes" aria-hidden="true">${[n % 23, n % 61, n % 340].map((v, k) => `<span>${icone(ICONES[k])}${v}</span>`).join('')}</p></div></article>`;
+}
 function banca() {
-  const c = C(), e = E(), r = e.resultado, i = Math.min(e.visto || 0, r.cartas.length);
-  const pontos = `<div class="contas" aria-hidden="true">${r.cartas.concat(0).map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
-  if (i < r.cartas.length) {
-    const k = r.cartas[i];
-    return `<div class="banca">${pontos}<article class="carta ${k.tipo}" data-a="carta">
-      <div class="carta-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>
-      <blockquote>${esc(k.texto.replace(/^["“]+(.*)["”]+$/, '$1'))}</blockquote>
-      <p class="leitor"><span>${esc(k.leitor.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span><b>${esc(k.leitor)}</b></p></article>
-      <div class="botoes"><button type="button" data-a="veredito">Pular</button><button type="button" class="forte grande" data-a="carta">Próximo</button></div></div>`;
-  }
-  const passaram = r.restantes + r.estragos;
-  return `<div class="banca final">${pontos}<div class="resultado">
-    <span class="carimbao p${r.passo}">${esc(r.veredito)}</span>
-    <div class="na-banca">${c.capa()}</div>
-    ${pilhaHTML(r.pilha, 'grande' + (r.passo > 0 ? ' subiu' : r.passo < 0 ? ' caiu' : ''))}
-    ${r.capa && r.passo ? '<p class="dobro">★ Capa: conta em dobro</p>' : r.capa ? '<p class="dobro">★ Capa</p>' : ''}<p><b>${passaram ? `${passaram} ${passaram > 1 ? 'tropeços passaram' : 'tropeço passou'}` : 'Edição limpa'}</b></p></div>
+  const c = C(), e = E(), r = e.resultado;
+  const leitor = (nome) => { const [arroba, cor] = LEITORES[nome] || ['@leitor', '#536471']; return { nome, arroba, avatar: `<span class="avatar" style="background:${cor}">${esc(nome.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span>` }; };
+  const dosLeitores = r.cartas.map((k) => ({ ...leitor(k.leitor), texto: k.texto.replace(/^["“]+(.*)["”]+$/, '$1'), imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }));
+  const papo = PAPO[r.passo].map(([nome, texto]) => ({ ...leitor(nome), texto: `${texto} ${c.tag}` }));
+  const posts = [papo[0], ...dosLeitores, papo[1], { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: DO_AUTOR[r.passo] }];
+  return `<div class="banca final"><div class="mural">
+    <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
+    ${S.edicao < M.EDICOES ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
+    ${posts.map(postHTML).join('')}</div>
     <div class="botoes"><button type="button" data-a="reler">Ver impresso</button><button type="button" class="forte grande" data-a="mesa">Mesa</button></div></div>`;
 }
 
+const media = () => { const n = Object.values(S.notas || {}); return n.length ? n.reduce((a, x) => a + x.valor, 0) / n.length : 0; };
 const numero = (v) => v.toFixed(1).replace('.', ',');
 const sinal = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + numero(Math.abs(v));
 // Boletim da edição: a nota, para onde a revista vai e de onde o número saiu.
@@ -305,8 +313,10 @@ function notaHTML(n) {
   const [frase, tom] = n.valor >= 8 ? ['A revista decolou', 1] : n.valor >= 6 ? ['Indo bem', 1] : n.valor >= 4 ? ['Balançando', 0] : n.valor >= 3 ? ['Indo mal', -1] : ['Ninguém comprou', -1];
   const rumo = n.anterior === undefined ? '' : n.valor > n.anterior ? '<i class="sobe">▲</i>' : n.valor < n.anterior ? '<i class="desce">▼</i>' : '';
   const linha = (rotulo, v) => `<li><span>${rotulo}</span><b>${v}</b></li>`;
-  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="valor"><b>${numero(n.valor)}</b>${rumo}</p><h3>${frase}</h3><ul>${linha('Tropeços pegos', `${n.pegos} de ${n.total}`)}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul></section>`;
+  const erros = n.erros ?? 1 + 8 * n.pegos / n.total;
+  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="titulinho">Nota da edição</p><p class="valor"><b>${numero(n.valor)}</b><span>de 10</span>${rumo}</p><div class="regua-nota" aria-hidden="true"><i style="width:${n.valor * 10}%"></i></div><h3>${frase}</h3><ul>${linha(`Tropeços pegos: ${n.pegos} de ${n.total}`, numero(erros))}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${n.dicas ? linha('Pistas usadas', sinal(n.dicas)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul></section>`;
 }
+const ecoHTML = (titulo, linhas) => linhas.length ? `<div class="eco"><h3>↪ ${titulo}</h3><ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '';
 const botaoSom = () => `<button type="button" class="redondo" data-a="mudo" aria-pressed="${mudo}" aria-label="${mudo ? 'Ligar o som' : 'Desligar o som'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${mudo ? '<path d="M15 9l6 6M21 9l-6 6"/>' : '<path d="M15 9q3 3 0 6M18 6q5 6 0 12"/>'}</svg></button>`;
 function tema() {
   const t = S.fase === 'caso' ? C().tema : null, st = document.body.style;
@@ -331,8 +341,9 @@ function desenha() {
 function desenhaModal() {
   const m = $('#modal');
   m.hidden = !modal;
-  m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Vende em dobro. Ou encalha em dobro.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
+  m.innerHTML = modal === 'capa' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Capa"><h2>Qual vai na capa?</h2><p>Os tropeços dele contam em dobro na nota.</p><div class="capas">${M.lista().map((x) => M.caso(S, x.id)).map((c) => `<button type="button" data-a="capa" data-v="${c.id}">${c.capa()}<span>${esc(c.serie)}</span></button>`).join('')}</div><div class="botoes"><button type="button" data-a="voltar">Ainda não</button></div></div>`
     : modal === 'publicar' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Publicar"><div class="na-banca">${C().capa()}</div><h2>Mandar pra gráfica?</h2><p>Depois não muda mais.</p><div class="botoes"><button type="button" data-a="voltar">Ainda não</button><button type="button" class="vermelho grande" data-a="carimbar">Carimbar</button></div></div>`
+    : modal === 'eco' ? `<div class="caixa" role="dialog" aria-modal="true" aria-label="Por causa de você">${ecoHTML('Por causa de você', S.ecos[S.atual])}<div class="botoes"><button type="button" class="forte" data-a="voltar">Ler o capítulo</button></div></div>`
     : modal === 'carimbo' ? '<span class="carimbao bate">Publicado</span>' : '';
 }
 
@@ -357,7 +368,9 @@ addEventListener('popstate', (ev) => {
 const ACOES = {
   comecar: () => { S.fase = 'mesa'; som('folha'); vai(); },
   caso: (id) => {
-    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha'); vai();
+    const novo = !S.casos[id];
+    M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; som('folha');
+    modal = novo && S.ecos?.[id]?.length ? 'eco' : null; vai();
   },
   mesa: () => voltar(),
   voltar,
@@ -367,25 +380,28 @@ const ACOES = {
   insistir: (v) => falar(() => M.insistir(S, v === '1')),
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
   capa: (id) => { M.escolherCapa(S, id); modal = 'publicar'; som('carimbo'); salvar(); anima('modal', desenhaModal); },
+  pista: () => {
+    const p = M.pista(S); if (!p) return; salvar();
+    if (!p.quadro) { som('bom'); const b = $('[data-a=pista]'); b.textContent = '✓ Tudo certo'; return; }
+    const e = E(), alvo = numPagina(p.quadro), i = paginas(C()).indexOf(alvo);
+    const marca = () => { const q = $(`#livro [data-q="${p.quadro}"]`); q?.classList.add('suspeito'); };
+    if (visiveis().includes(alvo)) { som('lapis'); return marca(); }
+    som('folha'); anima(i > e.pg ? 'pag-prox' : 'pag-ant', () => { e.pg = i; atualizaLivro(); marca(); });
+  },
   publicar: () => { modal = !S.capa && M.podeCapa(S) ? 'capa' : 'publicar'; som('folha'); anima('modal', desenhaModal); },
   carimbar: () => {
-    const r = M.publicar(S); E().visto = 0; salvar();
+    const r = M.publicar(S); salvar();
     modal = 'carimbo'; aberta = false; anima('modal', desenhaModal); som('carimbo'); vibra(70);
     setTimeout(() => {
       modal = null; vai();
       // O histórico acima da banca (a confirmação) é descartado.
       if ((history.state?.n || 0) > 2) history.back();
-      if (!r.cartas.length) som(r.passo < 0 ? 'ruim' : 'bom');
+      som(r.passo < 0 ? 'ruim' : 'bom');
     }, calmo.matches ? 200 : 750);
   },
-  carta: () => {
-    const e = E(), r = e.resultado; e.visto = (e.visto || 0) + 1;
-    som(e.visto < r.cartas.length ? 'folha' : r.passo < 0 ? 'ruim' : 'bom'); vai();
-  },
-  veredito: () => { E().visto = E().resultado.cartas.length; som(E().resultado.passo < 0 ? 'ruim' : 'bom'); vai(); },
   reler: () => { E().relendo = true; E().pg = 0; som('folha'); vai(); },
   banca: () => voltar(),
-  temporada: () => { S.fase = 'temporada'; som(S.pilha >= 3 ? 'bom' : 'ruim'); vai(); },
+  temporada: () => { S.fase = 'temporada'; som(media() >= 5 ? 'bom' : 'ruim'); vai(); },
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   reiniciar: () => { S = M.novo(); S.fase = 'mesa'; chatCaso = null; aberta = false; som('folha'); vai(); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }

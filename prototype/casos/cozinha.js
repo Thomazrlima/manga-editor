@@ -145,7 +145,7 @@ function terceiro(mem) {
     '3-3': q('meio', 'O balcão fechando', 'Saku: e a luz fica.', { lua: 'minguante' }, [['lua', LUA]])
   };
   return {
-    capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null,
+    capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
     desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
     erros: [
@@ -173,7 +173,7 @@ function continuacao(mem, edicao) {
     '3-3': q('meio', 'Hana se despede', 'Rin: até a próxima lua.', { cara: 'neutro' }, [['cara', CARA]], { fala: [['Hana', 'Volte amanhã.', 'te']] })
   };
   return {
-    capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null,
+    capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
     desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [
@@ -185,7 +185,15 @@ function continuacao(mem, edicao) {
 }
 RP.casos.cozinha = {
   continuacao,
-  id: 'cozinha', ordem: 3, combina: ['animal', 'fantasma'], serie: 'Cozinha das Nove Luas', capitulo: 'Capítulo 7: A sétima lua', tema: { papel: AM, tinta: T, destaque: CB },
+  id: 'cozinha', ordem: 3, arroba: '@rin_e_saku', tag: '#NoveLuas',
+  tom: {
+    receio: { saudacao: 'Rin: Primeiro: estamos apreensivos. Saku: um pouco muito.', duvida: 'Rin: Da última vez concordamos e não deu certo. Tem certeza?', refiz: 'Saku: refiz... vê se agora vai.', gostei: 'Rin: Obrigada. Saku: ufa.', anotei: 'Rin: Anotado. Sem promessas.' },
+    confia: { saudacao: 'Saku: a gente confia! Rin: pela primeira vez, sem ressalvas.', duvida: 'Rin: Normalmente você tem razão. Ainda assim: tem certeza?', refiz: 'Saku: pronto, rapidinho:', gostei: 'Rin: Sabíamos que ia gostar. Saku: eu não sabia.', anotei: 'Rin: Anotado. Sua sugestão costuma ser boa.' }
+  }, combina: ['animal', 'fantasma'],
+  eco: (m) => [
+    m.estilo && 'Sem a sombra na cadeira: a Hana passa a pôr um só par de hashi.',
+    m.erradas.includes('4-2') && 'A tigela voltou cheia na revista: o visitante volta pedindo desculpa.'
+  ].filter(Boolean), serie: 'Cozinha das Nove Luas', capitulo: 'Capítulo 7: A sétima lua', tema: { papel: AM, tinta: T, destaque: CB },
   autor: {
     nome: 'Rin Tachibana e Saku Morioka', papel: 'roteiro e arte de Cozinha das Nove Luas', retrato,
     saudacao: 'Rin: Chefe, chegou o capítulo 7. Saku: quer dizer... quase no prazo.', porque: 'Rin: Três razões. A primeira é a Hana. Saku: as outras duas também, talvez.', gostei: 'Rin: Obrigada. Saku: vou comemorar com um bolinho.',

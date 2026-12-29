@@ -186,7 +186,7 @@ function terceiro(mem) {
   };
   const BASE = { '1-1': '1-1', '2-1': '4-4', '2-2': '1-3', '2-3': '5-1', '3-1': '5-2', '3-2': '3-3', '3-3': '5-3' };
   return {
-    capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null,
+    capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null, eco: () => [],
     desenhar: (id, estado, W, H) => {
       const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas);
       return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
@@ -216,6 +216,7 @@ function continuacao(mem, edicao) {
   };
   return {
     capitulo: 'Capítulo 13: Vidro novo', canon: { dono }, quadros: Q, estilo: null,
+    eco: (m) => m.erradas.includes('2-1') ? [`O vidro saiu no outro lutador: agora é do ${dono === 'tora' ? 'Daigo' : 'Tora'}.`] : [],
     // O vidro é novo: sem as rachaduras do capítulo anterior.
     desenhar: (id, estado, W, H) => svg(W, H, (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
     autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },
@@ -228,7 +229,15 @@ function continuacao(mem, edicao) {
 }
 RP.casos.punho = {
   continuacao,
-  id: 'punho', ordem: 2, combina: ['kaiju', 'explosao', 'maquina'], serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
+  id: 'punho', ordem: 2, arroba: '@goro_asakawa', tag: '#PunhoDeVidro',
+  tom: {
+    receio: { saudacao: 'Vai com calma na caneta, chefe.', duvida: 'Da última vez doeu. Vai mesmo?', refiz: 'Fiz. Olha antes de reclamar.', gostei: 'Tá... respirei.', anotei: 'Guardei. Não prometo nada.' },
+    confia: { saudacao: 'Chefe! Manda. O que você riscar eu refaço.', duvida: 'Você costuma acertar. Mesmo assim: vai?', refiz: 'Feito! Voando:', gostei: 'É ISSO! Vamos.', anotei: 'Já anotei. Sua ideia vai pro ringue.' }
+  }, combina: ['kaiju', 'explosao', 'maquina'],
+  eco: (m) => [
+    m.erradas.includes('2-3') && 'O Tora saiu com o punho de vidro: agora o vidro é dele.',
+    m.erradas.includes('5-2') && 'O Tora saiu comemorando: todo mundo acha que ele ganhou.'
+  ].filter(Boolean), serie: 'Punho de Vidro', capitulo: 'Capítulo 12: Terceira rachadura', tema: { papel: RS, tinta: K, destaque: V },
   autor: {
     nome: 'Goro Asakawa', papel: 'autor de Punho de Vidro', retrato,
     saudacao: 'Chefe. Terceira rachadura: Daigo, o do punho de vidro, contra Tora, o loiro. Lê rápido.', porque: 'Porque o soco precisa chegar no corpo antes da cabeça.', gostei: 'Sentiu? Bom. Era só isso que eu queria.',

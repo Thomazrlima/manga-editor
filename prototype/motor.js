@@ -13,43 +13,70 @@ function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
   if (!mem || !base.continuacao) return base;
   const chave = id + S.edicao + JSON.stringify(mem);
-  if (!feitos.has(chave)) feitos.set(chave, { ...base, ...base.continuacao(mem, S.edicao) });
+  if (!feitos.has(chave)) {
+    const novo = { ...base, ...base.continuacao(mem, S.edicao) };
+    // O autor lembra como foi a última revisão: chega desconfiado ou confiando.
+    const postura = mem.estilo || mem.erradas.length >= 2 ? 'receio' : mem.passo > 0 ? 'confia' : null, t = postura && base.tom?.[postura];
+    if (t) novo.autor = { ...novo.autor, ...t, postura, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
+    feitos.set(chave, novo);
+  }
   return feitos.get(chave);
 }
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
 function novoCaso(c, max) { return { edits: {}, paciencia: max, max, chat: [{ de: 'ela', texto: c.autor.saudacao, humor: 'sorriso' }], foco: null, duvida: null, resultado: null }; }
-const novo = () => ({ v: 6, fase: 'capa', atual: null, pilha: 3, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
+const novo = () => ({ v: 6, fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) { S.atual = id; S.casos[id] = S.casos[id] || novoCaso(caso(S, id), folego(S.edicao > 1 && S.memoria[id])); return S.casos[id]; }
 const fechada = (S) => lista().every((c) => S.casos[c.id]?.resultado);
 // A capa se escolhe antes de publicar o primeiro capítulo da edição; o que ela vender ou encalhar conta em dobro.
 const podeCapa = (S) => !lista().some((c) => S.casos[c.id]?.resultado);
 function escolherCapa(S, id) { if (!podeCapa(S)) return false; S.capa = id; return true; }
+// O que o capítulo publicado vai causar no seguinte, em frases para o jogador.
+const NOMES_IDEIA = { kaiju: 'O monstro gigante', animal: 'O bichinho', fantasma: 'O fantasma', maquina: 'O robô', desastre: 'A tempestade', explosao: 'A explosão' };
+function ecos(c, mem) {
+  const l = c.eco ? c.eco(mem) : [];
+  if (mem.ideias.length) l.push(`${NOMES_IDEIA[mem.ideias[0]] || 'O que você pediu'} volta na abertura.`);
+  if (mem.estilo) l.push('Mexeram no quadro de que o autor mais gostava: ele volta com menos paciência.');
+  else if (mem.passo > 0) l.push('O capítulo esgotou: o autor volta com mais paciência.');
+  if (mem.capa) l.push('Ter saído na capa animou o autor.');
+  return l;
+}
+// Pista: aponta um quadro com tropeço ainda de pé. Cada uma custa um pouco da nota.
+function pista(S) {
+  const c = caso(S, S.atual), s = S.casos[S.atual];
+  if (!s || s.resultado) return null;
+  const er = c.erros.find((er) => { const m = montar(c, er.quadro, s.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
+  if (!er) return { quadro: null };
+  s.pistas = s.pistas || [];
+  if (!s.pistas.includes(er.quadro)) s.pistas.push(er.quadro);
+  return { quadro: er.quadro };
+}
 // A nota da edição: pesa o que você pegou, o que estragou, o que acrescentou e um pouco de sorte.
 const NOTA_MINIMA = 3;
 function fechamento(S, sorteio = Math.random) {
   if (!fechada(S)) return null;
   S.notas = S.notas || {};
   if (S.notas[S.edicao]) return S.notas[S.edicao];
-  let total = 0, pegos = 0, estragos = 0, acrescimos = 0;
+  let total = 0, pegos = 0, peso = 0, acertos = 0, estragos = 0, acrescimos = 0, pistas = 0;
   for (const c of lista()) {
     const r = S.casos[c.id].resultado, m = r.memoria || {};
-    total += r.total; pegos += r.total - r.restantes; estragos += r.estragos;
+    total += r.total; pegos += r.total - r.restantes;
+    // O capítulo da capa conta duas vezes.
+    const vezes = r.capa ? 2 : 1; peso += r.total * vezes; acertos += (r.total - r.restantes) * vezes; estragos += r.estragos; pistas += (S.casos[c.id].pistas || []).length;
     // Final ousado agrada; um elemento novo só agrada se combinar com a série.
     acrescimos += .5 * (m.ousou || []).length;
     for (const k of new Set(m.ideias || [])) acrescimos += (c.combina || []).includes(k) ? .5 : -.5;
   }
   const limite = (v, a, b) => Math.max(a, Math.min(b, v)), um = (v) => Math.round(v * 10) / 10;
-  const erros = um(1 + 8 * pegos / total), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5);
+  const erros = um(1 + 8 * acertos / peso), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5), dicas = um(-.3 * pistas) || 0;
   const anterior = S.notas[S.edicao - 1]?.valor;
-  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + sorte, 0, 10)), pegos, total, extra, ruins, sorte, anterior });
+  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + dicas + sorte, 0, 10)), pegos, total, erros, extra, ruins, dicas, sorte, anterior });
 }
-// Com a pilha vazia ou a nota muito baixa no fim de uma edição, a revista vai à falência.
-const faliu = (S) => fechada(S) && (S.pilha <= 0 || fechamento(S).valor < NOTA_MINIMA);
+// Com a nota muito baixa no fim de uma edição, a revista vai à falência.
+const faliu = (S) => fechada(S) && fechamento(S).valor < NOTA_MINIMA;
 function proximaEdicao(S) {
-  if (S.edicao >= EDICOES || !fechada(S) || S.pilha <= 0) return false;
-  // Publicação salva por uma versão sem memória: refaz a conta sem mexer na pilha.
-  const pilha = S.pilha;
+  if (S.edicao >= EDICOES || !fechada(S)) return false;
+  // Publicação salva por uma versão sem memória: refaz a conta.
   const nova = {};
   for (const c of lista()) {
     const s = S.casos[c.id];
@@ -57,8 +84,8 @@ function proximaEdicao(S) {
     // O que já era cânone continua valendo, a menos que este capítulo tenha mudado.
     nova[c.id] = { ...caso(S, c.id).canon, ...s.resultado.memoria };
   }
-  S.pilha = pilha;
   if (faliu(S)) return false;
+  S.ecos = Object.fromEntries(lista().map((c) => [c.id, ecos(caso(S, c.id), S.casos[c.id].resultado.memoria)]));
   S.memoria = nova;
   S.casos = {}; S.atual = null; S.capa = null; S.edicao += 1;
   return true;
@@ -226,11 +253,10 @@ function publicar(S) {
   if (c.estilo && !fim?.estado && fim?.fala === undefined) carta(c.estilo.ok, c.estilo.quadro, 'bom');
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;
-  S.pilha = Math.max(0, Math.min(5, S.pilha + passo * (capa ? 2 : 1)));
   // O histórico guarda uma linha por capítulo publicado.
   S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa }];
-  s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, pilha: S.pilha, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, EDICOES, sem, lista, caso, fechada, ecos, pista, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
 })();

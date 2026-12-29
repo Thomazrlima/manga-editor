@@ -74,6 +74,7 @@ function terceiro(mem) {
   };
   return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
     capitulo: 'Capítulo 6: O barco', canon: { raspou },
+    eco: () => [],
     saudacao: mem.estilo ? 'Último do arco. Desta vez confia em mim.' : mem.passo > 0 ? 'Fim do arco, chefe. Lê com calma, os detalhes importam.' : 'Capítulo 6. Os leitores estão de olho em tudo.',
     erros: [
       er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?']),
@@ -82,7 +83,7 @@ function terceiro(mem) {
     ]
   });
 }
-function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros }) {
+function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros, eco }) {
   const quadros = {};
   for (const [id, q] of Object.entries(Q)) {
     const estado = { cena: q.cena, ...(q.gente ? { gente: q.gente } : {}), ...(id === '1-1' && mem.ideias.length ? { ideia: mem.ideias[0] } : {}) };
@@ -96,7 +97,7 @@ function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros 
     quadros[id] = { t: q.t, alt: q.alt, fala: q.fala, titulo: q.titulo, sub: q.sub, comento: q.comento, estado, opcoes };
   }
   return {
-    capitulo, canon, quadros, erros, estilo: null,
+    capitulo, canon, quadros, erros, eco, estilo: null,
     desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...comEspaco(Q[id], estado), escala: .62, dim: [W, H] }),
     autor: { ...RP.casos.farol.autor, saudacao }
   };
@@ -119,6 +120,7 @@ function continuacao(mem, edicao) {
   };
   return capituloDe(Q, mem, ['2-1', '2-2', '3-2'], raspou, {
     capitulo: 'Capítulo 5: A luva', canon: { raspou },
+    eco: (m) => m.erradas.includes('2-1') ? [raspou ? 'A barba do Tetsu voltou na revista: agora é a barba que vale.' : 'O Tetsu saiu sem barba: agora ele raspou.'] : [],
     saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.',
     erros: [
       er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!']),
@@ -135,7 +137,16 @@ function comEspaco(q, estado) {
 }
 RP.casos.farol = {
   continuacao,
-  id: 'farol', ordem: 1, combina: ['fantasma', 'desastre'], serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
+  id: 'farol', ordem: 1, arroba: '@ibuki_n', tag: '#FarolDeSal',
+  tom: {
+    receio: { saudacao: 'Chefe... antes de ler: desta vez me avisa antes de mexer, tá?', duvida: 'De novo? Da última vez não ficou bom. Tem certeza mesmo?', refiz: 'Refiz. Espero que dessa vez seja isso:', gostei: 'Jura? Depois da última, eu precisava ouvir.', anotei: 'Anotei. Vou pensar com calma antes.' },
+    confia: { saudacao: 'Chefe! Depois da última, pode riscar à vontade.', duvida: 'Se é você falando, eu escuto... mas tem certeza?', refiz: 'Na hora. Você tem olho:', gostei: 'Eu sabia que você ia ver!', anotei: 'Anotado, chefe. Sua ideia eu não jogo fora.' }
+  }, combina: ['fantasma', 'desastre'],
+  eco: (m) => [
+    m.erradas.includes('5-3') && 'O Tetsu saiu sem barba na revista: agora ele raspou de vez.',
+    m.ousou.includes('4-3') && '“Mas não apagou.” virou mistério: o próximo capítulo procura quem mentiu.',
+    !m.ousou.includes('4-3') && m.erradas.includes('4-3') && 'O farol saiu aceso: a Shiho vai duvidar de que ele apagou.'
+  ].filter(Boolean), serie: 'O Farol de Sal', capitulo: 'Capítulo 4: A lanterna apagada', tema: { papel: '#BFDDD3', tinta: '#1C2340', destaque: '#8DBDB3' },
   autor: {
     nome: 'Ibuki Natsume', papel: 'autora de O Farol de Sal', retrato: (h) => A().retrato('ibuki', h),
     saudacao: 'Chefe, o capítulo 4 chegou. Lê e me diz o que achou.', porque: 'Porque é a lembrança e a culpa de alguém. Se não dá pra sentir, me diz o que mudar.', gostei: 'Sério? Vou guardar essa. Obrigada!',

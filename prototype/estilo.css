@@ -12,10 +12,14 @@ p{margin:4px 0}
 
 #topo{flex:none;display:flex;align-items:center;gap:10px;background:var(--b);border-bottom:3px solid var(--i);padding:5px 10px}
 .marca{margin-right:auto;font:400 clamp(13px,4.1vw,17px)/1.5 var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--p);border:2px solid var(--i);padding:2px 10px}
-.logo{margin-right:auto;display:flex;align-items:center;gap:.42em;min-height:44px;padding-left:4px;font:400 22px/1 var(--t);letter-spacing:.01em;white-space:nowrap}
-.logo span{position:relative;padding:.1em .16em}
-.logo svg{position:absolute;left:-14%;top:-26%;width:128%;height:152%;overflow:visible;fill:none;stroke:var(--v);stroke-width:3;stroke-linecap:round}
-.logo svg path{vector-effect:non-scaling-stroke}
+.logo{margin-right:auto;display:flex;align-items:center;gap:8px;min-height:44px;font:400 20px/1 var(--t);white-space:nowrap}
+.logo i{font-style:normal;color:var(--vt)}
+.logo svg{width:34px;height:34px;overflow:visible;flex:none}
+.capa h1{margin:0;line-height:0}
+.capa h1 svg{width:min(78vw,34dvh,340px);height:auto;overflow:visible}
+.capa h1 text{font:400 74px var(--t);text-anchor:middle;fill:var(--i)}
+.capa h1 text.v{fill:var(--v)}
+.capa h1 .risca{fill:none;stroke:var(--v);stroke-width:6;stroke-linecap:round;stroke-dasharray:1;animation:riscar .6s .2s ease-out both}
 #tela{flex:1;min-height:0;width:100%;max-width:1440px;margin:0 auto;display:flex;flex-direction:column}
 
 button{font:700 15px 'Zen Kaku Gothic New',system-ui,sans-serif;color:var(--i);background:var(--p);border:2px solid var(--i);border-radius:0;box-shadow:4px 4px 0 var(--b);min-height:44px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s}
@@ -65,13 +69,6 @@ button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;
 .selo.p1{color:var(--vt)}.selo.p-1{color:#5a5c78}
 .aberto{background:var(--y)}
 .envelope.lido .arte-capa{filter:saturate(.55)}
-.pilha{position:relative;width:74px;height:56px;flex:none}
-.pilha i{position:absolute;left:0;right:0;bottom:calc(var(--n)*9px);height:13px;border:2px dashed #1c234055}
-.pilha i.tem{border:2px solid var(--i);background:linear-gradient(90deg,var(--v) 0 16px,var(--p) 16px);box-shadow:3px 2px 0 #1c234040}
-.pilha.grande{width:130px;height:72px}
-.pilha.grande i{bottom:calc(var(--n)*13px);height:17px}
-.pilha.subiu i.tem{animation:cai .4s ease-out both;animation-delay:calc(.3s + var(--n)*.09s)}
-.pilha.caiu{animation:treme .4s .3s ease-out 2}
 @keyframes cai{from{opacity:0;transform:translateY(-30px)}}
 @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fechou{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:20px;text-align:center}
@@ -175,18 +172,6 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 
 /* ---------- banca */
 .banca{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
-.contas{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
-.contas i{width:14px;height:6px;border:1px solid var(--i);background:var(--p)}
-.contas i.on{background:var(--v)}
-.carta{width:min(440px,100%);background:var(--p);border:2px solid var(--i);box-shadow:8px 8px 0 var(--b);padding:12px;cursor:pointer;animation:vira-esq .25s ease-out}
-.carta.ruim{box-shadow:8px 8px 0 #44475f}.carta.bom{box-shadow:8px 8px 0 var(--v)}
-.carta-arte{height:min(40dvh,300px);container-type:size;display:flex;align-items:center;justify-content:center}
-.carta-arte .quadro{width:min(100cqw,calc(100cqh * var(--ar)));flex:none}
-.carta blockquote{margin:12px 0 8px;font:600 clamp(16px,4.6vw,20px)/1.35 var(--k);animation:sobe .3s .2s ease-out both}
-.leitor{display:flex;align-items:center;gap:8px}
-.leitor span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--i);background:var(--y);font:400 15px var(--t)}
-.resultado{display:flex;flex-direction:column;align-items:center;gap:2.4dvh}
-.resultado .na-banca{width:min(62vw,30dvh,320px);aspect-ratio:320/250;border:3px solid var(--i);box-shadow:8px 8px 0 var(--b);transform:rotate(2deg)}
 
 @media(max-height:620px){.em-foco{height:30dvh}.mini{height:44px}.conversa header small{display:none}}
 @media(min-width:900px){
@@ -234,7 +219,6 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .temporada .selo{font-style:normal;font-weight:700;border:2px solid var(--vt);color:var(--vt);padding:0 8px;background:var(--p)}
 .temporada .selo.p-1{border-color:#44475f;color:var(--p);background:#44475f}
 .temporada .selo.p0{border-color:var(--i);color:var(--i)}
-.por-um-fio{margin:0;text-align:center;font-weight:700;color:var(--vt)}
 
 /* Celular deitado: a página usa a largura e rola; a conversa vira duas colunas. */
 @media(orientation:landscape) and (max-height:520px){
@@ -271,7 +255,7 @@ button.opcao{flex:none;width:92px;flex-direction:column;justify-content:flex-sta
 .boletim li{display:flex;justify-content:space-between;font:600 14px/1.6 var(--k)}
 .notas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}
 .notas span{border:2px solid var(--i);background:var(--p);padding:2px 10px}
-.fechou p{background:var(--p);border:2px solid var(--i);padding:4px 10px}
+.fechou>p{background:var(--p);border:2px solid var(--i);padding:4px 10px}
 
 /* Toque responde na hora. */
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,box-shadow .1s ease-out}
@@ -311,3 +295,39 @@ html[data-vt=pag-ant]::view-transition-new(livro){animation:pagina-entra-dir .3s
 @keyframes para-baixo{to{transform:translateY(100%)}}
 @keyframes cresce{from{opacity:0;transform:scale(.94)}}
 @keyframes some{to{opacity:0}}
+
+.eco{width:min(100%,360px);background:var(--y);border:2px solid var(--i);padding:8px 12px;text-align:left}
+.eco h3{margin:0 0 4px;font:400 15px var(--t)}
+.eco ul{margin:0;padding-left:18px;font:600 14px/1.4 var(--k)}
+.caixa .eco{margin:0 0 14px;width:auto}
+.pista{min-width:44px;padding:4px 8px}
+.quadro.suspeito{animation:suspeito .7s ease-in-out 4;box-shadow:0 0 0 4px var(--v);z-index:2}
+@keyframes suspeito{50%{box-shadow:0 0 0 9px var(--v)}}
+
+/* Mural: rede social clara. */
+body[data-fase=banca]{background:#fff}
+.banca{justify-content:flex-start;padding:0;gap:0}
+.mural{width:min(600px,100%);background:#fff;color:#0f1419;font:400 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;border-inline:1px solid #eff3f4;padding-bottom:8px}
+.mural-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #eff3f4}
+.mural-topo b{display:block;font-size:20px}
+.mural-topo div span{color:#536471;font-size:13px}
+.mural-topo .carimbao{font-size:17px;padding:2px 10px;border-width:4px;text-align:center}
+.mural .eco{width:auto;margin:10px 16px;background:#f7f9f9;border:1px solid #cfd9de;border-radius:14px}
+.post{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid #eff3f4;animation:sobe .3s ease-out both;animation-delay:calc(var(--i)*.12s)}
+.post.do-autor{background:#f7f9f9}
+.avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.avatar svg{width:100%;height:100%}
+.post p{margin:0}
+.quem-postou{display:flex;gap:0 5px;flex-wrap:wrap}
+.quem-postou span{color:#536471}
+.post .texto{margin:2px 0 6px;overflow-wrap:anywhere}
+.post-arte{height:170px;container-type:size;display:flex;margin:6px 0}
+.post-arte .quadro{width:min(100cqw,calc(100cqh * var(--ar)));flex:none;border-radius:14px;overflow:hidden;border:1px solid #cfd9de;box-shadow:none}
+.acoes{display:flex;justify-content:space-between;max-width:300px;color:#536471;font-size:13px}
+.acoes span{display:flex;align-items:center;gap:6px}
+.acoes svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.banca .botoes{position:sticky;bottom:0;width:100%;justify-content:center;background:#fffffff2;border-top:1px solid #eff3f4;padding:10px}
+.boletim .titulinho{margin:0;font:700 13px var(--k);text-transform:uppercase;letter-spacing:.08em}
+.boletim .valor span{font:700 18px var(--k)}
+.regua-nota{height:10px;border:2px solid var(--i);margin:6px 0}
+.regua-nota i{display:block;height:100%;background:var(--v)}

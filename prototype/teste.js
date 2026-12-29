@@ -39,12 +39,12 @@ for (const c of M.lista()) {
   console.log(`${c.serie}: ${Object.keys(c.quadros).length} quadros, ${c.erros.length} erros. Certo.`);
 }
 // Só passa de edição com os três publicados, e o que foi publicado vai junto
-{ const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; } S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
-{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); S.pilha = 3; delete S.casos[c.id].resultado.memoria; } S.notas[1] = { valor: 9 }; M.proximaEdicao(S); assert.equal(S.pilha, 3); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
+{ const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
+{ const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); delete S.casos[c.id].resultado.memoria; } S.notas[1] = { valor: 9 }; M.proximaEdicao(S); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
 // Três edições: o cânone atravessa, e a capa conta em dobro
 { const S = M.novo(); const joga = () => { for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } };
-  assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert.equal(S.pilha, 1); assert(!M.escolherCapa(S, 'punho')); S.pilha = 5; joga(); S.pilha = 5;
-  S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.pilha = 5; S.notas[2] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
+  assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert(S.casos.farol.resultado.capa); assert(!M.escolherCapa(S, 'punho')); joga();
+  S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.capa, null); joga(); S.notas[2] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
   assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
 // Texto livre: erro de digitação, ajuda e cumprimento
 { const S = M.novo(); const e = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1');
@@ -54,9 +54,15 @@ for (const c of M.lista()) {
 { const joga = (conserta) => { const S = M.novo(); for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); if (conserta) for (const er of c.erros) { const o = c.quadros[er.quadro].opcoes.find((o) => { const m = M.montar(c, er.quadro, { estado: o.muda, fala: o.fala }); return !o.quebra && er.certo(m.estado, m.fala); }); s.edits[er.quadro] = { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; } M.publicar(S); } return S; };
   for (const sorte of [0, .5, .999]) {
     const mal = joga(false), bem = joga(true);
-    assert(M.fechamento(mal, () => sorte).valor < 3); assert(M.faliu(mal)); mal.pilha = 5; assert(!M.proximaEdicao(mal));
+    assert(M.fechamento(mal, () => sorte).valor < 3); assert(M.faliu(mal)); assert(!M.proximaEdicao(mal));
     assert(M.fechamento(bem, () => sorte).valor >= 8); assert(!M.faliu(bem)); assert(M.proximaEdicao(bem));
   } }
+// Pista aponta um tropeço e custa nota; o que sai impresso vira frase para o jogador
+{ const S = M.novo(); M.abrirCaso(S, 'punho'); assert.equal(M.pista(S).quadro, '2-3'); M.pista(S); assert.equal(S.casos.punho.pistas.length, 1);
+  M.publicar(S); assert(M.ecos(M.caso(S, 'punho'), S.casos.punho.resultado.memoria).some((l) => /vidro é dele/.test(l))); }
+// Depois de uma revisão ruim o autor chega receoso; depois de uma limpa, confiante
+{ const S = M.novo(); S.edicao = 2; const mem = { erradas: ['a', 'b'], ousou: [], ideias: [], estilo: false, passo: -1, capa: false };
+  S.memoria = { farol: mem }; assert.equal(M.caso(S, 'farol').autor.postura, 'receio'); S.memoria = { farol: { ...mem, erradas: [], passo: 1 } }; assert.equal(M.caso(S, 'farol').autor.postura, 'confia'); }
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);
