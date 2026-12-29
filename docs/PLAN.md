@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|---|
 | 0 | Inspeção do repositório e plano mestre | Coordenador | nenhuma | `docs/PLAN.md` | ✅ | Repositório inspecionado: vazio, sem commits nem convenções |
 | 1 | Mercado e concorrência | Agente 1 | acesso às lojas | `docs/research/market.md`, `docs/research/competitors.csv` | 🔄 | |
-| 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | 🔄 | |
+| 2 | Público e demanda | Agente 2 | acesso às comunidades | `docs/research/audience.md` | ✅ | [Público](research/audience.md) e [relatório](research/agents/02-publico.md). Avaliações da Steam, sem testes com jogadores |
 | 3 | Game design e três casos | Agente 3 | 0 | `docs/design/game-design.md` | ✅ | [GDD](design/game-design.md), com casos A, B e C página a página, e [relatório](research/agents/03-game-design.md). Diversão e equilíbrio não testados |
 | 4 | Narrativa e universo | Agente 4 | 0 | `docs/design/narrative.md` | ✅ | [Narrativa](design/narrative.md) e [relatório](research/agents/04-narrativa.md). Fontes só em resultado de busca; conciliada com o GDD |
 | 5 | Direção de arte | Agente 5 | 0 | `docs/design/visual-direction.md`, propostas em `docs/design/mockups/` | ✅ | [Direção visual](design/visual-direction.md), quatro imagens em [mockups](design/mockups/) e [relatório](research/agents/05-direcao-de-arte.md). Imagens inspecionadas também pelo coordenador |
@@ -94,3 +94,4 @@ Cada agente também entrega um relatório independente em `docs/research/agents/
 | 2026-12-29 | 3 | Seis regras em aberto decididas; quarto problema nos casos B e C, sem desenho novo, para que a pauta obrigue a escolher |
 | 2026-12-29 | 4, 6 | Narrativa e UX alinhadas às regras finais. Três ajustes finos no GDD (carta sobre o sal, hora do naufrágio, entrega da chave) ficam para a rodada de correções após a etapa 9 |
 | 2026-12-29 | 3 | Três ajustes de coerência no Caso A (chave, hora do naufrágio, resposta do sal) |
+| 2026-12-29 | 2 | Demanda por dedução e documentos comprovada; por editor de mangá, não. H-02 parcialmente apoiada. MVP de ~125 min próximo do limite de reembolso |
