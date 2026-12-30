@@ -39,7 +39,7 @@ function leitura(S) {
 
 // ---------- Carimbos: poucos, e cada um pede leitura de verdade.
 const CARIMBOS = [
-  { id: 'olho', nome: 'Olho de revisor', como: 'Uma edição sem nenhum erro passar.', vale: (S, n) => n.pegos === n.total },
+  { id: 'olho', nome: 'Olho de revisor', como: 'Uma edição sem deixar nenhum erro passar.', vale: (S, n) => n.pegos === n.total },
   { id: 'sozinho', nome: 'Sem lupa', como: 'Pegar tudo numa edição sem pedir página nem quadro.', vale: (S, n) => n.pegos === n.total && !n.leitura.pistas },
   { id: 'isca', nome: 'Não caiu nessa', como: 'Pegar 3 de cada 4 erros sem tocar em nenhum alarme falso.', vale: (S, n) => n.leitura.falsos[1] > 0 && n.leitura.falsos[0] === n.leitura.falsos[1] && n.pegos * 4 >= n.total * 3 },
   { id: 'serie', nome: 'Em série', como: 'Seis capítulos limpos seguidos.', vale: (S, n) => n.sequencia >= 6 },

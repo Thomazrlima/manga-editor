@@ -10,7 +10,7 @@ const MEMOS = [
     regras: [['Continuidade', 'O que apareceu primeiro vale até a história mudar, mesmo páginas depois. Rachadura não se conserta sozinha, fogo não muda sozinho.'],
       ['Outra noite', 'As legendas “Outra noite”, “Outro dia” e “Outra luta” zeram a continuidade. O que a bíblia da série diz continua valendo.'],
       ['Alarme falso', 'Há quadro que parece errado e não é. Antes de mexer, procure o motivo na bíblia da série.']] },
-  { titulo: 'O que já saiu, saiu', recado: 'De agora em diante não digo quantos erros há. Confira até ficar em paz.',
+  { titulo: 'O que já saiu, saiu', recado: 'De agora em diante, não digo quantos erros há. Confira até ficar em paz.',
     regras: [['A bíblia manda', 'Os fatos da série e o que já foi impresso em edições anteriores valem para sempre, mesmo sem ninguém falar deles no quadro.']] },
   { titulo: 'Padrão da revista', recado: 'Recebemos cartas. Duas regras novas.',
     regras: [['Lados não trocam', 'O que é do lado direito continua do lado direito: no corpo e no cenário. Um desenho espelhado sem motivo é erro.'],
@@ -31,7 +31,7 @@ const regrasAte = (edicao) => MEMOS.slice(0, edicao).flatMap((m, i) => m.regras.
 const BASICO = {
   cozinha: ['A Hana cozinha sozinha no balcão que foi da mãe.', 'A mancha do caderno é da mãe.'],
   punho: ['Daigo é o magro, com o punho de vidro. Tora é o loiro grande.', 'As lutas são numa piscina vazia.'],
-  farol: ['Shiho perdeu o irmão, Shun, no mar. Tetsu é o pescador, Oku a vizinha.', 'A história se passa numa noite no farol, até o arco novo.']
+  farol: ['Shiho perdeu o irmão, Shun, no mar. Tetsu é o pescador; Oku, a vizinha.', 'A história se passa numa noite no farol, até o arco novo.']
 };
 
 // Bíblia: fatos da série e, a partir do que você publicou, o que virou verdade.
