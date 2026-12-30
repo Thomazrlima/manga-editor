@@ -145,7 +145,8 @@ function atualizaLivro(virada, refeito) {
   const dica = $('#dica');
   if (dica) {
     const rato = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const texto = S.historico.length || e.resultado ? '' : !S.virou ? (rato ? 'Para virar a página, tecle a seta ←, arraste ou clique em ◀ Próxima.' : 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.') : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
+    // A prova de teste também vai para o histórico: não conta como já ter publicado.
+    const texto = S.historico.some((h) => !casos[h.caso]?.oculto) || e.resultado ? '' : !S.virou ? (rato ? 'Para virar a página, tecle a seta ←, arraste ou clique em ◀ Próxima.' : 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.') : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
     dica.textContent = texto; dica.hidden = !texto;
   }
   const meta = $('#meta');
@@ -275,7 +276,11 @@ function bolha(m, nova) {
   const c = C(), li = document.createElement('li');
   li.className = m.de + (nova ? ' nova' : '');
   if (m.quadro) li.innerHTML = m.de === 'eu' ? `<span class="ref">✎ ${nomeCurto(m.quadro)}</span>` : `<div class="anexo">${quadro(c, m.quadro, m.edit, { marca: false })}</div>`;
-  else li.innerHTML = `<p>${esc(m.texto)}</p>`;
+  else {
+    // O desenho que viria depois fica fora do fio (já está em cima): a fala não pode terminar em dois-pontos.
+    const segue = m.de === 'ela' && E().chat[E().chat.indexOf(m) + 1]?.quadro;
+    li.innerHTML = `<p>${esc(segue ? m.texto.replace(/:$/, '.') : m.texto)}</p>`;
+  }
   return li;
 }
 // Humor do autor por cima do retrato: nuvem com chuva quando está chateado, brilhos quando está animado.
@@ -358,7 +363,8 @@ function atualizaChat() {
   p.title = 'Clima com o autor';
   if (!prova && !S.sabeDoClima && e.paciencia !== e.max) { S.sabeDoClima = true; explicaClima = `${S.atual}:${e.chat.length}`; }
   // Inventar é o único pedido que sorteia: a aba avisa enquanto estiver aberta.
-  $('.pergunta', chat).textContent = explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor dele na próxima edição.'
+  $('.pergunta', chat).textContent = prova && qid && !provaPronta() ? 'É este o erro? Toque numa carta para consertar.'
+    : explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor dele na próxima edição.'
     : qid && abaGrupo === 'Inventar' ? '🎲 Inventar é aposta: se combinar com a história, a nota e as vendas sobem; se não, caem.' : '';
   const rotulo = $('header small', chat); if (rotulo && !prova) rotulo.textContent = `${c.autor.rotulo ? c.autor.rotulo + ' · ' : ''}clima ${['péssimo', 'tenso', 'morno', 'normal', 'bom', 'ótimo'][e.paciencia] || 'normal'}`;
   chat.classList.toggle('sem-foco', !qid);
@@ -509,6 +515,7 @@ const TELAS = {
   capa: () => `<div class="capa">${titulo}
     <div class="vitrine">${M.lista().map((c, i, l) => `<div style="--k:${i};--t:${l.length}">${c.capa()}</div>`).join('')}</div>
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
+    <p class="papel">Você é o editor-chefe de uma revista de mangá. Ache os erros antes de publicar.</p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}${semSalvar ? '<p class="sem-salvar" role="status">Este navegador não deixa salvar: ao fechar a página, o progresso se perde.</p>' : ''}</div>`,
   mesa: () => {
     if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram.</p>${RP.carreira.edicaoHTML(S, M.fechamento(S))}${recordeHTML()}<button type="button" class="forte grande" data-a="reabrir">Reabrir a edição ${S.edicao}</button><p>Os erros são sorteados de novo. O aviso continua valendo.</p><button type="button" data-a="reiniciar">Recomeçar do zero</button></div>`; }
