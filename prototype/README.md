@@ -14,6 +14,7 @@ Você é o editor-chefe. Três autores, cinco edições e, depois delas, um plan
 | `arte.js`, `caso.js`, `boneco.js` | Desenho feito por código |
 | `interprete.js`, `semantica.js` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
 | `jogo.js`, `estilo.css` | Telas, som e navegação |
+| `acesso.js` | Teclado, foco nas janelas e dicas do rato. Atalhos: setas viram a página, 1–9 escolhem a carta, P publica, R abre as regras, Esc fecha |
 | `teste.js`, `corpus.js`, `frases.json` | `node prototype/teste.js` |
 
 ## Regras da prévia
