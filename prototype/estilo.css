@@ -24,7 +24,9 @@ p{margin:4px 0}
 
 button{font:700 15px 'Zen Kaku Gothic New',system-ui,sans-serif;color:var(--i);background:var(--p);border:2px solid var(--i);border-radius:0;box-shadow:4px 4px 0 var(--b);min-height:44px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s}
 button:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--b)}
-@media(hover:hover){button:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--b)}}
+@media(hover:hover){button:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--b)}
+/* O botão sobe 2px; esta aba cobre o lugar de onde saiu. Sem ela, o mouse parado na beirada faz o botão tremer e o clique escapa. */
+button:hover:not(:disabled)::after{content:'';position:absolute;inset:0 -4px -5px 0}}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 button.forte{background:var(--i);color:var(--p);outline:3px solid var(--y);outline-offset:-1px}
@@ -94,6 +96,7 @@ button.envelope{display:grid;grid-template-columns:46% 1fr;gap:12px;padding:8px;
 /* ---------- quadro */
 .quadro{position:relative;container-type:inline-size;display:block;width:100%;padding:0;border:2px solid var(--i);box-shadow:none;background:var(--p);overflow:hidden;text-align:left;aspect-ratio:var(--ar)}
 button.quadro{display:block;min-height:0;transition:transform .12s ease-out}button.quadro:active{transform:scale(.975)}
+button.quadro:hover::after,button.aba:hover::after{content:none!important}
 button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform:none;box-shadow:0 0 0 4px var(--y);z-index:1}
 .quadro.na-pagina{position:absolute;inset:0;height:100%;aspect-ratio:auto}
 .quadro>svg:first-child{display:block;width:100%;height:100%}
