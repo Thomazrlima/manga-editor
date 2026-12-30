@@ -636,3 +636,28 @@ body[data-fase=mesa]{overflow-x:clip}
   #gaveta .palco{position:relative}
   #gaveta .palco::after{content:'Toque para ampliar';position:absolute;right:0;bottom:0;max-width:74px;font:600 10px/1.15 var(--k);text-align:right;color:var(--p);opacity:.85;pointer-events:none}
 }
+/* Teclado aberto: a tela fica baixa e estreita (e o navegador a toma por "deitada").
+   A conversa continua em uma coluna, e enquanto se escreve as cartas saem da frente. */
+@media(max-width:500px) and (max-height:520px){
+  #gaveta .conversa{display:flex;flex-direction:column}
+  #gaveta .em-foco{flex:1;flex-direction:row;min-height:0;padding:4px 6px;gap:6px}
+  #gaveta .topo-foco{order:1;align-self:flex-start}
+  #gaveta .tira,#gaveta .palco::after{display:none}
+  #gaveta .painel{flex:none;height:66%;border-top:3px solid var(--i)}
+  #gaveta .sem-foco .painel{flex:1;height:auto}
+  #gaveta .conversa header{padding:1px 8px;border-bottom-width:3px}
+  #gaveta .conversa header .cara{width:32px;height:32px}
+  #gaveta .conversa header b{white-space:nowrap}
+  #gaveta .conversa header small{display:none}
+  #gaveta .paciencia i{height:18px}
+  #gaveta .conversa .fio{min-height:0}
+  #gaveta .rapidas button{min-height:34px;white-space:nowrap}
+  #gaveta .rapidas .enq span{display:none}
+}
+@media(max-width:899px) and (hover:none){
+  #gaveta .conversa:has(#texto:focus) :is(.grupos,.opcoes,.pergunta){display:none}
+  #gaveta .conversa:has(#texto:focus) footer{flex:none}
+}
+@media(max-width:500px) and (max-height:520px){#gaveta .escrevendo .grupos{display:none}}
+/* A tela de falência também deixa o botão ao alcance. */
+@media(orientation:portrait) and (max-width:899px){.fechou>button{position:sticky;bottom:10px;z-index:5}}
