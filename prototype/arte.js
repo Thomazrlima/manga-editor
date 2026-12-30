@@ -207,7 +207,7 @@ function atuar(q, [id, x, s, expr = 'neutro', vira, vista, gesto]) {
   let h = 7; for (const ch of `${q.alt}${typeof id === 'string' ? id : 'x'}${expr}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const rostos = Object.keys(EXP_N).filter((k) => k.startsWith(fam + '.'));
   // Um dedo lê como apontar (há um autor que nunca aponta) e dois dedos lêem como “paz e amor” no meio do choro: ficam fora do sorteio.
-  const aponta = ([lugar, forma]) => lugar !== 'nada' && (forma === 'aponta' || forma === 'paz');
+  const aponta = ([lugar, forma]) => lugar !== 'nada' && ['aponta', 'paz', 'pinca'].includes(forma);
   const gestos = Object.keys(GESTOS_N).filter((k) => l.includes(GESTOS_N[k].d[0]) && l.includes(GESTOS_N[k].e[0]) && !aponta(GESTOS_N[k].d) && !aponta(GESTOS_N[k].e));
   return [id, x, s, rostos[h % rostos.length], vira, vista, gesto || (vista === 'costas' || !gestos.length ? undefined : gestos[(h >>> 5) % gestos.length])];
 }

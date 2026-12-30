@@ -265,7 +265,7 @@ function frente(id, e, W, H) {
   if (e.preto) return '';
   const s = Math.min(W, H) / 200, luta = ['2-1', '2-2', '2-3', '3-1', '4-4'].includes(id);
   return (['2-3', '3-1'].includes(id) ? poeira(W * .3, H * .99, s) + poeira(W * .8, H * 1.01, s * .7) : '') + (luta && e.linhas !== false ? riscos(W, H) : '') + (e.linhas === 'muitas' ? riscos(W, H) + velozes(W, H) : '') + tinta(W, H) +
-    (typeof e.som === 'string' ? onoma(e.som, W * .5, H * .3, e.som === 'ploc' ? Math.min(14, W / 16) : Math.min(72, W / 4), -10, K) : '');
+    (typeof e.som === 'string' ? onoma(e.som, W * .5, H * (e.som === 'ploc' ? (e.legenda ? .14 : .2) : .3), e.som === 'ploc' ? Math.min(22, W / 7.5) : Math.min(72, W / 4.6), -10, K) : '');
 }
 // estado.fundo: nos quadros de passagem, a arena aparece atrás da luta (entra logo depois da cor de fundo).
 const ARENA = {

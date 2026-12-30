@@ -380,7 +380,9 @@ function capitulo(base, mem, edicao, semente) {
       svg = svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, y, l, h] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${(x + l * cx) * (1 - z)},${(y + h * cy) * (1 - z)}) scale(${z})">${b}</g>${c}`; });
     }
     // Trocar os lados é espelhar o desenho; o balão fica.
-    return estado.lado ? svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, , l] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${2 * x + l},0) scale(-1,1)">${b}</g>${c}`; }) : svg;
+    // As palavras desenhadas voltam a ser espelhadas no lugar, para continuarem legíveis.
+    const legivel = (b) => b.replace(/<text([^>]*)>/g, (_, at) => { const x = Number(/ x="([^"]+)"/.exec(at)?.[1] || 0), volta = `translate(${2 * x},0) scale(-1,1)`; return `<text${/ transform="/.test(at) ? at.replace(/ transform="([^"]*)"/, ` transform="$1 ${volta}"`) : `${at} transform="${volta}"`}>`; });
+    return estado.lado ? svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, , l] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${2 * x + l},0) scale(-1,1)">${legivel(b)}</g>${c}`; }) : svg;
   };
   const comum = { canon, quadros, erros, pegadinhas, desenhar };
   if (mao) return { ...mao, ...comum };
