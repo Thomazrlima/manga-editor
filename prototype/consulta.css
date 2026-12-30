@@ -1,0 +1,19 @@
+/* Caderno da chefia (consulta.js). */
+#consulta{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:12px;background:#1c2340cc}
+.folha-caderno{display:flex;flex-direction:column;gap:8px;width:min(440px,100%);max-height:100%;overflow:auto;background:var(--p);border:3px solid var(--i);box-shadow:8px 8px 0 var(--v);padding:14px;animation:sobe .2s ease-out}
+.folha-caderno h2,.folha-caderno h3,.folha-caderno p{margin:0}
+.folha-caderno h3{font:400 15px var(--t);margin-top:6px}
+.folha-caderno ul{margin:0;padding-left:18px;font:600 14px/1.4 var(--k)}
+.folha-caderno ul.regras{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.folha-caderno .regras li{border-left:5px solid var(--i);padding-left:8px}
+.folha-caderno .regras li.nova{border-color:var(--v);background:#fff6dc}
+.folha-caderno .regras em{font-style:normal;color:var(--vt);font-size:11px;margin-left:6px;text-transform:uppercase}
+.selo-ed{font:700 12px var(--k);text-transform:uppercase;letter-spacing:.08em;color:var(--vt)}
+.folha-caderno .rola{min-height:0;overflow:auto;flex:1 1 auto}
+.folha-caderno>button{flex:none;min-height:44px}
+.abas-caderno{display:flex;gap:4px;flex:none}
+.abas-caderno button{flex:1;min-height:40px;padding:2px 4px;font-size:13px;box-shadow:none}
+.abas-caderno button[aria-selected=true]{background:var(--i);color:var(--p)}
+.caderno svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.minima{font:600 13px var(--k)}
+.aviso-final{width:min(100%,360px);background:var(--p);border:4px double var(--vt);color:var(--vt);padding:8px 12px;text-align:center;font:700 15px/1.35 var(--k)}

@@ -1,0 +1,343 @@
+// A temporada: sorteia, com a semente do jogo, os erros de cada capítulo e monta os quadros com a arte que já existe.
+// Edições 2 e 3: o capítulo escrito à mão, com parte dos erros dele, mais páginas sorteadas. Edições 4 e 5: tudo sorteado.
+// A conta de cada edição está em PLANO. Nada aqui usa rede nem relógio: a mesma semente dá a mesma temporada.
+(() => {
+const RP = (globalThis.RP = globalThis.RP || {});
+
+// total de erros; `aqui` = quantos se resolvem lendo o balão do próprio quadro; `nova` = mínimo da regra estreante; `falsos` = alarmes falsos.
+const PLANO = { 2: { total: 4, aqui: 2, nova: 1, falsos: 1 }, 3: { total: 5, aqui: 1, nova: 2, falsos: 1 }, 4: { total: 6, aqui: 1, nova: 1, falsos: 1 }, 5: { total: 6, aqui: 0, nova: 1, falsos: 2 } };
+// Erros dos capítulos escritos à mão que dependem do que saiu impresso: entram sempre.
+const DO_CANON = { farol: { 2: ['2-1'], 3: ['2-2'] }, punho: { 2: ['2-1'] } };
+// Mudar uma destas coisas num quadro que estava certo é estrago.
+const GUARDA = ['cena', 'ceu', 'lua', 'fogo', 'nivel', 'faca', 'par', 'sombra', 'mancha', 'dono', 'vidro', 'rachas', 'pose', 'linhas', 'som', 'preto'];
+const MEXEU = [['Kenta', 'Isso estava certo antes. Quem mexeu?'], ['Mei', 'Esse quadro mudou sozinho no meio da história.'], ['Kiyo', 'Aí quebrou o que estava funcionando.']];
+
+function dado(texto) {
+  let h = 2166136261; for (const ch of texto) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => { h = (h + 0x6d2b79f5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const um = (l, r) => l[Math.floor(r() * l.length)];
+const embaralha = (l, r) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Um quadro: base (de qual desenho), muda (estado por cima), texto e quem fala.
+const p = (base, muda = {}, texto, quem = 'Narração') => ({ base, muda, fala: texto ? [[quem, texto, quem === 'Narração' ? 'be' : 'te']] : [] });
+const ve = (...v) => (e) => v.includes(e);
+const lados = (e) => !!e.lado === (e.enquadra === 'espelho');
+const semFala = (re) => (fala) => !fala.some((f) => re.test(f[1]));
+// Um erro: regra (número da edição que a estreia), assunto `k` (um por capítulo), quadros antes, o quadro errado e o que o conserta.
+const erro = (id, r, k, antes, alvo, certo, dica, ok, ruim, extra = {}) => ({ id, r, k, antes, alvo, certo, dica, ok, ruim, depois: [], ...extra });
+
+// ---------- Cozinha das Nove Luas
+function cozinha() {
+  const C = RP.casos.cozinha;
+  const outra = (w) => (w.lua === 'cheia' ? 'minguante' : 'cheia');
+  return {
+    mundo: (c, r) => ({ lua: um(['cheia', 'minguante', 'crescente'], r), fogo: 'baixo', par: !c.semSombra, sombra: !c.semSombra, mancha: true }),
+    base: (b) => C.quadros[b].estado,
+    opcoes: (b) => C.quadros[b].opcoes,
+    desenhar: (b, e, W, H) => C.desenhar(b, e, W, H),
+    abre: 'Outra noite.', capa: (w) => p('1-1'),
+    capitulos: { 4: ['Capítulo 10: A casa cheia', 'Rin: Arco novo, chefe. Primeiro: agora vale tudo o que já saiu.'], 5: ['Capítulo 11: A receita da mãe', 'Rin: Este tem lembrança. Saku: e a mãe aparece, quase.'] },
+    comentos: ['Saku: este saiu de uma vez.', 'Rin: olhe com calma.', 'Saku: a mão estava leve.', 'Rin: ritmo de cozinha: devagar.', 'Saku: gostei deste.', 'Rin: sem comentários. Ainda.'],
+    erros: [
+      erro('lua', 2, 'lua', [p('1-1')], (w) => p('4-4', { lua: outra(w) }), (e, f, w) => e.lua === w.lua, 'a lua da janela', ['Kiyo', 'A mesma lua do começo ao fim. Senti a noite inteira.'], ['Kiyo', 'A lua trocou de fase no meio da noite?']),
+      erro('fogo', 2, 'fogo', [p('2-2')], (w, r) => p('3-1', { fogo: um([false, 'alto'], r) }), (e) => e.fogo === 'baixo', 'o fogo debaixo da panela', ['Mei', 'O fogo baixinho até o fim. Aconchego.'], ['Mei', 'O fogo mudou sozinho de uma página para outra.']),
+      erro('tigela', 2, 'nivel', [p('4-1', { nivel: 'vazia' })], (w, r) => p('4-2', { nivel: um(['cheia', 'metade'], r) }), (e) => e.nivel === 'vazia', 'o que sobrou na tigela', ['Kenta', 'Tigela limpa. Que fome.'], ['Kenta', 'Ele bebeu tudo e a sopa voltou?']),
+      erro('faca', 2, 'faca', [p('2-1', { faca: 'cabo' })], (w, r) => p('2-1', { faca: um(['duas', 'colher', 'sem'], r), cara: 'neutro' }), (e) => e.faca === 'cabo', 'o que ela tem na mão', ['Haru', 'O toc toc não parou um segundo.'], ['Haru', 'Ela trocou de utensílio no meio do corte?']),
+      erro('hashi', 2, 'par', [p('4-3')], (w, r) => p('4-3', { par: um(['tres', 'cruzado'], r) }), (e, f, w) => e.par === w.par, 'os hashi no balcão', ['Kiyo', 'Contei os hashi duas vezes. Bateu.'], ['Kiyo', 'Os hashi mudaram de um quadro para outro.']),
+      erro('sombra', 2, 'sombra', [p('4-4')], (w, r) => p('4-4', { sombra: um(['gato', 'duas'], r) }), (e, f, w) => e.sombra === w.sombra, 'a sombra na parede', ['Sr. Ueda', 'A sombra permanece. Fiquei quieto.'], ['Sr. Ueda', 'A sombra virou outra coisa sem aviso.']),
+      erro('pagina', 2, 'mancha', [p('1-3')], (w, r) => p('1-3', { mancha: um(['rasgo', 'desenho', 'tinta'], r) }), (e) => e.mancha === true, 'a página do caderno', ['Nina', 'O caderno igualzinho. Detalhe lindo.'], ['Nina', 'O caderno estragou de um jeito novo do nada.']),
+      erro('limpo', 3, 'mancha', [], () => p('1-3', { mancha: false }), (e) => e.mancha === true, 'o caderno da mãe', ['Kiyo', 'A mancha está lá. Como deve ser.'], ['Kiyo', 'Limparam a mancha da mãe?!'], { fato: 'A mancha da mãe nunca sai do caderno.' }),
+      erro('alto', 3, 'fogo', [], () => p('2-2', { fogo: 'alto' }), (e) => e.fogo !== 'alto', 'o tamanho das chamas', ['Mei', 'Caldo de paciência. Deu para sentir.'], ['Mei', 'Fogo alto no caldo das nove luas?'], { fato: 'O caldo das nove luas nunca vê fogo alto.' }),
+      erro('lagrima', 3, 'cara:hana', [], () => p('2-1', { cara: 'chorando', faca: 'cabo' }), (e) => e.cara !== 'chorando', 'o rosto dela na tábua', ['Haru', 'Ela firme na tábua. Gosto dela assim.'], ['Haru', 'A Hana chorando em cima da comida? Ela nunca.'], { fato: 'A Hana não chora cozinhando: “lágrima salga o caldo”.' }),
+      erro('resto', 3, 'nivel', [], (w, r) => p('4-2', { nivel: um(['metade', 'quase'], r) }), (e) => e.nivel === 'vazia', 'a tigela que volta', ['Kenta', 'Raspou tudo, como sempre.'], ['Kenta', 'O visitante deixando resto? Ele nunca deixa.'], { fato: 'O visitante nunca deixa nada na tigela.' }),
+      erro('duas', 3, 'faca', [], () => p('2-1', { faca: 'duas' }), (e) => !['duas', 'ponta'].includes(e.faca), 'as facas', ['Nina', 'A faca da mãe. Só ela.'], ['Nina', 'De onde saiu a segunda faca?'], { fato: 'A Hana só tem uma faca, a que foi da mãe.' }),
+      erro('pares', 3, 'par', [], (w) => p('4-3', { par: !w.par }), (e, f, w) => e.par === w.par, 'quantos hashi há no balcão', ['Kiyo', 'Os hashi respeitam o que já saiu. Obrigado.'], ['Kiyo', 'Já tinha saído outra quantidade de hashi!']),
+      erro('cadeira', 3, 'sombra', [], (w) => p('4-4', { sombra: !w.sombra }), (e, f, w) => e.sombra === w.sombra, 'a cadeira da mãe', ['Sr. Ueda', 'A cadeira como a deixamos. Comovente.'], ['Sr. Ueda', 'A cadeira desmente o que já foi publicado.']),
+      erro('folha', 4, 'lado', [], () => p('1-2', { lado: true }), lados, 'o lado da folha no lenço', ['Haru', 'A folha do lado certo. Sim, eu reparo.'], ['Haru', 'A folha do lenço pulou de lado.'], { fato: 'A folha do lenço da Hana fica do lado direito de quem lê.' }),
+      erro('ponta', 4, 'faca', [], () => p('2-1', { faca: 'ponta' }), (e) => e.faca !== 'ponta', 'para onde a lâmina aponta', ['Dona Fumi', 'Faca deitada, como se deve.'], ['Dona Fumi', 'Essa lâmina apontada para mim não passa.']),
+      erro('memoria', 5, 'lembranca', [p('1-3', { atmosfera: 'lembranca' }, 'Anos atrás.')], () => p('1-2'), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'A lembrança inteira na mesma luz. Chorei.'], ['Kiyo', 'Isso é lembrança ou é agora? Me perdi.'], { depois: [p('2-2', {}, 'Hoje.')] })
+    ],
+    aqui: [
+      erro('borbulha', 1, 'fogo', [], () => p('3-1', { fogo: false }, 'Olha como borbulha!', 'Hana'), (e, f) => !!e.fogo || semFala(/borbulha/i)(f), 'o que ferve a panela', ['Mei', 'Borbulhou na minha cabeça.'], ['Mei', '“Borbulha” com o fogão apagado?']),
+      erro('borda', 1, 'nivel', [], () => p('3-2', { nivel: 'vazia' }, 'Cheia até a borda.', 'Hana'), (e, f) => e.nivel !== 'vazia' || semFala(/borda/i)(f), 'o que ela serve', ['Kenta', 'Que tigela generosa.'], ['Kenta', '“Cheia até a borda” e não tem nada.']),
+      erro('susto', 1, 'cara:visitante', [], () => p('3-3', { cara: 'sorriso' }, 'Que susto de sabor!', 'Visitante'), (e, f) => e.cara === 'surpresa' || semFala(/susto/i)(f), 'o rosto de quem prova', ['Haru', 'A cara de susto dele é ótima.'], ['Haru', '“Que susto” sorrindo tranquilo?'])
+    ],
+    falsos: [
+      erro('vermelha', 2, 'lua', [], () => p('1-1', { lua: 'vermelha' }, 'Hoje vem visita.', 'Hana'), (e) => e.lua === 'vermelha', '', ['Kiyo', 'Lua vermelha! Vem visita do outro lado.'], ['Kiyo', 'Tiraram a lua vermelha, o aviso da visita!'], { fato: 'Lua vermelha é aviso de visita do outro lado.', defesa: 'Rin: a lua vermelha é de propósito, avisa a visita. Saku: está na bíblia... mudei.' }),
+      erro('oferenda', 2, 'nivel', [], () => p('3-2', { nivel: 'vazia' }, 'Esta é a sua, mãe.', 'Hana'), (e) => e.nivel === 'vazia', '', ['Sr. Ueda', 'A tigela vazia para a mãe. Respeito.'], ['Sr. Ueda', 'Encheram a oferenda. Perdeu o sentido.'], { fato: 'A tigela oferecida à mãe vai vazia.', defesa: 'Saku: é oferenda, vai vazia mesmo. Rin: está na bíblia. ...Mudamos.' }),
+      erro('finados', 2, 'par', [], () => p('4-3', { par: 'tres' }, 'Noite de Finados.'), (e) => e.par === 'tres', '', ['Nina', 'Três pares nos Finados. Que detalhe.'], ['Nina', 'Cadê o terceiro par dos Finados?'], { fato: 'Na noite de Finados a Hana põe três pares de hashi.', defesa: 'Rin: três pares é costume de Finados. Saku: está anotado... mas mudei.' })
+    ],
+    enche: [['cara:hana', p('1-2')], ['cara:visitante', p('2-3')], ['cara:visitante', p('3-4')], ['cara:visitante', p('3-3')], ['cara:hana', p('1-2', { cara: 'sorriso' })], ['lua', p('1-1')], ['fogo', p('2-2')], ['mancha', p('1-3')], ['cara:visitante', p('2-3', { cara: 'surpresa' })], ['par', p('4-3')]]
+  };
+}
+
+// ---------- Punho de Vidro
+function punho() {
+  const C = RP.casos.punho;
+  // Os closes com rachaduras contáveis vêm do desenho do último capítulo do arco.
+  const perto = C.continuacao({ erradas: [], ideias: [], passo: 0 }, 3);
+  const rachas = [1, 2, 3].map((n) => ({ id: 'r' + n, rotulo: ['Uma rachadura', 'Duas rachaduras', 'Três rachaduras'][n - 1], muda: { rachas: n }, palavras: [['uma rachadura', 'so uma'], ['duas'], ['tres']][n - 1] }));
+  const outro = (w) => (w.dono === 'tora' ? 'daigo' : 'tora');
+  const closes = { R: '1-2', P: '1-3' };
+  return {
+    mundo: (c) => ({ dono: c.dono || 'daigo', vidro: true }),
+    base: (b) => (closes[b] ? { dono: 'daigo', vidro: true, rachas: 1 } : C.quadros[b].estado),
+    opcoes: (b) => (closes[b] ? [...C.quadros['1-2'].opcoes, ...rachas] : C.quadros[b].opcoes),
+    desenhar: (b, e, W, H) => (closes[b] ? perto.desenhar(closes[b], e, W, H) : C.desenhar(b, e, W, H)),
+    abre: 'Outra luta.', capa: () => p('1-1'),
+    capitulos: { 4: ['Capítulo 15: Outro vidro', 'Arco novo. Vale o que já saiu, chefe. Confere.'], 5: ['Capítulo 16: Antes do vidro', 'Tem passado neste. Presta atenção na moldura.'] },
+    comentos: ['Traço rápido. De propósito.', 'Aqui o chão tem que tremer.', 'Conta junto comigo.', 'Sem conversa: olha.', 'Esse me custou a noite.', 'Peso no preto.'],
+    erros: [
+      erro('rachas', 2, 'rachas', [p('R', { rachas: 2 })], () => p('P', { rachas: 1 }), (e) => e.rachas >= 2, 'quantas rachaduras o vidro tem', ['Kiyo', 'As rachaduras só aumentam. Que aflição boa.'], ['Kiyo', 'Uma rachadura se curou sozinha?']),
+      erro('joelho', 2, 'pose', [p('3-1', { pose: 'joelhos.2' }, 'O joelho dele quebrou.')], () => p('4-1', { pose: 'ataca' }), (e) => ['joelhos.2', 'joelhos', 'caindo'].includes(e.pose), 'o estado das pernas do Tora', ['Kenta', 'Sem joelho e sem pulo. Coerente.'], ['Kenta', 'Quebrou o joelho e já está voando?']),
+      erro('troca', 2, 'dono', [p('1-1')], (w) => p('2-3', { dono: outro(w) }), (e, f, w) => e.dono === w.dono && e.vidro, 'em qual lutador está o vidro', ['Kenta', 'O vidro firme no mesmo braço.'], ['Kenta', 'O vidro pulou de lutador entre uma página e outra.']),
+      erro('nocaute', 2, 'pose', [p('5-2', { pose: 'caindo' }, 'Tora apaga.')], () => p('3-1', { pose: 'comemora' }), (e) => ['caindo', 'joelhos', 'joelhos.2'].includes(e.pose), 'o que o Tora consegue fazer depois de apagar', ['Mei', 'Apagou e ficou apagado.'], ['Mei', 'Desmaiou e já está comemorando?']),
+      erro('nua', 2, 'dono', [p('3-4')], () => p('4-4', { vidro: false }), (e, f, w) => e.vidro && e.dono === w.dono, 'a mão que acerta', ['Kiyo', 'O vidro foi até o queixo.'], ['Kiyo', 'O vidro sumiu bem na hora do golpe.']),
+      erro('dono', 3, 'dono', [], (w) => p('3-4', { dono: outro(w) }), (e, f, w) => e.dono === w.dono && e.vidro, 'de quem é o vidro, pelo que já saiu', ['Kenta', 'Respeitaram o dono do vidro.'], ['Kenta', 'Já saiu quem tem o vidro. Esse não é.']),
+      erro('carne', 3, 'dono', [], () => p('2-3', { vidro: false }), (e) => e.vidro, 'o punho', ['Nina', 'O vidro está onde devia.'], ['Nina', 'Cadê o vidro? Mão de carne agora?'], { fato: 'Depois do acidente, ninguém ali luta sem o vidro.' }),
+      erro('choro', 3, 'cara:tora', [], () => p('1-3', { cara: 'chorando' }), (e) => e.cara !== 'chorando', 'os olhos do Tora', ['Haru', 'Olho seco do Tora. Medo.'], ['Haru', 'O Tora chorando no meio da luta? Ele nunca.'], { fato: 'O Tora não chora em luta. Nunca.' }),
+      erro('riso', 3, 'cara:daigo', [], () => p('4-2', { cara: 'sorriso' }), (e) => e.cara !== 'sorriso', 'o rosto do Daigo olhando para cima', ['Mei', 'O Daigo sério até o fim.'], ['Mei', 'Sorrindo antes de a luta acabar? Não é ele.'], { fato: 'O Daigo não sorri antes de a luta acabar.' }),
+      erro('festa', 3, 'pose', [], () => p('5-2', { pose: 'comemora' }), (e) => e.pose !== 'comemora', 'o jeito do Tora', ['Kenta', 'O Tora sem festa. É ele.'], ['Kenta', 'O Tora comemorando? Desde quando?'], { fato: 'O Tora nunca comemora: acha falta de respeito.' }),
+      erro('linhas', 3, 'linhas', [], () => p('2-1', { linhas: 'muitas' }), (e) => e.linhas !== 'muitas', 'o excesso no traço', ['Sr. Ueda', 'Golpe limpo, como o autor gosta.'], ['Sr. Ueda', 'Tanta linha que não se vê o rapaz.'], { fato: 'O Goro nunca enche o quadro de linhas: golpe limpo.' }),
+      erro('ploc', 3, 'som', [], () => p('4-4', { som: 'ploc' }), (e) => e.som !== 'ploc', 'o barulho do golpe', ['Kenta', 'CRAC! Senti no dente.'], ['Kenta', '“Ploc”? O vidro dele não faz ploc.'], { fato: 'O vidro do Daigo faz CRAC ou silêncio. Nunca “ploc”.' }),
+      erro('espelho', 4, 'lado', [], () => p('3-4', { lado: true }), lados, 'de que lado vem o braço', ['Haru', 'O braço vem do lado certo.'], ['Haru', 'O braço de vidro trocou de lado.'], { fato: 'O braço de vidro é o esquerdo: de frente, vem da direita de quem lê.' }),
+      erro('memoria', 5, 'lembranca', [p('1-1', { atmosfera: 'lembranca' }, 'Anos atrás.')], () => p('3-3'), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'O passado todo na mesma moldura.'], ['Kiyo', 'Ele caiu agora ou anos atrás?'], { depois: [p('2-1', {}, 'Hoje.')] })
+    ],
+    aqui: [
+      erro('aguenta', 1, 'dono', [], () => p('3-4', { vidro: false }, 'O vidro aguenta.', 'Daigo'), (e, f) => !!e.vidro || semFala(/vidro/i)(f), 'o que ele mostra', ['Kenta', 'Aguentou!'], ['Kenta', '“O vidro aguenta”. Que vidro?']),
+      erro('caiu', 1, 'pose', [], () => p('5-2', { pose: 'comemora' }, 'E o gigante caiu.'), (e, f) => e.pose === 'caindo' || semFala(/caiu/i)(f), 'onde o gigante está', ['Mei', 'Ouvi o tombo.'], ['Mei', '“Caiu” de braços para cima?']),
+      erro('pavor', 1, 'cara:daigo', [], () => p('4-2', { cara: 'sorriso' }, 'Que medo…', 'Daigo'), (e, f) => e.cara === 'assustado' || semFala(/medo/i)(f), 'o rosto de quem tem medo', ['Mei', 'O medo passou para mim.'], ['Mei', '“Que medo” com esse sorriso?'])
+    ],
+    falsos: [
+      erro('antes', 2, 'dono', [], () => p('3-4', { vidro: false, atmosfera: 'lembranca' }, 'Anos atrás.'), (e) => !e.vidro, '', ['Sr. Ueda', 'O punho de antes do acidente. Doeu.'], ['Sr. Ueda', 'Puseram vidro antes do acidente.'], { fato: 'Antes do acidente, o Daigo tinha as duas mãos de carne.', defesa: 'É antes do acidente, chefe. Mão de carne. Tá na bíblia... mudei.', depois: [p('1-3', {}, 'Hoje.')] }),
+      erro('doi', 2, 'cara:tora', [], () => p('1-3', { cara: 'sorriso' }, 'O golpe doeu.'), (e) => e.cara === 'sorriso', '', ['Kiyo', 'Doeu e ele riu. Que personagem.'], ['Kiyo', 'O riso de dor do Tora sumiu.'], { fato: 'Quando dói, o Tora sorri. É assim que ele esconde.', defesa: 'Ele ri quando dói. É o personagem. ...Fiz o que pediu.' }),
+      erro('breu', 2, 'preto', [], () => p('4-3'), (e) => !!e.preto, '', ['Sr. Ueda', 'O preto antes da pancada. Fechei os olhos.'], ['Sr. Ueda', 'Sem o preto, o golpe veio sem susto.'], { fato: 'Um quadro todo preto antes do golpe é marca do Goro.', defesa: 'O preto é meu. É o olho fechando. ...Tirei.' })
+    ],
+    enche: [['cara:tora', p('1-3')], ['cara:daigo', p('3-3')], ['linhas', p('2-2')], ['dono', p('1-1')], ['cara:daigo', p('4-2')], ['pose', p('4-1')], ['som', p('2-1')], ['dono', p('R', { rachas: 1 })]]
+  };
+}
+
+// ---------- O Farol de Sal
+function farol() {
+  const K = RP.caso, C = RP.casos.farol;
+  const sh = (expr = 'serio', x = .6, vista, gesto) => ['shiho', x, .8, expr, 0, vista, gesto];
+  const oku = (expr = 'serio', x = .5) => ['oku', x, .8, expr];
+  const te = (w, expr = 'serio', vista, gesto, troca) => [(w.barba !== !!troca ? 'tetsu' : K.SEM_BARBA), .5, .8, expr, 0, vista, gesto];
+  // Cada quadro é [cena, gente, resto]; o "base" é o próprio estado.
+  const q = (cena, gente, resto, texto, quem) => p(null, { cena, ...(gente ? { gente } : {}), ...resto }, texto, quem);
+  const familia = (c) => (c.startsWith('sala') ? 'sala' : c.startsWith('feixe') || c === 'apagado' ? 'feixe' : c);
+  return {
+    mundo: (c) => ({ barba: !c.raspou }),
+    base: () => ({}),
+    opcoes: (b, e, fala) => C.opcoesDe('x', { cena: familia(e.cena), gente: e.gente, fala }).map((o) => (o.muda.ceu === null ? { ...o, muda: { ceu: 'dia' } } : o)),
+    desenhar: (b, e, W, H) => {
+      const emCima = (b?.fala || []).some((f) => f[2][0] === 't');
+      const gente = e.gente && (emCima ? e.gente.map(([quem, x, s, ...r]) => [quem, x, s * .86, ...r]) : e.gente);
+      return RP.arte.quadro({ ...e, gente, escala: .62, dim: [W, H] });
+    },
+    abre: 'Outra noite.', capa: () => q('abertura', null, { ceu: 'noite' }),
+    capitulos: { 4: ['Capítulo 7: A segunda chave', 'Chefe, arco novo. Os leitores lembram de tudo, e eu também.'], 5: ['Capítulo 8: A avó do sal', 'Este vai e volta no tempo. Cuida das molduras comigo?'] },
+    comentos: ['Desenhei o silêncio deste.', 'Repare na luz.', 'Este me deu trabalho.', 'O mar estava difícil.', 'Gosto de como ficou quieto.', 'Sem pressa aqui.'],
+    erros: [
+      erro('janela', 2, 'hora', [q('sala', [sh()])], () => q('salaDia', [oku()]), (e) => e.cena === 'sala', 'a hora na janela', ['Mei', 'A noite inteira naquela sala. Senti.'], ['Mei', 'Amanheceu de uma página para outra?']),
+      erro('chuva', 2, 'hora', [q('salaChuva', [sh('triste')])], () => q('sala', [sh('serio', .4)]), (e) => e.cena === 'salaChuva', 'o que acontece lá fora', ['Kiyo', 'A chuva não deu trégua.'], ['Kiyo', 'A chuva parou e voltou? Ninguém falou nada.']),
+      erro('escuro', 2, 'luz', [q('apagado', null, {}, 'Apagou.', 'Tetsu')], () => q('feixe'), (e) => e.cena === 'apagado', 'a lâmpada do farol', ['Kiyo', 'O escuro continuou. Arrepio.'], ['Kiyo', 'Quem acendeu o farol? Tinha apagado.']),
+      erro('ceu', 2, 'ceu', [q('rocha', null, { ceu: 'tempestade', obj: 'luva' })], () => q('abertura', null, { ceu: 'noite' }), (e) => e.ceu === 'tempestade', 'o tempo sobre o mar', ['Sr. Ueda', 'O temporal se manteve. Bem feito.'], ['Sr. Ueda', 'O temporal desapareceu sem explicação.']),
+      erro('rosto', 2, 'barba', [(w) => q('sala', [te(w)])], (w) => q('porta', [te(w, 'serio', undefined, undefined, true)]), (e, f, w) => K.semBarba(e) !== w.barba, 'o rosto do Tetsu', ['Kenta', 'É o mesmo Tetsu nas duas páginas.'], ['Kenta', 'O Tetsu mudou de cara entre uma página e outra.']),
+      erro('barba', 3, 'barba', [], (w) => q('cais', [te(w, 'serio', 'perfil', undefined, true)]), (e, f, w) => K.semBarba(e) !== w.barba, 'o Tetsu que os leitores conhecem', ['Kenta', 'O Tetsu como ficou na revista.'], ['Kenta', 'Já saiu outra cara para o Tetsu!']),
+      erro('oku', 3, 'cara:oku', [], () => q('sala', [oku('sorriso')]), (e) => e.gente[0][3] !== 'sorriso', 'o rosto da Oku', ['Mei', 'A Oku sem sorrir. Pesa.'], ['Mei', 'A Oku sorrindo? Depois daquilo?'], { fato: 'A Oku não sorri desde o naufrágio.' }),
+      erro('mar', 3, 'cara:shiho', [], () => q('cais', [sh('sorriso', .5, 'perfil')]), (e) => e.gente[0][3] !== 'sorriso', 'a Shiho diante do mar', ['Mei', 'O mar e ela calada.'], ['Mei', 'A Shiho sorrindo para o mar que levou o irmão?'], { fato: 'A Shiho nunca sorri diante do mar.' }),
+      erro('nevoa', 3, 'ceu', [], () => q('rocha', null, { ceu: 'nevoa', obj: 'luva' }), (e) => e.ceu !== 'nevoa', 'o ar da ilha', ['Haru', 'A ilha limpa, do jeito dela.'], ['Haru', 'Névoa na ilha que não tem névoa?'], { fato: 'Não há névoa na ilha há vinte anos.' }),
+      erro('fraca', 3, 'luz', [], () => q('feixeFraco'), (e) => e.cena !== 'feixeFraco', 'a força do feixe', ['Kiyo', 'O feixe inteiro cortando a noite.'], ['Kiyo', 'Essa lâmpada não enfraquece. O que houve?'], { fato: 'A lâmpada não enfraquece: ou brilha inteira, ou se apaga.' }),
+      erro('dedo', 3, 'gesto', [], (w) => q('sala', [te(w, 'serio', undefined, 'aponta')]), (e) => e.gente.every((a) => a[6] !== 'aponta'), 'o braço do Tetsu', ['Sr. Ueda', 'Homem contido, o Tetsu.'], ['Sr. Ueda', 'O Tetsu apontando o dedo? Não é dele.'], { fato: 'O Tetsu não aponta para ninguém: a mãe dele proibia.' }),
+      erro('farol', 4, 'lado', [], () => q('feixe', null, { lado: true }), lados, 'de que lado fica o farol', ['Haru', 'O farol no lugar.'], ['Haru', 'Mudaram o farol de lado na ilha?'], { fato: 'Visto do mar, o farol fica do lado direito da página.' }),
+      erro('memoria', 5, 'lembranca', [q('porta', [oku()], { atmosfera: 'lembranca' }, 'Anos atrás.')], () => q('escada', [oku('serio', .3)]), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'A lembrança da Oku inteira, sem furo.'], ['Kiyo', 'A Oku está lembrando ou está lá agora?'], { depois: [q('sala', [sh()], {}, 'Hoje.')] })
+    ],
+    aqui: [
+      erro('manha', 1, 'hora', [], () => q('sala', [sh('serio')], {}, 'Já amanheceu.', 'Shiho'), (e, f) => e.cena === 'salaDia' || semFala(/amanheceu/i)(f), 'a luz na janela', ['Mei', 'O sol chegou com a fala.'], ['Mei', '“Já amanheceu” com a lua na janela?']),
+      erro('pavor', 1, 'cara:shiho', [], () => q('trama', [sh('sorriso', .5)], {}, 'Estou apavorada.', 'Shiho'), (e, f) => e.gente[0][3] === 'assustado' || semFala(/apavorada/i)(f), 'o rosto dela', ['Mei', 'O pavor dela me pegou.'], ['Mei', '“Apavorada” e sorrindo?']),
+      erro('apagou', 1, 'luz', [], () => q('feixe', null, {}, 'A lâmpada morreu.', 'Tetsu'), (e, f) => e.cena === 'apagado' || semFala(/morreu/i)(f), 'o farol enquanto ele fala', ['Kiyo', 'Escureceu junto com a frase.'], ['Kiyo', '“Morreu” e o farol está aceso.'])
+    ],
+    falsos: [
+      erro('luto', 2, 'luz', [], () => q('feixeVermelho', null, {}, 'Por quem será?', 'Shiho'), (e) => e.cena === 'feixeVermelho', '', ['Kiyo', 'Luz vermelha: alguém se foi no mar. Gelei.'], ['Kiyo', 'Tiraram o vermelho do luto!'], { fato: 'Quando alguém morre no mar, o farol brilha vermelho.', defesa: 'É luz de luto, chefe, está na bíblia. ...Mas troquei.' }),
+      erro('sorriso', 2, 'cara:shiho', [], () => q('sala', [sh('sorriso')], {}, 'Ele não volta mais.', 'Shiho'), (e) => e.gente[0][3] === 'sorriso', '', ['Mei', 'Ela sorri quando vai chorar. Acabou comigo.'], ['Mei', 'O sorriso triste dela sumiu.'], { fato: 'A Shiho sorri quando está para chorar.', defesa: 'Ela sorri antes de chorar. É dela. ...Mudei.' }),
+      erro('costas', 2, 'vista', [], (w) => q('sala', [te(w, 'serio', 'costas')], {}, 'Não fui eu.', 'Tetsu'), (e) => e.gente[0][5] === 'costas', '', ['Kenta', 'De costas: está mentindo!'], ['Kenta', 'Ele virou de frente e a pista da mentira se foi.'], { fato: 'Quando alguém mente, a Natsume desenha de costas.', defesa: 'De costas é porque ele mente. Está na bíblia... virei.' })
+    ],
+    enche: [['', q('lente')], ['', q('prateleira')], ['cara:shiho', q('escada', [sh('serio', .28, 'perfil')])], ['cara:shiho', q('trama', [sh('serio', .4)])], ['ceu', q('rocha', null, { ceu: 'noite', obj: 'luva' })], ['cara:oku', q('sala', [oku('triste')])], ['barba', (w) => q('porta', [te(w)])], ['luz', q('feixe')]]
+  };
+}
+
+const MONTAGEM = { cozinha, punho, farol };
+const series = {};
+const serie = (id) => (series[id] = series[id] || MONTAGEM[id]());
+
+// Sorteia os ids de cada edição, da 2 até a pedida, para a mesma peça não voltar enquanto houver outra.
+function sorteio(id, edicao, semente) {
+  const S = serie(id), usos = {}; let saida;
+  for (let n = 2; n <= edicao; n++) {
+    const r = dado(`${semente}:${id}:${n}`), plano = PLANO[n], ks = new Set(), ids = new Set(), saiu = [];
+    const pega = (lista, quantos, vale) => {
+      const fila = embaralha(lista.filter(vale), r).sort((a, b) => (usos[a.id] || 0) - (usos[b.id] || 0));
+      for (const x of fila) { if (quantos <= 0) break; if (ks.has(x.k) || ids.has(x.id)) continue; ks.add(x.k); ids.add(x.id); usos[x.id] = (usos[x.id] || 0) + 1; saiu.push(x); quantos--; }
+    };
+    // Nas edições com capítulo escrito à mão, parte dos erros vem dele.
+    const doCanon = DO_CANON[id]?.[n] || [], mao = n <= 3 ? plano.aqui + doCanon.length : 0, cruzados = plano.total - (n <= 3 ? mao : plano.aqui);
+    // Um alarme falso reserva o assunto antes, para nenhum capítulo ficar sem.
+    pega(S.falsos, 1, () => true);
+    const alarme = saiu.splice(0);
+    // Os do próprio quadro são poucos assuntos: escolhem antes para sempre caberem.
+    if (n > 3) pega(S.aqui, plano.aqui, () => true);
+    const aqui = saiu.splice(0);
+    pega(S.erros, plano.nova, (x) => x.r === n);
+    pega(S.erros, cruzados - saiu.length, (x) => x.r <= n);
+    const erros = saiu.splice(0);
+    pega(S.falsos, plano.falsos - 1, () => true);
+    saida = { erros, aqui, falsos: [...alarme, ...saiu.splice(0)], doCanon, r };
+  }
+  return saida;
+}
+
+const vale = (x, w, r) => (typeof x === 'function' ? x(w, r) : x);
+// Transforma a peça num quadro do jogo. `guardas` são as condições que uma mexida não pode desfazer.
+function quadroDe(S, w, peca, guardas, extra = {}) {
+  const estado = { ...S.base(peca.base) };
+  for (const k in w) if (k in estado) estado[k] = w[k];
+  Object.assign(estado, peca.muda);
+  const fala = peca.fala.map((f) => f.slice());
+  let opcoes = S.opcoes(peca.base, estado, fala).map(({ quebra, ousada, resposta, humor, ...o }) => o).filter((o) => o.id !== 'calar');
+  if (fala.length) opcoes.push({ id: 'calar', rotulo: 'Sem fala', muda: {}, fala: [], palavras: ['tira a fala', 'tira o balao', 'sem fala', 'silencio'] });
+  if (extra.lados) opcoes.push({ id: 'lado', rotulo: 'Trocar os lados', muda: { lado: !estado.lado }, palavras: ['troca o lado', 'troca os lados', 'outro lado'] });
+  if (extra.lados) guardas = [...guardas, (e) => !e.lado];
+  if (!extra.errado) opcoes = opcoes.map((o) => {
+    const novo = { ...estado, ...o.muda }, falaNova = o.fala ?? fala;
+    const estraga = GUARDA.some((k) => k in o.muda && o.muda[k] !== estado[k]) || guardas.some((g) => g(estado, fala) && !g(novo, falaNova)) || (o.fala !== undefined && fala.length > 0 && o.fala.length === 0 && /Narração/.test(fala[0][0]));
+    return estraga ? { ...o, quebra: extra.quebra || MEXEU[(o.id.length) % MEXEU.length], ...(extra.defesa ? { resposta: extra.defesa, humor: 'triste' } : {}) } : o;
+  });
+  return { peca, estado, fala, opcoes };
+}
+
+// Espalha os grupos pelas páginas: o que vem antes fica em página anterior; a lembrança fica inteira e emendada.
+function espalha(soltos, grupos, lembrancas, r) {
+  const fila = embaralha(soltos, r);
+  // Três posições de distância garantem páginas diferentes; o que entra depois só aumenta a distância.
+  for (const g of grupos) {
+    const a = Math.floor(r() * (fila.length - 1));
+    fila.splice(a, 0, g[0]);
+    fila.splice(a + 3 + Math.floor(r() * (fila.length - a - 2)), 0, g[1]);
+  }
+  // A lembrança entra inteira; a segunda vai para o fim, para não cair dentro da primeira.
+  lembrancas.forEach((g, i) => fila.splice(i ? fila.length : Math.floor(r() * (fila.length + 1)), 0, ...g));
+  return fila;
+}
+const COMECO = (i) => (i % 3 === 0 ? 'cheio' : 'meio');
+function paginar(fila, pagina) {
+  const out = [];
+  for (let i = 0; i < fila.length; i += 3) {
+    const l = fila.slice(i, i + 3);
+    l.forEach((x, j) => out.push({ ...x, id: `${pagina + i / 3}-${j + 1}`, t: l.length === 3 ? COMECO(j) : l.length === 2 ? 'cheio' : 'alto' }));
+  }
+  return out;
+}
+
+// Monta as páginas sorteadas de um capítulo.
+function paginas(S, sorte, w, edicao, pagina, comeco) {
+  const { r } = sorte, lados = edicao >= 4, soltos = [], grupos = [], lembrancas = [], erros = [], falsos = [];
+  const usados = new Set([...sorte.erros, ...sorte.aqui, ...sorte.falsos].map((x) => x.k));
+  const item = (x, falso) => {
+    const certo = (e, f) => x.certo(e, f, w);
+    const antes = x.antes.map((a) => quadroDe(S, w, vale(a, w, r), [certo], { lados }));
+    const alvo = quadroDe(S, w, vale(x.alvo, w, r), [certo], { lados, errado: !falso, ...(falso ? { quebra: x.ruim, defesa: x.defesa } : {}) });
+    const depois = x.depois.map((a) => quadroDe(S, w, vale(a, w, r), [], { lados }));
+    (falso ? falsos : erros).push({ x, alvo, antes: antes[0], certo });
+    if (x.r === 5 || depois.length) lembrancas.push([...antes, alvo, ...depois]);
+    else if (antes.length) grupos.push([antes[0], alvo]);
+    else soltos.push(alvo);
+  };
+  sorte.erros.forEach((x) => item(x));
+  sorte.aqui.forEach((x) => item(x));
+  sorte.falsos.forEach((x) => item(x, true));
+  const enche = embaralha(S.enche.filter(([k]) => !usados.has(k)), r).map(([, a]) => a);
+  const novo = (a) => quadroDe(S, w, vale(a, w, r), w.barba === undefined ? [] : [(e) => !e.gente || RP.caso.semBarba(e) !== w.barba], { lados });
+  const total = () => soltos.length + grupos.length * 2 + lembrancas.reduce((n, g) => n + g.length, 0) + (comeco ? 1 : 0);
+  soltos.push(...enche.splice(0, 2).map(novo));
+  while (total() % 3 && enche.length) soltos.push(novo(enche.shift()));
+  let fila = espalha(soltos, grupos, lembrancas, r);
+  if (comeco) fila = [comeco, ...fila];
+  const feitas = paginar(fila, pagina), de = new Map(fila.map((q, i) => [q, feitas[i]]));
+  return { feitas, de, erros, falsos };
+}
+
+const ALT = 'Quadro do capítulo';
+const num = (id) => Number(id.split('-')[0]);
+function capitulo(base, mem, edicao, semente) {
+  if (edicao < 2 || !MONTAGEM[base.id]) return {};
+  const S = serie(base.id), mao = edicao <= 3 ? base.continuacao(mem, edicao) : null;
+  const canon = mao ? mao.canon : { ...(base.id === 'farol' ? { raspou: !!mem.raspou } : base.id === 'punho' ? { dono: mem.dono || 'daigo' } : { semSombra: !!mem.semSombra }) };
+  const sorte = sorteio(base.id, edicao, semente), r = sorte.r, w = S.mundo(canon, r);
+  const quadros = {}, erros = [], desenhos = {};
+  let pagina = 1;
+  // Do capítulo escrito à mão ficam alguns erros; os outros quadros saem já consertados.
+  if (mao) {
+    const proprios = embaralha(mao.erros.filter((e) => !sorte.doCanon.includes(e.quadro)), r).slice(0, PLANO[edicao].aqui);
+    for (const [id, q] of Object.entries(mao.quadros)) quadros[id] = q;
+    for (const e of mao.erros) {
+      if (sorte.doCanon.includes(e.quadro) || proprios.includes(e)) { erros.push({ ...e, cruzado: sorte.doCanon.includes(e.quadro) }); continue; }
+      const q = mao.quadros[e.quadro], junta = (o) => [{ ...q.estado, ...o.muda }, o.fala ?? q.fala ?? []];
+      const conserto = q.opcoes.find((o) => !o.quebra && !o.ousada && Object.keys(o.muda).length && e.certo(...junta(o)));
+      const [estado, fala] = junta(conserto);
+      const opcoes = q.opcoes.map((o) => (e.certo({ ...estado, ...o.muda }, o.fala ?? fala) ? o : { ...o, quebra: o.quebra || MEXEU[0] }));
+      quadros[e.quadro] = { ...q, estado, fala, opcoes };
+    }
+    pagina = 1 + Math.max(...Object.keys(mao.quadros).map(num));
+  }
+  const comeco = mao ? quadroDe(S, w, { ...S.capa(w), fala: [['Narração', S.abre, 'te']] }, [], { lados: edicao >= 4 }) : null;
+  let capa = null;
+  if (!mao) capa = quadroDe(S, w, S.capa(w), [], { lados: true });
+  if (capa && mem.ideias?.length) capa.estado.ideia = mem.ideias[0];
+  const feito = paginas(S, sorte, w, edicao, capa ? 2 : pagina, comeco);
+  const todos = capa ? [{ ...capa, id: '1-1', t: 'alto' }, ...feito.feitas] : feito.feitas;
+  const comentos = embaralha(S.comentos, r);
+  const [nomeCap, saudacao] = S.capitulos[edicao] || [];
+  todos.forEach((q, i) => {
+    quadros[q.id] = { t: q.t, alt: ALT, fala: q.fala, comento: comentos[i % comentos.length], estado: q.estado, opcoes: q.opcoes, ...(capa && i === 0 ? { titulo: base.serie, sub: nomeCap } : {}) };
+    desenhos[q.id] = q.peca;
+  });
+  for (const e of feito.erros) {
+    const alvo = feito.de.get(e.alvo), antes = e.antes && feito.de.get(e.antes);
+    erros.push({ quadro: alvo.id, certo: e.certo, ok: e.x.ok, ruim: e.x.ruim, peca: e.x.id, cruzado: e.x.r > 1, dica: e.x.depois.length ? `Leia as legendas em volta: ${e.x.dica}.` : antes ? `Compare com a página ${num(antes.id)}: ${e.x.dica}.` : `Olhe ${e.x.dica}${e.x.r > 2 ? ', com a bíblia e as regras na mão' : ''}.` });
+  }
+  erros.sort((a, b) => num(a.quadro) - num(b.quadro) || a.quadro.localeCompare(b.quadro));
+  const pegadinhas = feito.falsos.map((f) => ({ quadro: feito.de.get(f.alvo).id, ok: f.x.ok, certo: f.certo, peca: f.x.id }));
+  const desenhar = (id, estado, W, H) => {
+    const peca = desenhos[id];
+    if (!peca) return mao.desenhar(id, estado, W, H);
+    const svg = S.desenhar(peca.base ?? peca, estado, W, H);
+    // Trocar os lados é espelhar o desenho; o balão fica.
+    return estado.lado ? svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, , l] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${2 * x + l},0) scale(-1,1)">${b}</g>${c}`; }) : svg;
+  };
+  const comum = { canon, quadros, erros, pegadinhas, desenhar };
+  if (mao) return { ...mao, ...comum };
+  return {
+    ...comum, capitulo: nomeCap, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
+    pedeEnquadre: edicao === 4
+      ? { quadro: '1-1', id: 'cinza', fala: 'Abre em preto e branco? Quero o leitor entrando devagar.', obrigado: 'Isso. Olha:', post: ['Sr. Ueda', 'A abertura sem cor me segurou.'] }
+      : { quadro: '1-1', id: 'inclinado', fala: 'Entorta a abertura. Quero o leitor desconfiado.', obrigado: 'Agora sim:', post: ['Kenta', 'A abertura torta já me deixou em alerta.'] }
+  };
+}
+
+// Os fatos da bíblia: todos os que já podem valer nesta edição, sorteados ou não, para a lista não entregar nada.
+function fatos(id, edicao) {
+  if (!MONTAGEM[id]) return [];
+  const S = serie(id);
+  return [...S.erros, ...S.falsos].filter((x) => x.fato && x.r <= edicao).map((x) => x.fato).sort();
+}
+function canon(id, c = {}) {
+  if (id === 'farol' && c.raspou !== undefined) return [c.raspou ? 'O Tetsu raspou a barba, e saiu impresso assim.' : 'O Tetsu usa barba, como sempre saiu.'];
+  if (id === 'punho' && c.dono) return [`O punho de vidro agora é do ${c.dono === 'tora' ? 'Tora' : 'Daigo'}.`];
+  if (id === 'cozinha' && 'semSombra' in c) return [c.semSombra ? 'A sombra saiu da cadeira: a Hana põe um par só de hashi.' : 'A sombra segue na cadeira: a Hana põe dois pares de hashi.'];
+  return [];
+}
+
+RP.temporada = { PLANO, capitulo, fatos, canon, sorteio };
+})();

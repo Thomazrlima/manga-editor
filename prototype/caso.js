@@ -46,8 +46,9 @@ const ESTRAGOS = [
   [(q, o) => q.cena === 'salaDia' && o.cena !== 'salaDia', ['Mei', 'Amanheceu do nada?']],
   [(q, o) => q.cena === 'apagado' && o.cena === 'feixe' && !/apag/i.test(JSON.stringify(o.fala)), ['Kiyo', 'O feixe sumiu bem quando ele fala dele.']]
 ];
-const semBarba = (q) => (q.gente || []).some((g) => g[0] === SEM_BARBA || g[0].barba === false);
-const temTetsu = (q) => (q.gente || []).some((g) => g[0] === 'tetsu' || g[0] === SEM_BARBA || g[0].barba === false);
+// Depois de salvar e recarregar, a ficha é uma cópia: vale o que ela tem no rosto, não qual objeto é.
+const semBarba = (q) => (q.gente || []).some((g) => g[0] === SEM_BARBA || g[0].barba === false || (g[0].extras ? !g[0].extras.includes('barba') : false));
+const temTetsu = (q) => (q.gente || []).some((g) => g[0] === 'tetsu' || g[0] === SEM_BARBA || g[0].barba === false || g[0].extras?.includes('gorro'));
 // Junta o quadro original com o que o editor mudou.
 function montar(id, e = {}) {
   const o = QUADROS[id], q = { ...o };

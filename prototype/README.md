@@ -1,6 +1,6 @@
 # Red Pen: prévia jogável
 
-Você é o editor-chefe. Três autores e três edições: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
+Você é o editor-chefe. Três autores e cinco edições: toque num quadro, converse com quem desenhou, publique e veja a reação na banca. Abra `index.html` num navegador (celular ou PC). As fontes vêm do Google Fonts; o resto funciona sem internet.
 
 | Arquivo | O que tem |
 |---|---|
@@ -15,7 +15,7 @@ Você é o editor-chefe. Três autores e três edições: toque num quadro, conv
 
 - A primeira partida começa com uma **prova de teste** de uma página (com "Pular"). Na estreia, os envelopes chegam um por vez: Cozinha, Punho, Farol.
 - A página segue o dedo; arrastar para a direita avança, como no mangá. Teclas ← e → no PC.
-- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; as edições 2 e 3 têm 4 e 5 erros.
+- Na edição 1, cada capítulo tem 3 erros de montagem e 1 quadro que parece erro, mas é de propósito; as edições 2 a 5 têm 4, 5, 6 e 6 erros, sorteados pela semente salva com o jogo (`temporada.js`), e a partir da 3ª o número não é dito. As regras acumuladas e a bíblia de cada série (`regras.js`, `consulta.js`) ficam no botão de livro. Cada edição tem nota mínima maior; na primeira vez abaixo dela vem um aviso, na segunda a revista fecha.
 - O jogo não diz se você acertou antes de publicar.
 - A autora tem 3 de paciência, que só sai quando você insiste num aviso ou põe algo novo. O que for publicado muda o capítulo seguinte.
 - A lupa dá pista em três degraus: a inquietação do autor (grátis), a página (−0,1) e o quadro (−0,3).
@@ -28,7 +28,7 @@ As regras completas estão no [documento de design](../docs/design/game-design.m
 
 ## Limites
 
-A arte é provisória, as edições 2 e 3 são mais curtas que a primeira e falta testar num Android real.
+A arte é provisória, as edições 2 a 5 são mais curtas que a primeira e falta testar num Android real.
 
 ## O que o autor entende
 

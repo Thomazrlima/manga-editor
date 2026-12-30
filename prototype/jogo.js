@@ -138,7 +138,7 @@ function atualizaLivro(virada, refeito) {
   const pub = $('.barra [data-a=publicar]');
   if (pub) { const fim = !!e.lidas[ps.at(-1)]; if (fim && !pub.classList.contains('forte') && ps.length > v.length) pub.classList.add('fim'); pub.classList.toggle('forte', fim); }
   const meta = $('#meta');
-  if (meta) { const k = Object.keys(e.edits).length; meta.textContent = `Ache ${C().erros.length} erros${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
+  if (meta) { const k = Object.keys(e.edits).length; meta.textContent = `${S.edicao >= 3 ? 'Ache os erros' : `Ache ${C().erros.length} erros`}${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
 }
 function virou() {
   S.virou = true; $('.avancar')?.classList.remove('chama-botao');
@@ -454,7 +454,8 @@ const TELAS = {
     // A capa se escolhe aqui, na mesa, a partir da segunda edição.
     const naCapa = S.capa && M.caso(S, S.capa);
     const moldura = S.edicao > 1 && !tudo ? `<div class="moldura${naCapa ? ' cheia' : ''}" data-moldura>${naCapa ? `<span class="impresso">${naCapa.capa()}</span>` : ''}<p><b>Capa ×2</b><span>${naCapa ? esc(naCapa.serie) : M.podeCapa(S) ? 'Arraste um envelope (ou toque na ★)' : 'Sem capa nesta edição'}</span></p></div>` : '';
-    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}${moldura}
+    const abaixo = tudo && M.fechamento(S).valor < M.minima(S);
+    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${abaixo ? `<p class="aviso-final" role="alert">Último aviso: a nota ficou abaixo de ${numero(M.minima(S))}. Se acontecer de novo, a revista fecha.</p>` : ''}${tudo ? '' : `<p class="minima">Nota mínima: <b>${numero(M.minima(S))}</b>${S.aviso ? ' · já houve um aviso' : ''}</p>`}${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}${moldura}
     <div class="envelopes">${l.map(envelope).join('')}</div>
     ${tudo && ultima ? '<button type="button" class="forte grande" data-a="temporada">Fechar a temporada ➜</button>' : ''}
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}</div>`;
@@ -546,7 +547,7 @@ function desenha() {
   const topo = $('#topo');
   topo.hidden = S.fase === 'capa';
   const lendo = S.fase === 'caso' && !E().resultado, prova = S.fase === 'caso' && C().oculto;
-  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${lendo && !prova ? '<small id="meta"></small>' : ''}</b>` : marca}${lendo && !prova ? `<button type="button" class="redondo quem" data-a="premissa" aria-label="Reler a fala do autor">${C().autor.retrato('neutro')}</button>` : ''}${prova && lendo ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}${botaoSom()}`;
+  topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${lendo && !prova ? '<small id="meta"></small>' : ''}</b>` : marca}${lendo && !prova ? `<button type="button" class="redondo quem" data-a="premissa" aria-label="Reler a fala do autor">${C().autor.retrato('neutro')}</button>` : ''}${prova && lendo ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}${RP.consulta && (S.fase === 'mesa' || (lendo && !prova)) ? RP.consulta.botao() : ''}${botaoSom()}`;
   if (chat.isConnected) chat.remove();
   $('#tela').innerHTML = TELAS[S.fase]();
   if (S.fase === 'caso' && $('#livro')) {
@@ -556,7 +557,9 @@ function desenha() {
   desenhaModal();
   desenhaPremissa(); espreita(); agendaGuia();
   salvar();
+  RP.consulta?.depois();
 }
+RP.jogo = { estado: () => S, salvar };
 // O autor entrega o envelope em cima da página; some ao tocar, e o retrato no topo traz de volta.
 function desenhaPremissa() {
   $('.premissa')?.remove();
@@ -573,6 +576,8 @@ function fechaPremissa() {
 }
 function pistaHTML() {
   const d = M.degraus(S);
+  // Da terceira edição em diante, nem a lupa diz se acabou.
+  if (!d && S.edicao >= 3) return '<div class="caixa" role="dialog" aria-modal="true" aria-label="Pista"><h2>Uma ajudinha?</h2><p>Nada que eu queira apontar. Confira as regras e a bíblia.</p><div class="botoes"><button type="button" data-a="voltar">Fechar</button></div></div>';
   if (!d) return '<div class="caixa" role="dialog" aria-modal="true" aria-label="Pista"><h2>✓ Tudo certo</h2><p>Nada me incomoda mais.</p><div class="botoes"><button type="button" data-a="voltar">Fechar</button></div></div>';
   const c = C(), pg = numPagina(d.quadro);
   const degrau = (n, rotulo, extra = '') => `<li><button type="button" class="degrau${d.usado[n] ? ' usado' : ''}" data-a="degrau" data-v="${n}"><span>${rotulo}</span><b>${d.preco[n] ? '−' + numero(d.preco[n]) : !d.usado[n] ? 'grátis' : n === 1 ? '✓' : 'já pago'}</b></button>${extra}</li>`;
@@ -811,7 +816,7 @@ largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = n
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
 function retomar(d) {
   if (!d) { try { d = JSON.parse(guarda.ler(CHAVE)); } catch { d = null; } }
-  if (d && d.v === 6 && d.casos) {
+  if (d && d.v === 7 && d.casos) {
     const novo = M.novo();
     S = { ...novo, ...d };
     for (const id in S.casos) if (!casos[id]) delete S.casos[id];

@@ -24,6 +24,6 @@ Regras: alturas por página (alto 260, cheio 180, meio 195, dois meios dividem a
 
 - `fila`: ordem em que o envelope chega na primeira edição.
 - `dica` em cada erro: a inquietação do autor, primeiro degrau da pista. Aponta a categoria, nunca o conserto.
-- `pedeEnquadre: { quadro, id, fala, obrigado, post: [leitor, texto] }` (capítulos das edições 2 e 3): o quadro em que o autor pede um enquadramento (`id` de `ENQUADRES`, em `motor.js`).
+- `pedeEnquadre: { quadro, id, fala, obrigado, post: [leitor, texto] }` (capítulos das edições 2 a 5; as 4 e 5 são montadas inteiras em `temporada.js`): o quadro em que o autor pede um enquadramento (`id` de `ENQUADRES`, em `motor.js`).
 - `autor.estranha`: opcional; segunda fala de "tem certeza?".
 - `oculto: true`: fora da mesa (a prova de teste, em `cozinha.js`).

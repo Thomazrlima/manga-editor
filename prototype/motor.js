@@ -15,7 +15,7 @@ function liberado(S, id) {
 const PACIENCIA = 3, MAXIMO = 5;
 
 // Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
-const EDICOES = 3;
+const EDICOES = 5;
 const feitos = new Map();
 // A cada edição o editor ganha mais jeitos de enquadrar. Nenhum conserta erro; cada um tem um quadro em que o autor pede por ele.
 const ENQUADRES = [
@@ -50,9 +50,10 @@ const vestir = (c) => {
 function caso(S, id) {
   const base = RP.casos[id], mem = S.edicao > 1 && S.memoria[id];
   if (!mem || !base.continuacao) return vestir(base);
-  const clima = climaDe(S, mem), chave = id + S.edicao + clima + JSON.stringify(mem);
+  const clima = climaDe(S, mem), chave = id + S.edicao + clima + S.semente + JSON.stringify(mem);
   if (!feitos.has(chave)) {
-    const novo = { ...base, ...base.continuacao(mem, S.edicao) };
+    // temporada.js sorteia os erros com a semente do jogo; sem ele, vale o capítulo escrito à mão.
+    const novo = { ...base, ...(RP.temporada ? RP.temporada.capitulo(base, mem, S.edicao, S.semente) : base.continuacao(mem, S.edicao)) };
     const t = clima && base.tom?.[clima], postura = clima;
     // `chegada` é a fala curta para o balão sobre a página: com humor, é ele que aparece.
     if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: t.saudacao, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
@@ -65,7 +66,7 @@ function caso(S, id) {
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
 function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
-const novo = () => ({ v: 6, fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
+const novo = () => ({ v: 7, semente: Math.floor(Math.random() * 1e9), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) {
   S.atual = id;
   if (!S.casos[id]) {
@@ -147,7 +148,13 @@ function fechamento(S, sorteio = Math.random) {
   return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + dicas + sorte, 0, 10)), pegos, total, erros, extra, ruins, dicas, sorte, anterior, series, detalhes });
 }
 // Com a nota muito baixa no fim de uma edição, a revista vai à falência.
-const faliu = (S) => fechada(S) && fechamento(S).valor < NOTA_MINIMA;
+// A nota mínima sobe a cada edição (regras.js). Na primeira vez abaixo dela vem o aviso; na segunda, a revista fecha.
+const minima = (S) => RP.regras?.minima(S.edicao) ?? NOTA_MINIMA;
+function faliu(S) {
+  if (!fechada(S) || fechamento(S).valor >= minima(S)) return false;
+  S.aviso = S.aviso || S.edicao;
+  return S.aviso < S.edicao;
+}
 function proximaEdicao(S) {
   if (S.edicao >= EDICOES || !fechada(S)) return false;
   // Publicação salva por uma versão sem memória: refaz a conta.
@@ -471,6 +478,8 @@ function publicar(S) {
   // Toda mexida tem eco: quadro mudado sem comentário ganha o de um leitor, pelo tipo da mudança.
   for (const qid in s.edits) if (!cartas.some((k) => k.quadro === qid)) carta(eco(c, qid, s.edits[qid]), qid, 'neutro');
   // Primeiro o que o editor fez; o que ficou como estava vem depois.
+  // Alarme falso que ficou como estava também rende comentário.
+  for (const p of c.pegadinhas || []) { const m = montar(c, p.quadro, s.edits[p.quadro]); if (p.certo(m.estado, m.fala)) carta(p.ok, p.quadro, 'bom'); }
   cartas.sort((a, b) => Number(!s.edits[a.quadro]) - Number(!s.edits[b.quadro]));
   enfeitar(cartas);
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
@@ -480,5 +489,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, MAXIMO, EDICOES, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, MAXIMO, EDICOES, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
 })();

@@ -174,7 +174,7 @@ function comEspaco(q, estado) {
   return { ...estado, gente: estado.gente.map(([p, x, s, ...r]) => [p, x, (s || 1) * .86, ...r]) };
 }
 RP.casos.farol = {
-  continuacao,
+  continuacao, opcoesDe,
   id: 'farol', ordem: 1, fila: 3, bocas: [[0, 37]], arroba: '@ibuki_n', tag: '#FarolDeSal',
   tom: {
     receio: { saudacao: 'Chefe... eu vi as vendas. Quase não mandei este capítulo.', duvida: 'De novo? Da última vez não ficou bom. Tem certeza mesmo?', refiz: 'Refiz. Espero que dessa vez seja isso:', gostei: 'Jura? Depois da última, eu precisava ouvir.', rotulo: '😞 Chateada com as últimas edições', porque: 'Porque era o que eu queria contar. Mas talvez eu não saiba mais.', cansou: 'Desculpa... não consigo mais hoje. Vai como está.', ideia: 'No meu farol?... Se você acha que salva. Olha:', estranha: 'Assim?... Se for para piorar, me avisa.', ufa: 'Obrigada. Achei que fosse apagar tudo.', fica: 'Tá... fica como está.', voltei: 'Voltei como estava. Pelo menos isso:', oi: 'Oi, chefe... foi tão ruim assim?', abre: ['Não sei se ficou bom.', 'Pode falar se estiver ruim.', 'Refiz três vezes e ainda não gosto.', 'Depois da última, nem sei.', 'Desculpa se estiver torto.'] },

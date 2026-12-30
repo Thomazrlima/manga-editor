@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path');
 for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js', 'boneco.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
-require('./vozes.js');
+require('./vozes.js'); require('./regras.js'); require('./temporada.js');
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
 const ok = (s, onde) => assert(typeof s === 'string' && s.length > 150 && !/NaN|undefined/.test(s), onde);
 for (const c of M.lista()) {
@@ -22,12 +22,12 @@ for (const c of M.lista()) {
   }
   const r = M.publicar(S); assert.equal(r.restantes, 0, c.id); assert.equal(r.estragos, 0, c.id); assert.equal(r.passo, 1);
   // Edições seguintes: montam, desenham e dá para consertar, com qualquer memória
-  for (const edicao of [2, 3])   for (const mem of [{ erradas: [], ousou: [], ideias: [], estilo: false, passo: 1 }, { erradas: c.erros.map((e) => e.quadro), ousou: [], ideias: ['kaiju'], estilo: true, passo: -1 }, { erradas: [], ousou: ['4-3'], ideias: [], estilo: false, passo: 0 }]) {
+  for (const edicao of [2, 3, 4, 5])   for (const mem of [{ erradas: [], ousou: [], ideias: [], estilo: false, passo: 1 }, { erradas: c.erros.map((e) => e.quadro), ousou: [], ideias: ['kaiju'], estilo: true, passo: -1 }, { erradas: [], ousou: ['4-3'], ideias: [], estilo: false, passo: 0 }]) {
     const E = M.novo(); E.edicao = edicao; E.memoria[c.id] = mem;
-    const d = M.caso(E, c.id); assert.notEqual(d.capitulo, c.capitulo);
+    E.semente = 7; const d = M.caso(E, c.id); assert.notEqual(d.capitulo, c.capitulo);
     for (const er of d.erros) assert(er.dica, `${c.id} ed${edicao} ${er.quadro} sem dica`);
     // O enquadramento pedido pelo autor existe, se atende com a opção e rende comentário próprio
-    { const P = M.novo(); P.edicao = edicao; P.memoria[c.id] = mem; M.abrirCaso(P, c.id); const pq = d.pedeEnquadre; assert(pq && d.quadros[pq.quadro], `${c.id} ed${edicao} sem pedido`);
+    { const P = M.novo(); P.semente = 7; P.edicao = edicao; P.memoria[c.id] = mem; M.abrirCaso(P, c.id); const pq = d.pedeEnquadre; assert(pq && d.quadros[pq.quadro], `${c.id} ed${edicao} sem pedido`);
       const i = d.quadros[pq.quadro].opcoes.findIndex((o) => o.id === pq.id); assert(i >= 0); M.abrirQuadro(P, pq.quadro); assert.equal(P.casos[c.id].chat.at(-1).texto, pq.fala); M.escolher(P, i); assert(P.casos[c.id].chat.some((m) => m.texto === pq.obrigado));
       assert(M.publicar(P).cartas.some((k) => k.texto === pq.post[1])); }
     for (const [id, q] of Object.entries(d.quadros)) { assert(q.comento, `${c.id} ed${edicao} ${id}`); const dim = q.t === 'meio' ? [156, 195] : [320, 200]; for (const e of [{}, ...q.opcoes.map((o) => ({ estado: o.muda }))]) ok(M.desenho(d, id, e, dim).svg, `${c.id} ed${edicao} ${id}`); }
@@ -53,14 +53,16 @@ for (const c of M.lista()) {
 // Só passa de edição com os três publicados, e o que foi publicado vai junto
 { const S = M.novo(); assert(!M.proximaEdicao(S)); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 2); assert.equal(S.memoria.farol.erradas.length, 3); assert(!M.proximaEdicao(S)); }
 { const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); delete S.casos[c.id].resultado.memoria; } S.notas[1] = { valor: 9 }; M.proximaEdicao(S); assert.notEqual(M.caso(S, 'farol').capitulo, casos.farol.capitulo); }
-// Três edições: o cânone atravessa, e a capa (a partir da 2ª) conta em dobro
+// Cinco edições: o cânone atravessa, e a capa (a partir da 2ª) conta em dobro
 { const S = M.novo(); const joga = () => { for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } };
   assert(!M.escolherCapa(S, 'farol'), 'sem capa na estreia'); joga();
   S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.capa, null);
   assert(M.escolherCapa(S, 'farol')); M.abrirCaso(S, 'farol'); M.publicar(S); assert(S.casos.farol.resultado.capa); assert(!M.escolherCapa(S, 'punho')); joga();
   const n = M.fechamento(S, () => .5); assert.equal(n.series.find((x) => x.id === 'farol').vezes, 2); delete S.notas[2];
   S.notas[2] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, 3);
-  assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
+  assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga();
+  for (const e of [4, 5]) { delete S.notas[e - 1]; S.notas[e - 1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.edicao, e); joga(); }
+  assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 15); }
 // Texto livre: erro de digitação, ajuda e cumprimento
 { const S = M.novo(); const e = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1');
   M.enviar(S, 'o que posso fazer?'); assert(M.caso(S, 'cozinha').autor.voz.ajuda.includes(e.chat.at(-1).texto)); M.enviar(S, 'oi'); assert(/Oi/.test(e.chat.at(-1).texto));
@@ -69,7 +71,10 @@ for (const c of M.lista()) {
 { const joga = (conserta) => { const S = M.novo(); for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); if (conserta) for (const er of c.erros) { const o = c.quadros[er.quadro].opcoes.find((o) => { const m = M.montar(c, er.quadro, { estado: o.muda, fala: o.fala }); return !o.quebra && er.certo(m.estado, m.fala); }); s.edits[er.quadro] = { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; } M.publicar(S); } return S; };
   for (const sorte of [0, .5, .999]) {
     const mal = joga(false), bem = joga(true);
-    assert(M.fechamento(mal, () => sorte).valor < 3); assert(M.faliu(mal)); assert(!M.proximaEdicao(mal));
+    // Na primeira vez abaixo da mínima vem o aviso; na segunda, a revista fecha
+    assert(M.fechamento(mal, () => sorte).valor < 3); assert(!M.faliu(mal)); assert.equal(mal.aviso, 1); assert(M.proximaEdicao(mal));
+    for (const c of M.lista()) { M.abrirCaso(mal, c.id); M.publicar(mal); }
+    assert(M.fechamento(mal, () => sorte).valor < M.minima(mal)); assert(M.faliu(mal)); assert(!M.proximaEdicao(mal));
     assert(M.fechamento(bem, () => sorte).valor >= 8); assert(!M.faliu(bem)); assert(M.proximaEdicao(bem));
   } }
 // Pista aponta um tropeço e custa nota; o que sai impresso vira frase para o jogador
@@ -98,7 +103,7 @@ for (const c of M.lista()) for (const [passo, clima] of [[-1, 'receio'], [1, 'co
 // Nas edições seguintes há mais ações, a ordem varia e o que foi impresso volta no "anteriormente"
 { const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); }
   M.abrirCaso; S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert.equal(S.antes.farol.length, 3);
-  const d = M.caso(S, 'punho'), n = d.quadros['1-1'].opcoes.length; assert(n > casos.punho.quadros['1-1'].opcoes.length); assert.equal(Object.keys(d.quadros).length, 11);
+  const d = M.caso(S, 'punho'), n = d.quadros['1-1'].opcoes.length; assert(n > casos.punho.quadros['1-1'].opcoes.length); assert(Object.keys(d.quadros).length > Object.keys(casos.punho.quadros).length - 8);
   M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '1-1'); M.enviar(S, 'chega perto'); assert.equal(S.casos.punho.edits['1-1'].estado.enquadra, 'perto');
   let primeiro = 0, total = 0; for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); for (const er of M.caso(S, c.id).erros) { M.abrirQuadro(S, er.quadro); const q = M.caso(S, c.id).quadros[er.quadro], ops = M.opcoes(S, er.quadro); total++; if (er.certo({ ...q.estado, ...q.opcoes[ops[0].i].muda }, q.opcoes[ops[0].i].fala ?? q.fala)) primeiro++; } }
   assert(primeiro < total * .6, `a certa vem primeiro em ${primeiro}/${total}`); console.log(`Edição 2: a certa vem primeiro em ${primeiro} de ${total}.`); }
@@ -156,6 +161,45 @@ for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo b
 { const S = M.novo(), s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '2-2'); const antes = JSON.stringify(s.edits); M.enviar(S, 'acende o fogo'); assert.equal(JSON.stringify(s.edits), antes, 'acender o que está aceso'); }
 { const S = M.novo(), s = M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '5-2'); M.enviar(S, 'o tora levou o golpe, ele tem que cair'); assert.equal(s.edits['5-2'].estado.pose, 'caindo');
   M.enviar(S, 'coloca um robo'); M.desfazer(S); assert.deepEqual(s.edits['5-2'].estado, { pose: 'caindo' }, 'desfez só o último'); M.desfazer(S); assert(!s.edits['5-2']); }
+// Temporada sorteada: em qualquer semente, cânone e edição, todo erro tem conserto e os consertos juntos não se estragam
+{ const R = globalThis.RP, mesma = (a) => JSON.stringify(a);
+  const fixa = (d, er, edits) => { const q = d.quadros[er.quadro], todas = [...q.opcoes, { muda: { atmosfera: 'lembranca' } }, { muda: { enquadra: 'espelho' } }];
+    for (const o of todas) { if (o.quebra || o.ousada) continue; const edit = M.montar(d, er.quadro, { estado: o.muda, fala: o.fala }); if (er.certo(edit.estado, edit.fala)) return { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; } return null; };
+  const contas = {}, pecas = {};
+  for (let semente = 1; semente <= 300; semente++) for (const c of M.lista()) for (const edicao of [2, 3, 4, 5]) {
+    const liga = semente % 2 === 0, mem = { erradas: semente % 3 ? [] : ['2-1'], ousou: [], ideias: semente % 5 ? [] : ['kaiju'], estilo: false, passo: 0, raspou: liga, semSombra: liga, dono: liga ? 'tora' : 'daigo' };
+    const S = M.novo(); S.semente = semente; S.edicao = edicao; S.memoria[c.id] = mem;
+    const d = M.caso(S, c.id), onde = `semente ${semente} ${c.id} ed${edicao}`;
+    assert.equal(d.erros.length, R.temporada.PLANO[edicao].total, `${onde}: ${d.erros.length} erros`);
+    assert.equal(new Set(d.erros.map((e) => e.quadro)).size, d.erros.length, onde + ': dois erros no mesmo quadro');
+    assert(d.pegadinhas.length >= 1, onde + ': sem alarme falso');
+    const s = M.abrirCaso(S, c.id);
+    for (const p of d.pegadinhas) { const q = d.quadros[p.quadro]; assert(p.certo(q.estado, q.fala), `${onde}: alarme falso ${p.peca} nasce errado`); assert(q.opcoes.some((o) => o.quebra), `${onde}: mexer em ${p.peca} não custa`); assert(!d.erros.some((e) => e.quadro === p.quadro)); }
+    for (const er of d.erros) {
+      const q = d.quadros[er.quadro]; assert(!er.certo(q.estado, q.fala || []), `${onde}: ${er.peca || er.quadro} nasce certo`);
+      assert(er.dica && er.ok && er.ruim, onde);
+      const e = fixa(d, er, s.edits); assert(e, `${onde}: ${er.peca || er.quadro} sem conserto`);
+      // O conserto também precisa sobreviver ao salvar e recarregar
+      s.edits[er.quadro] = JSON.parse(mesma(e));
+      const num = /página (\d+)/.exec(er.dica); if (num) assert(Number(num[1]) < Number(er.quadro.split('-')[0]), `${onde}: o quadro de comparação vem antes`);
+    }
+    const res = M.publicar(S); assert.equal(res.restantes, 0, onde); assert.equal(res.estragos, 0, `${onde}: ${res.cartas.filter((k) => k.tipo === 'ruim').map((k) => k.quadro + ' ' + k.texto)}`);
+    delete S.casos[c.id]; M.abrirCaso(S, c.id); assert.equal(M.publicar(S).restantes, d.erros.length, onde + ': sem mexer');
+    contas[edicao] = contas[edicao] || [0, 0]; contas[edicao][0] += d.erros.filter((e) => !e.cruzado).length; contas[edicao][1] += d.erros.length;
+    if (edicao === 4) (pecas[c.id] = pecas[c.id] || new Set()).add(mesma(d.erros.map((e) => e.peca).sort()));
+    if (semente <= 12) for (const [id, q] of Object.entries(d.quadros)) { assert(q.comento, onde); const dim = q.t === 'meio' ? [156, 195] : [320, q.t === 'alto' ? 260 : 180]; for (const e of [{}, ...q.opcoes.map((o) => ({ estado: o.muda }))]) ok(M.desenho(d, id, e, dim).svg, `${onde} ${id}`); }
+    // A mesma semente dá o mesmo capítulo
+    const T = M.novo(); T.semente = semente; T.edicao = edicao; T.memoria[c.id] = { ...mem, extra: 1 }; assert.equal(mesma(M.caso(T, c.id).erros.map((e) => [e.quadro, e.peca])), mesma(d.erros.map((e) => [e.quadro, e.peca])), onde + ': não repetiu');
+  }
+  for (const id in pecas) assert(pecas[id].size > 20, `${id}: temporadas pouco variadas (${pecas[id].size})`);
+  // A fatia resolvida só olhando o balão e o próprio quadro cai a cada edição (na 1ª é 100%)
+  let antes = 1; for (const e of [2, 3, 4, 5]) { const parte = contas[e][0] / contas[e][1]; assert(parte < antes, `ed${e}: ${parte}`); antes = parte; console.log(`Edição ${e}: ${Math.round(parte * 100)}% dos erros no próprio quadro.`); }
+}
+// A bíblia diz o que vale em toda edição depois da primeira, e a mínima sobe
+{ const R = globalThis.RP.regras, S = M.novo(); S.semente = 3;
+  for (const c of M.lista()) assert(R.biblia(S, c.id).fatos.length);
+  for (const e of [2, 3, 4, 5]) { S.edicao = e; for (const c of M.lista()) { S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0, raspou: false, semSombra: false, dono: 'daigo' }; assert(R.biblia(S, c.id).impresso.length, `${c.id} ed${e}: bíblia sem o que já saiu`); } assert(R.minima(e) > R.minima(e - 1)); assert(R.regrasAte(e).length > R.regrasAte(e - 1).length); }
+}
 // Frases por quadro (corpus.js)
 { const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }
 let certas = 0; const frases = require('./frases.json');
