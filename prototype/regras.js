@@ -40,7 +40,8 @@ function biblia(S, id) {
   const fatos = [...(BASICO[id] || []), ...(S.edicao > 1 && T ? T.fatos(id, S.edicao) : [])];
   const impresso = [];
   if (S.edicao > 1 && T) impresso.push(...T.canon(id, RP.motor.caso(S, id).canon || m));
-  for (const h of S.historico || []) if (h.caso === id && h.edicao < S.edicao) impresso.push(`Edição ${h.edicao}: saiu ${h.passo > 0 ? 'sem falhas' : h.passo < 0 ? 'cheio de problemas' : 'com deslizes'}.`);
+  // Só as últimas cinco: no plantão a lista não pode virar uma parede.
+  for (const h of (S.historico || []).filter((h) => h.caso === id && h.edicao < S.edicao).slice(-5)) impresso.push(`Edição ${h.edicao}: saiu ${h.passo > 0 ? 'sem falhas' : h.passo < 0 ? 'cheio de problemas' : 'com deslizes'}.`);
   impresso.push(...(S.ecos?.[id] || []));
   return { fatos, impresso };
 }
