@@ -524,6 +524,8 @@ button.premissa .quem.m-receio,button.premissa .quem.m-confia{width:72px;height:
 .abas{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .abas button{flex:1 0 auto;min-height:30px;padding:2px 10px;border-radius:99px;font:700 13px var(--k);box-shadow:none}
 .abas button[aria-selected=true]{background:var(--i);color:var(--p)}
+/* No PC não há como arrastar com o rato: as abas quebram linha em vez de sumir pela direita. */
+#lado .abas{flex-wrap:wrap}#lado .abas button{padding-inline:5px;font-size:12px}
 /* O retrato se mexe dentro da moldura: desenhado maior, a beirada de baixo nunca aparece. */
 .cara svg,.premissa .quem svg,.foto svg{scale:1.16}
 
