@@ -287,7 +287,9 @@ function bolha(m, nova) {
 const climaHTML = (p) => p === 'receio' ? '<span class="clima chuva" aria-hidden="true"><b></b><i></i><i></i><i></i></span>' : p === 'confia' ? '<span class="clima festa" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>' : '';
 const retratoHTML = (c, h) => c.autor.retrato(h) + climaHTML(c.autor.postura);
 const caraDe = (c, h = 'sorriso') => c.autor.postura === 'receio' ? 'triste' : h;
-const rolaFio = () => { const f = $('.fio', chat); f.scrollTop = f.scrollHeight; };
+// Uma vez só, depois que tudo foi escrito: cada leitura da altura no meio do desenho obriga o navegador a diagramar de novo.
+let rolagem = false;
+const rolaFio = () => { if (rolagem) return; rolagem = true; queueMicrotask(() => { rolagem = false; const f = $('.fio', chat); if (f) f.scrollTop = f.scrollHeight; }); };
 // O texto dela aparece aos poucos, com a boca mexendo. Um toque na conversa mostra tudo.
 let falando = null;
 function calar() {
