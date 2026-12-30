@@ -28,7 +28,7 @@ Você é o editor-chefe. Três autores, cinco edições e, depois delas, um plan
 - A lupa dá pista em três degraus: a inquietação do autor (grátis), a página (−0,1) e o quadro (−0,3).
 - A nota mínima sobe de 3 a 5,5 na temporada e até 7,5 no plantão. Na primeira vez abaixo dela vem um aviso; na segunda, a revista fecha.
 - O recorde de vendas fica guardado mesmo quando se recomeça.
-- Na falência dá para reabrir a própria edição (erros sorteados de novo, o aviso continua valendo) ou recomeçar do zero.
+- Na falência dá para reabrir a própria edição uma vez (erros sorteados de novo, o aviso continua valendo) ou recomeçar do zero.
 - Capítulo limpo (tudo pego, nada estragado, nenhuma pista paga) conta para uma sequência: +2% nas vendas por capítulo, até 20%. A nota não muda.
 - No fim de cada edição, a leitura por tipo de erro; no balanço, a temporada somada e os carimbos.
 
