@@ -357,10 +357,11 @@ for (const [v, farol] of Object.entries(FAROIS)) Object.assign(CENAS, {
 });
 // A pedra da luva e o cais também mudam de ângulo.
 Object.assign(CENAS, {
-  rocha_mare: (W, H) => R(0, 0, W, H, g('gAurora')) + mar(H * .26, W, H, '#4f7f96', '#2d5873') + F(`M-10,${H}V${H * .56}L${W * .22},${H * .46}L${W * .55},${H * .52}L${W + 10},${H * .4}V${H}Z`, '#8b8da6', 3) + L(`M${W * .22},${H * .46}l20,46l-12,44M${W * .55},${H * .52}l18,30`, 2) + rep(7, (i) => E(W * (.06 + i * .15), H * (.93 - (i % 3) * .03), 9, 4, P, 1.6, .9)) + G(W * .84, H * .84, Math.min(1.2, H / 180), F(estrela(5, 17, 7), '#e8833a', 2.4)),
+  rocha_mare: (W, H) => R(0, 0, W, H, g('gAurora')) + mar(H * .26, W, H, '#4f7f96', '#2d5873') + F(`M-10,${H}V${H * .56}L${W * .22},${H * .46}L${W * .55},${H * .52}L${W + 10},${H * .4}V${H}Z`, '#8b8da6', 3) + L(`M${W * .22},${H * .46}l20,46l-12,44M${W * .55},${H * .52}l18,30`, 2) + rep(7, (i) => E(W * (.06 + i * .15), H * (.93 - (i % 3) * .03), 9, 4, P, 1.6, .9)) + G(W * (W < H ? .74 : .84), H * .84, Math.min(1.2, H / 180), F(estrela(5, 17, 7), '#e8833a', 2.4)),
   rocha_longe: (W, H) => CENAS.rocha(W, H) + G(W * .14, H * .345, H / 420, torre(0, 0, 1, false)) + nuvem(W * .62, H * .14, .8) + gaivota(W * .45, H * .2, 1),
   cais_poste: (W, H) => CENAS.cais(W, H) + G(W * .86, H * .78, H / 210, L('M0,0V-108h-24', 6, '#5d4535') + C(-24, -92, 24, Y, 0, .3) + R(-33, -106, 18, 24, Y, 2.6, 1, 5)),
-  cais_barco: (W, H) => CENAS.cais(W, H) + G(W * .2, H * .72, H / 230, F('M-46,0H46L32,20H-32Z', '#c9835f', 3) + L('M0,0V-52', 3) + F('M0,-50L30,-8H0Z', P, 2))
+  // Barco ao longe, entre as duas cabeças: perto, a vela virava chapéu de quem está na frente.
+  cais_barco: (W, H) => CENAS.cais(W, H) + G(W * .49, H * .6, H / 420, F('M-46,0H46L32,20H-32Z', '#c9835f', 3) + L('M0,0V-52', 3) + F('M0,-50L30,-8H0Z', P, 2))
 });
 
 // Mais cantos para os quadros de passagem: os mesmos lugares, sem mudar a hora nem o que há de importante.
