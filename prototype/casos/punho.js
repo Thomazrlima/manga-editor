@@ -249,11 +249,11 @@ const quadros = {
   '2-3': q('alto', 'Tora arma o golpe de cima; Daigo fecha a guarda', 'O grandão arma por cima, o magro fecha. Passei a noite nesse.', { dono: 'tora', vidro: true }, [punho], { erro: true }),
   '3-1': q('cheio', 'Tora gira o braço', 'Virada. Agora o gigante bate.', { pose: 'ataca' }, [pose], { fala: [['Tora', 'Minha vez.', 'te']] }),
   '3-2': q('meio', 'O punho com duas rachaduras', 'Duas. Falta uma e acabou o braço dele.', D, [punho], { fala: [['Daigo', 'Duas.', 'te']] }),
-  '3-3': q('meio', 'Daigo de joelhos', 'No chão. Sem fôlego. Deixei pequeno de cara grande.', { cara: 'chorando' }, [cara]),
+  '3-3': q('meio', 'Daigo de joelhos', 'No chão. Sem fôlego. Cara grande, quadro pequeno.', { cara: 'chorando' }, [cara]),
   '3-4': q('cheio', 'Daigo ergue o punho para a câmera', 'Punho na cara do leitor. Última carta.', { dono: 'daigo', vidro: false, cara: 'bravo' }, [punho], { erro: true, fala: [['Daigo', 'Só mais um.', 'te']] }),
   '4-1': q('cheio', 'Tora salta sobre Daigo', 'Ele vem de cima. Visto de baixo, pra esmagar.', { pose: 'ataca' }, [pose]),
   '4-2': q('meio', 'Daigo olha para cima', 'Olhou. Entendeu. Prende a respiração.', { cara: 'assustado' }, [cara]),
-  '4-3': { t: 'meio', alt: 'Um quadro inteiramente preto', comento: 'Preto. Chapado. Antes da pancada.', porque: 'O olho fecha antes do soco. Se ela não pesar, a culpa é do quadro seguinte.', fala: [], estado: { preto: true }, opcoes: [
+  '4-3': { t: 'meio', alt: 'Um quadro inteiramente preto', comento: 'Preto. Chapado. Antes da pancada.', porque: 'O olho fecha antes do soco. Se a pancada não pesar, a culpa é do quadro seguinte.', fala: [], estado: { preto: true }, opcoes: [
     op('mostrar', 'Mostrar o soco', { preto: false }, ['mostra o soco', 'mostrar o soco', 'desenha', 'tira o preto', 'clareia']),
     op('preto', 'Quadro todo preto', { preto: true }, ['preto', 'escur', 'apaga tudo'])
   ] },

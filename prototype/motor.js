@@ -131,11 +131,11 @@ const NOMES_IDEIA = { kaiju: 'O monstro gigante', animal: 'O bichinho', fantasma
 function ecos(c, mem) {
   const l = c.eco ? c.eco(mem) : [];
   if (mem.ideias.length) l.push(`${NOMES_IDEIA[mem.ideias[0]] || 'O que você pediu'} volta na abertura.`);
-  if (mem.estilo) l.push('Mexeram no quadro de que o autor mais gostava: ele volta com menos paciência.');
-  else if (mem.passo > 0) l.push('O capítulo esgotou: o autor volta com mais paciência.');
-  if (mem.capa) l.push('Ter saído na capa animou o autor.');
-  if (mem.relacao >= 4) l.push('Vocês se entenderam na revisão: o autor volta de bom humor.');
-  else if (mem.relacao <= 1) l.push('A revisão azedou o clima: o autor volta atravessado.');
+  if (mem.estilo) l.push('Mexeram no quadro favorito de quem desenha: a paciência volta mais curta.');
+  else if (mem.passo > 0) l.push('O capítulo esgotou: a paciência volta maior.');
+  if (mem.capa) l.push('Sair na capa deu ânimo para o próximo.');
+  if (mem.relacao >= 4) l.push('Vocês se entenderam na revisão: bom humor no próximo.');
+  else if (mem.relacao <= 1) l.push('A revisão azedou o clima para o próximo.');
   return l;
 }
 // Pista em três degraus: a inquietação do autor (grátis), a página (-0,1) e o quadro (-0,3).
@@ -502,7 +502,7 @@ function enviar(S, texto) {
   if (/(^| )(parece|parecendo|que) |^(ele|ela|o \w+|a \w+|esse \w+|essa \w+) e (um|uma) /.test(t) && RP.interpretar?.(`desenha ${texto}`, {})?.ideia) return responde(c, s, 'compara', 'Força de expressão, né? Deixei como está.', 'sorriso');
   // Não entendeu, ou não tem aquilo aqui: responde como gente, sem entregar o cardápio.
   if (r.ausente) return responde(c, s, 'nao_tem', 'Aqui não tem {x}.', 'serio', Sm.nome(r.ausente).replace(/^[oa]s? /, ''));
-  if (/sorri|\bchor|raiva|bravo|brava|assust|triste|feliz|vergonha|\brosto\b|\bcara\b/.test(t) && !lidas.some((o) => o.k[0] === 'cara')) return responde(c, s, 'nao_tem', 'Aqui não dá para mudar {x}.', 'serio', 'cara para mudar');
+  if (/sorri|\bchor|raiva|bravo|brava|assust|triste|feliz|vergonha|\brosto\b|\bcara\b/.test(t) && !lidas.some((o) => o.k[0] === 'cara')) return responde(c, s, 'nao_tem', 'Aqui não tem {x}.', 'serio', 'cara para mudar');
   responde(c, s, 'boiou', 'Não entendi.', 'serio');
 }
 const OPOSTO = { noite: 'dia', dia: 'noite', apagar: 'acender', acender: 'apagar', combarba: 'sembarba', sembarba: 'combarba' };
@@ -522,8 +522,8 @@ function eco(c, qid, e) {
   return l[Math.floor(Math.random() * l.length)];
 }
 const JEITOS = {
-  Mei: { antes: ['Ai.', 'Gente.', 'Tô aqui processando.', 'Li com o coração na mão.', 'Preciso falar disso.', 'Pausa.', 'Ó, coração.', 'Li de pijama.'], bom: ['Chorei um pouco.', 'Que capítulo lindo.', 'Meu dia ficou melhor.', '🥺', 'Guardei pra reler.', 'Fiquei sorrindo sozinha.', 'Abracei a revista.'], ruim: ['Me tirou da história.', 'Fiquei tão confusa.', 'Poxa...', 'Alguém me explica?', 'Fiquei murcha.', 'Poxa…', 'Hoje não deu.'] },
-  Kenta: { antes: ['MANO.', 'Peraí.', 'Olha isso.', 'Não é possível.', 'Parei tudo.', 'URGENTE.', 'Vem cá ver.', 'Segura essa.'], bom: ['Absurdo de bom!', 'Já quero o próximo!', '🔥🔥', 'Reli três vezes.', 'Manda mais!', 'Isso é cinema!', 'Nota mil.'], ruim: ['Como deixaram passar?', 'Sério isso?', 'Voltei a página achando que li errado.', 'Alô, redação!', 'Acorda, redação!', 'Quero meu dinheiro de volta… brincadeira. Quase.', 'Que vacilo.'] },
+  Mei: { antes: ['Ai.', 'Gente.', 'Tô aqui processando.', 'Li com o coração na mão.', 'Preciso falar disso.', 'Pausa.', 'Ó, coração.', 'Li de pijama.'], bom: ['Chorei um pouco.', 'Que capítulo lindo.', 'Meu dia ficou melhor.', '🥺', 'Guardei pra reler.', 'Fiquei sorrindo sozinha.', 'Abracei a revista.'], ruim: ['Me tirou da história.', 'Fiquei tão confusa.', 'Poxa...', 'Alguém me explica?', 'Fiquei murcha.', 'Que pena.', 'Hoje não deu.'] },
+  Kenta: { antes: ['MANO.', 'Peraí.', 'Olha isso.', 'Não é possível.', 'Parei tudo.', 'URGENTE.', 'Vem cá ver.', 'Segura essa.'], bom: ['Absurdo de bom!', 'Já quero o próximo!', '🔥🔥', 'Reli três vezes.', 'Manda mais!', 'Isso é cinema!', 'Nota mil.'], ruim: ['Como deixaram passar?', 'Sério isso?', 'Voltei a página achando que li errado.', 'Alô, redação!', 'Acorda, redação!', 'Quero meu tempo de volta… brincadeira. Quase.', 'Que vacilo.'] },
   Kiyo: { antes: ['Teoria:', 'Não superei.', 'Vocês viram?', 'Fiquei acordado pensando.', 'Sinceramente?', 'Anotei tudo.', 'Pensei nisso o dia todo.', 'Fio longo, aviso.'], bom: ['Tô obcecado.', 'Isso vai ter volta, anotem.', 'Obra de arte.', 'Isso confirma minha teoria.', 'Fechou redondo.', 'Que capricho.'], ruim: ['Quebrou minha teoria inteira.', 'Ou é erro ou é pista.', 'Esperava mais cuidado.', 'Não bate com nada.', 'Refiz o mural de pistas à toa.', 'Perdi o fio.'] },
   'Sr. Ueda': { antes: ['Prezados,', 'Como leitor antigo, registro:', 'Li com atenção.', 'Uma observação.', 'Caros editores,', 'Com todo o respeito,', 'Permitam-me:'], bom: ['Meus cumprimentos.', 'Trabalho primoroso.', 'Continuarei assinando.', 'Digno de coleção.', 'Há muito não lia assim.', 'Renovarei a assinatura.'], ruim: ['Aguardo uma errata.', 'Esperava mais da revista.', 'Lamentável descuido.', 'Esperava mais desta casa.', 'Lamento informar o desgosto.', 'Sugiro um revisor.'] },
   Nina: { antes: ['Ó.', 'Li no intervalo.', 'Tava de boa lendo, aí:', 'Ói.', 'Li no ônibus.', 'Rapidinho:'], bom: ['Curti demais.', 'Valeu a compra.', 'Gostei real.', 'Favoritei.', 'Que delícia.'], ruim: ['Aí desanimei.', 'Hmm.', 'Ih.', 'Passo.', 'Desanimou.'] },

@@ -21,7 +21,7 @@ const QUADROS = {
   '5-1': { cena: 'sala', gente: [g('tetsu', .74, 1, 'fala')], fala: [['Tetsu', 'Alguém desceu a escada correndo.', 'te']], alt: 'De volta à sala, Tetsu conta' },
   '5-2': { t: 'meio', cena: 'trama', gente: [g('shiho', .5, .95, 'fala')], fala: [['Shiho', 'Homem ou mulher?', 'te']], alt: 'Shiho pergunta' },
   '5-3': { t: 'meio', cena: 'liso', gente: [g(SEM_BARBA, .5, .95, 'serio')], fala: [['Tetsu', 'Usava um lenço. Com uma onda.', 'te']], alt: 'Tetsu, sem barba, lembra do lenço' },
-  '5-4': { cena: 'porta', gente: [g('oku', .5, 1, 'neutro')], alt: 'À porta, o rosto nítido da Sra. Oku' },
+  '5-4': { cena: 'porta', gente: [g('oku', .5, 1, 'neutro')], alt: 'Uma mão no batente da porta' },
   '6-1': { t: 'alto', cena: 'sala', gente: [g('oku', .64, 1.4, 'serio')], fala: [['Oku', 'Vim buscar o meu lenço.', 'te']], alt: 'Quadro grande: a Sra. Oku aparece e olha para a prateleira' },
   '6-2': { t: 'meio', cena: 'liso', gente: [g('shiho', .5, .95, 'assustado')], fala: [['Shiho', 'Sra. Oku...', 'te']], alt: 'Shiho surpresa' },
   '6-3': { t: 'meio', cena: 'noite', gente: [g('oku', .5, .64, 'triste')], fala: [['Oku', 'Apaguei para o seu avô descer até mim. Ele não desceu.', 'te']], alt: 'Oku confessa' },
@@ -29,7 +29,7 @@ const QUADROS = {
   '7-1': { cena: 'trama', gente: [g('oku', .28, 1, 'triste')], fala: [['Oku', 'Só soube do barco de manhã. Era o seu irmão.', 'td']], alt: 'Oku abatida' },
   '7-2': { t: 'meio', cena: 'liso', obj: 'chaveMao', fala: [['Oku', 'Seu avô me deu a chave naquela tarde.', 'te']], alt: 'Oku entrega a chave' },
   '7-3': { t: 'meio', cena: 'trama', obj: 'punho', alt: 'A mão de Shiho se fecha sobre a chave' },
-  '7-4': { cena: 'sala', gente: [g('shiho', .72, 1, 'serio')], fala: [['Shiho', 'Perdoar, ainda não sei. Venha acender.', 'te']], alt: 'Shiho sorri' },
+  '7-4': { cena: 'sala', gente: [g('shiho', .72, 1, 'serio')], fala: [['Shiho', 'Perdoar, ainda não sei. Venha acender.', 'te']], alt: 'Shiho responde a Oku' },
   '8-1': { cena: 'acender', gente: [g('shiho', .2, .8, 'serio'), g('oku', .82, .8, 'triste')], alt: 'As duas acendem a lâmpada' },
   '8-2': { t: 'alto', cena: 'pedras', alt: 'O feixe cruza as pedras' },
   '8-3': { cena: 'rocha', obj: 'luva', fala: [['Shiho', 'A luva do meu avô. A da mão esquerda.', 'te']], alt: 'Uma luva sobre a rocha' }

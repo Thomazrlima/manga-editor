@@ -4,8 +4,8 @@ const RP = (globalThis.RP = globalThis.RP || {});
 
 // Uma entrada por edição: o que muda no bilhete e as regras que passam a valer (as antigas continuam).
 const MEMOS = [
-  { titulo: 'Primeiro dia', recado: 'Bem-vindo à chefia. Comece pelo básico.',
-    regras: [['Desenho × fala', 'O desenho tem que obedecer ao que se diz no quadro. Nem tudo que parece estranho é erro: o autor pode ter feito de propósito.']] },
+  { titulo: 'Primeiro dia', recado: 'A chefia agora é sua. Comece pelo básico.',
+    regras: [['Desenho × fala', 'O desenho tem que obedecer ao que se diz no quadro. Nem tudo que parece estranho é erro: pode ser de propósito.']] },
   { titulo: 'Entre uma página e outra', recado: 'Os leitores guardam tudo. Folheie para trás antes de publicar.',
     regras: [['Continuidade', 'O que apareceu primeiro vale até a história mudar, mesmo páginas depois. Rachadura não se conserta sozinha, fogo não muda sozinho.'],
       ['Outra noite', 'As legendas “Outra noite”, “Outro dia” e “Outra luta” zeram a continuidade. O que a bíblia da série (botão do livro) diz continua valendo.'],
@@ -14,7 +14,7 @@ const MEMOS = [
     regras: [['A bíblia manda', 'Os fatos da série e o que já foi impresso em edições anteriores valem para sempre, mesmo sem ninguém falar deles no quadro.']] },
   { titulo: 'Padrão da revista', recado: 'Recebemos cartas. Duas regras novas.',
     regras: [['Lados não trocam', 'O que é do lado direito continua do lado direito: no corpo e no cenário. Um desenho espelhado sem motivo é erro.'],
-      ['Lâmina', 'A faca nunca fica de ponta, virada para a beirada de baixo da página, onde está o leitor.']] },
+      ['Lâmina', 'A faca nunca fica com a ponta virada para baixo da página, onde está o leitor.']] },
   { titulo: 'Lembranças', recado: 'Última novidade, prometo. Agora é tudo junto.',
     regras: [['Moldura de lembrança', 'Do “Anos atrás” até o “Hoje”, todo quadro leva o clima Lembrança, inclusive os que não têm legenda.']] }
 ];
@@ -31,7 +31,7 @@ const regrasAte = (edicao) => MEMOS.slice(0, edicao).flatMap((m, i) => m.regras.
 const BASICO = {
   cozinha: ['A Hana cozinha sozinha no balcão que foi da mãe.', 'A mancha do caderno é da mãe.'],
   punho: ['Daigo é o magro, com o punho de vidro. Tora é o loiro grande.', 'As lutas são numa piscina vazia.'],
-  farol: ['Shiho perdeu o irmão, Shun, no mar. Tetsu é o pescador; Oku, a vizinha.', 'A história se passa numa noite no farol, até o arco novo.']
+  farol: ['Shiho perdeu o irmão, Shun, no mar. Tetsu é o pescador; Oku, a vizinha.', 'O capítulo 4 se passa numa única noite, no farol.']
 };
 
 // Bíblia: fatos da série e, a partir do que você publicou, o que virou verdade.
@@ -43,7 +43,7 @@ function biblia(S, id) {
   const impresso = [];
   if (S.edicao > 1 && T) impresso.push(...T.canon(id, RP.motor.caso(S, id).canon || m));
   // Só o que é da história: humor do autor e placar de edições passadas não ajudam a conferir um quadro.
-  impresso.push(...(S.ecos?.[id] || []).filter((l) => !/(o|ao) autor\b|ele volta com/.test(l)));
+  impresso.push(...(S.ecos?.[id] || []).filter((l) => !/(o|ao) autor\b|ele volta com|paciência|ânimo|humor|azedou o clima/.test(l)));
   return { fatos, impresso };
 }
 

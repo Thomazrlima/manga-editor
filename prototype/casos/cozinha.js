@@ -191,7 +191,7 @@ function q(t, alt, comento, estado, assuntos, extra = {}) {
 const quadros = {
   '1-1': q('alto', 'O balcão da Hana à noite, sob a lua cheia', 'O balcão abrindo. Primeiro: é a sétima lua. Segundo: ela está sozinha.', { lua: 'cheia' }, [['lua', LUA]], { titulo: 'Cozinha das Nove Luas', sub: 'Capítulo 7: A sétima lua' }),
   '1-2': q('meio', 'Hana amarra o avental', 'O avental era da mãe. Eu... talvez tenha desenhado o nó torto.', { cara: 'neutro' }, [['cara', CARA]]),
-  '1-3': q('meio', 'O caderno de receitas com uma mancha', 'O caderno da Fumi. A mancha cobre um ingrediente.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'A mancha que a mãe deixou.', 'te']] }),
+  '1-3': q('meio', 'O caderno de receitas com uma mancha', 'O caderno da mãe, Fumi. A mancha cobre um ingrediente.', { mancha: true }, [['mancha', MANCHA]], { fala: [['Hana', 'A mancha que a mãe deixou.', 'te']] }),
   '2-1': q('cheio', 'Hana pica cebolinha', 'Ela cortando. O som é importante.', { faca: 'cabo', cara: 'sorriso' }, [['faca', FACA], ['cara', CARA]]),
   '2-2': q('meio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]]),
   '2-3': q('meio', 'Um homem encharcado à porta', 'O visitante da lua. Chegou molhado, talvez com fome.', { cara: 'neutro' }, [['cara', CARA]], { fala: [['Visitante', 'Ainda dá tempo?', 'te']] }),
