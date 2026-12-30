@@ -203,7 +203,7 @@ const POSE = () => [
   op('ataca', 'Tora ataca', { pose: 'ataca' }, ['atac', 'salta', 'pula', 'gira o braco']),
   op('caindo', 'Tora cai', { pose: 'caindo' }, ['cai', 'derrub', 'nocaute', 'no chao', 'tomba']),
   op('encara', 'Tora encara', { pose: 'encarada.5' }, ['encar']), op('defende', 'Tora defende', { pose: 'bloqueio.3' }, ['defend', 'bloque']),
-  op('joelhos', 'Tora de joelhos', { pose: 'joelhos.2' }, ['joelho', 'ajoelh']), op('chuta', 'Tora chuta', { pose: 'chute.4' }, ['chut']),
+  op('joelhos', 'Tora de joelhos', { pose: 'joelhos.2' }, ['joelho', 'ajoelh']), op('chuta', 'Tora chuta', { pose: 'chute.2' }, ['chut']),
   op('corre', 'Tora corre', { pose: 'corrida.4' }, ['corre', 'correndo']), op('ruge', 'Tora ruge', { pose: 'rugido.2' }, ['ruge', 'rugido', 'grit'])
 ];
 const CARA = () => [
