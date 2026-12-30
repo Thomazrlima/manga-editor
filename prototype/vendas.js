@@ -28,7 +28,14 @@ const CAPITULOS = {
   'Capítulo 14: A última conta': { tema: { kaiju: 1 }, acao: ['2-1', '2-3', '3-1', '4-1', '4-3'] },
   'Capítulo 7: A sétima lua': { tema: { fantasma: 1 }, acao: ['2-1', '2-2', '3-1', '4-1'] },
   'Capítulo 8: A oitava lua': { tema: { animal: 1 }, acao: ['2-1', '3-1'] },
-  'Capítulo 9: A nona lua': { tema: { fantasma: 1 }, acao: ['3-1', '3-2', '5-1'] }
+  'Capítulo 9: A nona lua': { tema: { fantasma: 1 }, acao: ['3-1', '3-2', '5-1'] },
+  // Edições 4 e 5 (temporada.js): os quadros são sorteados, então só o tema pesa.
+  'Capítulo 7: A segunda chave': { tema: { fantasma: 1 }, acao: [] },
+  'Capítulo 8: A avó do sal': { tema: { desastre: 1 }, acao: [] },
+  'Capítulo 10: A casa cheia': { tema: { animal: 1 }, acao: [] },
+  'Capítulo 11: A receita da mãe': { tema: { fantasma: 1 }, acao: [] },
+  'Capítulo 15: Outro vidro': { tema: { maquina: 1 }, acao: [] },
+  'Capítulo 16: Antes do vidro': { tema: { kaiju: 1 }, acao: [] }
 };
 function encaixe(c, id, qid, k) {
   const cap = CAPITULOS[c.capitulo] || { tema: {}, acao: [] };

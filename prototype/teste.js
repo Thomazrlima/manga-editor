@@ -247,6 +247,9 @@ for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo b
     delete S.notas[1]; assert.equal(M.fechamento(S).sorte, f.sorte); S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert(S.semente);
     for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } const g = M.fechamento(S); assert.equal(g.acumulado, g.vendas + Math.round(2000 + 1200 * 9)); }
 }
+// Todo capítulo de toda edição tem tema na tabela das apostas
+{ const fontes = fs.readFileSync(path.join(__dirname, 'vendas.js'), 'utf8');
+  for (const c of M.lista()) for (const e of [1, 2, 3, 4, 5]) { const S = M.novo(); S.edicao = e; if (e > 1) S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], estilo: false, passo: 0 }; const nome = M.caso(S, c.id).capitulo; assert(fontes.includes(`'${nome}'`), `sem encaixe: ${nome}`); } }
 // Frases por quadro (corpus.js)
 { const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }
 let certas = 0; const frases = require('./frases.json');

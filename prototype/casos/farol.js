@@ -62,7 +62,12 @@ const CAMERA = {
   '5-4': { gente: [], obj: 'batente' }, '6-2': { gente: com('6-2', undefined, 'boca'), zoom: [1.7, .5, .6] }, '6-3': { gente: com('6-3', undefined, 'peito') }, '6-4': { gente: com('6-4', 'tres', 'queixo') },
   '7-1': { gente: com('7-1', 'perfil', 'boca'), zoom: [1.3, .36, .58] }, '7-4': { zoom: [1.18, .66, .6] }, '8-1': { gente: [['shiho', .2, .8, 'serio', 0, 'perfil'], ['oku', .82, .8, 'triste', 1, 'perfil']] }
 };
-const QS = Object.fromEntries(Object.entries(K.QUADROS).map(([id, q]) => [id, { ...q, ...CAMERA[id] }]));
+// Mesmo lugar, outra câmera: `v` escolhe o canto do cenário (arte.js) e `zoom` o corte. Só desenho, não mexe nas regras.
+const VISTA4 = { '3-4': { v: 'b' }, '4-2': { v: 'longe' }, '4-3': { v: 'perto' }, '5-1': { v: 'c' }, '6-1': { v: 'd' }, '7-4': { v: 'b' } };
+const VISTA5 = { '1-1': { v: 'baixo' }, '1-3': { v: 'c' }, '2-1': { v: 'd' }, '2-2': { v: 'perto' }, '2-3': { v: 'b' }, '4-1': { v: 'poste' }, '4-2': { v: 'mare' } };
+const VISTA6 = { '1-1': { v: 'longe' }, '1-2': { v: 'b' }, '1-3': { zoom: [1.55, .45, .62] }, '2-2': { v: 'c' }, '2-3': { zoom: [1.25, .5, .45] }, '3-1': { v: 'barco' }, '3-3': { v: 'longe' }, '4-1': { v: 'd' }, '4-2': { v: 'baixo' }, '4-3': { v: 'b' }, '5-1': { zoom: [1.12, .5, .4] }, '5-2': { v: 'poste' }, '5-3': { v: 'mare', zoom: [1.3, .5, .6] } };
+const vistas = (Q, V) => Object.fromEntries(Object.entries(Q).map(([id, q]) => [id, { ...q, ...V[id] }]));
+const QS = vistas(Object.fromEntries(Object.entries(K.QUADROS).map(([id, q]) => [id, { ...q, ...CAMERA[id] }])), VISTA4);
 // Por cima de um quadro: o que só este capítulo tem.
 const POR_CIMA = {
   // A mão de quem estava no barco.
@@ -102,7 +107,7 @@ function terceiro(mem) {
     '5-2': { t: 'meio', cena: 'cais', gente: [['shiho', .5, .9, 'serio', 0, 'perfil']], alt: 'Shiho no cais', comento: 'O cais onde tudo começou.', fala: [] },
     '5-3': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A luva na pedra, pela última vez', comento: 'Agora sim. Fim.', fala: [] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2', '3-2', '4-3', '5-1'], raspou, {
+  return capituloDe(vistas(Q, VISTA6), mem, ['2-1', '2-2', '3-2', '4-3', '5-1'], raspou, {
     capitulo: 'Capítulo 6: O barco', canon: { raspou },
     pedeEnquadre: { quadro: '1-3', id: 'cinza', fala: 'Essa é uma lembrança do Shun. Tira a cor dela pra mim?', obrigado: 'Isso. Agora parece foto antiga:', post: ['Sr. Ueda', 'O retrato sem cor... tive que respirar.'] },
     eco: () => [],
@@ -154,7 +159,7 @@ function continuacao(mem, edicao) {
     '4-2': { t: 'meio', cena: 'rocha', obj: 'luva', alt: 'A marca da luva na pedra', comento: 'Onde a luva apareceu.', fala: [['Narração', 'Foi aqui.', 'be']] },
     '4-3': { t: 'meio', cena: 'salaDia', gente: [['shiho', .66, .8, 'serio']], alt: 'Shiho pensa junto à janela', comento: 'Ela juntando as peças.', fala: [['Narração', 'Já passava da meia-noite.', 'be']] }
   };
-  return capituloDe(Q, mem, ['2-1', '2-2', '3-2', '4-3'], raspou, {
+  return capituloDe(vistas(Q, VISTA5), mem, ['2-1', '2-2', '3-2', '4-3'], raspou, {
     capitulo: 'Capítulo 5: A luva', canon: { raspou },
     pedeEnquadre: { quadro: '4-2', id: 'perto', fala: 'Este quadro está frio. Você chega perto da luva?', obrigado: 'Agora dá pra sentir a pedra:', post: ['Kiyo', 'Aquela luva de pertinho. Gelei.'] },
     eco: (m) => m.erradas.includes('2-1') ? [raspou ? 'A barba do Tetsu voltou na revista: agora é a barba que vale.' : 'O Tetsu saiu sem barba: agora ele raspou.'] : [],

@@ -26,7 +26,9 @@ const tinta = (W, H) => L(rep(12, (i) => `M${i * 7},0L0,${i * 7}`) + rep(12, (i)
 // Piscina vazia: azulejo, escada de um lado e porta listrada do outro.
 const azulejos = (W, h) => rep(Math.ceil(W / 34) * Math.ceil(h / 26), (k) => { const c = Math.ceil(W / 34), x = (k % c) * 34, y = Math.floor(k / c) * 26, v = (k * 7 + (k >> 2) * 5) % 11; return (v < 3 ? F(`M${x},${y}h34v26h-34Z`, ['#f7cfca', '#f2b8b5', '#fdeeea'][v]) : '') + (v === 5 ? L(`M${x + 6},${y + 6}l9,7l-3,6l8,5`, 1.2, K, .5) : '') + L(`M${x + 3},${y + 21}V${y + 4}H${x + 22}`, 1.6, W0, .9); });
 const fundoPiscina = (W, H, h) => F(`M0,${n(h)}H${W}V${n(h + H * .045)}H0Z`, '#d9566a', 0, .55) + rep(5, (j) => L(`M0,${n(h + (H - h) * (j + 1) * (j + 1) / 30)}H${W}`, 1.3, K, .28)) + L(`M${n(W * .2)},${n(H * .9)}l${n(W * .05)},${n(-H * .03)}l${n(W * .03)},${n(H * .02)}l${n(W * .06)},${n(-H * .02)}M${n(W * .7)},${n(H * .97)}l${n(W * .04)},${n(-H * .04)}l${n(W * .05)},${n(H * .01)}`, 1.8, K, .55) + F(`M${n(W * .28)},0L${n(W * .44)},0L${n(W * .2)},${H}L${n(-W * .02)},${H}ZM${n(W * .66)},0L${n(W * .72)},0L${n(W * .52)},${H}L${n(W * .42)},${H}Z`, W0, 0, .28);
-const piscina = (W, H) => { const h = H * .56; return R(0, 0, W, H, RSC) + azulejos(W, h) + L(rep(Math.ceil(W / 34) + 1, (i) => `M${i * 34},0V${n(h)}`) + rep(Math.ceil(h / 26), (j) => `M0,${j * 26}H${W}`), 1.4, V, .35) + R(0, h, W, H - h, W0) + L(`M0,${n(h)}H${W}`, 5) + L(rep(9, (i) => `M${n(W / 2 + (i - 4) * W * .09)},${n(h)}L${n(W / 2 + (i - 4) * W * .28)},${H}`), 1.6, K, .35) + L(`M${n(W * .06)},${n(H * .12)}V${n(h)}M${n(W * .14)},${n(H * .12)}V${n(h)}` + rep(5, (i) => `M${n(W * .06)},${n(H * .18 + i * H * .08)}H${n(W * .14)}`), 4) + R(W * .84, H * .2, W * .11, h - H * .2, W0, 4) + rep(4, (i) => R(W * .84, H * .23 + i * H * .085, W * .11, H * .036, V)) + pontos(W, H, h, K, .16) + fundoPiscina(W, H, h); };
+// Nos capítulos 13 e 14 a piscina é outra: CEN desenha a hora do dia atrás dos lutadores.
+let CEN = null;
+const piscina = (W, H) => { const h = H * .56; return R(0, 0, W, H, RSC) + azulejos(W, h) + L(rep(Math.ceil(W / 34) + 1, (i) => `M${i * 34},0V${n(h)}`) + rep(Math.ceil(h / 26), (j) => `M0,${j * 26}H${W}`), 1.4, V, .35) + R(0, h, W, H - h, W0) + L(`M0,${n(h)}H${W}`, 5) + L(rep(9, (i) => `M${n(W / 2 + (i - 4) * W * .09)},${n(h)}L${n(W / 2 + (i - 4) * W * .28)},${H}`), 1.6, K, .35) + L(`M${n(W * .06)},${n(H * .12)}V${n(h)}M${n(W * .14)},${n(H * .12)}V${n(h)}` + rep(5, (i) => `M${n(W * .06)},${n(H * .18 + i * H * .08)}H${n(W * .14)}`), 4) + R(W * .84, H * .2, W * .11, h - H * .2, W0, 4) + rep(4, (i) => R(W * .84, H * .23 + i * H * .085, W * .11, H * .036, V)) + pontos(W, H, h, K, .16) + fundoPiscina(W, H, h) + (CEN ? CEN(W, H) : ''); };
 
 // ---------- Punho de vidro e mão de carne. Centro em 0,0.
 const RACHAS = ['M-4,-26L2,-10L-8,-2L4,8L0,24', 'M26,-8L10,-4L14,6L-2,10L-22,6', 'M-24,-14L-10,-10L-6,-20'];
@@ -265,6 +267,32 @@ function frente(id, e, W, H) {
 }
 const desenhar = (id, estado, W, H) => (QUADRO = id) && svg(W, H, DESENHOS[id](W, H)(estado) + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
 
+// ---------- Capítulos 13 e 14: revanche à noite, sob refletores; a última luta ao pôr do sol, com chuva de papel.
+const refletores = (W, H) => R(0, 0, W, H * .56, '#1c2350') .replace('/>', ' opacity=".78"/>') + [.14, .86].map((p) => F(`M${n(W * p)},${n(H * .05)}L${n(W * (p - .2))},${n(H * .9)}H${n(W * (p + .2))}Z`, '#fff3c4', 0, .28) + R(W * p - 12, H * .02, 24, 12, '#fff3c4', 2.4)).join('');
+const papeis = (W, H) => R(0, 0, W, H * .56, '#f08a3c').replace('/>', ' opacity=".55"/>') + C(W * .5, H * .46, Math.min(W, H) * .16, '#ffd27a', 0, .9) + rep(34, (i) => F(`M${(i * 67) % W},${(i * 41) % Math.round(H)}l7,3l-3,8l-7,-4Z`, [V, W0, '#f3b13c'][i % 3], 1));
+const NOITES = {
+  13: { ceu: refletores, luz: ['#22306e', .14], cores: { [RSC]: '#d5d8f2', [RS]: '#aab2e0', [V]: '#3b3f8f', [W0]: '#e4e7fa' },
+    q: { '1-3': [1.12, .5, .45], '2-1': [1.12, .62, .5], '2-2': [1.1, .5, .5], '3-1': [1.14, .45, .55], '3-2': [1.18, .5, .55], '3-3': [1.3, .5, .4], '4-1': [1.12, .6, .45], '4-2': [1.18, .5, .55], '4-3': [1.2, .4, .5] } },
+  14: { ceu: papeis, luz: ['#ff7a2f', .14], cores: { [RSC]: '#ffe0b8', [RS]: '#f6b98a', [V]: '#8f2a4a', [W0]: '#fff1dc' },
+    q: { '2-1': [1.1, .5, .5], '2-2': [1.15, .5, .5], '3-1': [1.12, .5, .4], '3-2': [1.14, .5, .5], '3-3': [1.2, .45, .45], '4-1': [1.16, .4, .45], '4-2': [1.22, .5, .6], '4-3': [1.14, .55, .55], '5-1': [1.18, .5, .6], '5-2': [1.14, .5, .55], '5-3': [1.25, .5, .5] } }
+};
+// Aberturas próprias: os dois braços ficam à vista, porque o dono do vidro é o que se mexe.
+const ARENAS = {
+  // 13: frente a frente em diagonal, o grande em cima, o magro embaixo.
+  13: (W, H, e) => { const s = Math.min(H / 260, W / 320); return R(0, 0, W, H, '#1c2350') + F(`M0,0H${W}V${n(H * .34)}L0,${n(H * .72)}Z`, '#d9566a') + F(`M0,${n(H * .72)}L${W},${n(H * .34)}V${H}H0Z`, '#3b3f8f') + foco(W, H, W * .5, H * .53, W0, 30, .35) + G(W * .27, H * .67, s * .76, lutador('tora', { pose: 'encarada', cara: 'raiva.9', vidro: e.dono === 'tora' && e.vidro })) + G(W * .74, H * .77, s * .98, lutador('daigo', { pose: 'encarada', cara: 'firme.4', vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + L(`M0,${n(H * .72)}L${W},${n(H * .34)}`, 7, W0); },
+  // 14: a piscina inteira vista do alto, os dois pequenos, cada um no seu canto.
+  14: (W, H, e) => { const s = Math.min(H / 380, W / 440); return chaoDeCima(W, H).replace(RSC, '#ffd9ae') + R(0, 0, W, H, '#ff7a2f').replace('/>', ' opacity=".18"/>') + publico(W, H * .2) + chao(W * .24, H * .64, 74 * s) + chao(W * .76, H * .93, 56 * s) + G(W * .24, H * .64, s, lutador('tora', { pose: 'encarada', vista: 'cima', cara: 'firme.2', vidro: e.dono === 'tora' && e.vidro })) + G(W * .76, H * .93, s * 1.1, lutador('daigo', { pose: 'encarada', vista: 'cima', cara: 'firme.4', vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + papeis(W, H).replace(/^<rect[^>]*><circle[^>]*>/, ''); }
+};
+// `id` é o quadro do capítulo; `d` é o desenho dele, feito com CEN ligado.
+function outraLuta(cap, id, estado, W, H, desenho) {
+  const l = NOITES[cap], fim = estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '';
+  if (id === '1-1') return svg(W, H, ARENAS[cap](W, H, estado) + tinta(W, H) + fim);
+  CEN = l.ceu; let x; try { x = desenho(); } finally { CEN = null; }
+  // A primeira cor é a do fundo. O quadro preto continua preto.
+  x = x.replace(/fill="(#[0-9a-f]{6})"/, (m, c) => `fill="${l.cores[c] || c}"`);
+  const [zoom, cx, cy] = l.q[id] || [1, .5, .5], z = x.includes('<text') ? Math.min(zoom, 1.03) : zoom, lim = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v));
+  return svg(W, H, x + `<rect width="${W}" height="${H}" fill="${l.luz[0]}" opacity="${l.luz[1]}"/>` + fim).replace(`0 0 ${W} ${H}`, [W * (lim(cx) - .5 / z), H * (lim(cy) - .5 / z), W / z, H / z].map(n).join(' '));
+}
 // Capítulo 13: o que saiu impresso vale. Se o Tora apareceu com o vidro, agora o vidro é dele também.
 const RACHADURAS = () => [1, 2, 3].map((r) => op('r' + r, ['Uma rachadura', 'Duas rachaduras', 'Três rachaduras'][r - 1], { rachas: r }, [['uma rachadura', 'so uma'], ['duas'], ['tres']][r - 1]));
 // Capítulo 14: erros de contagem e de cara.
@@ -297,10 +325,7 @@ function terceiro(mem) {
   return {
     capitulo: 'Capítulo 14: A última conta', canon: { dono }, quadros: Q, estilo: null, eco: () => [],
     pedeEnquadre: { quadro: '4-1', id: 'inclinado', fala: 'Entorta esse salto. Quero o leitor tonto.', obrigado: 'Isso! Girou tudo:', post: ['Kenta', 'O salto torto me deu vertigem!'] },
-    desenhar: (id, estado, W, H) => {
-      const d = BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas, id === '1-3' ? 'perfil' : 'baixo');
-      return svg(W, H, d + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
-    },
+    desenhar: (id, estado, W, H) => outraLuta(14, id, estado, W, H, () => BASE[id] ? DESENHOS[BASE[id]](W, H)(id === '2-1' ? { ...estado, rachas: 2 } : estado) : close(W, H, estado, estado.rachas, id === '1-3' ? 'perfil' : 'baixo')),
     autor: { ...RP.casos.punho.autor, saudacao: mem.passo > 0 ? 'Fim do arco. Conta as rachaduras comigo.' : 'Último capítulo. Olha os detalhes desta vez.' },
     erros: [
       { quadro: '1-3', dica: 'Conta as rachaduras junto com o Daigo.', certo: (e, fala) => e.rachas === 2 || !fala.some((f) => /duas/i.test(f[1])), ok: ['Kiyo', 'Uma, duas... eu contei junto.'], ruim: ['Kiyo', 'Ele diz “duas” e só tem uma rachadura.'] },
@@ -334,7 +359,7 @@ function continuacao(mem, edicao) {
     pedeEnquadre: { quadro: '4-1', id: 'espelho', fala: 'Ele tem que vir do outro lado desta vez. Espelha pra mim?', obrigado: 'Agora sim, pelo lado cego:', post: ['Mei', 'Ele veio pelo outro lado! Nem eu vi.'] },
     eco: (m) => m.erradas.includes('2-1') ? [`O vidro saiu no outro lutador: agora é do ${dono === 'tora' ? 'Daigo' : 'Tora'}.`] : [],
     // O vidro é novo: sem as rachaduras do capítulo anterior.
-    desenhar: (id, estado, W, H) => svg(W, H, (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + frente(BASE[id], estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    desenhar: (id, estado, W, H) => outraLuta(13, id, estado, W, H, () => (id === '1-2' ? close(W, H, estado, 0) : DESENHOS[BASE[id]](W, H)({ ...estado, rachas: 0 })) + frente(BASE[id], estado, W, H)),
     autor: { ...RP.casos.punho.autor, saudacao: mem.estilo ? 'Mexeram no meu preto. Capítulo 13. Lê e não inventa.' : doTora ? 'O Tora saiu com o vidro. Agora é dele. Capítulo 13.' : ganhou ? 'Todo mundo acha que o Tora ganhou. Capítulo 13: revanche.' : mem.passo > 0 ? 'Esgotou. Sentiram o soco. Capítulo 13.' : 'Capítulo 13. Desta vez pega o que eu perdi.' },
     erros: [
       { quadro: '2-1', dica: 'Na revanche, de quem é o punho?', certo: (e) => e.dono === dono && e.vidro, ok: ['Kenta', 'O vidro continuou com o mesmo dono. Que soco.'], ruim: ['Kenta', doTora ? 'O vidro não era do Tora agora?' : 'De novo o punho de vidro trocando de braço!'] },

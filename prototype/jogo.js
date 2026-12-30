@@ -137,6 +137,12 @@ function atualizaLivro(virada, refeito) {
   e.lidas = e.lidas || {}; for (const x of v) e.lidas[x] = true;
   const pub = $('.barra [data-a=publicar]');
   if (pub) { const fim = !!e.lidas[ps.at(-1)]; if (fim && !pub.classList.contains('forte') && ps.length > v.length) pub.classList.add('fim'); pub.classList.toggle('forte', fim); }
+  // Primeira partida: uma linha curta diz como seguir; some depois da primeira publicação.
+  const dica = $('#dica');
+  if (dica) {
+    const texto = S.historico.length || e.resultado ? '' : !S.virou ? 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.' : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
+    dica.textContent = texto; dica.hidden = !texto;
+  }
   const meta = $('#meta');
   if (meta) { const k = Object.keys(e.edits).length; meta.textContent = `${S.edicao >= 3 ? 'Ache os erros' : `Ache ${C().erros.length} erros`}${k ? ` · ✎ ${k} mudado${k > 1 ? 's' : ''}` : ''}`; }
 }
@@ -257,7 +263,7 @@ function montaChat() {
   chat.innerHTML = `<div class="em-foco"><div class="topo-foco"><nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
     <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
-    <footer><p class="pergunta"></p><div class="opcoes"></div><div class="rapidas"></div>
+    <footer><p class="pergunta"></p><div class="grupos"></div><div class="opcoes"></div><div class="rapidas"></div>
       <form id="anota"><input id="texto" autocomplete="off" maxlength="90" enterkeyhint="send" aria-label="Mensagem"><button class="forte" aria-label="Enviar">➤</button></form></footer></div>`;
 }
 function bolha(m, nova) {
@@ -312,7 +318,7 @@ function revelar(depois) {
   fio.insertAdjacentHTML('beforeend', '<li class="ela digitando" aria-label="digitando…"><p><i></i><i></i><i></i></p></li>');
   rolaFio(); digitando = setTimeout(fim, C().autor.postura === 'receio' ? 950 : 650);
 }
-let assinatura = '', fioDe, tiraSig = '';
+let assinatura = '', fioDe, tiraSig = '', assinaRecorte = false;
 // O fio mostra só a conversa do quadro em foco; sem foco, só a fala de chegada.
 function refazFio(qid) {
   const e = E(), lista = $('.fio', chat), meu = qid ? M.fio(e.chat, qid) : e.chat.map((m, i) => !e.chat.slice(0, i + 1).some((x) => x.quadro));
@@ -360,7 +366,8 @@ function atualizaChat() {
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
   const todas = qid ? M.opcoes(S, qid) : [], temEnq = todas.some((o) => o.enq);
   if (!temEnq) abaEnq = false;
-  const pronto = prova && provaPronta();
+  const pronto = prova && provaPronta(), barraGrupos = $('.grupos', chat);
+  barraGrupos.innerHTML = '';
   if (pronto) {
     ops.innerHTML = '<div class="duvida"><button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button></div>';
     rap.innerHTML = '';
@@ -372,7 +379,14 @@ function atualizaChat() {
     };
     let daAba = todas.filter((o) => o.enq === abaEnq), abas = '';
     // Muita opção se divide em abas por assunto; poucas ficam todas juntas.
-    const grupos = ['Cena', 'Cara', 'Gesto', 'Posição', 'Cenário', 'Clima', 'Inventar'].filter((g) => daAba.some((o) => o.grupo === g));
+    // Aba de uma opção só não vale o toque: as sozinhas se juntam em "Outros", ou entram na aba seguinte.
+    let grupos = ['Cena', 'Cara', 'Gesto', 'Posição', 'Cenário', 'Clima', 'Inventar'].filter((g) => daAba.some((o) => o.grupo === g));
+    const sos = grupos.filter((g) => daAba.filter((o) => o.grupo === g).length === 1);
+    if (sos.length && grupos.length > 1) {
+      const alvo = sos.length > 1 ? 'Outros' : grupos[grupos.indexOf(sos[0]) + 1] || grupos[grupos.indexOf(sos[0]) - 1];
+      daAba = daAba.map((o) => sos.includes(o.grupo) ? { ...o, grupo: alvo } : o);
+      grupos = grupos.filter((g) => !sos.includes(g)).concat(sos.length > 1 ? 'Outros' : []);
+    }
     if (!abaEnq && daAba.length > 6 && grupos.length > 1) {
       const atual = grupos.includes(abaGrupo) ? abaGrupo : grupos[0];
       abas = `<div class="abas" role="tablist">${grupos.map((g) => `<button type="button" role="tab" data-a="grupo" data-v="${g}" aria-selected="${g === atual}">${g}</button>`).join('')}</div>`;
@@ -382,12 +396,51 @@ function atualizaChat() {
     if (qid && e.edits[qid]) lista.unshift('<button type="button" class="opcao volta" data-a="desfazer"><span class="mini"><b aria-hidden="true">↺</b></span><span class="rotulo">Desfaz</span></button>');
     // Tudo à vista, sem rolar para o lado; passando de seis, o resto fica atrás de "mais".
     if (lista.length > 6 && !maisOpcoes) lista.splice(5, lista.length, '<button type="button" class="opcao volta" data-a="mais"><span class="mini"><b aria-hidden="true">+</b></span><span class="rotulo">mais</span></button>');
-    ops.innerHTML = abas + lista.join('');
+    barraGrupos.innerHTML = abas;
+    ops.innerHTML = lista.join('');
+    recorta(ops, c.quadros[qid] && M.desenho(c, qid, e.edits[qid], dim).svg);
     const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
     rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="Escrever um pedido">✎</button>` : '';
   }
   chat.classList.toggle('escrevendo', escrevendo);
+  if (!chat.isConnected) assinaRecorte = true;
     $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
+}
+// Miniatura legível: enquadra só o pedaço que a opção muda, comparando com o quadro como está.
+const assina = (el, raiz) => { let s = el.outerHTML; for (let p = el.parentNode; p && p !== raiz; p = p.parentNode) s += p.getAttribute('transform') || ''; return s; };
+const pecas = (svg) => [...svg.querySelectorAll('path,circle,ellipse,rect,text')].map((el) => [assina(el, svg), el]);
+function recorta(ops, atual) {
+  if (!atual || !ops.isConnected) return;
+  const molde = document.createElement('div'); molde.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:260px';
+  molde.innerHTML = atual; document.body.append(molde);
+  const antes = molde.firstElementChild;
+  for (const mini of ops.querySelectorAll('.mini')) {
+    const svg = mini.querySelector('svg'); if (!svg) continue;
+    const vb = svg.viewBox.baseVal, [vx, vy, vw, vh] = [vb.x, vb.y, vb.width, vb.height], ctm = svg.getScreenCTM();
+    if (!ctm || !mini.clientWidth) continue;
+    const inv = ctm.inverse(), a = pecas(antes), b = pecas(svg), tem = new Set(a.map((p) => p[0])), novo = new Set(b.map((p) => p[0]));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const soma = (el, m) => {
+      const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+      const p = new DOMPoint(r.left, r.top).matrixTransform(m), q = new DOMPoint(r.right, r.bottom).matrixTransform(m);
+      // Camada que cobre o quadro inteiro (véu, luz) não diz onde olhar.
+      if (q.x - p.x > vw * .92 && q.y - p.y > vh * .92) return;
+      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+    };
+    for (const [s, el] of b) if (!tem.has(s)) soma(el, inv);
+    const invAntes = antes.getScreenCTM()?.inverse();
+    if (invAntes) for (const [s, el] of a) if (!novo.has(s)) soma(el, invAntes);
+    x0 = Math.max(vx, x0); y0 = Math.max(vy, y0); x1 = Math.min(vx + vw, x1); y1 = Math.min(vy + vh, y1);
+    if (!(x1 > x0 && y1 > y0)) continue;
+    const ar = mini.clientWidth / mini.clientHeight;
+    let w = Math.max((x1 - x0) * 1.12, vw * .36), h = Math.max((y1 - y0) * 1.12, vh * .36);
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    // Se o recorte quase não aproxima, fica o quadro inteiro.
+    if (w >= vw * .95 && h >= vh * .95) continue;
+    const fica = (c, t, ini, tam) => t >= tam ? ini - (t - tam) / 2 : Math.max(ini, Math.min(ini + tam - t, c - t / 2));
+    svg.setAttribute('viewBox', `${fica((x0 + x1) / 2, w, vx, vw)} ${fica((y0 + y1) / 2, h, vy, vh)} ${w} ${h}`);
+  }
+  molde.remove();
 }
 const provaPronta = () => !Object.values(E().edits).some((e) => e.estado?.ideia) && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
 function poeChat() {
@@ -396,7 +449,7 @@ function poeChat() {
   else if (aberta) $('#gaveta').append(chat);
   else chat.remove();
   $('#gaveta').hidden = !(aberta && !largo.matches);
-  if (chat.isConnected) rolaFio();
+  if (chat.isConnected) { rolaFio(); if (assinaRecorte) { assinaRecorte = false; atualizaChat(); } }
 }
 function preparaChat() {
   if (chatCaso !== S.atual || !chat.firstChild) {
@@ -445,11 +498,11 @@ const TELAS = {
   mesa: () => {
     if (M.faliu(S)) { salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais erros antes de publicar.</p><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = S.edicao >= M.EDICOES;
-    const envelope = (c) => {
+    const envelope = (c, i) => {
       const r = S.casos[c.id]?.resultado, livre = M.liberado(S, c.id);
       return `<div class="env"><button type="button" class="envelope${r ? ' lido' : ''}${livre ? '' : ' fechado'}" data-a="caso" data-v="${c.id}" style="--a:${c.tema.papel};--b:${c.tema.destaque}"${livre ? '' : ' aria-disabled="true"'}>
       <span class="arte-capa">${c.capa()}<span class="foto${r || !c.autor.postura ? '' : ' m-' + c.autor.postura}">${r ? c.autor.retrato(r.passo < 0 ? 'triste' : 'sorriso') : retratoHTML(c, caraDe(c, c.autor.postura ? 'sorriso' : 'neutro'))}</span></span>
-      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa ×2</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : livre ? '' : '<em class="a-caminho">A caminho</em>'}</span></button>${M.podeCapa(S) ? `<button type="button" class="grampo${S.capa === c.id ? ' posto' : ''}" data-grampo="${c.id}" aria-label="Pôr ${esc(c.serie)} na capa">★</button>` : ''}</div>`;
+      <span class="ficha"><b>${esc(c.serie)}</b><small>${esc(c.autor.nome)}</small><small>${esc(c.capitulo)}</small>${S.capa === c.id ? '<em class="na-capa">★ Capa ×2</em>' : ''}${r ? `<em class="selo p${r.passo}">${esc(r.veredito)}</em>` : S.casos[c.id] ? '<em class="aberto">Aberto</em>' : livre ? '' : `<em class="a-caminho">A caminho: publique ${esc(l[i - 1]?.serie || 'o anterior')}</em>`}</span></button>${M.podeCapa(S) ? `<button type="button" class="grampo${S.capa === c.id ? ' posto' : ''}" data-grampo="${c.id}" aria-label="Pôr ${esc(c.serie)} na capa">★</button>` : ''}</div>`;
     };
     // A capa se escolhe aqui, na mesa, a partir da segunda edição.
     const naCapa = S.capa && M.caso(S, S.capa);
@@ -479,7 +532,7 @@ const TELAS = {
         <button type="button" class="anterior" data-a="ant" aria-label="Página anterior">Volta ▶</button>
         ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pedir uma pista">🔍</button><button type="button" class="publicar" data-a="publicar">Publicar</button>'}
       </nav>`;
-    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${barra || '<div class="barra prova-barra"><p class="dica-prova">Tem um erro nesta página. Toque nele.</p></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
+    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${c.oculto ? '' : '<p class="dica-vez" id="dica" hidden></p>'}${barra || '<div class="barra prova-barra"><p class="dica-prova">Tem um erro nesta página. Toque nele.</p></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
 };
 // Na prova, consertado o erro, aparece o carimbo grande.
@@ -516,6 +569,7 @@ function banca() {
   const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: misturar(DO_AUTOR[r.passo], r.semente)[0] }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
+    ${placarHTML(c, e, r)}
     ${apostaHTML(r.aposta)}
     ${S.edicao < M.EDICOES ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
     ${posts.map(postHTML).join('')}</div>
@@ -532,6 +586,11 @@ function apostaHTML(a) {
 }
 const milhar = (v) => v.toLocaleString('pt-BR');
 const vendidos = (n) => n.vendas ?? RP.vendas.exemplares(n.valor);
+// Quantos erros do capítulo foram pegos, e quais quadros saíram impressos com erro.
+function placarHTML(c, e, r) {
+  const fora = c.erros.filter((er) => { const m = M.montar(c, er.quadro, e.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
+  return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<span>${nomeCurto(er.quadro)}</span></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
+}
 const media = () => { const n = Object.values(S.notas || {}); return n.length ? n.reduce((a, x) => a + x.valor, 0) / n.length : 0; };
 const numero = (v) => v.toFixed(1).replace('.', ',');
 const sinal = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + numero(Math.abs(v));

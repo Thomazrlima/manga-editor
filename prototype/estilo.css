@@ -548,3 +548,35 @@ button.premissa .fecha{flex:none;align-self:flex-start;font-weight:700;border:2p
 .aposta p{margin:4px 0 0;font:600 13px/1.35 var(--k)}
 .aposta p:empty{display:none}
 .boletim ul.tiragem{margin-top:6px}
+
+/* Cartas da conversa: maiores, e as abas fora da rolagem para não cobrirem nenhuma. */
+.conversa footer .grupos{flex:none;min-width:0}
+.conversa footer .grupos:empty{display:none}
+.conversa footer .grupos .abas{position:static;padding-bottom:6px}
+.conversa footer .mini,.conversa .mini{height:68px}
+@media(min-width:900px){#lado .conversa footer .mini{height:74px}}
+/* Celular baixo (360x640): a folha sobe, o campo de texto fica atrás do ✎ e a fala do autor cabe inteira. */
+@media(orientation:portrait) and (max-height:700px) and (max-width:899px){
+  .painel{height:68%}.conversa header{padding-block:2px}.conversa header .cara,.conversa.m-receio header .cara,.conversa.m-confia header .cara{width:40px;height:40px}
+  .paciencia i{height:20px}button.fechar{min-height:36px}.em-foco{gap:4px;padding-bottom:4px}
+  #gaveta .rapidas .lapisinho{display:inline-flex}#gaveta #anota{display:none}#gaveta .escrevendo #anota{display:flex}#gaveta .escrevendo .opcoes,#gaveta .escrevendo .grupos{display:none}
+  .conversa footer .mini{height:60px}.conversa footer .opcoes{min-height:96px}
+  .rapidas button{white-space:nowrap;padding:2px 6px}.rapidas .enq span{display:none}
+}
+@media(orientation:portrait) and (max-height:620px){.conversa footer .mini{height:40px}.conversa footer .opcoes{min-height:70px}}
+@media(orientation:landscape) and (max-height:520px){.conversa footer .mini,#lado .conversa footer .mini{height:30px}.conversa footer .opcoes{min-height:52px}}
+.dica-vez{margin:0 8px 4px;font:700 13px/1.3 var(--k);text-align:center;background:var(--p);border:2px dashed var(--i);border-radius:10px;padding:2px 8px}
+.dica-vez[hidden]{display:none}
+.a-caminho{white-space:normal}
+.placar{margin:10px;border:2px solid var(--i);background:var(--p);padding:8px 10px}
+.placar h3{margin:0;font-size:18px}
+.placar p{margin:4px 0;font:600 13px var(--k)}
+.placar ul{align-items:flex-end;display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:6px 0 0;padding:0}
+.placar li{width:104px;text-align:center;font:700 12px var(--k)}
+.placar li .quadro{width:100%;aspect-ratio:var(--ar);container-type:inline-size}
+.placar li .balao{display:none}
+/* Em retrato alto, as duas fileiras de cartas cabem inteiras. */
+@media(orientation:portrait) and (min-height:750px) and (max-width:899px){.painel{height:66%}.conversa .fio{min-height:72px}.conversa footer .mini{height:62px}}
+@media(orientation:landscape) and (max-height:520px){.dica-vez{display:none}}
+/* Quando a explicação do clima aparece, as cartas encolhem para as duas fileiras continuarem à vista. */
+.conversa footer:has(.pergunta:not(:empty)) .mini{height:46px}

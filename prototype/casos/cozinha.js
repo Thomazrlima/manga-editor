@@ -15,7 +15,9 @@ const svg = (W, H, x) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMid
 const onoma = (t, x, y, s, cor = CB) => `<text x="${n(x)}" y="${n(y)}" font-family="'Klee One',cursive" font-weight="600" font-size="${n(s)}" text-anchor="middle" fill="${cor}" stroke="${CR}" stroke-width="${n(s / 5)}" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
 
 // ---------- Cenários em aquarela
-const bolhas = (W, H, c, q = 9) => rep(q, (i) => C((i * 97 + 31) % W, (i * 61 + 17) % H, 14 + (i * 13) % 26, c, 0, .22));
+// Nos capítulos 8 e 9 o desenho volta com outra cara: CEN põe os objetos atrás de quem está em cena.
+let CEN = null;
+const bolhas = (W, H, c, q = 9) => rep(q, (i) => C((i * 97 + 31) % W, (i * 61 + 17) % H, 14 + (i * 13) % 26, c, 0, .22)) + (CEN ? CEN(W, H) : '');
 const parede = (W, H, c = CR) => R(0, 0, W, H, c) + bolhas(W, H, AM2);
 const madeira = (W, y, H) => R(-4, y, W + 8, H - y + 4, CB, 2) + L(rep(3, (i) => `M0,${n(y + 12 + i * 18)}q${n(W / 4)},-4 ${n(W / 2)},0t${n(W / 2)},0`), 1.2, T, .35);
 const lua = (x, y, r, fase) => fase === 'sem' ? '' : fase === 'duas' ? lua(x - r * .7, y, r * .62, 'cheia') + lua(x + r * .8, y + r * .5, r * .5, 'cheia') :
@@ -144,7 +146,7 @@ const DESENHOS = {
   '2-1': (W, H, e) => { const s = escala(W, H, 340, 230); return parede(W, H, '#fbe6c0') + G(W * .7, H * .42, s * 1.1, atuar('hana', e.cara, '2-1', false)) + madeira(W, H * .66, H) + R(W * .1, H * .72, W * .64, H * .16, '#dcae74', 2.4, 10) + rep(5, (i) => E(W * .2 + i * 9 * s, H * .76 + (i % 2) * 5, 10 * s, 6 * s, FO, 1.4)) + G(W * .42, H * .62, s * 1.15, faca(e.faca)) + (!['sem', 'colher'].includes(e.faca) ? onoma('toc toc', W * .16, H * .56, Math.max(14, 28 * s)) : ''); },
   '2-2': (W, H, e) => R(0, 0, W, H, '#f4cf8a') + bolhas(W, H, CB) + G(W * .5, H * .62, escala(W, H, 215, 215), panela(e.fogo)) + onoma('blop blop', W * .5, H * .93, Math.min(22, W / 7)),
   '2-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + R(W * .18, H * .08, W * .64, H, AZ2, 3, 8) + L(rep(20, (i) => `M${n(W * .2 + (i * 29) % (W * .6))},${n(H * .1 + (i * 47) % (H * .8))}l-4,16`), 1.6, '#a9d8e8', .8) + G(W * .5, H * .54, escala(W, H, 170, 230), atuar('visita', e.cara, '2-3')),
-  '3-1': (W, H, e) => R(0, 0, W, H, e.fogo === 'alto' ? '#f4b27a' : e.fogo ? '#f6d596' : '#cfd3d8') + bolhas(W, H, e.fogo ? CB : AZ) + G(W * .5, H * .62, escala(W, H, 230, 200), panela(e.fogo)) + onoma('blop blop', W * .2, H * .46, Math.min(24, W / 8)),
+  '3-1': (W, H, e) => R(0, 0, W, H, e.fogo === 'alto' ? '#f4b27a' : e.fogo ? '#f6d596' : '#cfd3d8') + bolhas(W, H, e.fogo ? CB : AZ) + G(W * .5, H * .62, escala(W, H, 230, 200), panela(e.fogo)) + onoma('blop blop', Math.max(W * .2, 46), H * .46, Math.min(24, W / 8)),
   '3-2': (W, H, e) => balcao(W, H) + G(W * .5, H * .64, escala(W, H, 210, 220), tigela(e.nivel)) + mao(W * .12, H * .72, escala(W, H, 200, 220)) + mao(W * .88, H * .72, escala(W, H, 200, 220)),
   '3-3': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .46, escala(W, H, 140, 220), atuar('visita', e.cara, '3-3')) + madeira(W, H * .76, H) + G(W * .5, H * .83, escala(W, H, 250, 350), tigela('cheia')),
   '3-4': (W, H, e) => R(0, 0, W, H, PELE) + bolhas(W, H, '#ee8f7a') + G(W * .5, H * .46, escala(W, H, 82, 74), rosto(EXP_S[e.cara] ? e.cara : Object.keys(EXP_S).filter((k) => k.startsWith((ATUA_S[e.cara] || ATUA_S.neutro)[0] + '.'))[2])) + L(`M0,${n(H * .1)}q${n(W * .3)},${n(H * .1)} ${n(W * .5)},0t${n(W * .5)},0`, 14, GENTE.visita.cab),
@@ -206,6 +208,53 @@ const quadros = {
   ] }
 };
 const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+// ---------- Capítulos 8 e 9: o mesmo balcão em outro dia. Nada aqui é lua, faca, tigela ou hashi, para não virar pista.
+const FUNDOS = {
+  potes: (W, H) => R(0, H * .2, W, 7, '#a8653f', 1.8) + rep(Math.ceil(W / 46), (i) => { const h = 18 + (i * 11) % 15; return R(8 + i * 46, H * .2 - h, 24, h, [FO, CB, AZ][i % 3], 1.8, 5) + R(12 + i * 46, H * .2 - h - 5, 16, 6, '#a8653f', 1.4, 2); }),
+  conchas: (W, H) => L(`M0,${n(H * .08)}H${W}`, 5, '#a8653f') + [.08, .2, .8, .92].map((p, i) => L(`M${n(W * p)},${n(H * .08)}v${n(H * (.14 + (i % 2) * .05))}`, 4, '#6f6a70') + E(W * p, H * (.25 + (i % 2) * .05), 11, 9, '#8c9aa6', 1.8)).join(''),
+  cortina: (W, H) => rep(5, (i) => F(`M${n(i * W / 5)},0h${n(W / 5 - 4)}v${n(H * .16)}q${n(-W / 10)},12 ${n(-W / 5 + 4)},0Z`, i % 2 ? '#b9533f' : FO, 1.8)),
+  azulejo: (W, H) => L(rep(Math.ceil(W / 30), (i) => `M${i * 30},0V${n(H * .66)}`) + rep(Math.ceil(H * .66 / 30), (i) => `M0,${i * 30}H${W}`), 1.6, T, .28) + rep(8, (i) => F(`M${(i * 90 + 30) % Math.ceil(W / 30) * 30 % W},${(i % 3) * 60}h30v30h-30Z`, AZ, 0, .3)),
+  plantas: (W, H) => [.1, .9].map((p, i) => G(W * p, H * .5, Math.min(1, H / 200), [-26, -8, 10, 28].map((a) => `<g transform="rotate(${a + i * 6})">` + F('M0,0Q-10,-22 0,-48Q10,-22 0,0Z', FO, 1.6) + '</g>').join('') + F('M-16,-4H16L11,22H-11Z', '#b9533f', 2))).join(''),
+  lampioes: (W, H) => lanterna(W * .12, H * .16) + lanterna(W * .88, H * .26),
+  chuva: (W, H) => R(W * .04, H * .08, W * .24, H * .42, '#8fa8c0', 2.6, 6) + L(rep(14, (i) => `M${n(W * .06 + (i * 17) % (W * .2))},${n(H * .12 + (i * 29) % (H * .32))}l-3,11`), 1.6, CR, .9) + L(`M${n(W * .16)},${n(H * .08)}v${n(H * .42)}`, 3)
+};
+// cores: troca o fundo liso; luz: a hora do dia por cima de tudo; q: [fundo, corte [zoom, x, y], espelhar] por quadro.
+const DIAS = {
+  8: { cores: { [CR]: '#e4f1e4', '#fbe6c0': '#d6ebe2', [CB]: '#8f9f86', [AM]: '#cfe3d0', '#f6d596': '#cfe6da', [PELE]: '#fde0c4', '#f4cf8a': '#c4dccb', [AZ2]: '#4b6a78' }, luz: ['#fff3c4', .1],
+    q: { '1-2': ['', [1.12, .5, .6]], '1-3': ['plantas', [1.15, .5, .45]], '2-1': ['azulejo', [1.14, .5, .62], 1], '2-2': ['chuva', [1.1, .4, .55]], '3-1': ['azulejo', [1.14, .55, .55]], '3-2': ['', [1.25, .5, .45]], '3-3': ['potes', [1.18, .5, .42]], '4-1': ['potes', [1.12, .5, .55], 1], '4-2': ['plantas', [1.18, .5, .55]], '4-3': ['conchas', [1.14, .5, .6], 1] } },
+  9: { cores: { [CR]: '#f3dcd8', '#fbe6c0': '#eccfc6', [CB]: '#9a6a78', [AM]: '#e8b8a0', '#f6d596': '#e6b9ac', '#f4cf8a': '#d9a08c', '#cfd3d8': '#b9b3c8', [AZ2]: '#2b2a55' }, luz: ['#5a2a6e', .14],
+    q: { '1-2': ['lampioes', [1.14, .5, .5]], '1-3': ['chuva', [1.16, .5, .45]], '2-1': ['cortina', [1.22, .5, .6]], '2-2': ['', [1.22, .5, .55], 1], '2-3': ['potes', [1.18, .3, .65]], '3-1': ['cortina', [1.1, .45, .58]], '3-2': ['conchas', [1.12, .5, .55]], '3-3': ['', [1.45, .7, .5]], '4-1': ['', [1.5, .35, .45]], '4-2': ['lampioes', [1.14, .5, .55]], '4-3': ['', [1.14, .5, .5], 1], '5-1': ['conchas', [1.2, .5, .6]], '5-2': ['cortina', [1.2, .5, .6], 1], '5-3': ['potes', [1.25, .5, .45]] } }
+};
+// Aberturas próprias. A lua continua grande e à vista: é o que se mexe nelas.
+const ABERTURAS = {
+  // Capítulo 8: de dentro do balcão, olhando a rua molhada pela janela.
+  8: (W, H, e) => { const s = escala(W, H, 320, 260); return R(0, 0, W, H, '#7a5c52') + R(W * .08, H * .06, W * .84, H * .62, '#4b6a78', 3, 12) + rep(9, (i) => C(W * .12 + (i * 43) % (W * .76), H * .1 + (i * 31) % (H * .3), 1.3, CR)) + lua(W * .34, H * .24, 30 * s, e.lua) +
+    F(`M${n(W * .08)},${n(H * .68)}V${n(H * .48)}l${n(W * .12)},${n(-H * .08)}l${n(W * .12)},${n(H * .08)}v${n(-H * .05)}h${n(W * .22)}v${n(H * .09)}l${n(W * .16)},${n(-H * .12)}l${n(W * .22)},${n(H * .1)}V${n(H * .68)}Z`, '#2b3f52', 2) + rep(5, (i) => R(W * (.14 + i * .17), H * .54 + (i % 2) * 8, 9 * s, 12 * s, AM, 1.4, 2)) +
+    L(`M${n(W * .5)},${n(H * .06)}V${n(H * .68)}`, 6) + rep(4, (i) => F(`M${n(W * .08 + i * W * .21)},${n(H * .06)}h${n(W * .2)}v${n(H * .09)}q${n(-W * .1)},14 ${n(-W * .2)},0Z`, '#b9533f', 1.8)) +
+    madeira(W, H * .68, H) + G(W * .78, H * .62, s * .92, atuar('hana', 'neutro', '8-abre', false)) + G(W * .26, H * .8, s * .55, tigela('cheia')) + G(W * .5, H * .83, s * .38, tigela('vazia')); },
+  // Capítulo 9: os telhados, a lua enorme e a janela da cozinha acesa numa água-furtada. O título fica embaixo.
+  9: (W, H, e) => { const s = escala(W, H, 320, 260); return R(0, 0, W, H, '#2b2a55') + bolhas(W, H, AZ, 6) + rep(16, (i) => C((i * 79 + 11) % W, (i * 37 + 5) % (H * .55), i % 4 ? 1.1 : 2, CR)) + lua(W * .27, H * .26, 46 * s, e.lua) +
+    F(`M0,${n(H * .66)}L${n(W * .34)},${n(H * .5)}L${W},${n(H * .76)}V${H}H0Z`, '#5a3d52', 2.6) + L(rep(9, (i) => `M${n(W * .34)},${n(H * .52)}L${n(i * W / 8)},${n(H * .86)}`), 2, '#3b2838') +
+    F(`M${n(W * .53)},${n(H * .29)}L${n(W * .74)},${n(H * .14)}L${n(W * .95)},${n(H * .29)}Z`, '#8a5a68', 2.6) + R(W * .57, H * .29, W * .34, H * .38, AM, 3, 4) + G(W * .74, H * .5, s * .66, atuar('hana', 'sorriso', '9-abre', false)) + R(W * .55, H * .62, W * .38, H * .06, CB, 2, 3) + lanterna(W * .5, H * .4) + lanterna(W * .96, H * .46); }
+};
+function outroDia(dia, base, id, estado, W, H) {
+  const d = DIAS[dia];
+  if (id === '1-1') return svg(W, H, ABERTURAS[dia](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+  const [fundo, [zoom, cx, cy], espelho] = d.q[id] || ['', [1, .5, .5]];
+  let z = zoom;
+  CEN = FUNDOS[fundo] || null;
+  let x = DESENHOS[base](W, H, estado);
+  CEN = null;
+  // A primeira cor é a do fundo.
+  x = x.replace(/fill="(#[0-9a-f]{6})"/, (m, c) => `fill="${d.cores[c] || c}"`);
+  // Onomatopeia não se espelha.
+  if (espelho && !x.includes('<text')) x = `<g transform="translate(${W},0) scale(-1,1)">${x}</g>`;
+  // Com onomatopeia o corte é mínimo, para não decepar a palavra.
+  if (x.includes('<text')) z = Math.min(z, 1.03);
+  x += `<rect width="${W}" height="${H}" fill="${d.luz[0]}" opacity="${d.luz[1]}"/>` + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '');
+  const lim = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v));
+  return svg(W, H, x).replace(`0 0 ${W} ${H}`, [W * (lim(cx) - .5 / z), H * (lim(cy) - .5 / z), W / z, H / z].map(n).join(' '));
+}
 // Capítulo 8: o que saiu impresso vale. A sombra só volta se você a deixou lá.
 // Capítulo 9: erros pequenos, escondidos nos objetos.
 function terceiro(mem) {
@@ -231,7 +280,7 @@ function terceiro(mem) {
   return {
     capitulo: 'Capítulo 9: A nona lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
     pedeEnquadre: { quadro: '4-1', id: 'cinza', fala: 'Rin: é antes do sol nascer. Saku: tira a cor desse?', obrigado: 'Saku: ficou quietinho. Olha:', post: ['Sr. Ueda', 'O balcão sem cor antes de amanhecer. Fiquei nele.'] },
-    desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    desenhar: (id, estado, W, H) => outroDia(9, BASE[id], id, estado, W, H),
     autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
     erros: [
       { quadro: '1-2', dica: 'Ouça o que ela diz sobre o caderno e olhe a página.', certo: (e, fala) => !e.mancha || !fala.some((f) => /limpo/i.test(f[1])), ok: ['Kenta', 'A página limpa. Ela conseguiu.'], ruim: ['Kenta', '“Passei a limpo” e a mancha continua lá.'] },
@@ -265,7 +314,7 @@ function continuacao(mem, edicao) {
   return {
     capitulo: 'Capítulo 8: A oitava lua', canon: { semSombra }, quadros: Q, estilo: null, eco: () => [],
     pedeEnquadre: { quadro: '3-3', id: 'perto', fala: 'Rin: a despedida está fria. Saku: chega perto dela?', obrigado: 'Saku: agora deu aperto. Olha:', post: ['Kiyo', 'O rosto da Hana de perto na despedida... chorei.'] },
-    desenhar: (id, estado, W, H) => svg(W, H, DESENHOS[BASE[id]](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : '')),
+    desenhar: (id, estado, W, H) => outroDia(8, BASE[id], id, estado, W, H),
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [
       { quadro: '2-1', dica: 'Ela promete uma coisa sobre a tigela. Cumpriu?', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },

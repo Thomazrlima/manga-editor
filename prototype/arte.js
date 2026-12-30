@@ -296,6 +296,59 @@ Object.assign(CENAS, {
   feixeVermelho: (W, H) => CENAS.feixe(W, H) + veu(W, H, '#d8323c', .3)
 });
 
+// ---------- Variantes: o mesmo lugar visto de outro canto. O quadro escolhe com `v`; trocar a cena mantém o canto.
+// Sala: a janela continua grande e do lado esquerdo, e diz se é dia ou noite.
+function vidraca(x, y, w, h, dia, forma) {
+  const d = forma === 'redonda' ? `M${x},${y + h / 2}a${w / 2},${h / 2} 0 1 0 ${w},0a${w / 2},${h / 2} 0 1 0 ${-w},0Z` : forma === 'arco' ? `M${x},${y + h}V${y + w / 2}Q${x},${y} ${x + w / 2},${y}Q${x + w},${y} ${x + w},${y + w / 2}V${y + h}Z` : `M${x},${y}H${x + w}V${y + h}H${x}Z`;
+  const cx = x + w * (dia ? .5 : .68), cy = y + h * (dia ? .42 : .28), r = Math.min(w, h) * (dia ? .2 : .11);
+  return L(d, 14, '#8a6a52') + F(d, dia ? '#8fd8f2' : g('gNoite'), 2.2) +
+    (dia ? rep(10, (i) => { const k = i * .628; return L(`M${cx + Math.cos(k) * r * 1.35},${cy + Math.sin(k) * r * 1.35}L${cx + Math.cos(k) * r * 1.85},${cy + Math.sin(k) * r * 1.85}`, 4, '#ff9d1c'); }) + C(cx, cy, r, '#ffd21f', 2.6) : C(cx, cy, r, Y) + rep(5, (i) => C(x + w * (.18 + (i * .29) % .66), y + h * (.3 + (i * .23) % .6), 1.2, P))) +
+    L(`M${x + w / 2},${y + 3}V${y + h - 3}M${x + 3},${y + h * .58}H${x + w - 3}`, 3.4, '#8a6a52');
+}
+const luzDoChao = (W, H, x, w, dia) => F(`M${x},${H * .66}L${x - W * .1},${H}H${x + w + W * .14}L${x + w},${H * .66}Z`, dia ? '#fff1b0' : '#9bb7d6', 0, dia ? .7 : .22);
+const SALAS = {
+  // Vigia redonda, estante de garrafas e chão de tábuas.
+  b: (W, H, dia) => pedraria(W, H, dia ? '#ffe7a8' : '#d9d6d0') + luzDoChao(W, H, W * .08, W * .28, dia) + vidraca(W * .08, H * .12, Math.min(W * .3, H * .46), Math.min(W * .3, H * .46), dia, 'redonda') +
+    R(W * .68, H * .3, W * .34, 8, '#8a6a52', 2.4) + [['#8fa8a2', 26], ['#c9835f', 18], ['#34486b', 32]].map(([c, h], i) => R(W * .72 + i * W * .085, H * .3 - h, Math.min(17, W * .065), h, c, 2.2, 1, 4)).join('') +
+    R(0, H * .83, W, H * .17, '#7a5c48', 2.6) + L(rep(4, (i) => `M0,${H * .87 + i * H * .045}H${W}`), 1.4, I, .4) + vinheta(W, H),
+  // Parede de tábuas, janela em arco, corda enrolada e capa no gancho.
+  c: (W, H, dia) => R(0, 0, W, H, dia ? '#e8b97c' : '#9c8578') + L(rep(10, (i) => `M0,${i * H / 9}H${W}`), 1.8, I, .4) + L(rep(14, (i) => `M${(i * 89) % W},${(i % 9) * H / 9}v${H / 9}`), 1.6, I, .35) +
+    luzDoChao(W, H, W * .09, W * .2, dia) + vidraca(W * .09, H * .1, W * .2, H * .56, dia, 'arco') +
+    C(W * .87, H * .24, 4, I) + L(`M${W * .87},${H * .24}l-10,16`, 2) + [20, 14, 8].map((r) => E(W * .87 - 10, H * .24 + 34, r, r * 1.15, 'none', 0) + `<ellipse cx="${W * .87 - 10}" cy="${H * .24 + 34}" rx="${r}" ry="${r * 1.15}" fill="none" stroke="#c9a66b" stroke-width="4.5"/>`).join('') +
+    R(0, H * .86, W, H * .14, '#6b4d3b', 2.6) + vinheta(W, H),
+  // Reboco, janela larga de cortinas e a mesa com o lampião (aceso só de noite).
+  d: (W, H, dia) => R(0, 0, W, H, dia ? '#fff0c4' : '#c3bfc9') + pedraria(W, H, 'none').replace(/opacity=".28"/g, 'opacity=".1"') + R(0, H * .68, W, H * .32, dia ? '#d7a878' : '#7d6a70', 2.6) +
+    luzDoChao(W, H, W * .08, W * .34, dia) + vidraca(W * .08, H * .12, W * .34, H * .42, dia) + F(`M${W * .05},${H * .08}H${W * .16}Q${W * .14},${H * .4} ${W * .04},${H * .6}ZM${W * .45},${H * .08}H${W * .34}Q${W * .36},${H * .4} ${W * .46},${H * .6}Z`, '#a5455a', 2.4) + L(`M${W * .02},${H * .08}H${W * .48}`, 5, '#5d4535') +
+    R(W * .72, H * .74, W * .3, 9, '#8a6a52', 2.6) + L(`M${W * .77},${H * .76}V${H}M${W * .96},${H * .76}V${H}`, 6, '#8a6a52') + G(W * .86, H * .74, Math.min(1, W / 260), (dia ? '' : C(0, -24, 34, Y, 0, .35)) + R(-11, -8, 22, 8, '#b7904a', 2.2) + R(-9, -34, 18, 26, dia ? '#cfe0ea' : Y, 2.2, 1, 7) + R(-7, -41, 14, 8, '#b7904a', 2)) + vinheta(W, H)
+};
+for (const [v, sala] of Object.entries(SALAS)) Object.assign(CENAS, {
+  ['sala_' + v]: (W, H) => sala(W, H, false), ['salaDia_' + v]: (W, H) => sala(W, H, true), ['salaTarde_' + v]: (W, H) => sala(W, H, true) + veu(W, H, '#ff8a3d', .32),
+  ['salaChuva_' + v]: (W, H) => sala(W, H, false) + chuva(W, H), ['salaNevoa_' + v]: (W, H) => sala(W, H, false) + nevoa(W, H)
+});
+// Farol à noite, de três câmeras. Aceso tem feixe; apagado, só o vulto.
+const lanternaDe = (x, y, s, acesa) => torre(x, y, s, acesa) + (acesa ? '' : R(x - 13 * s, y - 136 * s, 26 * s, 24 * s, '#1a2038', 2));
+const FAROIS = {
+  // Colado na lanterna.
+  perto: (W, H, on) => { const s = H / 105, x = W * .72, ly = H * .4; return R(0, 0, W, H, on ? g('gNoite') : '#10152b') + estrelas(W, H, on ? 24 : 8) + (on ? F(`M${x},${ly}L0,${H * .12}V${H * .86}Z`, Y, 0, .55) + F(`M${x},${ly}L${W},${H * .2}V${H * .62}Z`, Y, 0, .45) : '') + lanternaDe(x, ly + 124 * s, s, on) + L(`M${x - 30 * s},${ly + 14 * s}H${x + 30 * s}` + rep(7, (i) => `M${x - 30 * s + i * 10 * s},${ly + 14 * s}v${-9 * s}`) + `M${x - 30 * s},${ly + 5 * s}H${x + 30 * s}`, 3); },
+  // Do outro lado da baía: farol pequeno, lua grande, reflexo na água.
+  longe: (W, H, on) => R(0, 0, W, H, on ? g('gNoite') : '#10152b') + estrelas(W, H, on ? 34 : 10) + C(W * .2, H * .22, Math.min(W, H) * .1, on ? P : '#8a93ad') + nuvem(W * .3, H * .27, .7, '#2a3158') + mar(H * .66, W, H, on ? '#27466b' : '#131c36', on ? '#1b3050' : '#0a0e1f') +
+    (on ? F(`M${W * .68},${H * .44}L0,${H * .36}V${H * .58}Z`, Y, 0, .55) + F(`M${W * .68},${H * .44}L${W},${H * .34}V${H * .53}Z`, Y, 0, .4) + rep(6, (i) => E(W * .68, H * (.71 + i * .045), 16 - i * 2, 2.4, Y, 0, .75)) : '') +
+    F(`M${W * .5},${H * .68}Q${W * .68},${H * .56} ${W * .88},${H * .68}Z`, '#1a2038', 2.4) + lanternaDe(W * .68, H * .65, H / 370, on),
+  // Do pé das pedras, olhando para cima.
+  baixo: (W, H, on) => { const s = H / 190, x = W * .6, b = H * .9; return R(0, 0, W, H, on ? g('gNoite') : '#10152b') + estrelas(W, H, on ? 30 : 9) + (on ? F(`M${x},${b - 124 * s}L0,${-H * .05}V${H * .22}Z`, Y, 0, .55) + F(`M${x},${b - 124 * s}L${W},0V${H * .34}Z`, Y, 0, .45) : '') + nuvem(W * .14, H * .5, 1.1, '#2a3158') + `<g transform="translate(${x},${b}) scale(${s * 1.25},${s}) translate(${-x},${-b})">` + lanternaDe(x, b, 1, on) + '</g>' + rocha(x - 40 * s, H * .93, s * .8, '#4a4d6a') + rocha(x + 48 * s, H * .97, s, '#3c3f5a') + rocha(W * .12, H * 1.02, s * .6, '#333650'); }
+};
+for (const [v, farol] of Object.entries(FAROIS)) Object.assign(CENAS, {
+  ['feixe_' + v]: (W, H) => farol(W, H, true) + memoria(W, H), ['apagado_' + v]: (W, H) => farol(W, H, false) + memoria(W, H),
+  ['feixeFraco_' + v]: (W, H) => farol(W, H, true) + veu(W, H, '#10152b', .45) + memoria(W, H), ['feixeVermelho_' + v]: (W, H) => farol(W, H, true) + veu(W, H, '#d8323c', .3) + memoria(W, H)
+});
+// A pedra da luva e o cais também mudam de ângulo.
+Object.assign(CENAS, {
+  rocha_mare: (W, H) => R(0, 0, W, H, g('gAurora')) + mar(H * .26, W, H, '#4f7f96', '#2d5873') + F(`M-10,${H}V${H * .56}L${W * .22},${H * .46}L${W * .55},${H * .52}L${W + 10},${H * .4}V${H}Z`, '#8b8da6', 3) + L(`M${W * .22},${H * .46}l20,46l-12,44M${W * .55},${H * .52}l18,30`, 2) + rep(7, (i) => E(W * (.06 + i * .15), H * (.93 - (i % 3) * .03), 9, 4, P, 1.6, .9)) + G(W * .84, H * .84, Math.min(1.2, H / 180), F(estrela(5, 17, 7), '#e8833a', 2.4)),
+  rocha_longe: (W, H) => CENAS.rocha(W, H) + G(W * .14, H * .345, H / 420, torre(0, 0, 1, false)) + nuvem(W * .62, H * .14, .8) + gaivota(W * .45, H * .2, 1),
+  cais_poste: (W, H) => CENAS.cais(W, H) + G(W * .86, H * .78, H / 210, L('M0,0V-108h-24', 6, '#5d4535') + C(-24, -92, 24, Y, 0, .3) + R(-33, -106, 18, 24, Y, 2.6, 1, 5)),
+  cais_barco: (W, H) => CENAS.cais(W, H) + G(W * .2, H * .72, H / 230, F('M-46,0H46L32,20H-32Z', '#c9835f', 3) + L('M0,0V-52', 3) + F('M0,-50L30,-8H0Z', P, 2))
+});
+
 // ---------- Objetos soltos
 const OBJ = {
   dedo: (W, H) => G(W * .5, H * .56, 1.05, mao.aponta()),
@@ -328,7 +381,7 @@ function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
   const gente = (q.gente || []).map((p) => atuar(q, p)).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
-  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${CEUS[q.ceu] ? CEUS[q.ceu](W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
+  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.v && q.cena + '_' + q.v] || CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${CEUS[q.ceu] ? CEUS[q.ceu](W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
 // Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
 const ideia = (chave, W, H) => IDEIAS[chave] ? `<g transform="translate(${W * .5},${H}) scale(.42) translate(${-W * .56},${-H})">${IDEIAS[chave](W, H)}</g>` : '';
