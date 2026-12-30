@@ -61,7 +61,7 @@ const com = (id, vista, gesto) => K.QUADROS[id].gente.map((a) => [a[0], a[1], a[
 const CAMERA = {
   '1-2': { gente: com('1-2', 'perfil').map((a) => Object.assign(a, { 1: .15 })) }, '2-4': { gente: com('2-4', 'tres', 'aponta'), zoom: [1.12, .66, .6] }, '3-2': { gente: com('3-2', 'tres', 'peito') },
   '3-4': { gente: com('3-4', 'perfil') }, '4-1': { gente: com('4-1', 'costas') }, '5-1': { gente: com('5-1', 'tres', 'erguida') }, '5-2': { gente: com('5-2', 'perfil') },
-  '5-4': { gente: [], obj: 'batente' }, '6-2': { gente: com('6-2', undefined, 'boca'), zoom: [1.7, .5, .6] }, '6-3': { gente: com('6-3', undefined, 'peito') }, '6-4': { gente: com('6-4', 'tres', 'queixo') },
+  '5-4': { gente: [], obj: 'batente' }, '6-2': { gente: com('6-2', undefined, 'boca'), zoom: [1.7, .5, .6] }, '6-3': { gente: com('6-3', undefined, 'peito'), zoom: [1.25, .5, .5] }, '6-4': { gente: com('6-4', 'tres', 'queixo') },
   '7-1': { gente: com('7-1', 'perfil', 'boca'), zoom: [1.3, .36, .58] }, '7-4': { zoom: [1.18, .66, .6] }, '8-1': { gente: [['shiho', .2, .8, 'serio', 0, 'perfil'], ['oku', .82, .8, 'triste', 1, 'perfil']] }
 };
 // Mesmo lugar, outra câmera: `v` escolhe o canto do cenário (arte.js) e `zoom` o corte. Só desenho, não mexe nas regras.
