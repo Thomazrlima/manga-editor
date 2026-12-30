@@ -161,6 +161,11 @@ for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo b
 { const S = M.novo(), s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '2-2'); const antes = JSON.stringify(s.edits); M.enviar(S, 'acende o fogo'); assert.equal(JSON.stringify(s.edits), antes, 'acender o que está aceso'); }
 { const S = M.novo(), s = M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '5-2'); M.enviar(S, 'o tora levou o golpe, ele tem que cair'); assert.equal(s.edits['5-2'].estado.pose, 'caindo');
   M.enviar(S, 'coloca um robo'); M.desfazer(S); assert.deepEqual(s.edits['5-2'].estado, { pose: 'caindo' }, 'desfez só o último'); M.desfazer(S); assert(!s.edits['5-2']); }
+// A lembrança que veio impressa no quadro sai pela carta e pelo pedido digitado
+{ let feito = 0; for (let semente = 1; semente <= 200 && !feito; semente++) { const S = M.novo(); S.semente = semente; S.edicao = 5; S.memoria.farol = { erradas: [], ousou: [], ideias: [], passo: 0 };
+    const er = M.caso(S, 'farol').erros.find((e) => e.peca === 'voltoulembranca'); if (!er) continue; feito++;
+    const s = M.abrirCaso(S, 'farol'); M.abrirQuadro(S, er.quadro); M.enviar(S, 'tira a lembrança'); assert.equal(s.edits[er.quadro]?.estado?.atmosfera, null); assert.equal(M.publicar(S).estragos, 0); }
+  assert(feito, 'peça da lembrança nunca saiu'); }
 // Temporada sorteada: em qualquer semente, cânone e edição, todo erro tem conserto e os consertos juntos não se estragam
 { const R = globalThis.RP, mesma = (a) => JSON.stringify(a);
   const fixa = (d, er, edits) => { const q = d.quadros[er.quadro], todas = [...q.opcoes, { muda: { atmosfera: 'lembranca' } }, { muda: { enquadra: 'espelho' } }];
