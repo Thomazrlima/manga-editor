@@ -141,7 +141,7 @@ function atualizaLivro(virada, refeito) {
   const dica = $('#dica');
   if (dica) {
     const rato = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const texto = S.historico.length || e.resultado ? '' : !S.virou ? (rato ? 'Para virar a página, tecle ← , arraste ou clique em ◀ Próxima.' : 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.') : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
+    const texto = S.historico.length || e.resultado ? '' : !S.virou ? (rato ? 'Para virar a página, tecle a seta ←, arraste ou clique em ◀ Próxima.' : 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.') : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
     dica.textContent = texto; dica.hidden = !texto;
   }
   const meta = $('#meta');
