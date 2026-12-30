@@ -260,7 +260,7 @@ let chatCaso = null, mostradas = 0, digitando = null;
 
 function montaChat() {
   const c = C();
-  chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; clearTimeout(digitando); digitando = null; calar();
+  chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; cardapioSig = ''; clearTimeout(digitando); digitando = null; calar();
   chat.innerHTML = `<div class="em-foco"><div class="topo-foco"><nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
     <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
@@ -319,7 +319,7 @@ function revelar(depois) {
   fio.insertAdjacentHTML('beforeend', '<li class="ela digitando" aria-label="digitando…"><p><i></i><i></i><i></i></p></li>');
   rolaFio(); digitando = setTimeout(fim, C().autor.postura === 'receio' ? 950 : 650);
 }
-let assinatura = '', fioDe, tiraSig = '', assinaRecorte = false;
+let assinatura = '', fioDe, tiraSig = '', cardapioSig = '', assinaRecorte = false;
 // O fio mostra só a conversa do quadro em foco; sem foco, só a fala de chegada.
 function refazFio(qid) {
   const e = E(), lista = $('.fio', chat), meu = qid ? M.fio(e.chat, qid) : e.chat.map((m, i) => !e.chat.slice(0, i + 1).some((x) => x.quadro));
@@ -370,6 +370,10 @@ function atualizaChat() {
   const todas = qid ? M.opcoes(S, qid) : [], temEnq = todas.some((o) => o.enq);
   if (!temEnq) abaEnq = false;
   const pronto = prova && provaPronta(), barraGrupos = $('.grupos', chat);
+  // Montar as miniaturas e recortá-las é o trabalho mais caro da conversa: só se algo nelas mudou.
+  const cardapio = JSON.stringify([S.atual, S.edicao, qid, e.edits, abaEnq, abaGrupo, maisOpcoes, escrevendo, largo.matches, pronto]);
+  if (cardapio !== cardapioSig) {
+  cardapioSig = chat.isConnected ? cardapio : '';
   barraGrupos.innerHTML = '';
   if (pronto) {
     ops.innerHTML = '<div class="duvida"><button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button></div>';
@@ -405,6 +409,7 @@ function atualizaChat() {
     const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
     rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="${escrevendo ? 'Voltar às cartas' : 'Escrever um pedido'}">${escrevendo ? 'Cartas' : '✎'}</button>` : '';
   }
+  }
   chat.classList.toggle('escrevendo', escrevendo);
   if (!chat.isConnected) assinaRecorte = true;
     $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
@@ -416,7 +421,7 @@ function recorta(ops, atual) {
   if (!atual || !ops.isConnected) return;
   const molde = document.createElement('div'); molde.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:260px';
   molde.innerHTML = atual; document.body.append(molde);
-  const antes = molde.firstElementChild;
+  const antes = molde.firstElementChild, novas = [];
   for (const mini of ops.querySelectorAll('.mini')) {
     const svg = mini.querySelector('svg'); if (!svg) continue;
     const vb = svg.viewBox.baseVal, [vx, vy, vw, vh] = [vb.x, vb.y, vb.width, vb.height], ctm = svg.getScreenCTM();
@@ -441,8 +446,10 @@ function recorta(ops, atual) {
     // Se o recorte quase não aproxima, fica o quadro inteiro.
     if (w >= vw * .95 && h >= vh * .95) continue;
     const fica = (c, t, ini, tam) => t >= tam ? ini - (t - tam) / 2 : Math.max(ini, Math.min(ini + tam - t, c - t / 2));
-    svg.setAttribute('viewBox', `${fica((x0 + x1) / 2, w, vx, vw)} ${fica((y0 + y1) / 2, h, vy, vh)} ${w} ${h}`);
+    novas.push([svg, `${fica((x0 + x1) / 2, w, vx, vw)} ${fica((y0 + y1) / 2, h, vy, vh)} ${w} ${h}`]);
   }
+  // Primeiro medir tudo, depois escrever: cada recorte escrito no meio obrigava o navegador a diagramar de novo.
+  for (const [svg, vb] of novas) svg.setAttribute('viewBox', vb);
   molde.remove();
 }
 const provaPronta = () => !Object.values(E().edits).some((e) => e.estado?.ideia) && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
@@ -816,7 +823,9 @@ document.addEventListener('click', (ev) => {
     const id = q.dataset.q, de = q.getBoundingClientRect(), subindo = !largo.matches && $('#gaveta').hidden;
     if (digitando) revelar();
     aberta = true; S.tocou = true; clearTimeout(relogio); som('lapis'); vibra(15);
-    preparaChat(); poeChat(); M.abrirQuadro(S, id); atualizaLivro(); atualizaChat(); revelar(); salvar(); espreita();
+    // Sem redesenhar a conversa do quadro anterior antes de trocar: era trabalho jogado fora.
+    if (chatCaso !== S.atual || !chat.firstChild) preparaChat();
+    M.abrirQuadro(S, id); poeChat(); atualizaLivro(); atualizaChat(); revelar(); salvar(); espreita();
     // No celular a folha sobe e o quadro cresce a partir do lugar dele; no PC a conversa já está ao lado.
     if (subindo) aproxima(de);
     marcaHistorico();
