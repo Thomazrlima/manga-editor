@@ -24,7 +24,7 @@ const lua = (x, y, r, fase) => fase === 'sem' ? '' : fase === 'duas' ? lua(x - r
   fase === 'nova' ? C(x, y, r, '#23294a', 1.8) : fase === 'vermelha' ? C(x, y, r * 1.6, '#e2402b', 0, .3) + C(x, y, r, '#d8553c', 1.8) + C(x - r * .3, y - r * .2, r * .18, '#a8332a') :
   fase === 'crescente' ? C(x, y, r * 1.6, CR, 0, .25) + F(`M${n(x)},${n(y - r)}a${n(r)},${n(r)} 0 1 1 0,${n(r * 2)}a${n(r * .45)},${n(r)} 0 0 0 0,${n(-r * 2)}Z`, AM, 1.8) :
   C(x, y, r * 1.6, CR, 0, .25) + (fase === 'minguante' ? F(`M${n(x)},${n(y - r)}a${n(r)},${n(r)} 0 1 0 0,${n(r * 2)}a${n(r * .45)},${n(r)} 0 0 1 0,${n(-r * 2)}Z`, AM, 1.8) : C(x, y, r, AM, 1.8) + C(x - r * .3, y - r * .2, r * .18, AM2) + C(x + r * .28, y + r * .3, r * .12, AM2));
-const janela = (x, y, w, h, fase) => R(x, y, w, h, AZ, 3, 10) + rep(5, (i) => C(x + 8 + (i * 31) % (w - 16), y + 8 + (i * 23) % (h - 16), 1.3, CR)) + lua(x + w * .5, y + h * .5, Math.min(w, h) * .27, fase) + L(`M${n(x + w / 2)},${n(y)}v${n(h)}`, 3);
+const janela = (x, y, w, h, fase) => R(x, y, w, h, AZ, 3, 10) + rep(5, (i) => C(x + 8 + (i * 31) % (w - 16), y + 8 + (i * 23) % (h - 16), 1.3, CR)) + lua(x + w * .5, y + h * .43, Math.min(w, h) * .27, fase) + L(`M${n(x)},${n(y + h * .8)}h${n(w)}`, 3);
 const vapor = (x, y, s, q = 3) => G(x, y, s, rep(q, (i) => { const a = (i - (q - 1) / 2) * 20; return L(`M${a},0C${a - 16},-18 ${a + 16},-30 ${a},-48S${a - 12},-72 ${a + 4},-84`, 9, CR, .85) + L(`M${a},0C${a - 16},-18 ${a + 16},-30 ${a},-48S${a - 12},-72 ${a + 4},-84`, 1.4, T, .35); }));
 
 // ---------- Gente: cabeça redonda, olhos de conta. Centro do rosto em 0,0.

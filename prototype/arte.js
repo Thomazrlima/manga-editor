@@ -206,7 +206,9 @@ function atuar(q, [id, x, s, expr = 'neutro', vira, vista, gesto]) {
   const [fam, lugares] = ATUA[expr] || ATUA.neutro, l = lugares.split(' ');
   let h = 7; for (const ch of `${q.alt}${typeof id === 'string' ? id : 'x'}${expr}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const rostos = Object.keys(EXP_N).filter((k) => k.startsWith(fam + '.'));
-  const gestos = Object.keys(GESTOS_N).filter((k) => l.includes(GESTOS_N[k].d[0]) && l.includes(GESTOS_N[k].e[0]));
+  // Mão com um dedo só lê como apontar (há um autor que nunca aponta): fica fora do sorteio.
+  const aponta = ([lugar, forma]) => lugar !== 'nada' && forma === 'aponta';
+  const gestos = Object.keys(GESTOS_N).filter((k) => l.includes(GESTOS_N[k].d[0]) && l.includes(GESTOS_N[k].e[0]) && !aponta(GESTOS_N[k].d) && !aponta(GESTOS_N[k].e));
   return [id, x, s, rostos[h % rostos.length], vira, vista, gesto || (vista === 'costas' || !gestos.length ? undefined : gestos[(h >>> 5) % gestos.length])];
 }
 function pessoa(id, expr = 'neutro', vista, gesto) {
@@ -245,7 +247,9 @@ const mao = {
 };
 
 // ---------- Cenários. Cada um desenha em W x H.
-const estrelas = (W, H, n = 26) => rep(n, (i) => C((i * 83 + 17) % W, (i * 47 + 9) % (H * .6), i % 5 ? .9 : 1.8, P, 0, .8));
+// Espalhamento fixo, mas sem fileiras: com passo linear as estrelas saíam em linhas pontilhadas.
+const acaso = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+const estrelas = (W, H, n = 26) => rep(n, (i) => C(Math.round(4 + acaso(i) * (W - 8)), Math.round(3 + acaso(i + 71) * H * .58), i % 5 ? .9 : 1.8, P, 0, .8));
 const nuvem = (x, y, s, c = P, o = 1) => G(x, y, s, F('M-44,10Q-52,-6 -30,-8Q-26,-26 -4,-20Q12,-34 26,-16Q50,-18 46,2Q58,12 40,12Z', c, 0, o));
 const gaivota = (x, y, s) => G(x, y, s, L('M-12,0Q-6,-7 0,0Q6,-7 12,0', 2.2));
 const ondas = (y, H, W, c, n = 16, o = .8) => rep(n, (i) => L(`M${(i * 97) % W - 10},${y + (i * 29) % Math.max(20, H - y - 8) + 6}q9,-5 18,0q9,4 18,0`, 1.8, c, o));

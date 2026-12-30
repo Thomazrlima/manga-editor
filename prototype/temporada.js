@@ -274,6 +274,8 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   const comVoz = (a, k) => {
     const peca = { ...vale(a, w, r) }, voz = QUEM[k] ? k : '', lista = (falas[voz] = falas[voz] || embaralha(FALAS[S.id][voz], r));
     if (!peca.fala.length && r() < .75 && lista.length) peca.fala = [[QUEM[k] || 'Narração', lista.pop(), QUEM[k] || S.id === 'farol' ? 'te' : 'be']];
+    // O desenho precisa saber que há legenda embaixo, para não pôr onomatopeia nem joelho atrás dela.
+    if (S.id === 'punho' && peca.fala.some((f) => f[2][0] === 'b')) peca.muda = { ...peca.muda, legenda: true };
     return peca;
   };
   const item = (x, falso) => {
@@ -358,7 +360,8 @@ function capitulo(base, mem, edicao, semente) {
     if (!peca) return mao.desenhar(id, estado, W, H);
     let svg = S.desenhar(peca.base ?? peca, estado, W, H);
     if (peca.camera) {
-      const [z, cx, cy] = peca.camera;
+      // Com palavra desenhada o corte é mínimo, para não decepar a onomatopeia.
+      const [zoom, cx, cy] = peca.camera, z = svg.includes('<text') ? Math.min(zoom, 1.03) : zoom;
       svg = svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, y, l, h] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${(x + l * cx) * (1 - z)},${(y + h * cy) * (1 - z)}) scale(${z})">${b}</g>${c}`; });
     }
     // Trocar os lados é espelhar o desenho; o balão fica.
