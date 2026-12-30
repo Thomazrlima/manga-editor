@@ -255,3 +255,15 @@ for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo b
 let certas = 0; const frases = require('./frases.json');
 for (const [ctx, txt, esp] of frases) if (JSON.stringify(interpretar(txt, ctx)) === JSON.stringify(esp)) certas++;
 console.log(`Frases: ${certas} de ${frases.length}.`);
+// Edições 4 e 5: a maioria dos quadros fala, e nenhuma fala se repete no capítulo
+{ const POOL = new Set(Object.values(globalThis.RP.temporada.FALAS).flatMap((s) => Object.values(s).flat()));
+  for (const e of [4, 5]) for (const c of M.lista()) { let total = 0, mudos = 0;
+    for (let s = 1; s <= 40; s++) { const S = M.novo(); S.semente = s; S.edicao = e; S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0 };
+      const falas = [], daVez = []; for (const q of Object.values(M.caso(S, c.id).quadros)) { total++; if (!q.fala.length) mudos++; else falas.push(q.fala[0][1]); if (q.fala[0] && POOL.has(q.fala[0][1])) daVez.push(q.fala[0][1]); }
+      const rep = daVez.filter((f, i) => daVez.indexOf(f) !== i); assert(!rep.length, `${c.id} ed${e} semente ${s}: fala repetida ${rep}`); }
+    assert(mudos / total < .55, `${c.id} ed${e}: ${Math.round(100 * mudos / total)}% mudos`); } }
+// Partida da versão anterior: segue da mesma edição, com as notas e a memória
+{ const velha = { v: 6, fase: 'caso', atual: 'punho', edicao: 2, notas: { 1: { valor: 7 }, 2: { valor: 3 } }, memoria: { punho: { erradas: [], ousou: [], ideias: [], passo: 1 } }, historico: [{ caso: 'punho', edicao: 1 }, { caso: 'punho', edicao: 2 }], casos: { punho: {} }, aprendeu: true };
+  const n = M.migrar(velha); assert.equal(n.v, 7); assert.equal(n.edicao, 2); assert.equal(n.fase, 'mesa'); assert.deepEqual(Object.keys(n.notas), ['1']); assert.equal(n.historico.length, 1); assert(n.semente !== undefined && n.memoria.punho);
+  assert.equal(M.migrar({ v: 2, casos: {} }), null); assert.equal(M.migrar(null), null);
+  for (const c of M.lista()) M.abrirCaso(n, c.id); }

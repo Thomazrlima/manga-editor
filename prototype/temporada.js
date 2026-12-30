@@ -170,7 +170,7 @@ function farol() {
 
 const MONTAGEM = { cozinha, punho, farol };
 const series = {};
-const serie = (id) => (series[id] = series[id] || MONTAGEM[id]());
+const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
 
 // Sorteia os ids de cada edição, da 2 até a pedida, para a mesma peça não voltar enquanto houver outra.
 function sorteio(id, edicao, semente) {
@@ -217,6 +217,30 @@ function quadroDe(S, w, peca, guardas, extra = {}) {
   return { peca, estado, fala, opcoes };
 }
 
+// Falas e câmeras dos quadros de passagem. Nenhuma toca no que os erros conferem: sem hora, clima, fogo, mãos ou rostos.
+const FALAS = {
+  cozinha: {
+    'cara:hana': ['Senta. Já sai.', 'Hoje o caldo pediu calma.', 'Minha mãe fazia assim.', 'Devagar, que queima a língua.', 'Quer mais cebolinha?', 'Pode contar, eu escuto.', 'Amanhã eu abro de novo.'],
+    'cara:visitante': ['Que cheiro bom.', 'Faz tempo que não como assim.', 'Posso ficar mais um pouco?', 'Lembra a comida de casa.', 'Não tenho como pagar em moeda.', 'Obrigado por deixar a porta aberta.', 'Você cozinha para todo mundo?'],
+    '': ['A casa range baixinho.', 'Na rua de baixo, ninguém passa.', 'O balcão guarda marcas antigas.', 'O vapor embaça o vidro.', 'O caderno da mãe mora na prateleira.', 'Mais um prato, mais uma história.', 'A vizinhança finge que não vê.']
+  },
+  punho: {
+    'cara:tora': ['Vem!', 'É só isso?', 'Eu não recuo.', 'Levanta a guarda, garoto.', 'Já derrubei maiores.', 'Fala menos.', 'Mais um assalto.'],
+    'cara:daigo': ['Respira, Daigo…', 'Ainda dá.', 'Eu vim até aqui.', 'Um golpe de cada vez.', 'Não olha para a plateia.', 'O treino não foi à toa.', 'Desta vez eu fico de pé.'],
+    '': ['A arena inteira prende o ar.', 'Ninguém senta.', 'O chão guarda cada passo.', 'O juiz nem pisca.', 'Alguém grita o nome errado.', 'As apostas param.', 'O gongo ainda vibra.']
+  },
+  farol: {
+    'cara:shiho': ['Ele passava por aqui.', 'Ninguém me contou tudo.', 'Vou olhar mais uma vez.', 'A casa fala baixo.', 'Guardei o que ele deixou.', 'Alguém sabe de alguma coisa.', 'Não vou desistir dele.'],
+    'cara:oku': ['Deixe as coisas como estão.', 'O sal cobra o que leva.', 'Coma alguma coisa, menina.', 'Já vi esse mar levar gente.', 'Perguntas não acendem lâmpada.', 'Seu avô dizia o mesmo.', 'Há portas que rangem por aviso.'],
+    '': ['A ilha tem um só caminho.', 'As tábuas guardam passos.', 'No porto, ninguém comenta.', 'O sal entra por toda fresta.', 'A lista de nomes continua curta.', 'Os barcos esperam amarrados.', 'Há uma página a menos no diário.']
+  }
+};
+const QUEM = { 'cara:hana': 'Hana', 'cara:visitante': 'Visitante', 'cara:tora': 'Tora', 'cara:daigo': 'Daigo', 'cara:shiho': 'Shiho', 'cara:oku': 'Oku' };
+// [aproximação, centro x, centro y]
+const CAMERAS = [[1.08, .35, .55], [1.14, .65, .45], [1.18, .5, .4], [1.1, .5, .7], [1.16, .4, .5], [1.12, .6, .6]];
+// Desenhos que já são close (ou de gente perto da borda) não se aproximam mais.
+const SEM_CAMERA = (id, peca) => (id === 'punho' && ['1-3', 'R', 'P'].includes(peca.base)) || (id === 'farol' && !!peca.muda.gente);
+
 // Espalha os grupos pelas páginas: o que vem antes fica em página anterior; a lembrança fica inteira e emendada.
 function espalha(soltos, grupos, lembrancas, r) {
   const fila = embaralha(soltos, r);
@@ -244,11 +268,19 @@ function paginar(fila, pagina) {
 function paginas(S, sorte, w, edicao, pagina, comeco) {
   const { r } = sorte, lados = edicao >= 4, soltos = [], grupos = [], lembrancas = [], erros = [], falsos = [];
   const usados = new Set([...sorte.erros, ...sorte.aqui, ...sorte.falsos].map((x) => x.k));
+  const falas = {}, cameras = embaralha(CAMERAS, r);
+  let vez = 0;
+  // Quadro sem fala ganha, quase sempre, uma que ainda não apareceu no capítulo (inclusive os de erro, para o silêncio não entregar nada).
+  const comVoz = (a, k) => {
+    const peca = { ...vale(a, w, r) }, voz = QUEM[k] ? k : '', lista = (falas[voz] = falas[voz] || embaralha(FALAS[S.id][voz], r));
+    if (!peca.fala.length && r() < .75 && lista.length) peca.fala = [[QUEM[k] || 'Narração', lista.pop(), QUEM[k] || S.id === 'farol' ? 'te' : 'be']];
+    return peca;
+  };
   const item = (x, falso) => {
     const certo = (e, f) => x.certo(e, f, w);
-    const antes = x.antes.map((a) => quadroDe(S, w, vale(a, w, r), [certo], { lados }));
-    const alvo = quadroDe(S, w, vale(x.alvo, w, r), [certo], { lados, errado: !falso, ...(falso ? { quebra: x.ruim, defesa: x.defesa } : {}) });
-    const depois = x.depois.map((a) => quadroDe(S, w, vale(a, w, r), [], { lados }));
+    const antes = x.antes.map((a) => quadroDe(S, w, comVoz(a, x.k), [certo], { lados }));
+    const alvo = quadroDe(S, w, comVoz(x.alvo, x.k), [certo], { lados, errado: !falso, ...(falso ? { quebra: x.ruim, defesa: x.defesa } : {}) });
+    const depois = x.depois.map((a) => quadroDe(S, w, comVoz(a, x.k), [], { lados }));
     (falso ? falsos : erros).push({ x, alvo, antes: antes[0], certo });
     if (x.r === 5 || depois.length) lembrancas.push([...antes, alvo, ...depois]);
     else if (antes.length) grupos.push([antes[0], alvo]);
@@ -257,10 +289,11 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   sorte.erros.forEach((x) => item(x));
   sorte.aqui.forEach((x) => item(x));
   sorte.falsos.forEach((x) => item(x, true));
-  const enche = embaralha(S.enche.filter(([k]) => !usados.has(k)), r).map(([, a]) => a);
-  const novo = (a) => quadroDe(S, w, vale(a, w, r), w.barba === undefined ? [] : [(e) => !e.gente || RP.caso.semBarba(e) !== w.barba], { lados });
+  const enche = embaralha(S.enche.filter(([k]) => !usados.has(k)), r);
+  // Os quadros de passagem também ganham um enquadramento próprio.
+  const novo = ([k, a]) => { const peca = comVoz(a, k); return quadroDe(S, w, SEM_CAMERA(S.id, peca) ? peca : { ...peca, camera: cameras[vez++ % cameras.length] }, w.barba === undefined ? [] : [(e) => !e.gente || RP.caso.semBarba(e) !== w.barba], { lados }); };
   const total = () => soltos.length + grupos.length * 2 + lembrancas.reduce((n, g) => n + g.length, 0) + (comeco ? 1 : 0);
-  soltos.push(...enche.splice(0, 2).map(novo));
+  soltos.push(...enche.splice(0, 3).map(novo));
   while (total() % 3 && enche.length) soltos.push(novo(enche.shift()));
   let fila = espalha(soltos, grupos, lembrancas, r);
   if (comeco) fila = [comeco, ...fila];
@@ -312,7 +345,11 @@ function capitulo(base, mem, edicao, semente) {
   const desenhar = (id, estado, W, H) => {
     const peca = desenhos[id];
     if (!peca) return mao.desenhar(id, estado, W, H);
-    const svg = S.desenhar(peca.base ?? peca, estado, W, H);
+    let svg = S.desenhar(peca.base ?? peca, estado, W, H);
+    if (peca.camera) {
+      const [z, cx, cy] = peca.camera;
+      svg = svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, y, l, h] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${(x + l * cx) * (1 - z)},${(y + h * cy) * (1 - z)}) scale(${z})">${b}</g>${c}`; });
+    }
     // Trocar os lados é espelhar o desenho; o balão fica.
     return estado.lado ? svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, , l] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${2 * x + l},0) scale(-1,1)">${b}</g>${c}`; }) : svg;
   };
@@ -339,5 +376,5 @@ function canon(id, c = {}) {
   return [];
 }
 
-RP.temporada = { PLANO, capitulo, fatos, canon, sorteio };
+RP.temporada = { PLANO, FALAS, capitulo, fatos, canon, sorteio };
 })();

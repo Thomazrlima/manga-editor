@@ -67,6 +67,15 @@ function caso(S, id) {
 const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
 function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
 const novo = () => ({ v: 7, semente: RP.vendas.novaSemente(), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
+// Partida salva pela versão anterior: fica o que já foi publicado (edição, notas, memória); a edição em andamento recomeça,
+// porque os capítulos mudaram.
+function migrar(d) {
+  if (!d || !d.casos || d.v === 7) return d?.v === 7 ? d : null;
+  if (d.v !== 6) return null;
+  const novo_ = novo(), edicao = d.edicao || 1, notas = { ...d.notas };
+  delete notas[edicao];
+  return { ...novo_, edicao, notas, memoria: d.memoria || {}, historico: (d.historico || []).filter((h) => h.edicao < edicao), fase: d.fase === 'capa' ? 'capa' : 'mesa', aprendeu: d.aprendeu };
+}
 function abrirCaso(S, id) {
   S.atual = id;
   if (!S.casos[id]) {
@@ -509,5 +518,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, MAXIMO, EDICOES, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, MAXIMO, EDICOES, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
 })();

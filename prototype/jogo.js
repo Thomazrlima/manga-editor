@@ -886,7 +886,8 @@ largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = n
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
 function retomar(d) {
   if (!d) { try { d = JSON.parse(guarda.ler(CHAVE)); } catch { d = null; } }
-  if (d && d.v === 7 && d.casos) {
+  d = M.migrar(d);
+  if (d) {
     const novo = M.novo();
     S = { ...novo, ...d };
     for (const id in S.casos) if (!casos[id]) delete S.casos[id];
