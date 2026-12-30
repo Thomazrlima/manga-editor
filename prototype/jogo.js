@@ -597,7 +597,7 @@ function placarHTML(c, e, r) {
   return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${RP.carreira.capituloHTML(S, r)}${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<div><b>${nomeCurto(er.quadro)}</b>${er.dica ? `<span>${esc(er.dica.replace(/^Olhe (.*), com a bíblia e as regras na mão\./, 'Contrariava a bíblia ou as regras: $1.'))}</span>` : ''}</div></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
 }
 // O recorde fica guardado à parte: sobrevive a recomeçar.
-const lerRecorde = () => { try { return JSON.parse(guarda.ler(CHAVE + '-recorde')) || null; } catch { return null; } };
+const lerRecorde = () => { try { const r = JSON.parse(guarda.ler(CHAVE + '-recorde')); return Number.isFinite(r?.vendas) && Number.isFinite(r.edicoes) ? r : null; } catch { return null; } };
 function anotaRecorde() {
   const vendas = Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0), antes = lerRecorde();
   if (vendas > (antes?.vendas || 0)) guarda.por(CHAVE + '-recorde', JSON.stringify({ vendas, edicoes: Object.keys(S.notas).length }));
@@ -926,11 +926,10 @@ function retomar(d) {
   d = M.migrar(d);
   if (d) {
     const novo = M.novo();
-    S = { ...novo, ...d };
-    for (const id in S.casos) if (!casos[id]) delete S.casos[id];
-    if (S.fase === 'caso' && !S.casos[S.atual]) S.fase = 'mesa';
+    S = M.sanear({ ...novo, ...d });
   }
-  desenha();
+  // Último recurso: se nem assim a tela monta, começa de novo (o recorde fica à parte).
+  try { desenha(); } catch (erro) { console.warn('partida salva descartada', erro); S = M.novo(); modal = null; desenha(); }
   // Depois de recarregar, o histórico pode estar mais fundo que a tela.
   const sobra = (history.state?.n || 0) - nivel();
   if (sobra > 0) history.go(-sobra); else marcaHistorico();

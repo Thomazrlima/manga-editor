@@ -358,3 +358,10 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(ver('cozinha', '1-2', ['quero ela sorrindo e com um gato']).ideia, 'animal'); }
 // Papo não vira pedido
 { const S = M.novo(), s = M.abrirCaso(S, 'farol'); M.abrirQuadro(S, '1-2'); for (const f of ['eu amo gatos', 'meu cachorro morreu', 'a chuva lá fora ta forte', 'ele parece triste', 'oi tudo bem', 'como você está?']) M.enviar(S, f); assert.deepEqual(s.edits, {}); }
+// Partida salva estragada ou de outra versão do conteúdo: conserta o que dá, sem perder o resto
+{ const S = { ...M.novo(), fase: 'xyz', edicao: '3', historico: null, notas: null, capa: 'sumiu' };
+  M.abrirCaso(S, 'cozinha'); M.abrirCaso(S, 'farol'); S.casos.cozinha.edits['99-1'] = { estado: {} }; S.casos.sumiu = { edits: {}, chat: [] };
+  M.sanear(S);
+  assert.deepEqual([S.fase, S.edicao, S.capa, Object.keys(S.casos)], ['mesa', 3, null, ['farol']]); assert.deepEqual([S.historico, S.notas], [[], {}]);
+  S.fase = 'caso'; S.atual = 'cozinha'; assert.equal(M.sanear(S).fase, 'mesa'); }
+console.log('Partida estragada: certo.');

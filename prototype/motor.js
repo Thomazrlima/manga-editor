@@ -87,6 +87,26 @@ function migrar(d) {
   delete notas[edicao];
   return { ...novo_, edicao, notas, memoria: d.memoria || {}, historico: (d.historico || []).filter((h) => h.edicao < edicao), fase: d.fase === 'capa' ? 'capa' : 'mesa', aprendeu: d.aprendeu };
 }
+// Partida salva com algo que o jogo de hoje não tem (quadro que sumiu, tela desconhecida, campo estragado):
+// perde só o capítulo que quebraria, em vez de travar na abertura.
+function sanear(S) {
+  for (const k of ['casos', 'memoria', 'notas']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  if (!Array.isArray(S.historico)) S.historico = [];
+  if (!['capa', 'mesa', 'temporada', 'caso'].includes(S.fase)) S.fase = 'mesa';
+  S.edicao = Math.max(1, Math.floor(Number(S.edicao)) || 1);
+  if (S.capa && !RP.casos[S.capa]) S.capa = null;
+  for (const id in S.casos) {
+    const s = S.casos[id];
+    let inteiro = false;
+    if (RP.casos[id] && s?.edits && Array.isArray(s.chat)) {
+      const q = caso(S, id).quadros;
+      inteiro = [s.foco, ...Object.keys(s.edits), ...s.chat.map((m) => m.quadro), ...(s.resultado?.cartas || []).map((k) => k.quadro)].every((x) => !x || q[x]);
+    }
+    if (!inteiro) delete S.casos[id];
+  }
+  if (S.fase === 'caso' && !S.casos[S.atual]) S.fase = 'mesa';
+  return S;
+}
 function abrirCaso(S, id) {
   S.atual = id;
   if (!S.casos[id]) {
@@ -560,5 +580,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, limpo, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, MAXIMO, EDICOES, temMais, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, MAXIMO, EDICOES, temMais, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, sanear, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
 })();
