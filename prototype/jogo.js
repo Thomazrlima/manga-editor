@@ -321,7 +321,7 @@ function revelar(depois) {
     digitando = null; $('.digitando', fio)?.remove();
     const dela = [];
     while (mostradas < e.chat.length) { const m = e.chat[mostradas++], li = bolha(m, true); fio.append(li); if (m.de === 'ela' && m.texto) dela.push(li); }
-    chat.classList.remove('ocupado'); atualizaChat(); rolaFio(); dizer(dela); depois?.();
+    chat.classList.remove('ocupado'); $('.escolhida', chat)?.classList.remove('escolhida'); atualizaChat(); rolaFio(); dizer(dela); depois?.();
   };
   if (mostradas >= e.chat.length) return fim();
   chat.classList.add('ocupado');
@@ -373,7 +373,9 @@ function atualizaChat() {
   if (sig !== assinatura || !$('.foco-arte', chat).firstChild === !!qid) {
     const trocou = assinatura.startsWith(S.atual + qid) && sig !== assinatura;
     assinatura = sig;
-    $('.foco-arte', chat).innerHTML = qid ? quadro(c, qid, e.edits[qid], { classe: trocou ? 'refeito' : 'marcando', foco: true }) : '';
+    const arteFoco = $('.foco-arte', chat), velho = trocou && $('.quadro > svg:not([class])', arteFoco), falas = [...arteFoco.querySelectorAll('.balao')].map((b) => b.textContent);
+    arteFoco.innerHTML = qid ? quadro(c, qid, e.edits[qid], { classe: trocou ? 'refeito' : 'marcando', foco: true }) : '';
+    if (velho && chat.isConnected) marcaMudanca(velho, $('.quadro > svg:not([class])', arteFoco), falas);
   }
   atualizaTira();
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
@@ -427,6 +429,42 @@ function atualizaChat() {
 // Miniatura legível: enquadra só o pedaço que a opção muda, comparando com o quadro como está.
 const assina = (el, raiz) => { let s = el.outerHTML; for (let p = el.parentNode; p && p !== raiz; p = p.parentNode) s += p.getAttribute('transform') || ''; return s; };
 const pecas = (svg) => [...svg.querySelectorAll('path,circle,ellipse,rect,text')].map((el) => [assina(el, svg), el]);
+// O retângulo (nas medidas do desenho novo) do que mudou entre dois desenhos; os dois precisam estar na tela.
+function diferenca(antes, svg) {
+  const vb = svg.viewBox.baseVal, [vx, vy, vw, vh] = [vb.x, vb.y, vb.width, vb.height], ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  const inv = ctm.inverse(), a = pecas(antes), b = pecas(svg), tem = new Set(a.map((p) => p[0])), novo = new Set(b.map((p) => p[0]));
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const soma = (el, m) => {
+    const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+    const p = new DOMPoint(r.left, r.top).matrixTransform(m), q = new DOMPoint(r.right, r.bottom).matrixTransform(m);
+    // Camada que cobre o quadro inteiro (véu, luz) não diz onde olhar.
+    if (q.x - p.x > vw * .92 && q.y - p.y > vh * .92) return;
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+  };
+  for (const [s, el] of b) if (!tem.has(s)) soma(el, inv);
+  const invAntes = antes.getScreenCTM()?.inverse();
+  if (invAntes) for (const [s, el] of a) if (!novo.has(s)) soma(el, invAntes);
+  x0 = Math.max(vx, x0); y0 = Math.max(vy, y0); x1 = Math.min(vx + vw, x1); y1 = Math.min(vy + vh, y1);
+  return x1 > x0 && y1 > y0 ? { x0, y0, x1, y1, vx, vy, vw, vh } : null;
+}
+// Marca de caneta em volta do que o autor mudou, para não ser preciso procurar.
+function marcaMudanca(velho, novo, falaAntes) {
+  if (!novo) return;
+  const q = novo.parentNode, balao = [...q.querySelectorAll('.balao')].filter((b) => !falaAntes.includes(b.textContent));
+  balao.forEach((b) => b.classList.add('mudou-fala'));
+  const molde = document.createElement('div'); molde.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:260px';
+  molde.append(velho); document.body.append(molde);
+  const d = diferenca(velho, novo);
+  molde.remove();
+  // Mudou quase o quadro todo (céu, chuva): o piscar do quadro já conta, a roda não diria nada.
+  if (!d || (d.x1 - d.x0) * (d.y1 - d.y0) > d.vw * d.vh * .6) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'mudou'); g.setAttribute('aria-hidden', 'true');
+  const oval = `cx="${(d.x0 + d.x1) / 2}" cy="${(d.y0 + d.y1) / 2}" rx="${Math.max(16, (d.x1 - d.x0) * .66)}" ry="${Math.max(16, (d.y1 - d.y0) * .66)}"`;
+  g.innerHTML = `<ellipse ${oval}/><ellipse ${oval}/>`;
+  novo.append(g); setTimeout(() => g.remove(), 2200);
+}
 function recorta(ops, atual) {
   if (!atual || !ops.isConnected) return;
   const molde = document.createElement('div'); molde.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:260px';
@@ -434,23 +472,9 @@ function recorta(ops, atual) {
   const antes = molde.firstElementChild, novas = [];
   for (const mini of ops.querySelectorAll('.mini')) {
     const svg = mini.querySelector('svg'); if (!svg) continue;
-    const vb = svg.viewBox.baseVal, [vx, vy, vw, vh] = [vb.x, vb.y, vb.width, vb.height], ctm = svg.getScreenCTM();
-    if (!ctm || !mini.clientWidth) continue;
-    const inv = ctm.inverse(), a = pecas(antes), b = pecas(svg), tem = new Set(a.map((p) => p[0])), novo = new Set(b.map((p) => p[0]));
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    const soma = (el, m) => {
-      const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
-      const p = new DOMPoint(r.left, r.top).matrixTransform(m), q = new DOMPoint(r.right, r.bottom).matrixTransform(m);
-      // Camada que cobre o quadro inteiro (véu, luz) não diz onde olhar.
-      if (q.x - p.x > vw * .92 && q.y - p.y > vh * .92) return;
-      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
-    };
-    for (const [s, el] of b) if (!tem.has(s)) soma(el, inv);
-    const invAntes = antes.getScreenCTM()?.inverse();
-    if (invAntes) for (const [s, el] of a) if (!novo.has(s)) soma(el, invAntes);
-    x0 = Math.max(vx, x0); y0 = Math.max(vy, y0); x1 = Math.min(vx + vw, x1); y1 = Math.min(vy + vh, y1);
-    if (!(x1 > x0 && y1 > y0)) continue;
-    const ar = mini.clientWidth / mini.clientHeight;
+    if (!mini.clientWidth) continue;
+    const dif = diferenca(antes, svg); if (!dif) continue;
+    const { x0, y0, x1, y1, vx, vy, vw, vh } = dif, ar = mini.clientWidth / mini.clientHeight;
     let w = Math.max((x1 - x0) * 1.12, vw * .36), h = Math.max((y1 - y0) * 1.12, vh * .36);
     if (w / h < ar) w = h * ar; else h = w / ar;
     // Se o recorte quase não aproxima, fica o quadro inteiro.
@@ -495,14 +519,30 @@ function falar(fn, efeito = 'toque') {
 }
 
 // ---------- Transições. A tela antiga sai e a nova entra; sem suporte, ou com "menos movimento", troca direto.
+let transicao = null, toqueAntes = null;
 function anima(tipo, fn) {
   const raiz = document.documentElement;
   if (!document.startViewTransition || calmo.matches || document.hidden) return void fn();
   raiz.dataset.vt = tipo;
-  const t = document.startViewTransition(fn);
+  const t = transicao = document.startViewTransition(fn);
   t.ready.catch(() => {});
-  t.finished.finally(() => { if (raiz.dataset.vt === tipo) delete raiz.dataset.vt; });
+  t.finished.finally(() => { if (transicao === t) transicao = null; if (raiz.dataset.vt === tipo) delete raiz.dataset.vt; });
 }
+// Durante a transição o navegador entrega todo toque ao <html> e ele se perde. Aqui a transição acaba na hora e o toque
+// vai para o botão que está embaixo do dedo. Um toque duplo não atravessa para um botão diferente da tela nova.
+document.addEventListener('click', (ev) => {
+  const alvo = ev.target.closest?.('[data-a],[data-q],[data-c]'), antes = toqueAntes;
+  if (ev.isTrusted && alvo) toqueAntes = { acao: alvo.dataset.a, x: ev.clientX, y: ev.clientY, t: ev.timeStamp };
+  if (ev.target !== document.documentElement || !transicao) return;
+  const t = transicao, { clientX: x, clientY: y, timeStamp } = ev;
+  t.skipTransition();
+  t.finished.finally(() => {
+    const b = document.elementFromPoint(x, y)?.closest('[data-a],[data-q],[data-c]');
+    if (!b) return;
+    const duplo = antes && timeStamp - antes.t < 350 && Math.hypot(x - antes.x, y - antes.y) < 30;
+    if (!duplo || b.dataset.a && b.dataset.a === antes.acao) b.click();
+  });
+}, true);
 const vai = (tipo = 'frente') => anima(tipo, () => { desenha(); window.scrollTo(0, 0); });
 
 // ---------- Telas
@@ -660,9 +700,25 @@ function desenha() {
     if (!E().resultado) { preparaChat(); poeChat(); if (C().oculto) provaBarra(); } else $('#gaveta').hidden = true;
   } else $('#gaveta').hidden = true;
   desenhaModal();
-  desenhaPremissa(); espreita(); agendaGuia();
+  desenhaPremissa(); espreita(); agendaGuia(); revela();
   salvar();
   RP.consulta?.depois();
+}
+// Uma vez só: a nota da edição enche a régua e conta os exemplares; o selo do capítulo recém-publicado bate no envelope.
+let notaVista = '', recem = '';
+function revela() {
+  if (S.fase !== 'mesa') return;
+  if (recem && S.casos[recem]?.resultado) { $(`.envelope[data-v=${recem}] .selo`)?.classList.add('recem'); recem = ''; }
+  const b = $('.boletim'), chave = `${S.semente}:${S.edicao}`;
+  if (!b || chave === notaVista) return;
+  notaVista = chave;
+  if (calmo.matches) return;
+  b.closest('#tela').querySelector('.mesa-redacao, .fechou')?.classList.add('revela');
+  const el = $('.soma-v b', b), total = Number(el?.textContent.replace(/\D/g, ''));
+  if (!total) return;
+  let ini = 0;
+  const conta = (t) => { ini = ini || t; const k = Math.min(1, (t - ini) / 700); el.textContent = milhar(Math.round(total * (1 - (1 - k) ** 3))); if (k < 1 && el.isConnected) requestAnimationFrame(conta); };
+  el.textContent = '0'; requestAnimationFrame(conta);
 }
 RP.jogo = { estado: () => S, salvar };
 // A fala de chegada e o "Anteriormente" abertos ficam anotados no capítulo: recarregar não os perde.
@@ -785,7 +841,8 @@ const ACOES = {
   grupo: (g) => { abaGrupo = g; maisOpcoes = false; som('toque'); atualizaChat(); },
   escrever: () => { escrevendo = !escrevendo; atualizaChat(); if (escrevendo) $('#texto', chat).focus(); },
   prox: () => virar(1), ant: () => virar(-1),
-  escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
+  // A carta tocada fica acesa enquanto o autor desenha.
+  escolher: (i, b) => { b.classList.add('escolhida'); falar(() => M.escolher(S, Number(i)), 'lapis'); },
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
   pista: () => { modal = 'pista'; som('folha'); anima('modal', desenhaModal); },
   degrau: (v) => {
@@ -803,7 +860,7 @@ const ACOES = {
   publicar: () => { modal = 'publicar'; fechaPremissa(); som('folha'); anima('modal', desenhaModal); },
   carimbar: () => {
     if (modal === 'carimbo') return; // tecla repetida durante o carimbo
-    const r = M.publicar(S); salvar();
+    const r = M.publicar(S); salvar(); recem = S.atual;
     // Na prova, o carimbo pode ser apertado de dentro da conversa.
     modal = 'carimbo'; aberta = false; fechaPremissa(); anima('modal', desenhaModal); som('carimbo'); vibra(70);
     setTimeout(() => {
@@ -872,7 +929,7 @@ function aproxima(de) {
   const alvo = $('.foco-arte .quadro', chat), painel = $('.painel', chat), fundo = $('.em-foco', chat);
   if (!alvo?.animate) return;
   alvo.style.animation = 'none';
-  const para = alvo.getBoundingClientRect(), opc = { duration: 320, easing: 'cubic-bezier(.22,.8,.25,1)' };
+  const para = alvo.getBoundingClientRect(), opc = { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' };
   alvo.animate([{ transformOrigin: '0 0', transform: `translate(${de.left - para.left}px,${de.top - para.top}px) scale(${de.width / para.width},${de.height / para.height})` }, { transformOrigin: '0 0', transform: 'none' }], opc);
   painel.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], opc);
   fundo.animate([{ backgroundColor: 'rgba(28,35,64,0)' }, { backgroundColor: 'rgb(28,35,64)' }], opc);

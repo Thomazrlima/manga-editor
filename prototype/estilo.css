@@ -327,7 +327,7 @@ button:active:not(:disabled):not(.quadro){transform:translate(2px,3px) scale(.98
 html[data-vt^=pag] .area{view-transition-name:livro}
 html[data-vt=gaveta] #gaveta{view-transition-name:gaveta}
 html[data-vt=modal] #modal{view-transition-name:janela}
-::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.26s;animation-timing-function:cubic-bezier(.22,.8,.25,1)}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.2s;animation-timing-function:cubic-bezier(.22,.8,.25,1)}
 html[data-vt=frente]::view-transition-old(root){animation-name:sai-esq;animation-fill-mode:both}
 html[data-vt=frente]::view-transition-new(root){animation-name:entra-dir;animation-fill-mode:both}
 html[data-vt=tras]::view-transition-old(root){animation-name:sai-dir;animation-fill-mode:both}
@@ -336,12 +336,12 @@ html[data-vt^=pag]::view-transition-old(root),html[data-vt^=pag]::view-transitio
 html[data-vt=gaveta]::view-transition-old(root),html[data-vt=gaveta]::view-transition-new(root),
 html[data-vt=modal]::view-transition-old(root),html[data-vt=modal]::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html[data-vt^=pag]::view-transition-group(livro){overflow:hidden}
-html[data-vt=pag-prox]::view-transition-old(livro){animation:pagina-sai-dir .3s cubic-bezier(.22,.8,.25,1) both}
-html[data-vt=pag-prox]::view-transition-new(livro){animation:pagina-entra-esq .3s cubic-bezier(.22,.8,.25,1) both}
-html[data-vt=pag-ant]::view-transition-old(livro){animation:pagina-sai-esq .3s cubic-bezier(.22,.8,.25,1) both}
-html[data-vt=pag-ant]::view-transition-new(livro){animation:pagina-entra-dir .3s cubic-bezier(.22,.8,.25,1) both}
-::view-transition-new(gaveta):only-child{animation:de-baixo .3s cubic-bezier(.22,.8,.25,1) both}
-::view-transition-old(gaveta):only-child{animation:para-baixo .22s ease-in both}
+html[data-vt=pag-prox]::view-transition-old(livro){animation:pagina-sai-dir .22s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-prox]::view-transition-new(livro){animation:pagina-entra-esq .22s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-ant]::view-transition-old(livro){animation:pagina-sai-esq .22s cubic-bezier(.22,.8,.25,1) both}
+html[data-vt=pag-ant]::view-transition-new(livro){animation:pagina-entra-dir .22s cubic-bezier(.22,.8,.25,1) both}
+::view-transition-new(gaveta):only-child{animation:de-baixo .22s cubic-bezier(.22,.8,.25,1) both}
+::view-transition-old(gaveta):only-child{animation:para-baixo .18s ease-in both}
 ::view-transition-new(janela):only-child{animation:cresce .22s cubic-bezier(.22,.8,.25,1) both}
 ::view-transition-old(janela):only-child{animation:some .16s ease-in both}
 @keyframes sai-esq{to{opacity:0;transform:translateX(-28px)}}
@@ -757,3 +757,26 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 @media(orientation:landscape) and (max-height:520px){.capa:has(.sem-salvar) .lema{display:none}.sem-salvar{max-width:none}}
 /* No celular estreito, as seis abas cabem sem cortar "Inventar". */
 @media(max-width:430px){#gaveta .abas button{padding-inline:5px;font-size:12px}}
+
+/* ============ Movimento e resposta a cada ação. ============ */
+/* A roda do que mudou: tinta amarela com contorno, pisca duas vezes e sai. */
+.mudou{pointer-events:none;animation:mudou 2.1s ease-out both}
+.mudou ellipse{fill:none;stroke:var(--i);stroke-width:8;vector-effect:non-scaling-stroke}
+.mudou ellipse+ellipse{stroke:var(--y);stroke-width:4}
+@keyframes mudou{0%{opacity:0}8%,35%{opacity:1}45%{opacity:.45}55%,82%{opacity:1}100%{opacity:0}}
+.balao.mudou-fala{animation:fala-nova 1.8s ease-out}
+@keyframes fala-nova{0%,70%{background:var(--y)}}
+/* Carta escolhida continua acesa enquanto as outras apagam. */
+.ocupado .opcoes{opacity:1}
+.ocupado .opcoes>*:not(.escolhida){opacity:.45}
+.opcao.escolhida{background:var(--y);transform:translate(2px,3px);box-shadow:1px 1px 0 var(--b),0 0 0 3px var(--i)}
+/* Nota da edição, carimbos e selo recém-batido. */
+.boletim .soma-v b{font-variant-numeric:tabular-nums}
+.revela .regua-nota i{animation:enche .7s ease-out both;transform-origin:left}
+.revela .boletim .valor b,.revela .boletim h3{animation:salta .24s .45s ease-out both}
+.revela .novo-carimbo{animation:bate .24s .7s ease-out both}
+.envelope .selo.recem{animation:selo-bate .24s .2s ease-out both}
+@keyframes enche{from{transform:scaleX(0)}}
+@keyframes salta{from{opacity:0;transform:scale(1.35)}}
+@keyframes selo-bate{from{opacity:0;scale:2}}
+@media(prefers-reduced-motion:reduce){.mudou,.balao.mudou-fala{animation:none!important}.balao.mudou-fala{background:var(--y)}}
