@@ -329,6 +329,8 @@ function plantao(S, edicao) {
   return [`Capítulo ${num + edicao - 4}: ${titulo}`, saudacao, tema];
 }
 
+// A abertura das edições sorteadas não é sempre o mesmo desenho: roda entre três, pela edição.
+const ABRE = { cozinha: [{}, { abre: 8 }, { abre: 9 }], punho: [{}, { abre: 13 }, { abre: 14 }], farol: [{}, { v: 'b' }, { v: 'c' }] };
 const ALT = 'Quadro do capítulo';
 const num = (id) => Number(id.split('-')[0]);
 function capitulo(base, mem, edicao, semente) {
@@ -354,7 +356,8 @@ function capitulo(base, mem, edicao, semente) {
   }
   const comeco = mao ? quadroDe(S, w, { ...S.capa(w), fala: [['Narração', S.abre, 'te']] }, [], { lados: edicao >= 4 }) : null;
   let capa = null;
-  if (!mao) capa = quadroDe(S, w, S.capa(w), [], { lados: true });
+  const abre = S.capa(w);
+  if (!mao) capa = quadroDe(S, w, { ...abre, muda: { ...abre.muda, ...ABRE[S.id][edicao % 3] } }, [], { lados: true });
   if (capa && mem.ideias?.length) capa.estado.ideia = mem.ideias[0];
   const feito = paginas(S, sorte, w, edicao, capa ? 2 : pagina, comeco);
   const todos = capa ? [{ ...capa, id: '1-1', t: 'alto' }, ...feito.feitas] : feito.feitas;

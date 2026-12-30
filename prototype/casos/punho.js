@@ -275,6 +275,8 @@ const ARENA = {
 };
 const desenhar = (id, estado, W, H) => {
   QUADRO = id;
+  // estado.abre: abertura das outras arenas (noite de refletores, pôr do sol), com os dois braços à vista.
+  if (id === '1-1' && ARENAS[estado.abre]) return svg(W, H, ARENAS[estado.abre](W, H, estado) + tinta(W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
   let x = DESENHOS[id](W, H)(estado);
   if (ARENA[estado.fundo]) x = x.replace(/<rect [^>]*\/>/, (m) => m + ARENA[estado.fundo](W, H));
   return svg(W, H, x + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
