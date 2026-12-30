@@ -140,7 +140,8 @@ function atualizaLivro(virada, refeito) {
   // Primeira partida: uma linha curta diz como seguir; some depois da primeira publicação.
   const dica = $('#dica');
   if (dica) {
-    const texto = S.historico.length || e.resultado ? '' : !S.virou ? 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.' : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
+    const rato = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const texto = S.historico.length || e.resultado ? '' : !S.virou ? (rato ? 'Para virar a página, tecle ← , arraste ou clique em ◀ Próxima.' : 'Para virar a página, arraste para a direita ou toque em ◀ Próxima.') : e.lidas[ps.at(-1)] ? 'Terminou de revisar? Toque em Publicar.' : '';
     dica.textContent = texto; dica.hidden = !texto;
   }
   const meta = $('#meta');
@@ -686,12 +687,13 @@ function desenhaModal() {
 function espiar(pg) {
   const c = C(), e = E();
   let el = $('#espia');
-  if (!el) { el = document.createElement('div'); el.id = 'espia'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Página inteira; toque para voltar'); el.tabIndex = -1; document.body.append(el); }
+  if (!el) { abriu = performance.now(); el = document.createElement('div'); el.id = 'espia'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Página inteira; toque para voltar'); el.tabIndex = -1; document.body.append(el); }
   el.innerHTML = `<div class="livro" style="--n:1">${folha(c, pg, e.edits, { foco: pg === numPagina(e.foco || '0-0') ? e.foco : null })}</div>`;
   el.classList.toggle('comparando', !!e.foco && pg === numPagina(e.foco));
   som('folha');
 }
 const fechaEspia = () => $('#espia')?.remove();
+let abriu = 0;
 
 // ---------- Navegação. O "voltar" do Android desce um nível por vez.
 const nivel = () => S.fase === 'capa' ? 0 : S.fase === 'mesa' ? 1 : S.fase === 'temporada' ? 2 : (modal || (aberta && !largo.matches) || E().relendo) ? 3 : 2;
@@ -720,7 +722,7 @@ function saiDaProva() { delete S.casos.prova; S.aprendeu = true; S.atual = null;
 function abreCapitulo(id) {
   const novo = !S.casos[id];
   M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; escrevendo = false; chatCaso = null; som('folha');
-  modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; premissa = novo; vai();
+  modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; premissa = novo && !largo.matches; vai(); // no PC a fala já está ao lado
   if (!C().oculto) agendaDobra();
 }
 // Na primeira partida, antes da mesa, uma página de prova.
@@ -788,7 +790,8 @@ const ACOES = {
 let engole = 0;
 document.addEventListener('click', (ev) => {
   if (performance.now() < engole) return void ev.preventDefault();
-  if (ev.target.closest('#espia')) return fechaEspia();
+  // No toque, o "clique" do mesmo dedo que abriu a espiada cai em cima dela: esse não fecha.
+  if (ev.target.closest('#espia')) return void (performance.now() - abriu > 400 && fechaEspia());
   // Toque curto no quadro ampliado abre a página inteira, que no celular mostra o quadro maior.
   if (!largo.matches && ev.target.closest('.foco-arte') && E()?.foco) { if (performance.now() - baixou < 280) espiar(numPagina(E().foco)); return; }
   // Teclado: a miniatura também abre por Enter.
@@ -874,10 +877,16 @@ document.addEventListener('input', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && $('#espia')) return fechaEspia();
+  // No PC, o primeiro Esc só solta o quadro; o segundo volta à mesa.
+  if (ev.key === 'Escape' && !modal && largo.matches && S.fase === 'caso' && E().foco && !E().resultado) return fechaConversa();
   if (ev.key === 'Escape' && (modal || aberta || S.fase === 'caso')) return voltar();
   if (ev.target.tagName === 'INPUT' || modal || S.fase !== 'caso' || !$('#livro')) return;
   if (ev.key === 'ArrowLeft') virar(1); else if (ev.key === 'ArrowRight') virar(-1);
 });
+// Com o rato também dá para puxar a página.
+document.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse' && ev.button === 0 && ev.target.closest('.area') && !ev.target.closest('.premissa,.aba')) comecaArrasto(ev.clientX, ev.clientY); });
+document.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' && arrasto) { if (ev.buttons & 1) arrasta(ev.clientX, ev.clientY); else solta(); } });
+document.addEventListener('pointerup', (ev) => { if (ev.pointerType === 'mouse' && solta()) engole = performance.now() + 100; });
 // Dedo na página: ela segue. Dedo no topo da folha de conversa, para baixo: fecha.
 let descida = null;
 document.addEventListener('touchstart', (ev) => {
