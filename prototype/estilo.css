@@ -602,3 +602,37 @@ button.premissa .fecha{flex:none;align-self:flex-start;font-weight:700;border:2p
 .carimbos b{display:block}.carimbos span{font-size:12px}
 .placar p.limpo{color:var(--vt);font-weight:700}
 .leitura-ed p.novo-carimbo b{display:block}
+
+/* ---------- Usabilidade no celular em pé. */
+@media(orientation:portrait) and (max-width:899px){
+  /* "Próxima edição" sempre ao alcance do dedo: o boletim e os envelopes empurravam o botão para fora da tela. */
+  .mesa-redacao>button.forte{position:sticky;bottom:10px;z-index:5;flex:none;min-height:54px;box-shadow:4px 4px 0 var(--v)}
+  .barra .anterior,.barra .publicar,.barra .avancar{white-space:nowrap}
+  /* Quadro ampliado pequeno: o letreiro encolhe junto, em vez de tampar o desenho. */
+  .foco-arte .balao{font-size:clamp(9px,4.4cqw,19px)}
+  .foco-arte .estreito .balao{font-size:clamp(9px,7.4cqw,18px)}
+  .foco-arte .titulo{left:4px;bottom:5px;padding:1px 4px;font-size:clamp(8px,6.6cqw,32px)}
+  .foco-arte .titulo small{font-size:clamp(7px,3.6cqw,15px)}
+}
+@media(orientation:portrait) and (max-width:400px){
+  .marca .longo{display:none}
+  .barra{gap:6px;padding-inline:8px}.barra .anterior,.barra .publicar,.barra .avancar{padding-inline:8px}
+  .conversa header b{white-space:normal;font-size:14px;line-height:1.15}
+}
+/* Em tela baixa, a explicação não pode cortar a segunda fileira de cartas. */
+@media(orientation:portrait) and (max-height:620px){
+  .conversa footer:has(.pergunta:not(:empty)) .mini{height:28px}
+  .conversa footer:has(.pergunta:not(:empty)) .pergunta{font-size:11px;margin-bottom:3px}
+}
+.nao-vistas{font:600 13px/1.3 var(--k)}
+.caixa .nao-vistas{margin:0 0 6px}
+/* O bilhete longo rola, mas o "Entendi" fica à vista. */
+.folha-caderno[aria-label^=Bilhete]>button{position:sticky;bottom:0}
+/* "overflow-x:hidden" no body impedia o botão de grudar embaixo. */
+body[data-fase=mesa]{overflow-x:clip}
+@media(orientation:portrait) and (max-width:899px){
+  /* Escrevendo, as cartas somem: a tesoura sai junto e sobra lugar para "Cartas". */
+  #gaveta .escrevendo .rapidas .enq{display:none}
+  #gaveta .palco{position:relative}
+  #gaveta .palco::after{content:'Toque para ampliar';position:absolute;right:0;bottom:0;max-width:74px;font:600 10px/1.15 var(--k);text-align:right;color:var(--p);opacity:.85;pointer-events:none}
+}
