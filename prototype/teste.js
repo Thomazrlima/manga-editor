@@ -355,7 +355,21 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(ver('cozinha', '1-1', ['muda a lua', 'tira']).lua, 'sem');
   assert.equal(ver('punho', '2-3', ['o tora nao tem punho de vidro']).dono, 'daigo');
   assert.deepEqual(ver('punho', '2-1', ['tira o barulho e as linhas']), { som: false, linhas: false });
-  assert.equal(ver('cozinha', '1-2', ['quero ela sorrindo e com um gato']).ideia, 'animal'); }
+  assert.equal(ver('cozinha', '1-2', ['quero ela sorrindo e com um gato']).ideia, 'animal');
+  // Dizer o que está no quadro, ou pedir o que ali não existe, não mexe em nada
+  assert.equal(ver('cozinha', '1-1', ['a lua tá cheia']).lua, undefined);
+  assert.equal(ver('punho', '1-2', ['o tora tá bravo']).dono, undefined);
+  assert.equal(ver('punho', '3-1', ['o daigo está no chão da piscina']).pose, undefined);
+  { const S = M.novo(); S.edicao = 2; S.semente = 1; const s = M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '1-1'); M.enviar(S, 'inverte os lutadores'); assert.equal(s.edits['1-1'], undefined); }
+  const { entender, chave } = globalThis.RP.semantica;
+  const le = (frase, assunto, valores, atual) => entender(frase, valores.map((v) => ({ op: { id: v }, k: [assunto, v], agora: v === atual }))).fazer.map((o) => o.k[1]).join();
+  for (const [frase, assunto, valores, atual, vai] of [
+    ['mais uma rachadura', 'rachas', ['1', '2', '3'], '1', '2'], ['o fogo era pra tá baixinho', 'fogo', ['baixo', 'alto', 'aceso', 'apagado'], 'alto', 'baixo'],
+    ['nada de fogo alto aqui', 'fogo', ['baixo', 'alto', 'apagado'], 'alto', 'baixo'], ['a lâmpada não enfraquece', 'farol', ['fraco', 'aceso', 'apagado'], 'fraco', 'aceso'],
+    ['a oku nunca dá as costas', 'vista', ['frente', 'perfil', 'costas'], 'costas', 'frente'], ['ele não deixa resto', 'nivel', ['vazia', 'cheia', 'metade'], 'metade', 'vazia'],
+    ['faz ele assustado', 'cara', ['surpresa', 'riso', 'calma'], 'riso', 'surpresa'], ['quem tem o vidro é o outro', 'dono', ['daigo', 'tora', 'carne'], 'tora', 'daigo'],
+    ['o tora fica na esquerda', 'dono', ['daigo', 'tora', 'carne'], 'daigo', ''], ['o tora não consegue atacar assim', 'pose', ['ataca', 'encarada', 'joelhos'], 'ataca', '']])
+    assert.equal(le(frase, assunto, valores, atual), vai, frase); }
 // Papo não vira pedido
 { const S = M.novo(), s = M.abrirCaso(S, 'farol'); M.abrirQuadro(S, '1-2'); for (const f of ['eu amo gatos', 'meu cachorro morreu', 'a chuva lá fora ta forte', 'ele parece triste', 'oi tudo bem', 'como você está?']) M.enviar(S, f); assert.deepEqual(s.edits, {}); }
 // Partida salva estragada ou de outra versão do conteúdo: conserta o que dá, sem perder o resto
