@@ -783,6 +783,7 @@ const ACOES = {
   irpag: (v) => { const e = E(); e.pg = Number(v); som('folha'); voltar(); setTimeout(() => { atualizaLivro(); salvar(); }, 0); },
   publicar: () => { modal = 'publicar'; fechaPremissa(); som('folha'); anima('modal', desenhaModal); },
   carimbar: () => {
+    if (modal === 'carimbo') return; // tecla repetida durante o carimbo
     const r = M.publicar(S); salvar();
     // Na prova, o carimbo pode ser apertado de dentro da conversa.
     modal = 'carimbo'; aberta = false; fechaPremissa(); anima('modal', desenhaModal); som('carimbo'); vibra(70);
