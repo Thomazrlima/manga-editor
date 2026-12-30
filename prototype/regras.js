@@ -37,7 +37,9 @@ const BASICO = {
 // Bíblia: fatos da série e, a partir do que você publicou, o que virou verdade.
 function biblia(S, id) {
   const m = S.memoria?.[id] || {}, T = RP.temporada;
-  const fatos = [...(BASICO[id] || []), ...(S.edicao > 1 && T ? T.fatos(id, S.edicao) : [])];
+  // Se o vidro já passou para o Tora, o fato básico não pode continuar dizendo que é do Daigo.
+  const trocou = id === 'punho' && S.edicao > 1 && RP.motor.caso(S, id).canon?.dono === 'tora';
+  const fatos = [...(trocou ? ['Daigo é o magro. Tora é o loiro grande, e agora o punho de vidro é dele.', BASICO.punho[1]] : BASICO[id] || []), ...(S.edicao > 1 && T ? T.fatos(id, S.edicao) : [])];
   const impresso = [];
   if (S.edicao > 1 && T) impresso.push(...T.canon(id, RP.motor.caso(S, id).canon || m));
   // Só as últimas cinco: no plantão a lista não pode virar uma parede.
