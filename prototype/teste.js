@@ -343,3 +343,16 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
 { const velha = { v: 7, fase: 'caso', atual: 'punho', edicao: 3, semente: 5, notas: { 2: { valor: 7 }, 3: { valor: 3 } }, memoria: {}, historico: [], casos: { punho: { edits: {} } } };
   const n = M.migrar(velha); assert.equal(n.edicao, 3); assert.deepEqual(n.casos, {}); assert.equal(n.fase, 'mesa'); assert.deepEqual(Object.keys(n.notas), ['2']); assert.equal(M.migrar(n), n);
   const primeira = { ...velha, edicao: 1 }; assert(M.migrar(primeira).casos.punho); }
+// Jeitos de pedir: faz o pedido certo, não inventa com figura de linguagem e sabe o que é "isso"
+{ const ver = (id, q, frases) => { const S = M.novo(), s = M.abrirCaso(S, id); M.abrirQuadro(S, q); for (const f of frases) M.enviar(S, f); return s.edits[q]?.estado || {}; };
+  assert.equal(ver('cozinha', '1-1', ['ele é um leão']).ideia, undefined);
+  assert.equal(ver('punho', '3-1', ['ta parecendo um robo']).ideia, undefined);
+  assert.equal(ver('cozinha', '1-2', ['ela ta chorando?']).cara, undefined);
+  assert.equal(ver('cozinha', '1-2', ['faz ela corar']).cara, 'vergonha');
+  assert.equal(ver('cozinha', '1-1', ['coloca um gato', 'tira ele']).ideia, undefined);
+  assert.equal(ver('cozinha', '1-1', ['tira a lua', 'coloca de volta']).lua, undefined);
+  assert.equal(ver('cozinha', '1-1', ['poe chuva', 'tira isso']).atmosfera, undefined);
+  assert.equal(ver('cozinha', '1-1', ['muda a lua', 'tira']).lua, 'sem');
+  assert.equal(ver('punho', '2-3', ['o tora nao tem punho de vidro']).dono, 'daigo');
+  assert.deepEqual(ver('punho', '2-1', ['tira o barulho e as linhas']), { som: false, linhas: false });
+  assert.equal(ver('cozinha', '1-2', ['quero ela sorrindo e com um gato']).ideia, 'animal'); }
