@@ -664,3 +664,78 @@ body[data-fase=mesa]{overflow-x:clip}
 @media(orientation:portrait) and (min-height:621px) and (max-height:700px) and (max-width:899px){#gaveta .conversa:not(.sem-foco) .painel{height:64%}}
 @media(orientation:portrait) and (min-height:750px) and (max-width:899px){#gaveta .conversa:not(.sem-foco) .painel{height:60%}}
 @media(orientation:portrait) and (max-height:620px){#gaveta .conversa:has(.pergunta:not(:empty)) .fio{min-height:40px}}
+/* ============ Computador, tablet e celular deitado (nada daqui vale para o celular em pé). ============ */
+.area{-webkit-user-select:none;user-select:none}
+button.envelope.fechado{opacity:.72}
+/* Celular deitado: os botões da página vão para o lado, e cada fileira cabe inteira na altura. */
+@media(orientation:landscape) and (max-height:520px){
+  #topo{padding-block:2px;border-bottom-width:2px}
+  #topo .redondo{width:40px;height:40px}
+  .marca{font-size:13px}.marca small{display:inline;margin-left:8px}
+  .mangá{flex-direction:row-reverse}
+  .mangá .area{margin:4px 4px 0;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+  .mangá .livro{padding-bottom:28px}
+  .area .folha{width:min(calc(100cqw / var(--n) - 10px),calc(100cqh * 1.1),430px)}
+  .mangá .barra{flex-direction:column;justify-content:center;width:104px;margin:0;padding:6px 8px;gap:10px}
+  .mangá .barra>*{flex:none;width:100%}
+  .mangá .barra .trilho{display:flex}.mangá .barra #regua{display:none}
+  .mangá .barra.prova-barra{min-height:0}
+  .barra .carimbo-prova{min-width:0}
+  .dica-prova{font-size:13px}
+  button.premissa{left:6px;right:6px;bottom:6px;padding:4px 8px;font-size:13px}
+  button.premissa .quem,button.premissa .quem.m-receio,button.premissa .quem.m-confia{width:40px;height:40px}
+}
+/* Tablet em pé: cartas e letras no tamanho da tela, sem um vazio no meio da conversa. */
+@media(orientation:portrait) and (min-width:600px) and (max-width:899px) and (min-height:750px){
+  .painel{height:58%}
+  .conversa footer .mini{height:104px}
+  .conversa footer:has(.pergunta:not(:empty)) .mini{height:84px}
+  button.opcao{font-size:14px}
+  .conversa .fio li p{font-size:18px}
+  .conversa header b{font-size:18px}.conversa header small{font-size:13px}
+  .conversa footer .abas button{min-height:40px;font-size:15px}
+  .rapidas button{min-height:46px;font-size:16px}
+  .envelopes{max-width:660px;gap:20px}
+  .ficha b{font-size:21px}.ficha small{font-size:15px}
+  .caixa{width:min(460px,100%)}
+}
+@media(min-width:900px){
+  .conversa header b,.conversa header small{white-space:normal}
+  .conversa header small{font-size:13px}
+}
+@media(min-width:600px) and (min-height:700px){
+  .folha-caderno{width:min(540px,100%)}
+  .folha-caderno ul,.folha-caderno p{font-size:16px}
+}
+/* Monitor grande: tudo cresce um pouco em vez de sobrar tela. */
+@media(min-width:1500px) and (min-height:880px){
+  #tela{max-width:1720px}
+  #lado{width:500px}
+  #lado .conversa footer .mini{height:104px}
+  #lado button.opcao{font-size:13px}
+  #lado .fio li p{font-size:18px}
+  #lado .rapidas button{min-height:46px;font-size:16px}
+  .capa .vitrine{width:min(48dvh,600px)}
+  .capa h1 svg{width:min(34dvh,420px)}
+  .capa .lema{font-size:21px}
+  .capa button.grande{font-size:24px;min-height:66px;min-width:220px}
+  .envelopes{max-width:1360px;gap:28px}
+  .ficha b{font-size:22px}.ficha small{font-size:15px}
+  .estoque h2{font-size:28px}
+}
+/* Celular grande deitado (900px ou mais): a conversa fica ao lado e o campo de texto vai para trás do ✎. */
+@media(orientation:landscape) and (max-height:520px) and (min-width:900px){
+  #lado{padding:6px 0 8px;width:380px}
+  #lado .conversa header{padding-block:1px}
+  #lado .conversa header b{font-size:13px}
+  #lado .conversa header small{display:none}
+  #lado .conversa header .cara{width:34px;height:34px}
+  #lado .rapidas .lapisinho{display:inline-flex}#lado #anota{display:none}#lado .escrevendo #anota{display:flex}#lado .escrevendo .opcoes,#lado .escrevendo .grupos{display:none}
+  #lado .sem-foco #anota{display:none}
+  #lado .paciencia i{height:18px}
+  .mesa-redacao{gap:10px;padding-block:8px}
+  .mesa-redacao .arte-capa{max-width:190px;margin:0 auto}
+}
+/* Foco do teclado sempre visível, também nos botões que já têm contorno próprio. */
+button:focus-visible,input:focus-visible{outline:4px solid var(--v)!important;outline-offset:3px!important}
+button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0 0 0 4px var(--y);z-index:2}
