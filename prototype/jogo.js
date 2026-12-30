@@ -712,11 +712,19 @@ function subir() {
   if (S.fase === 'temporada') { S.fase = 'mesa'; return vai('tras'); }
   if (S.fase === 'mesa') { S.fase = 'capa'; vai('tras'); }
 }
-const voltar = () => { if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) history.back(); else subir(); };
+// Um toque duplo não pode descer dois níveis: enquanto o histórico não responde, o segundo "voltar" é ignorado.
+let voltando = 0;
+const voltar = () => {
+  if ((history.state?.n || 0) > 0 && history.state.n >= nivel()) { if (performance.now() < voltando) return; voltando = performance.now() + 500; history.back(); } else subir();
+};
+// Quando a tela sobe sem passar pelo "voltar" (pular a prova, seguir como chefe, virar o aparelho), sobram passos
+// no histórico, e o "voltar" seguinte não faria nada: são descartados.
+const recuaHistorico = () => { const sobra = (history.state?.n || 0) - nivel(); if (sobra > 0) history.go(-sobra); };
 addEventListener('popstate', (ev) => {
   const alvo = ev.state?.n || 0;
-  // Com a página espiada, o primeiro "voltar" só fecha a espiada.
-  if ($('#espia')) { fechaEspia(); try { history.pushState({ n: alvo + 1 }, ''); } catch { /* histórico bloqueado */ } return; }
+  voltando = 0;
+  // Com a página espiada ou o caderno aberto, o primeiro "voltar" só fecha o que está por cima.
+  if ($('#espia') || RP.consulta?.caderno()) { fechaEspia(); RP.consulta?.fecha(); try { history.pushState({ n: alvo + 1 }, ''); } catch { /* histórico bloqueado */ } return; }
   for (let i = 0; i < 4 && nivel() > alvo; i++) subir();
 });
 
@@ -734,8 +742,8 @@ const estreia = () => !S.aprendeu && S.edicao === 1 && !S.historico.length && !O
 function fechaConversa() { if (!largo.matches) return voltar(); E().foco = null; salvar(); atualizaLivro(); atualizaChat(); }
 const ACOES = {
   comecar: () => { if (estreia()) return abreCapitulo('prova'); S.fase = 'mesa'; som('folha'); vai(); },
-  pular: () => { saiDaProva(); som('folha'); vai(); },
-  fimprova: () => { saiDaProva(); som('folha'); vai(); },
+  pular: () => { saiDaProva(); som('folha'); vai(); recuaHistorico(); },
+  fimprova: () => { saiDaProva(); som('folha'); vai(); recuaHistorico(); },
   premissa: () => { premissa = !$('.premissa'); som('balao'); desenhaPremissa(); },
   caso: (id) => {
     if (M.liberado(S, id)) return abreCapitulo(id);
@@ -781,11 +789,11 @@ const ACOES = {
   reler: () => { E().relendo = true; E().pg = 0; som('folha'); vai(); },
   banca: () => voltar(),
   temporada: () => { S.fase = 'temporada'; som(media() >= 5 ? 'bom' : 'ruim'); vai(); },
-  plantao: () => { if (!S.plantao) { S.plantao = true; if (!M.proximaEdicao(S)) { S.fase = 'mesa'; } chatCaso = null; aberta = false; } S.fase = 'mesa'; som('carimbo'); vai(); },
+  plantao: () => { if (!S.plantao) { S.plantao = true; if (!M.proximaEdicao(S)) { S.fase = 'mesa'; } chatCaso = null; aberta = false; } S.fase = 'mesa'; som('carimbo'); vai(); recuaHistorico(); },
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   reabrir: () => { if (RP.carreira.reabrir(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   // Quem recomeça pode pular a prova.
-  reiniciar: () => { S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); },
+  reiniciar: () => { S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); recuaHistorico(); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };
 
@@ -910,7 +918,7 @@ document.addEventListener('touchend', (ev) => {
   if (solta() && ev.cancelable) ev.preventDefault();
 });
 document.addEventListener('touchcancel', () => { descida = null; if (arrasto) { arrasto.dx = 0; solta(); } });
-largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = null; desenha(); });
+largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = null; desenha(); recuaHistorico(); marcaHistorico(); });
 
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
 function retomar(d) {
