@@ -139,6 +139,13 @@ button.polegar.suspeita{border-color:var(--y);background:var(--y);animation:puls
 .sem-foco .em-foco{display:none}
 .sem-foco .painel{flex:1;height:auto;border-top:0}
 .prova .tira{visibility:hidden}
+/* Miniaturas do alto da conversa: a folha continua pequena, a área de toque chega a 44px quando cabe. */
+.tira{gap:0}
+.tira button.polegar{flex:0 1 44px;min-height:44px;padding:0 1px;border:0;background:none}
+.tira .polegar .folha{max-width:28px;margin:0 auto}
+.tira button.polegar.atual .folha{outline:3px solid var(--v)}
+.tira button.polegar.suspeita .folha{outline:3px solid var(--y)}
+.topo-foco .pular{flex:none;color:var(--p)}
 #espia{position:fixed;inset:0;z-index:12;background:#1c2340f2;padding:14px;container-type:size;display:flex;align-items:center;justify-content:center;animation:sobe .15s ease-out}
 #espia .folha{width:min(calc(100cqw - 8px),calc((100cqh - 8px) * 4 / 7))}
 #espia.comparando .vaga:not(:has(.cantos)){filter:brightness(.45)}
@@ -192,7 +199,8 @@ button.opcao{flex-direction:column;justify-content:flex-start;gap:2px;padding:3p
 .rapidas .certo{flex:1.5;white-space:nowrap}
 .rapidas .enq,.rapidas .lapisinho{flex:0 0 auto;min-width:44px;white-space:nowrap}
 .rapidas .enq[aria-pressed=true],.rapidas .lapisinho[aria-pressed=true]{background:var(--i);color:var(--p)}
-.rapidas .lapisinho{display:none}
+.rapidas .lapisinho{display:none;gap:4px}
+@media(max-width:339px){.rapidas .lapisinho span{display:none}}
 .rapidas button{flex:1;min-height:40px;padding:2px 8px;border-radius:99px;font:600 14px var(--k);color:var(--vt);box-shadow:2px 2px 0 var(--b)}
 #anota{display:flex;gap:6px;border:2px solid var(--i);background:#fff;padding:2px}
 #anota input{flex:1;width:100%;border:0;font:600 16px var(--k);color:var(--vt);background:transparent;min-height:42px;padding:4px 10px}

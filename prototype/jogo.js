@@ -261,7 +261,7 @@ let chatCaso = null, mostradas = 0, digitando = null;
 function montaChat() {
   const c = C();
   chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; cardapioSig = ''; clearTimeout(digitando); digitando = null; calar();
-  chat.innerHTML = `<div class="em-foco"><div class="topo-foco"><nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
+  chat.innerHTML = `<div class="em-foco"><div class="topo-foco">${c.oculto ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}<nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
     <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><p class="pergunta"></p><div class="grupos"></div><div class="opcoes"></div><div class="rapidas"></div>
@@ -407,7 +407,7 @@ function atualizaChat() {
     ops.innerHTML = lista.join('');
     recorta(ops, c.quadros[qid] && M.desenho(c, qid, e.edits[qid], dim).svg);
     const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
-    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="${escrevendo ? 'Voltar às cartas' : 'Escrever um pedido'}">${escrevendo ? 'Cartas' : '✎'}</button>` : '';
+    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="${escrevendo ? 'Voltar às cartas' : 'Escrever um pedido'}">${escrevendo ? 'Cartas' : '✎<span> Escrever</span>'}</button>` : '';
   }
   }
   chat.classList.toggle('escrevendo', escrevendo);
