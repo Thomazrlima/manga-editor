@@ -78,12 +78,14 @@ const porTipo = (tipos) => TIPOS.filter((t) => tipos[t]).map((t) => linha(t, `${
 const fraco = (tipos) => TIPOS.filter((t) => tipos[t] && tipos[t][0] < tipos[t][1]).sort((a, b) => tipos[a][0] / tipos[a][1] - tipos[b][0] / tipos[b][1])[0];
 const CONSELHO = { 'Desenho × fala': 'leia cada balão e confira no desenho', Continuidade: 'folheie para trás e compare as páginas', 'Bíblia e regras': 'abra a bíblia e as regras antes de publicar' };
 
+// Vários de uma vez viram uma caixa só; o que cada um pede fica no balanço da temporada.
+const carimbosHTML = (l) => !l.length ? '' : `<p class="novo-carimbo"><b>${l.length > 1 ? 'Carimbos novos' : 'Carimbo novo'}: ${l.map((k) => k.nome).join(' · ')}</b>${l.length > 1 ? '' : ` ${l[0].como}`}</p>`;
 function edicaoHTML(S, n) {
   if (!n.leitura) return '';
   const antes = S.notas?.[S.edicao - 1], agora = pct(n.pegos, n.total), la = antes?.total ? pct(antes.pegos, antes.total) : null;
   const rumo = la === null ? '' : `<small>${agora > la ? '<i class="sobe">▲</i> ' : agora < la ? '<i class="desce">▼</i> ' : ''}antes ${la}%</small>`;
   const { falsos, limpos } = n.leitura, f = fraco(n.leitura.tipos), novos = carimbar(S, n);
-  return `<section class="leitura-ed" aria-label="Sua leitura nesta edição"><h3>Sua leitura: ${agora}% ${rumo}</h3><ul>${Object.keys(n.leitura.tipos).length > 1 ? porTipo(n.leitura.tipos) : ''}${falsos[1] && n.pegos ? linha('Alarmes falsos respeitados', `${falsos[0]} de ${falsos[1]}`) : ''}${linha('Capítulos limpos', `${limpos} de ${RP.motor.lista().length}`)}</ul>${n.sequencia > 1 ? `<p>★ ${n.sequencia} limpos seguidos: os leitores confiam, +${Math.round(bonus(n.sequencia) * 100)}% nas vendas.</p>` : ''}${f ? `<p>Para a próxima: ${CONSELHO[f]}.</p>` : ''}${novos.map((k) => `<p class="novo-carimbo"><b>Carimbo novo: ${k.nome}</b> ${k.como}</p>`).join('')}</section>`;
+  return `<section class="leitura-ed" aria-label="Sua leitura nesta edição"><h3>Sua leitura: ${agora}% ${rumo}</h3><ul>${Object.keys(n.leitura.tipos).length > 1 ? porTipo(n.leitura.tipos) : ''}${falsos[1] && n.pegos ? linha('Alarmes falsos respeitados', `${falsos[0]} de ${falsos[1]}`) : ''}${linha('Capítulos limpos', `${limpos} de ${RP.motor.lista().length}`)}</ul>${n.sequencia > 1 ? `<p>★ ${n.sequencia} limpos seguidos: os leitores confiam, +${Math.round(bonus(n.sequencia) * 100)}% nas vendas.</p>` : ''}${f ? `<p>Para a próxima: ${CONSELHO[f]}.</p>` : ''}${carimbosHTML(novos)}</section>`;
 }
 // O carimbo do capítulo, no placar.
 const capituloHTML = (S, r) => r.limpo ? `<p class="limpo">★ Capítulo limpo${sequencia(S.historico) > 1 ? ` · ${sequencia(S.historico)} seguidos` : ''}</p>` : '';
