@@ -202,13 +202,13 @@ const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
 
 // Sorteia os ids de cada edição, da 2 até a pedida, para a mesma peça não voltar enquanto houver outra.
 function sorteio(id, edicao, semente, canon = {}) {
-  const S = serie(id), usos = {}; let saida;
+  const S = serie(id), usos = {}, ultima = {}; let saida;
   for (let n = 2; n <= edicao; n++) {
     const r = dado(`${semente}:${id}:${n}`), plano = PLANO[Math.min(n, 5)], ks = new Set(), ids = new Set(), saiu = [];
     let fins = 0;
     const pega = (lista, quantos, vale) => {
-      const fila = embaralha(lista.filter((x) => vale(x) && (!x.se || x.se(canon))), r).sort((a, b) => (usos[a.id] || 0) - (usos[b.id] || 0));
-      for (const x of fila) { if (quantos <= 0) break; if (ks.has(x.k) || ids.has(x.id) || (x.fim && fins)) continue; fins += x.fim ? 1 : 0; ks.add(x.k); ids.add(x.id); usos[x.id] = (usos[x.id] || 0) + 1; saiu.push(x); quantos--; }
+      const fila = embaralha(lista.filter((x) => vale(x) && (!x.se || x.se(canon))), r).sort((a, b) => (usos[a.id] || 0) - (usos[b.id] || 0) || (ultima[a.id] || 0) - (ultima[b.id] || 0));
+      for (const x of fila) { if (quantos <= 0) break; if (ks.has(x.k) || ids.has(x.id) || (x.fim && fins)) continue; fins += x.fim ? 1 : 0; ks.add(x.k); ids.add(x.id); usos[x.id] = (usos[x.id] || 0) + 1; ultima[x.id] = n; saiu.push(x); quantos--; }
     };
     // Nas edições com capítulo escrito à mão, parte dos erros vem dele.
     const doCanon = DO_CANON[id]?.[n] || [], mao = n <= 3 ? plano.aqui + doCanon.length : 0, cruzados = plano.total - (n <= 3 ? mao : plano.aqui);
@@ -222,7 +222,7 @@ function sorteio(id, edicao, semente, canon = {}) {
     pega(S.erros, cruzados - saiu.length, (x) => x.r <= n);
     const erros = saiu.splice(0);
     pega(S.falsos, plano.falsos - 1, () => true);
-    saida = { erros, aqui, falsos: [...alarme, ...saiu.splice(0)], doCanon, r };
+    saida = { erros, aqui, falsos: [...alarme, ...saiu.splice(0)], doCanon, r, semente };
   }
   return saida;
 }
@@ -307,6 +307,12 @@ function paginar(fila, pagina) {
   return out;
 }
 
+// As falas de passagem rodam: a ordem é a mesma a partida inteira e cada edição começa meia lista adiante,
+// para não repetir as da edição anterior.
+function rodada(falas, chave, edicao) {
+  const l = embaralha(falas, dado(chave)), i = (edicao * Math.ceil(l.length / 2)) % l.length;
+  return [...l.slice(i), ...l.slice(0, i)];
+}
 // Monta as páginas sorteadas de um capítulo.
 function paginas(S, sorte, w, edicao, pagina, comeco) {
   const { r } = sorte, lados = edicao >= 4, soltos = [], grupos = [], lembrancas = [], finais = [], erros = [], falsos = [];
@@ -315,7 +321,7 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   let vez = 0, canto = CAMERAS.indexOf(cameras[0]);
   // Quadro sem fala ganha, quase sempre, uma que ainda não apareceu no capítulo (inclusive os de erro, para o silêncio não entregar nada).
   const comVoz = (a, k) => {
-    const peca = { ...vale(a, w, r) }, voz = QUEM[k] ? k : '', lista = (falas[voz] = falas[voz] || embaralha(FALAS[S.id][voz], r));
+    const peca = { ...vale(a, w, r) }, voz = QUEM[k] ? k : '', lista = (falas[voz] = falas[voz] || rodada(FALAS[S.id][voz], `${sorte.semente}:${S.id}:${voz}`, edicao));
     if (!peca.fala.length && r() < .75 && lista.length) peca.fala = [[QUEM[k] || 'Narração', lista.pop(), QUEM[k] || S.id === 'farol' ? 'te' : 'be']];
     // O desenho precisa saber que há legenda embaixo, para não pôr onomatopeia nem joelho atrás dela.
     if (S.id !== 'farol' && peca.fala.some((f) => f[2][0] === 'b')) peca.muda = { ...peca.muda, legenda: true };
@@ -351,9 +357,9 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
 
 // Capítulos do plantão: título, recado do autor e o tema que favorece uma invenção.
 const PLANTAO = {
-  cozinha: { num: 10, caps: [['Mesa para dois', 'Rin: Hoje é capítulo pequeno. Saku: mentira, é enorme.', { animal: 1 }], ['O caldo de inverno', 'Saku: este é frio por fora. Rin: e quente por dentro.', { fantasma: 1 }], ['A feira', 'Rin: muita coisa na mesa. Confira uma por uma.', { animal: 1 }], ['Porta fechada', 'Saku: ninguém entra hoje. Rin: ou quase ninguém.', { desastre: 1 }]] },
-  punho: { num: 15, caps: [['Revanche', 'Segunda luta. Os leitores lembram da primeira.', { explosao: 1 }], ['O treinador', 'Capítulo de treino. Parece fácil. Não é.', { maquina: 1 }], ['Piscina cheia', 'Choveu na arena. Segura o traço.', { desastre: 1 }], ['Último assalto', 'Esse é pra quebrar a banca.', { kaiju: 1 }]] },
-  farol: { num: 7, caps: [['A maré baixa', 'A maré mostrou coisas. Olhe comigo, chefe.', { desastre: 1 }], ['Carta sem selo', 'Chegou uma carta na história. E uma na redação.', { fantasma: 1 }], ['O outro faroleiro', 'Alguém novo na ilha. Nada muda no que já saiu.', { kaiju: 1 }], ['Sal nas frestas', 'Capítulo quieto. É onde os erros se escondem.', { fantasma: 1 }]] }
+  cozinha: { num: 10, caps: [['Mesa para dois', 'Rin: Hoje é capítulo pequeno. Saku: mentira, é enorme.', { animal: 1 }], ['O caldo de inverno', 'Saku: este é frio por fora. Rin: e quente por dentro.', { fantasma: 1 }], ['A feira', 'Rin: muita coisa na mesa. Confira uma por uma.', { animal: 1 }], ['Porta fechada', 'Saku: ninguém entra hoje. Rin: ou quase ninguém.', { desastre: 1 }], ['Sobras', 'Rin: capítulo do dia seguinte. Saku: requentado nunca.', { fantasma: 1 }], ['O gato do vizinho', 'Saku: não tem gato neste. Rin: ainda.', { animal: 1 }], ['Luz de vela', 'Rin: faltou força na rua. Saku: a cozinha não fecha.', { desastre: 1 }]] },
+  punho: { num: 15, caps: [['Revanche', 'Segunda luta. Os leitores lembram da primeira.', { explosao: 1 }], ['O treinador', 'Capítulo de treino. Parece fácil. Não é.', { maquina: 1 }], ['Piscina cheia', 'Choveu na arena. Segura o traço.', { desastre: 1 }], ['Último assalto', 'Esse é pra quebrar a banca.', { kaiju: 1 }], ['A pesagem', 'Antes da luta tem a balança. E tem os olhares.', { maquina: 1 }], ['Plateia contra', 'Hoje ninguém torce por ele. Desenhei assim.', { explosao: 1 }], ['Depois do gongo', 'A luta acabou. O capítulo, não.', { desastre: 1 }]] },
+  farol: { num: 7, caps: [['A maré baixa', 'A maré mostrou coisas. Olhe comigo, chefe.', { desastre: 1 }], ['Carta sem selo', 'Chegou uma carta na história. E uma na redação.', { fantasma: 1 }], ['O outro faroleiro', 'Alguém novo na ilha. Nada muda no que já saiu.', { kaiju: 1 }], ['Sal nas frestas', 'Capítulo quieto. É onde os erros se escondem.', { fantasma: 1 }], ['Noite sem lua', 'Desenhei quase tudo no escuro. Olhe devagar.', { fantasma: 1 }], ['O barco que voltou', 'Ele voltou vazio, chefe. Vazio mesmo? Confira.', { desastre: 1 }], ['A última escada', 'São muitos degraus. Vamos um de cada vez.', { kaiju: 1 }]] }
 };
 function plantao(S, edicao) {
   const { num, caps } = PLANTAO[S.id], [titulo, saudacao, tema] = caps[(edicao - 6 + caps.length) % caps.length];
@@ -363,6 +369,12 @@ function plantao(S, edicao) {
 // A abertura das edições sorteadas não é sempre o mesmo desenho: roda entre três, pela edição.
 const ABRE = { cozinha: [{}, { abre: 8 }, { abre: 9 }], punho: [{}, { abre: 13 }, { abre: 14 }], farol: [{}, { v: 'b' }, { v: 'c' }] };
 const ALT = 'Quadro do capítulo';
+// O pedido de enquadramento das edições sorteadas roda, da quinta em diante.
+const PEDIDOS = [
+  { quadro: '1-1', id: 'inclinado', fala: 'Entorta a abertura. Quero o leitor desconfiado.', obrigado: 'Agora sim:', post: ['Kenta', 'A abertura torta já me deixou em alerta.'] },
+  { quadro: '1-1', id: 'perto', fala: 'Chega perto na abertura. Quero o leitor dentro da cena.', obrigado: 'Assim:', post: ['Mei', 'Aquela abertura de perto me puxou para dentro.'] },
+  { quadro: '1-1', id: 'cinza', fala: 'Tira a cor da abertura. Hoje começa frio.', obrigado: 'É isso:', post: ['Nina', 'Abriu sem cor e eu fiquei esperando o susto.'] }
+];
 const num = (id) => Number(id.split('-')[0]);
 function capitulo(base, mem, edicao, semente) {
   if (edicao < 2 || !MONTAGEM[base.id]) return {};
@@ -424,7 +436,7 @@ function capitulo(base, mem, edicao, semente) {
     ...comum, capitulo: nomeCap, temaAposta, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
     pedeEnquadre: edicao === 4
       ? { quadro: '1-1', id: 'cinza', fala: 'Abre em preto e branco? Quero o leitor entrando devagar.', obrigado: 'Isso. Olha:', post: ['Sr. Ueda', 'A abertura sem cor me segurou.'] }
-      : { quadro: '1-1', id: 'inclinado', fala: 'Entorta a abertura. Quero o leitor desconfiado.', obrigado: 'Agora sim:', post: ['Kenta', 'A abertura torta já me deixou em alerta.'] }
+      : PEDIDOS[(edicao - 5) % PEDIDOS.length]
   };
 }
 

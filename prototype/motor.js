@@ -69,7 +69,7 @@ function caso(S, id) {
 const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
 function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
 // Sobe quando os capítulos sorteados mudam: uma edição pela metade recomeça, porque as mexidas cairiam em outros quadros.
-const CONTEUDO = 2;
+const CONTEUDO = 3;
 const novo = () => ({ v: 7, conteudo: CONTEUDO, semente: RP.vendas.novaSemente(), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 // Partida salva pela versão anterior: fica o que já foi publicado (edição, notas, memória); a edição em andamento recomeça,
 // porque os capítulos mudaram.
