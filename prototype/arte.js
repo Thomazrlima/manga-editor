@@ -89,7 +89,7 @@ const braco = (d, pano) => L(d, 31) + L(d, 26, pano);
 const GESTOS = {
   peito: (c) => braco('M58,172Q62,128 14,116', c) + membros([['M14,114L2,110', 24], ['M8,104L-12,100', 9], ['M6,114L-16,113', 9], ['M8,123L-12,126', 9]]),
   queixo: (c) => braco('M62,175Q58,128 30,92', c) + membros([['M30,90L20,72', 22], ['M20,72L6,62', 9], ['M26,70L22,54', 9]]),
-  aponta: (c) => braco('M-52,150Q-60,118 -74,100', c) + membros([['M-74,100L-82,90', 22], ['M-82,88L-96,66', 9]]),
+  aponta: (c) => braco('M-52,150Q-84,112 -70,74', c) + membros([['M-70,74L-77,62', 24], ['M-79,60L-92,30', 10]]),
   boca: (c) => braco('M60,175Q64,100 24,62', c) + membros([['M22,58L8,48', 22], ['M10,46L-12,40', 9], ['M14,56L-8,54', 9]]),
   erguida: (c) => braco('M58,150Q88,120 70,70', c) + membros([['M70,66L70,48', 24], ['M62,46L56,20', 9], ['M70,42L70,12', 9], ['M78,46L84,22', 9]])
 };
@@ -257,9 +257,11 @@ const mar = (y, W, H, c1 = '#4f9a93', c2 = '#2d6b73') => R(0, y, W, H - y, c1) +
 const rocha = (x, y, s, c = '#7d7f98') => G(x, y, s, F('M-70,40L-56,-4L-24,-22L2,-10L26,-30L58,-6L74,40Z', c, 2.8) + F('M26,-30L58,-6L74,40L34,40L14,4Z', '#5a5c78') + L('M-24,-22L-12,8L-28,40M2,-10L-12,8', 1.8));
 const torre = (x, y, s, acesa) => G(x, y, s, F('M-22,0L-14,-104H14L22,0Z', P, 3) + F('M6,-104H14L22,0H10Z', '#c9d6de') + F('M-20,-26H20L18.5,-48H-18.5ZM-17,-70H17L15.5,-92H-15.5Z', '#34486b') + R(-20, -112, 40, 9, I) + R(-13, -136, 26, 24, acesa ? Y : '#34486b', 3) + L('M-4,-136V-112M5,-136V-112', 1.8) + F('M-20,-136Q0,-164 20,-136Z', I) + L('M0,-158v-12', 3) + R(-5, -16, 10, 16, I, 0, 1, 4) + (acesa ? C(0, -124, 26, Y, 0, .35) : ''));
 const pedraria = (W, H, c = '#e6dcc9') => R(0, 0, W, H, c) + rep(Math.ceil(H / 26), (j) => rep(Math.ceil(W / 58) + 1, (i) => R(i * 58 - (j % 2) * 29, j * 26, 58, 26, 'none', 0, 1) + L(`M${i * 58 - (j % 2) * 29},${j * 26}v26h58`, 1.2, I, .28)));
-const janela = (x, y, w, h, ceu = g('gNoite')) => R(x - 6, y - 6, w + 12, h + 12, '#8a6a52', 2.8, 1, 4) + R(x, y, w, h, ceu, 2) + C(x + w * .72, y + h * .25, h * .09, Y) + rep(6, (i) => C(Math.round(x + 4 + acaso(i + 7) * (w - 8)), Math.round(y + 4 + acaso(i + 31) * (h - 8)), 1.1, P)) + L(`M${x + w / 2},${y}v${h}M${x},${y + h / 2}h${w}`, 4, '#8a6a52');
+const janela = (x, y, w, h, ceu = g('gNoite'), molhada) => R(x - 6, y - 6, w + 12, h + 12, '#8a6a52', 2.8, 1, 4) + R(x, y, w, h, ceu, 2) + (molhada ? vidroMolhado(x, y, w, h) : C(x + w * .72, y + h * .25, h * .09, Y) + rep(6, (i) => C(Math.round(x + 4 + acaso(i + 7) * (w - 8)), Math.round(y + 4 + acaso(i + 31) * (h - 8)), 1.1, P))) + L(`M${x + w / 2},${y}v${h}M${x},${y + h / 2}h${w}`, 4, '#8a6a52');
 const vinheta = (W, H, o = .28) => R(0, 0, W, H, g('gVinheta'), 0, o);
-const chuva = (W, H) => L(rep(46, (i) => `M${(i * 53) % (W + 30)},${(i * 71) % H}l-7,22`), 1.3, P, .55);
+const chuva = (W, H) => L(rep(46, (i) => `M${(i * 53) % (W + 30)},${(i * 71) % H}l-7,22`), 2.3, P, .75);
+// Chuva vista pela janela: céu cinza, sem lua, e riscos grossos só dentro do vidro.
+const vidroMolhado = (x, y, w, h) => L(rep(Math.round(w * h / 260), (i) => `M${Math.round(x + 9 + (i * 29) % Math.max(1, w - 12))},${Math.round(y + 3 + (i * 47) % Math.max(1, h - 20))}l-6,15`), 2.4, P, .9);
 const sal = (x, y, n) => rep(n, (i) => { const a = i * 2.4, r = 10 + i * 4.8, s = 6 + (i * 5) % 7; return `<g transform="translate(${x + Math.cos(a) * r},${y + Math.sin(a) * r}) rotate(${i * 37})">` + F(`M${-s},${-s * .5}L0,${-s}L${s},${-s * .5}V${s * .6}L0,${s}L${-s},${s * .5}Z`, P, 1.8) + F(`M0,${-s * .05}L${s},${-s * .5}V${s * .6}L0,${s}Z`, '#cfe0ea') + '</g>'; });
 const memoria = (W, H) => R(0, 0, W, H, '#3d5a8a', 0, .28) + rep(2, (i) => R(5 + i * 4, 5 + i * 4, W - 10 - i * 8, H - 10 - i * 8, 'none', 0, 1) + `<rect x="${5 + i * 4}" y="${5 + i * 4}" width="${W - 10 - i * 8}" height="${H - 10 - i * 8}" rx="14" fill="none" stroke="${P}" stroke-width="${2 - i}" opacity=".7"/>`);
 const CENAS = {
@@ -295,7 +297,7 @@ const CEUS = {
 };
 Object.assign(CENAS, {
   salaTarde: (W, H) => CENAS.salaDia(W, H) + veu(W, H, '#ff8a3d', .32),
-  salaChuva: (W, H) => CENAS.sala(W, H) + chuva(W, H),
+  salaChuva: (W, H) => pedraria(W, H) + janela(W * .11, H * .14, W * .24, H * .48, g('gChuva'), true) + R(0, H * .84, W, H * .16, '#8a6a52', 2.6) + vinheta(W, H),
   salaNevoa: (W, H) => CENAS.sala(W, H) + nevoa(W, H),
   feixeFraco: (W, H) => CENAS.feixe(W, H) + veu(W, H, '#10152b', .45),
   feixeVermelho: (W, H) => CENAS.feixe(W, H) + veu(W, H, '#d8323c', .3)
@@ -303,14 +305,16 @@ Object.assign(CENAS, {
 
 // ---------- Variantes: o mesmo lugar visto de outro canto. O quadro escolhe com `v`; trocar a cena mantém o canto.
 // Sala: a janela continua grande e do lado esquerdo, e diz se é dia ou noite.
+let MOLHADA = false;
 function vidraca(x, y, w, h, dia, forma) {
   const d = forma === 'redonda' ? `M${x},${y + h / 2}a${w / 2},${h / 2} 0 1 0 ${w},0a${w / 2},${h / 2} 0 1 0 ${-w},0Z` : forma === 'arco' ? `M${x},${y + h}V${y + w / 2}Q${x},${y} ${x + w / 2},${y}Q${x + w},${y} ${x + w},${y + w / 2}V${y + h}Z` : `M${x},${y}H${x + w}V${y + h}H${x}Z`;
+  const molhada = MOLHADA;
   const cx = x + w * (dia ? .5 : .68), cy = y + h * (dia ? .42 : .28), r = Math.min(w, h) * (dia ? .2 : .11);
-  return L(d, 14, '#8a6a52') + F(d, dia ? '#8fd8f2' : g('gNoite'), 2.2) +
-    (dia ? rep(10, (i) => { const k = i * .628; return L(`M${cx + Math.cos(k) * r * 1.35},${cy + Math.sin(k) * r * 1.35}L${cx + Math.cos(k) * r * 1.85},${cy + Math.sin(k) * r * 1.85}`, 4, '#ff9d1c'); }) + C(cx, cy, r, '#ffd21f', 2.6) : C(cx, cy, r, Y) + rep(5, (i) => C(x + w * (.18 + (i * .29) % .66), y + h * (.3 + (i * .23) % .6), 1.2, P))) +
+  return L(d, 14, '#8a6a52') + F(d, dia ? '#8fd8f2' : g(molhada ? 'gChuva' : 'gNoite'), 2.2) +
+    (dia ? rep(10, (i) => { const k = i * .628; return L(`M${cx + Math.cos(k) * r * 1.35},${cy + Math.sin(k) * r * 1.35}L${cx + Math.cos(k) * r * 1.85},${cy + Math.sin(k) * r * 1.85}`, 4, '#ff9d1c'); }) + C(cx, cy, r, '#ffd21f', 2.6) : molhada ? (forma === 'redonda' ? vidroMolhado(x + w * .12, y + h * .12, w * .76, h * .76) : vidroMolhado(x, y + (forma === 'arco' ? w * .3 : 0), w, h - (forma === 'arco' ? w * .3 : 0))) : C(cx, cy, r, Y) + rep(5, (i) => C(x + w * (.18 + (i * .29) % .66), y + h * (.3 + (i * .23) % .6), 1.2, P))) +
     L(`M${x + w / 2},${y + 3}V${y + h - 3}M${x + 3},${y + h * .58}H${x + w - 3}`, 3.4, '#8a6a52');
 }
-const luzDoChao = (W, H, x, w, dia) => F(`M${x},${H * .66}L${x - W * .1},${H}H${x + w + W * .14}L${x + w},${H * .66}Z`, dia ? '#fff1b0' : '#9bb7d6', 0, dia ? .7 : .22);
+const luzDoChao = (W, H, x, w, dia) => MOLHADA ? '' : F(`M${x},${H * .66}L${x - W * .1},${H}H${x + w + W * .14}L${x + w},${H * .66}Z`, dia ? '#fff1b0' : '#9bb7d6', 0, dia ? .7 : .22);
 const SALAS = {
   // Vigia redonda, estante de garrafas e chão de tábuas.
   b: (W, H, dia) => pedraria(W, H, dia ? '#ffe7a8' : '#d9d6d0') + luzDoChao(W, H, W * .08, W * .28, dia) + vidraca(W * .08, H * .12, Math.min(W * .3, H * .46), Math.min(W * .3, H * .46), dia, 'redonda') +
@@ -329,7 +333,7 @@ const SALAS = {
 };
 for (const [v, sala] of Object.entries(SALAS)) Object.assign(CENAS, {
   ['sala_' + v]: (W, H) => sala(W, H, false), ['salaDia_' + v]: (W, H) => sala(W, H, true), ['salaTarde_' + v]: (W, H) => sala(W, H, true) + veu(W, H, '#ff8a3d', .32),
-  ['salaChuva_' + v]: (W, H) => sala(W, H, false) + chuva(W, H), ['salaNevoa_' + v]: (W, H) => sala(W, H, false) + nevoa(W, H)
+  ['salaChuva_' + v]: (W, H) => { MOLHADA = true; try { return sala(W, H, false); } finally { MOLHADA = false; } }, ['salaNevoa_' + v]: (W, H) => sala(W, H, false) + nevoa(W, H)
 });
 // Farol à noite, de três câmeras. Aceso tem feixe; apagado, só o vulto.
 const lanternaDe = (x, y, s, acesa) => torre(x, y, s, acesa) + (acesa ? '' : R(x - 13 * s, y - 136 * s, 26 * s, 24 * s, '#1a2038', 2));
