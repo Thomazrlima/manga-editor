@@ -267,3 +267,17 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   const n = M.migrar(velha); assert.equal(n.v, 7); assert.equal(n.edicao, 2); assert.equal(n.fase, 'mesa'); assert.deepEqual(Object.keys(n.notas), ['1']); assert.equal(n.historico.length, 1); assert(n.semente !== undefined && n.memoria.punho);
   assert.equal(M.migrar({ v: 2, casos: {} }), null); assert.equal(M.migrar(null), null);
   for (const c of M.lista()) M.abrirCaso(n, c.id); }
+// Pedidos digitados: palavra de verdade não vira outra, e os lados trocam de vários jeitos
+{ const Sm = globalThis.RP.semantica, op = (id, rotulo, muda, palavras) => ({ id, rotulo, muda, palavras }), ler = (ops) => ops.map((o, i) => ({ op: o, i, k: Sm.chave(o) }));
+  const q = ler([op('jan_salaChuva', 'Chuva na janela', { cena: 'salaChuva' }, ['chuva na janela']), op('chuva', 'Chovendo', { atmosfera: 'chuva' }, ['chuva'])]);
+  assert.equal(Sm.entender('chuva na janela', q).fazer[0].op.id, 'jan_salaChuva');
+  const l = ler([op('lado', 'Trocar os lados', { lado: false }, ['troca o lado'])]);
+  for (const f of ['Trocar os lados', 'troca de lado', 'inverte os lados', 'o farol está do lado errado', 'esse braço está invertido', 'é do outro lado']) assert.equal(Sm.entender(f, l).fazer[0]?.op.id, 'lado', f); }
+// Recusar o que está no quadro sem dizer o que quer também vale, e a resposta sai em português certo
+{ const Sm = globalThis.RP.semantica, op = (id, muda) => ({ id, rotulo: id, muda }), ler = (ops, atual) => ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: o.id === atual }));
+  const caras = ler([op('chorando', { cara: 'chorando' }), op('serio', { cara: 'neutro' }), op('bravo', { cara: 'bravo' })], 'chorando');
+  for (const f of ['ela não chora', 'tira o choro', 'para de chorar']) assert.equal(Sm.entender(f, caras).fazer[0]?.op.id, 'serio', f);
+  const ceu = ler([op('jan_salaNevoa', { cena: 'salaNevoa' }), op('noite', { cena: 'sala' }), op('jan_salaChuva', { cena: 'salaChuva' })], 'jan_salaNevoa');
+  assert.equal(Sm.entender('tira a névoa', ceu).fazer[0]?.op.id, 'noite');
+  const S = M.novo(), s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '2-1'); for (let i = 0; i < 12; i++) M.enviar(S, 'mexe na faca');
+  assert(!s.chat.some((m) => /\b(em|de) [oa]s? (faca|fogo|lua)/.test(m.texto || '')), 'contração'); }

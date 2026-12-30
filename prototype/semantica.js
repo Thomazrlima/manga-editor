@@ -10,12 +10,12 @@ const limpa = (s) => sem(s).replace(/\bñ\b/g, 'nao').replace(/[a-z]+/g, (w) => 
 const r = (s) => new RegExp(`\\b(?:${s})`);
 const A = {
   faca: { nome: 'a faca', alvo: r('faca|facao|lamina|cabo|dedo'), v: {
-    ponta: r('de ponta|faca pontuda'), colher: r('colher'), duas: r('duas facas'),
+    ponta: r('de ponta|faca pontuda'), colher: r('colher'), duas: r('duas facas|segunda faca'),
     sem: r('sem (a )?faca|(tira|tire|tirar|remove|remova|some com)\\w* (a |essa )?faca|larga\\w* (a )?faca'),
-    cabo: r('pelo cabo|no cabo|madeira|perder o dedo|se cortar|segur\\w+ (a faca )?(direito|certo|corretamente|do jeito certo)|lado certo|vira\\w* a faca|inverte\\w* a faca|cabo'),
+    cabo: r('(so|apenas) (tem )?uma faca|uma faca so|pelo cabo|no cabo|madeira|perder o dedo|se cortar|segur\\w+ (a faca )?(direito|certo|corretamente|do jeito certo)|lado certo|vira\\w* a faca|inverte\\w* a faca|cabo'),
     lamina: r('pela lamina|na lamina|pelo fio|pela ponta|lamina') } },
   fogo: { nome: 'o fogo', alvo: r('fogo|chama|fogao|caldo|panela|ferv'), v: {
-    baixo: r('fogo (baix\\w+|frac\\w+)|(a)?baix\\w+ o fogo'), alto: r('fogo (alto|forte)|aument\\w+ o fogo|labareda'),
+    baixo: r('fogo (baix\\w+|frac\\w+)|(a)?baix\\w+ o fogo'), alto: r('fogo (esta |muito )?(alto|forte)|aument\\w+ o fogo|labareda'),
     apagado: r('apag\\w*|deslig\\w*|sem fogo|sem chama|fri[oa]\\b|gelad\\w+|nao esquenta'),
     aceso: r('acend\\w*|aces[oa]|lig[ua]\\w*|com fogo|com chama|esquent\\w*|ferv\\w+') } },
   nivel: { nome: 'a tigela', alvo: r('tigela|sopa|caldo|prato|cumbuca|comida|ramen|comer|bebeu|comeu'), v: {
@@ -30,7 +30,7 @@ const A = {
     surpresa: r('surpres\\w+|espantad\\w+|chocad\\w+'), calma: r('calm\\w+|seri[ao]\\b|neutr\\w+|normal'),
     deboche: r('deboch\\w+|zombando|provocando'), dor: r('com dor|doendo|machucad\\w+'), orgulho: r('orgulhos\\w+|confiante'), aberta: r('boca aberta') } },
   gesto: { nome: 'o gesto', alvo: r('gesto|maos?\\b|bracos?\\b'), v: {
-    aponta: r('apont\\w+'), peito: r('no peito|no coracao'), queixo: r('no queixo|pensando|pensativ\\w+'), boca: r('na boca|tapando a boca'), erguida: r('levant\\w+ a mao|mao (erguida|levantada|para cima)|acen\\w+'), parado: r('bracos? parados?|maos? paradas?|sem gesto') } },
+    aponta: r('apont\\w+'), peito: r('no peito|no coracao'), queixo: r('no queixo|pensando|pensativ\\w+'), boca: r('na boca|tapando a boca'), erguida: r('levant\\w+ a mao|mao (erguida|levantada|para cima)|acen\\w+'), parado: r('(abaix|baix)\\w+ (a |o )?(mao|braco)|bracos? parados?|maos? paradas?|sem gesto') } },
   vista: { nome: 'a posição', alvo: r('posicao|de lado|virad\\w+|perfil|costas'), v: {
     perfil: r('de perfil|de lado'), costas: r('de costas'), frente: r('de frente'), virar: r('outro lado|vira\\w* (ela|ele)\\b') } },
   atmosfera: { nome: 'o clima', alvo: r('clima|atmosfera'), v: {} },
@@ -57,7 +57,7 @@ const A = {
     entardecer: r('entardec\\w+|fim de tarde|por do sol'), amanhecer: r('amanhecendo|nascer do sol'), tempestade: r('tempestade|temporal'), nevoa: r('nevoa|neblina'),
     noite: r('noite|madrugada|noturn\\w+|anoitec\\w+|escur\\w+|lua\\b'), dia: r('de dia|dia\\b|sol\\b|ensolarad\\w+|amanhec\\w+|manha\\b|clar[oa]\\b') } },
   farol: { nome: 'o farol', alvo: r('farol|luz|lampada|lanterna|feixe'), v: {
-    fraco: r('(luz|feixe) frac\\w+'), vermelho: r('vermelh\\w+'),
+    fraco: r('(luz|feixe) (esta |muito )?frac\\w+'), vermelho: r('vermelh\\w+'),
     apagado: r('apag\\w*|deslig\\w*|sem (a )?luz|escur\\w+'), aceso: r('acend\\w*|aces[oa]|lig[ua]\\w*|com (a )?luz') } },
   fala: { nome: 'a fala', alvo: r('fala\\b|falas|balao|texto|frase|dialogo|legenda|escrito'), v: {
     sem: r('sem (a )?(fala|balao|texto|frase|legenda)|(tira|tire|tirar|remove|apaga|corta)\\w* (a |o |essa |esse )?(fala|balao|texto|frase|legenda)|calad[oa]|em silencio|silencio') , outra: r('(troca|muda)\\w* (a )?(fala|frase)') } },
@@ -78,6 +78,8 @@ const A = {
     1: r('uma\\b|1\\b|so uma'), 2: r('duas|2\\b|dois'), 3: r('tres|3\\b') } },
   revelar: { nome: 'quem está na porta', alvo: r('porta|quem\\b|pessoa|mao\\b|rosto'), v: {
     rosto: r('mostr\\w+ (o rosto|a cara|quem)|rosto|a cara'), mao: r('so a mao|esconde\\w*|batente') } },
+  lado: { nome: 'os lados', alvo: r('lados?\\b|espelhad'), v: {
+    lado: r('(troc\\w+|invert\\w+|vir[ae]\\w*|mud\\w+) (o |os |de )?lados?|lado (errado|certo|contrario|trocado)|(do )?outro lado|ao contrario|invertid\\w+') } },
   enquadra: { nome: 'o enquadramento', alvo: r('enquadr\\w+|camera|angulo|zoom'), v: {
     perto: r('perto|aproxim\\w+|zoom|close|maior|amplia\\w*'), espelho: r('espelh\\w+|inverte o (quadro|desenho)|ao contrario o desenho'),
     inclinado: r('inclin\\w+|entort\\w+|tort[oa]'), cinza: r('preto e branco|sem cor|tira\\w* a cor|cinza'), normal: r('(enquadramento )?normal|como antes|sem efeito') } }
@@ -135,7 +137,14 @@ function quase(a, b) {
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 // Terminações (chora/chorar, cheio/cheia) já casam pelas raízes: só corrige erro no miolo.
-const corrige = (t) => t.replace(/[a-z]{5,}/g, (w) => VOCABULARIO.includes(w) ? w : VOCABULARIO.find((v) => v.slice(0, -1) !== w.slice(0, -1) && quase(w, v) && !v.startsWith(w) && !w.startsWith(v)) || w);
+// Palavras de verdade que ficam a uma letra de outra: não são erro de digitação.
+const PALAVRAS = new Set('janela panela canela manha mancha chega cheia chuta chuva fazia vazia pagar apagar barra barba banho marcha mancar corta porta certo perto linha linda limpa limpo sombra lombra pernas pedra poeira praia praga'.split(' '));
+const corrige = (t) => t.replace(/[a-z]{5,}/g, (w) => VOCABULARIO.includes(w) || PALAVRAS.has(w) ? w : VOCABULARIO.find((v) => v.slice(0, -1) !== w.slice(0, -1) && quase(w, v) && !v.startsWith(w) && !w.startsWith(v)) || w);
+// "Ela não chora", "tira a névoa", "muita linha": o editor recusou o que está no quadro sem dizer o que quer.
+// Estes são os valores de descanso de cada assunto, em ordem de preferência.
+const NEUTRO = { cara: ['calma'], gesto: ['parado'], som: ['enorme', 'com'], linhas: ['com', 'sem'], farol: ['aceso'], fogo: ['baixo', 'aceso'], nivel: ['cheia'], faca: ['cabo', 'lamina'], pose: ['encarada', 'ataca', 'bloqueio'], hora: ['noite'] };
+const MENOS = /\b(demais|muit[oa]s?|diminu\w+|abaix\w+|menos|reduz\w*)\b/;
+
 // Lê a mensagem inteira contra as opções do quadro. ops: [{op, i, k: [assunto, valor], agora: já está assim}].
 // Devolve { fazer: [opções], duvida: assunto, ausente: assunto, proibiu, queixa, elogio }.
 function entender(texto, ops, assunto) {
@@ -171,14 +180,19 @@ function entender(texto, ops, assunto) {
       const alvo = doAssunto.find((o) => o.k[1] === valor && !o.agora), jaE = !alvo;
       const outros = doAssunto.filter((o) => o.k[1] !== valor && !o.agora);
       const contrario = outros.find((o) => o.k[1] === OPOSTOS[a]?.[valor]) || (outros.length === 1 ? outros[0] : null);
+      const descanso = contrario || (NEUTRO[a] || []).map((v) => outros.find((o) => o.k[1] === v)).find(Boolean);
+      // O vidro "no lutador errado": vai para o outro.
+      const trocado = a === 'dono' && /errad|\boutro\b/.test(parte) && doAssunto.find((o) => ['tora', 'daigo'].includes(o.k[1]) && !o.agora);
       // Descreveu o que está lá ("o fogo tá apagado"): é queixa, mas o autor confirma antes.
       const descreve = jaE && !res.elogio && !negado && parte.split(' ').length > 2 && !/\b(acende|acenda|apaga|apague|deixa|deixe|coloca|coloque|poe|ponha|bota|bote|faz|faca|tira|tire|muda|mude|liga|ligue|desliga|desligue|adiciona|quero|enche|esvazia)\b/.test(parte);
       let quer = null;
-      if (queixa) quer = NEGA.test(antes.replace(QUEIXA, '')) || /\bnao pode\b/.test(antes) ? null : alvo || contrario;
+      if (trocado) quer = trocado;
+      else if (jaE && !res.elogio && (negado || NEGA.test(antes) || MENOS.test(parte)) && !/\bnao pode\b/.test(antes)) quer = descanso, res.pergunta = true;
+      else if (queixa) quer = NEGA.test(antes.replace(QUEIXA, '')) || /\bnao pode\b/.test(antes) ? null : alvo || (jaE ? descanso : contrario);
       else if (/\bnao (esquenta|ferve|cozinha|funciona|da para|faz sentido)\b/.test(parte) && contrario) quer = contrario, res.pergunta = true;
-      else if (descreve && contrario) quer = contrario, res.pergunta = true;
+      else if (descreve && descanso) quer = descanso, res.pergunta = true;
       else if (negado) {
-        if (jaE) quer = contrario;
+        if (jaE) quer = descanso;
         else if (/\bnao (pode|deveria|devia)\b|\bmenos\b/.test(antes)) res.duvida = a;
         else { res.proibiu = true; usados.add(a); break; }
       } else if (alvo) quer = alvo;
@@ -201,7 +215,11 @@ function entender(texto, ops, assunto) {
     const poe = /\b(volta|perdeu|sumiu|coloca|coloque|poe|ponha|bota|bote|adiciona|devolve|cade|falta|faltou|tem que ter|precisa de)\b/.test(parte);
     const naoQuer = /\b(nao era para ter|nao deveria ter|nao devia ter|nao pode ter|nao e para ter)\b/.test(parte);
     const arruma = /\b(arruma|arrume|corrig\w+|corrij\w+|conserta|conserte|ajeita)/.test(parte);
-    const escolhe = (naoQuer && livres.find((o) => o.k[1] === 'sem'))
+    // "Ele não tinha barba?": pergunta de quem sentiu falta.
+    const cobra = /\bnao tinha\b/.test(parte) && t.includes('?') && livres.find((o) => o.k[1] === 'com');
+    const menos = MENOS.test(parte) && (NEUTRO[a] || []).map((v) => livres.find((o) => o.k[1] === v)).find(Boolean);
+    const trocado = a === 'dono' && /errad|\boutro\b/.test(parte) && livres.find((o) => ['tora', 'daigo'].includes(o.k[1]));
+    const escolhe = cobra || menos || trocado || (naoQuer && livres.find((o) => o.k[1] === 'sem'))
       || (poe && livres.find((o) => ['com', 'aceso'].includes(o.k[1])))
       || (arruma && livres.find((o) => o.k[1] === OPOSTOS[a]?.[atual]))
       // Com várias variações no quadro, a queixa vale para o liga/desliga.

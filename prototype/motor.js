@@ -280,7 +280,10 @@ function fala(c, s, lista, propria) {
   s.voltas[lista] = [...saidas, i];
   return l[i];
 }
-const responde = (c, s, lista, padrao, humor, troca) => { const t = fala(c, s, lista) || padrao; diz(s, troca ? t.replace('{x}', troca).replace(/^./, (l) => l.toUpperCase()) : t, humor); };
+const responde = (c, s, lista, padrao, humor, troca) => { const t = fala(c, s, lista) || padrao; diz(s, troca ? encaixar(t, troca).replace(/^./, (l) => l.toUpperCase()) : t, humor); };
+// "em {x}" com "a faca" vira "na faca", e assim por diante.
+const JUNTA = { em: 'n', de: 'd', por: 'pel' };
+const encaixar = (t, x) => t.replace(/\b(em|de|por) \{x\}/i, (tudo, p) => (/^[oa]s? /.test(x) ? (p[0] === p[0].toUpperCase() ? JUNTA[p.toLowerCase()].replace(/^./, (l) => l.toUpperCase()) : JUNTA[p.toLowerCase()]) + x : tudo.replace('{x}', x))).replace('{x}', x);
 const variar = (c, s, lista, propria, humor) => diz(s, fala(c, s, lista, propria), humor);
 // Mexe no clima uma vez por assunto em cada quadro, para não dar para encher o medidor repetindo.
 function sente(c, s, chave, quanto) {
