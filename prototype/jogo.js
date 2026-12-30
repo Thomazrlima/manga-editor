@@ -931,7 +931,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.repeat && ev.target.dataset?.a === 'reiniciar') return ev.preventDefault();
   if (ev.key === 'Escape' && $('#espia')) return fechaEspia();
   // No PC, o primeiro Esc só solta o quadro; o segundo volta à mesa.
-  if (ev.key === 'Escape' && !modal && largo.matches && S.fase === 'caso' && E().foco && !E().resultado) return fechaConversa();
+  if (ev.key === 'Escape' && !modal && largo.matches && S.fase === 'caso' && chat.isConnected && E().foco && !E().resultado) return fechaConversa();
   if (ev.key === 'Escape' && (modal || aberta || S.fase === 'caso')) return voltar();
   if (ev.target.tagName === 'INPUT' || modal || S.fase !== 'caso' || !$('#livro')) return;
   if (ev.key === 'ArrowLeft') virar(1); else if (ev.key === 'ArrowRight') virar(-1);
