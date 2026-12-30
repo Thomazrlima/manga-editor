@@ -8,6 +8,10 @@ const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const CHAVE = 'redpen';
 const guarda = { ler: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
 
+// Navegador que bloqueia o armazenamento: dá para jogar, mas nada fica. A capa avisa uma vez.
+let semSalvar = false;
+try { localStorage.setItem(CHAVE + '-teste', '1'); localStorage.removeItem(CHAVE + '-teste'); } catch { semSalvar = true; }
+
 let S = M.novo();
 let mudo = guarda.ler(CHAVE + '-mudo') === '1';
 let aberta = false; // conversa por cima do mangá (celular)
@@ -505,7 +509,7 @@ const TELAS = {
   capa: () => `<div class="capa">${titulo}
     <div class="vitrine">${M.lista().map((c, i, l) => `<div style="--k:${i};--t:${l.length}">${c.capa()}</div>`).join('')}</div>
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
-    <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}</div>`,
+    <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}${semSalvar ? '<p class="sem-salvar" role="status">Este navegador não deixa salvar: ao fechar a página, o progresso se perde.</p>' : ''}</div>`,
   mesa: () => {
     if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram.</p>${RP.carreira.edicaoHTML(S, M.fechamento(S))}${recordeHTML()}<button type="button" class="forte grande" data-a="reabrir">Reabrir a edição ${S.edicao}</button><p>Os erros são sorteados de novo. O aviso continua valendo.</p><button type="button" data-a="reiniciar">Recomeçar do zero</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = !M.temMais(S);
@@ -756,7 +760,7 @@ const estreia = () => !S.aprendeu && S.edicao === 1 && !S.historico.length && !O
 // No celular a página continua lá; no PC a conversa só perde o foco.
 function fechaConversa() { if (!largo.matches) return voltar(); E().foco = null; salvar(); atualizaLivro(); atualizaChat(); }
 const ACOES = {
-  comecar: () => { if (estreia()) return abreCapitulo('prova'); S.fase = 'mesa'; som('folha'); vai(); },
+  comecar: () => { semSalvar = false; if (estreia()) return abreCapitulo('prova'); S.fase = 'mesa'; som('folha'); vai(); },
   pular: () => { saiDaProva(); som('folha'); vai(); recuaHistorico(); },
   fimprova: () => { saiDaProva(); som('folha'); vai(); recuaHistorico(); },
   premissa: () => { premissa = !$('.premissa'); som('balao'); desenhaPremissa(); },
