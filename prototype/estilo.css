@@ -581,3 +581,4 @@ button.premissa .fecha{flex:none;align-self:flex-start;font-weight:700;border:2p
 @media(orientation:landscape) and (max-height:520px){.dica-vez{display:none}}
 /* Quando a explicação do clima aparece, as cartas encolhem para as duas fileiras continuarem à vista. */
 .conversa footer:has(.pergunta:not(:empty)) .mini{height:46px}
+.recorde{margin:8px 0 0;font:700 14px var(--k);text-align:center}

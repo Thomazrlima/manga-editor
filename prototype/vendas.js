@@ -38,7 +38,7 @@ const CAPITULOS = {
   'Capítulo 16: Antes do vidro': { tema: { kaiju: 1 }, acao: [] }
 };
 function encaixe(c, id, qid, k) {
-  const cap = CAPITULOS[c.capitulo] || { tema: {}, acao: [] };
+  const cap = CAPITULOS[c.capitulo] || { tema: c.temaAposta || {}, acao: [] };
   const serie = SERIE[id]?.[k] || 0, tema = cap.tema[k] || 0;
   const quadro = c.estilo?.quadro === qid ? -1 : cap.acao.includes(qid) ? 1 : 0;
   const F = Math.max(-2, Math.min(2, serie + tema + quadro));

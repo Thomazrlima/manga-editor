@@ -166,8 +166,10 @@ function faliu(S) {
   S.aviso = S.aviso || S.edicao;
   return S.aviso < S.edicao;
 }
+// Depois da temporada, quem quiser segue no plantão: edições sorteadas, sem fim.
+const temMais = (S) => !!S.plantao || S.edicao < EDICOES;
 function proximaEdicao(S) {
-  if (S.edicao >= EDICOES || !fechada(S)) return false;
+  if (!temMais(S) || !fechada(S)) return false;
   // Publicação salva por uma versão sem memória: refaz a conta.
   const nova = {};
   for (const c of lista()) {
@@ -521,5 +523,5 @@ function publicar(S) {
   s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, MAXIMO, EDICOES, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, MAXIMO, EDICOES, temMais, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
 })();

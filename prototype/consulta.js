@@ -12,8 +12,8 @@ const regra = (r, nova) => `<li${nova ? ' class="nova"' : ''}><b>${esc(r.nome)}<
 const minima = () => `<p class="minima">Nota mínima desta edição: <b>${String(M.minima(S())).replace('.', ',')}</b></p>`;
 
 function memoHTML() {
-  const e = S().edicao, m = R.MEMOS[e - 1];
-  return `<div class="folha-caderno" role="dialog" aria-modal="true" aria-label="Bilhete da edição ${e}"><p class="selo-ed">Edição ${e} de ${M.EDICOES}</p><h2>${esc(m.titulo)}</h2><p>${esc(m.recado)}</p><ul class="regras">${m.regras.map(([nome, texto]) => regra({ nome, texto }, true)).join('')}</ul>${minima()}<button type="button" class="forte grande" data-c="entendi">Entendi</button></div>`;
+  const e = S().edicao, m = R.memo(e), de = e <= M.EDICOES ? ` de ${M.EDICOES}` : '';
+  return `<div class="folha-caderno" role="dialog" aria-modal="true" aria-label="Bilhete da edição ${e}"><p class="selo-ed">Edição ${e}${de}</p><h2>${esc(m.titulo)}</h2><p>${esc(m.recado)}</p><ul class="regras">${m.regras.map(([nome, texto]) => regra({ nome, texto }, true)).join('')}</ul>${minima()}<button type="button" class="forte grande" data-c="entendi">Entendi</button></div>`;
 }
 function serieHTML(id) {
   const s = S(), b = R.biblia(s, id), antes = s.antes?.[id] || [];

@@ -176,7 +176,7 @@ const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
 function sorteio(id, edicao, semente) {
   const S = serie(id), usos = {}; let saida;
   for (let n = 2; n <= edicao; n++) {
-    const r = dado(`${semente}:${id}:${n}`), plano = PLANO[n], ks = new Set(), ids = new Set(), saiu = [];
+    const r = dado(`${semente}:${id}:${n}`), plano = PLANO[Math.min(n, 5)], ks = new Set(), ids = new Set(), saiu = [];
     const pega = (lista, quantos, vale) => {
       const fila = embaralha(lista.filter(vale), r).sort((a, b) => (usos[a.id] || 0) - (usos[b.id] || 0));
       for (const x of fila) { if (quantos <= 0) break; if (ks.has(x.k) || ids.has(x.id)) continue; ks.add(x.k); ids.add(x.id); usos[x.id] = (usos[x.id] || 0) + 1; saiu.push(x); quantos--; }
@@ -301,6 +301,17 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   return { feitas, de, erros, falsos };
 }
 
+// Capítulos do plantão: título, recado do autor e o tema que favorece uma invenção.
+const PLANTAO = {
+  cozinha: { num: 10, caps: [['Mesa para dois', 'Rin: Hoje é capítulo pequeno. Saku: mentira, é enorme.', { animal: 1 }], ['O caldo de inverno', 'Saku: este é frio por fora. Rin: e quente por dentro.', { fantasma: 1 }], ['A feira', 'Rin: muita coisa na mesa. Confira uma por uma.', { animal: 1 }], ['Porta fechada', 'Saku: ninguém entra hoje. Rin: ou quase ninguém.', { desastre: 1 }]] },
+  punho: { num: 15, caps: [['Revanche', 'Segunda luta. Os leitores lembram da primeira.', { explosao: 1 }], ['O treinador', 'Capítulo de treino. Parece fácil. Não é.', { maquina: 1 }], ['Piscina cheia', 'Choveu na arena. Segura o traço.', { desastre: 1 }], ['Último assalto', 'Esse é pra quebrar a banca.', { kaiju: 1 }]] },
+  farol: { num: 7, caps: [['A maré baixa', 'A maré mostrou coisas. Olhe comigo, chefe.', { desastre: 1 }], ['Carta sem selo', 'Chegou uma carta na história. E uma na redação.', { fantasma: 1 }], ['O outro faroleiro', 'Alguém novo na ilha. Nada muda no que já saiu.', { kaiju: 1 }], ['Sal nas frestas', 'Capítulo quieto. É onde os erros se escondem.', { fantasma: 1 }]] }
+};
+function plantao(S, edicao) {
+  const { num, caps } = PLANTAO[S.id], [titulo, saudacao, tema] = caps[(edicao - 6 + caps.length) % caps.length];
+  return [`Capítulo ${num + edicao - 4}: ${titulo}`, saudacao, tema];
+}
+
 const ALT = 'Quadro do capítulo';
 const num = (id) => Number(id.split('-')[0]);
 function capitulo(base, mem, edicao, semente) {
@@ -331,7 +342,7 @@ function capitulo(base, mem, edicao, semente) {
   const feito = paginas(S, sorte, w, edicao, capa ? 2 : pagina, comeco);
   const todos = capa ? [{ ...capa, id: '1-1', t: 'alto' }, ...feito.feitas] : feito.feitas;
   const comentos = embaralha(S.comentos, r);
-  const [nomeCap, saudacao] = S.capitulos[edicao] || [];
+  const [nomeCap, saudacao, temaAposta] = S.capitulos[edicao] || plantao(S, edicao);
   todos.forEach((q, i) => {
     quadros[q.id] = { t: q.t, alt: ALT, fala: q.fala, comento: comentos[i % comentos.length], estado: q.estado, opcoes: q.opcoes, ...(capa && i === 0 ? { titulo: base.serie, sub: nomeCap } : {}) };
     desenhos[q.id] = q.peca;
@@ -356,7 +367,7 @@ function capitulo(base, mem, edicao, semente) {
   const comum = { canon, quadros, erros, pegadinhas, desenhar };
   if (mao) return { ...mao, ...comum };
   return {
-    ...comum, capitulo: nomeCap, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
+    ...comum, capitulo: nomeCap, temaAposta, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
     pedeEnquadre: edicao === 4
       ? { quadro: '1-1', id: 'cinza', fala: 'Abre em preto e branco? Quero o leitor entrando devagar.', obrigado: 'Isso. Olha:', post: ['Sr. Ueda', 'A abertura sem cor me segurou.'] }
       : { quadro: '1-1', id: 'inclinado', fala: 'Entorta a abertura. Quero o leitor desconfiado.', obrigado: 'Agora sim:', post: ['Kenta', 'A abertura torta já me deixou em alerta.'] }

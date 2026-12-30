@@ -20,7 +20,10 @@ const MEMOS = [
 ];
 // Abaixo disso, na primeira vez vem o aviso; na segunda, a revista fecha.
 const MINIMAS = [3, 4, 4.5, 5, 5.5];
-const minima = (edicao) => MINIMAS[Math.min(edicao, MINIMAS.length) - 1];
+// No plantão a mínima continua subindo, devagar, até 7,5.
+const minima = (edicao) => edicao <= MINIMAS.length ? MINIMAS[edicao - 1] : Math.min(7.5, Math.round((MINIMAS.at(-1) + .2 * (edicao - MINIMAS.length)) * 10) / 10);
+const PLANTAO = ['Sem regra nova. Só mais trabalho.', 'A gráfica não espera, chefe.', 'Os leitores estão mais atentos que nunca.', 'Chegaram três cartas reclamando de coisa antiga. Olho vivo.', 'Café na mesa. Mais uma.'];
+const memo = (edicao) => MEMOS[edicao - 1] || { titulo: 'Plantão', recado: PLANTAO[(edicao - MEMOS.length - 1) % PLANTAO.length], regras: [] };
 
 const regrasAte = (edicao) => MEMOS.slice(0, edicao).flatMap((m, i) => m.regras.map(([nome, texto]) => ({ nome, texto, edicao: i + 1 })));
 
@@ -42,5 +45,5 @@ function biblia(S, id) {
   return { fatos, impresso };
 }
 
-RP.regras = { MEMOS, MINIMAS, minima, regrasAte, biblia };
+RP.regras = { MEMOS, MINIMAS, memo, minima, regrasAte, biblia };
 })();

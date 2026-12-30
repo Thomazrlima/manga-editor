@@ -281,3 +281,14 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(Sm.entender('tira a névoa', ceu).fazer[0]?.op.id, 'noite');
   const S = M.novo(), s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '2-1'); for (let i = 0; i < 12; i++) M.enviar(S, 'mexe na faca');
   assert(!s.chat.some((m) => /\b(em|de) [oa]s? (faca|fogo|lua)/.test(m.texto || '')), 'contração'); }
+// Plantão: depois da temporada vêm edições sem fim, com mínima crescente, capítulo novo e tudo consertável
+{ const R = globalThis.RP.regras; const S = M.novo(); S.semente = 9; S.plantao = true; S.edicao = 5;
+  const titulos = new Set(); let antes = R.minima(5);
+  for (let e = 6; e <= 20; e++) {
+    for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); }
+    M.fechamento(S, () => .5); S.notas[S.edicao].valor = 9; assert(M.proximaEdicao(S), 'ed ' + e); assert.equal(S.edicao, e);
+    assert(R.minima(e) >= antes && R.minima(e) <= 7.5); antes = R.minima(e); assert(R.memo(e).titulo);
+    for (const c of M.lista()) { M.abrirCaso(S, c.id); const d = M.caso(S, c.id); assert.equal(d.erros.length, 6, `${c.id} ed${e}`); titulos.add(d.capitulo); assert(d.temaAposta); assert(R.biblia(S, c.id).fatos.length);
+      for (const er of d.erros) assert(d.quadros[er.quadro].opcoes.some((o) => { if (o.quebra || o.ousada) return false; const m = M.montar(d, er.quadro, { estado: o.muda, fala: o.fala }); return er.certo(m.estado, m.fala); }), `${c.id} ed${e} ${er.peca} sem conserto`); }
+  }
+  assert.equal(titulos.size, 45, 'capítulos repetidos'); }
