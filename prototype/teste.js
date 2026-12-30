@@ -1,6 +1,6 @@
 // node prototype/teste.js
 const fs = require('node:fs'), path = require('node:path');
-for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'vendas.js', 'motor.js', 'boneco.js']) require('./' + f);
+for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'vendas.js', 'motor.js', 'carreira.js', 'boneco.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
 require('./vozes.js'); require('./regras.js'); require('./temporada.js');
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
@@ -292,3 +292,28 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
       for (const er of d.erros) assert(d.quadros[er.quadro].opcoes.some((o) => { if (o.quebra || o.ousada) return false; const m = M.montar(d, er.quadro, { estado: o.muda, fala: o.fala }); return er.certo(m.estado, m.fala); }), `${c.id} ed${e} ${er.peca} sem conserto`); }
   }
   assert.equal(titulos.size, 45, 'capítulos repetidos'); }
+// Carreira: capítulo limpo, sequência, leitura por tipo, carimbos e a segunda chance
+{ const K = globalThis.RP.carreira;
+  const resolve = (S, pulando = () => false) => { for (const b of M.lista()) { const s = M.abrirCaso(S, b.id), c = M.caso(S, b.id);
+      for (const er of c.erros) { if (pulando(b)) continue; const o = c.quadros[er.quadro].opcoes.find((o) => { if (o.quebra || o.ousada) return false; const m = M.montar(c, er.quadro, { estado: o.muda, fala: o.fala }); return er.certo(m.estado, m.fala); }); s.edits[er.quadro] = { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; }
+      M.publicar(S); } };
+  const S = M.novo(); S.semente = 11; resolve(S); const n = M.fechamento(S, () => .5);
+  assert(M.lista().every((c) => S.casos[c.id].resultado.limpo)); assert.equal(n.sequencia, 3); assert.equal(K.sequencia(S.historico), 3);
+  assert.equal(n.vendas, Math.round((2000 + 1200 * n.valor) * 1.06), 'três limpos: +6% nas vendas');
+  assert.deepEqual(n.leitura.tipos, { 'Desenho × fala': [n.total, n.total] }); assert(K.ganhos(S, n).includes('olho') && K.ganhos(S, n).includes('sozinho') && !K.ganhos(S, n).includes('serie'));
+  assert(M.proximaEdicao(S)); resolve(S); const m = M.fechamento(S, () => .5); assert.equal(m.sequencia, 6); assert(K.ganhos(S, m).includes('serie') && K.ganhos(S, m).includes('isca'));
+  assert(Object.keys(m.leitura.tipos).length > 1); assert.equal(Object.values(m.leitura.tipos).reduce((t, x) => t + x[1], 0), m.total); assert(!K.reabrir(S), 'só reabre quem faliu');
+  // Pista paga quebra a limpeza; a inquietação grátis, não
+  { const T = M.novo(); M.abrirCaso(T, 'punho'); M.pista(T, 1); assert(K.limpo(T.casos.punho, 0, 0, 0)); M.pista(T, 2); assert(!K.limpo(T.casos.punho, 0, 0, 0)); }
+  // A prova de teste não conta na sequência
+  assert.equal(K.sequencia([{ caso: 'prova', limpo: true }]), 0);
+  // Falência: reabre a mesma edição, com o aviso de pé, outra semente e sem a nota que fechou a revista
+  const F = M.novo(); F.semente = 5; const nada = () => { for (const c of M.lista()) { M.abrirCaso(F, c.id); M.publicar(F); } };
+  nada(); M.fechamento(F, () => .5); assert(M.proximaEdicao(F)); nada(); M.fechamento(F, () => .5); assert(M.faliu(F)); assert(!K.ganhos(F, F.notas[2]).length);
+  const nota1 = F.notas[1], memoria = JSON.stringify(F.memoria);
+  assert(K.reabrir(F)); assert.equal(F.edicao, 2); assert.equal(F.aviso, 1); assert.equal(F.reimpressoes, 1); assert.notEqual(F.semente, 5); assert.deepEqual(F.casos, {}); assert(!F.notas[2]); assert.equal(F.notas[1], nota1); assert.equal(JSON.stringify(F.memoria), memoria); assert.equal(F.historico.length, 3);
+  resolve(F); const v = M.fechamento(F, () => .5); assert(!M.faliu(F)); assert(K.ganhos(F, v).includes('volta')); assert(M.proximaEdicao(F));
+  // Nota salva antes da carreira não quebra o balanço nem a leitura
+  assert.equal(K.edicaoHTML(F, { valor: 5, pegos: 1, total: 2 }), ''); assert.deepEqual(K.ganhos(F, { valor: 9, pegos: 9, total: 9 }), []);
+  assert(!/NaN|undefined/.test(K.balancoHTML(F) + K.edicaoHTML(F, v) + K.mesaHTML(F)));
+  console.log('Carreira: certo.'); }

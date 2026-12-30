@@ -582,3 +582,23 @@ button.premissa .fecha{flex:none;align-self:flex-start;font-weight:700;border:2p
 /* Quando a explicação do clima aparece, as cartas encolhem para as duas fileiras continuarem à vista. */
 .conversa footer:has(.pergunta:not(:empty)) .mini{height:46px}
 .recorde{margin:8px 0 0;font:700 14px var(--k);text-align:center}
+
+/* ---------- carreira: a leitura da edição, o capítulo limpo e os carimbos */
+.leitura-ed{width:min(100%,360px);margin:0 auto;background:var(--p);border:2px solid var(--i);padding:8px 14px;text-align:left}
+.leitura-ed h3{margin:0 0 4px;font:400 16px var(--t)}
+.leitura-ed h3 small{font:700 13px var(--k);white-space:nowrap}
+.leitura-ed h3 i{font-style:normal}
+.leitura-ed .sobe{color:#2d7d5a}.leitura-ed .desce{color:var(--vt)}
+.leitura-ed ul{list-style:none;margin:0;padding:0}
+.leitura-ed li{display:flex;justify-content:space-between;gap:8px;font:600 14px/1.6 var(--k)}
+.leitura-ed li b{white-space:nowrap}
+.leitura-ed p{margin:6px 0 0;font:600 13px/1.35 var(--k)}
+.leitura-ed p.novo-carimbo{border:2px solid var(--v);color:var(--vt);padding:3px 8px;background:#fff}
+.temporada .leitura-ed li{background:none;border:0;box-shadow:none;padding:0;align-items:baseline}
+.temporada .leitura-ed ul{gap:0}
+.temporada .leitura-ed .carimbos{gap:5px;margin-top:4px}
+.temporada .leitura-ed .carimbos li{display:block;color:#5a5c78;line-height:1.3}
+.temporada .leitura-ed .carimbos li.tem{color:var(--vt)}
+.carimbos b{display:block}.carimbos span{font-size:12px}
+.placar p.limpo{color:var(--vt);font-weight:700}
+.leitura-ed p.novo-carimbo b{display:block}

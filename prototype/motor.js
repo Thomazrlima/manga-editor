@@ -154,9 +154,10 @@ function fechamento(S, sorteio = () => RP.vendas.acaso(S.semente, S.edicao, 'sor
   const anterior = S.notas[S.edicao - 1]?.valor;
   const conta = RP.vendas.edicao(apostas, pegos, total), aposta = um(conta.nota) || 0, semMotivo = -Math.min(2, Math.round(15 * soltas) / 100) || 0;
   for (const x of apostas) if (x.aposta) detalhes.push({ leitor: x.aposta.nota > 0 ? 'Kenta' : 'Dona Fumi', texto: `${RP.vendas.frase('{x}', x.aposta.k)} em ${x.serie}: ${RP.vendas.SAIDAS[x.aposta.saida].toLowerCase()}.`, valor: x.aposta.nota, aposta: true });
-  const valor = um(limite(erros + extra + ruins + dicas + aposta + semMotivo + sorte, 0, 10)), vendas = RP.vendas.exemplares(valor, conta.fator);
+  const valor = um(limite(erros + extra + ruins + dicas + aposta + semMotivo + sorte, 0, 10)), sequencia = RP.carreira?.sequencia(S.historico) || 0;
+  const vendas = RP.vendas.exemplares(valor, conta.fator * (1 + (RP.carreira?.bonus(sequencia) || 0)));
   const acumulado = Object.entries(S.notas).reduce((n, [ed, x]) => n + (Number(ed) < S.edicao ? x.vendas ?? RP.vendas.exemplares(x.valor) : 0), vendas);
-  return (S.notas[S.edicao] = { valor, pegos, total, erros, extra, ruins, dicas, aposta, soltas, semMotivo, sorte, vendas, acumulado, anterior, series, detalhes });
+  return (S.notas[S.edicao] = { valor, pegos, total, erros, extra, ruins, dicas, aposta, soltas, semMotivo, sorte, vendas, acumulado, anterior, series, detalhes, sequencia, ...(RP.carreira ? { leitura: RP.carreira.leitura(S) } : {}) });
 }
 // Com a nota muito baixa no fim de uma edição, a revista vai à falência.
 // A nota mínima sobe a cada edição (regras.js). Na primeira vez abaixo dela vem o aviso; na segunda, a revista fecha.
@@ -519,8 +520,9 @@ function publicar(S) {
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;
   // O histórico guarda uma linha por capítulo publicado.
-  S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa }];
-  s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  const limpo = !!RP.carreira?.limpo(s, restantes, estragos, soltas);
+  S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa, limpo }];
+  s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, limpo, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
 RP.motor = { PACIENCIA, MAXIMO, EDICOES, temMais, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, migrar, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };

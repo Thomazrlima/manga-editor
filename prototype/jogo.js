@@ -498,7 +498,7 @@ const TELAS = {
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}</div>`,
   mesa: () => {
-    if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais erros antes de publicar.</p>${recordeHTML()}<button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
+    if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram.</p>${RP.carreira.edicaoHTML(S, M.fechamento(S))}${recordeHTML()}<button type="button" class="forte grande" data-a="reabrir">Reabrir a edição ${S.edicao}</button><p>Os erros são sorteados de novo. O aviso continua valendo.</p><button type="button" data-a="reiniciar">Recomeçar do zero</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = !M.temMais(S);
     if (tudo) anotaRecorde();
     const envelope = (c, i) => {
@@ -511,7 +511,7 @@ const TELAS = {
     const naCapa = S.capa && M.caso(S, S.capa);
     const moldura = S.edicao > 1 && !tudo ? `<div class="moldura${naCapa ? ' cheia' : ''}" data-moldura>${naCapa ? `<span class="impresso">${naCapa.capa()}</span>` : ''}<p><b>Capa ×2</b><span>${naCapa ? esc(naCapa.serie) : M.podeCapa(S) ? 'Arraste um envelope (ou toque na ★)' : 'Sem capa nesta edição'}</span></p></div>` : '';
     const abaixo = tudo && M.fechamento(S).valor < M.minima(S);
-    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${abaixo ? `<p class="aviso-final" role="alert">Último aviso: a nota ficou abaixo de ${numero(M.minima(S))}. Se acontecer de novo, a revista fecha.</p>` : ''}${tudo ? '' : `<p class="minima">Nota mínima: <b>${numero(M.minima(S))}</b>${S.aviso ? ' · já houve um aviso' : ''}</p>`}${M.fechada(S) ? notaHTML(M.fechamento(S)) : ''}${moldura}
+    return `<div class="mesa-redacao"><div class="estoque"><h2>Edição ${S.edicao}</h2></div>${abaixo ? `<p class="aviso-final" role="alert">Último aviso: a nota ficou abaixo de ${numero(M.minima(S))}. Se acontecer de novo, a revista fecha.</p>` : ''}${tudo ? '' : `<p class="minima">Nota mínima: <b>${numero(M.minima(S))}</b>${S.aviso ? ' · já houve um aviso' : ''}</p>${RP.carreira.mesaHTML(S)}`}${M.fechada(S) ? notaHTML(M.fechamento(S)) + RP.carreira.edicaoHTML(S, M.fechamento(S)) : ''}${moldura}
     <div class="envelopes">${l.map(envelope).join('')}</div>
     ${tudo && ultima ? '<button type="button" class="forte grande" data-a="temporada">Fechar a temporada ➜</button>' : ''}
     ${tudo && !ultima ? '<button type="button" class="forte grande" data-a="proxima">Próxima edição ➜</button>' : ''}${tudo && S.plantao ? '<button type="button" data-a="temporada">Ver o balanço</button>' : ''}</div>`;
@@ -523,7 +523,7 @@ const TELAS = {
       const fala = saldo > 0 ? 'Quero você no próximo arco.' : saldo < 0 ? 'Acho que vou procurar outra revista.' : 'Foi puxado. Mas a gente fecha.';
       return `<li><span class="quem">${c.autor.retrato(saldo > 0 ? 'sorriso' : saldo < 0 ? 'triste' : 'neutro')}</span><div><b>${esc(c.serie)}</b><p>“${fala}”</p><span class="selos">${h.map((x) => `<em class="selo p${x.passo}">${x.edicao}${x.capa ? ' ★' : ''}</em>`).join('')}</span></div></li>`;
     }).join('');
-    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).slice(-6).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10 · ${milhar(vendidos(n))} exemplares</span>`).join('')}<span>Total vendido: <b>${milhar(Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0))}</b></span>${recordeHTML(true)}</p><ul>${linhas}</ul><div class="botoes"><button type="button" class="forte grande" data-a="plantao">${S.plantao ? 'Voltar à redação' : 'Seguir como chefe ➜'}</button><button type="button" data-a="reiniciar">Nova temporada</button></div></div>`;
+    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).slice(-6).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10 · ${milhar(vendidos(n))} exemplares</span>`).join('')}<span>Total vendido: <b>${milhar(Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0))}</b></span>${recordeHTML(true)}</p><ul>${linhas}</ul>${RP.carreira.balancoHTML(S)}<div class="botoes"><button type="button" class="forte grande" data-a="plantao">${S.plantao ? 'Voltar à redação' : 'Seguir como chefe ➜'}</button><button type="button" data-a="reiniciar">Nova temporada</button></div></div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -592,7 +592,7 @@ const vendidos = (n) => n.vendas ?? RP.vendas.exemplares(n.valor);
 // Quantos erros do capítulo foram pegos, e quais quadros saíram impressos com erro.
 function placarHTML(c, e, r) {
   const fora = c.erros.filter((er) => { const m = M.montar(c, er.quadro, e.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
-  return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<div><b>${nomeCurto(er.quadro)}</b>${er.dica ? `<span>${esc(er.dica.replace(/^Olhe (.*), com a bíblia e as regras na mão\./, 'Contrariava a bíblia ou as regras: $1.'))}</span>` : ''}</div></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
+  return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${RP.carreira.capituloHTML(S, r)}${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<div><b>${nomeCurto(er.quadro)}</b>${er.dica ? `<span>${esc(er.dica.replace(/^Olhe (.*), com a bíblia e as regras na mão\./, 'Contrariava a bíblia ou as regras: $1.'))}</span>` : ''}</div></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
 }
 // O recorde fica guardado à parte: sobrevive a recomeçar.
 const lerRecorde = () => { try { return JSON.parse(guarda.ler(CHAVE + '-recorde')) || null; } catch { return null; } };
@@ -778,6 +778,7 @@ const ACOES = {
   temporada: () => { S.fase = 'temporada'; som(media() >= 5 ? 'bom' : 'ruim'); vai(); },
   plantao: () => { if (!S.plantao) { S.plantao = true; if (!M.proximaEdicao(S)) { S.fase = 'mesa'; } chatCaso = null; aberta = false; } S.fase = 'mesa'; som('carimbo'); vai(); },
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
+  reabrir: () => { if (RP.carreira.reabrir(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   // Quem recomeça pode pular a prova.
   reiniciar: () => { S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
