@@ -352,7 +352,9 @@ function atualizaChat() {
   p.setAttribute('aria-label', `Clima com o autor: ${e.paciencia} de ${max}`);
   p.title = 'Clima com o autor';
   if (!prova && !S.sabeDoClima && e.paciencia !== e.max) { S.sabeDoClima = true; explicaClima = `${S.atual}:${e.chat.length}`; }
-  $('.pergunta', chat).textContent = explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor dele na próxima edição.' : '';
+  // Inventar é o único pedido que sorteia: a aba avisa enquanto estiver aberta.
+  $('.pergunta', chat).textContent = explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor dele na próxima edição.'
+    : qid && abaGrupo === 'Inventar' ? '🎲 Inventar é aposta: se combinar com a história, a nota e as vendas sobem; se não, caem.' : '';
   const rotulo = $('header small', chat); if (rotulo && !prova) rotulo.textContent = `${c.autor.rotulo ? c.autor.rotulo + ' · ' : ''}clima ${['péssimo', 'tenso', 'morno', 'normal', 'bom', 'ótimo'][e.paciencia] || 'normal'}`;
   chat.classList.toggle('sem-foco', !qid);
   chat.classList.toggle('prova', !!prova);
