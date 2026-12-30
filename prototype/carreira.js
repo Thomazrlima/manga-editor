@@ -51,9 +51,11 @@ const CARIMBOS = [
 const ganhos = (S, n) => !n.leitura || n.valor < RP.motor.minima(S) ? [] : CARIMBOS.filter((k) => k.vale(S, n)).map((k) => k.id);
 
 // Segunda chance: a edição que faliu a revista recomeça, com os erros sorteados de novo. O aviso continua valendo,
-// e a reimpressão fica anotada no balanço.
+// e a reimpressão fica anotada no balanço. Só uma vez por edição, senão a falência deixa de pesar.
+const podeReabrir = (S) => S.reaberta !== S.edicao;
 function reabrir(S) {
-  if (!RP.motor.fechada(S) || !(S.aviso && S.aviso < S.edicao) || RP.motor.fechamento(S).valor >= RP.motor.minima(S)) return false;
+  if (!podeReabrir(S) || !RP.motor.fechada(S) || !(S.aviso && S.aviso < S.edicao) || RP.motor.fechamento(S).valor >= RP.motor.minima(S)) return false;
+  S.reaberta = S.edicao;
   delete S.notas[S.edicao];
   S.historico = (S.historico || []).filter((h) => h.edicao < S.edicao);
   S.casos = {}; S.atual = null; S.capa = null; S.semente = RP.vendas.novaSemente();
@@ -98,5 +100,5 @@ function balancoHTML(S) {
     <h3>Carimbos ${CARIMBOS.filter((k) => tem[k.id]).length} de ${CARIMBOS.length}</h3><ul class="carimbos">${CARIMBOS.map((k) => `<li class="${tem[k.id] ? 'tem' : ''}"><b>${tem[k.id] ? '★' : '☆'} ${k.nome}</b><span>${k.como}</span></li>`).join('')}</ul></section>`;
 }
 
-RP.carreira = { TIPOS, tipoDe, limpo, sequencia, melhorSequencia, bonus, leitura, CARIMBOS, ganhos, reabrir, edicaoHTML, capituloHTML, balancoHTML };
+RP.carreira = { TIPOS, tipoDe, limpo, sequencia, melhorSequencia, bonus, leitura, CARIMBOS, ganhos, podeReabrir, reabrir, edicaoHTML, capituloHTML, balancoHTML };
 })();

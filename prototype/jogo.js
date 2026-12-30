@@ -518,7 +518,7 @@ const TELAS = {
     <p class="papel">Você é o editor-chefe de uma revista de mangá. Ache os erros antes de publicar.</p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}${semSalvar ? '<p class="sem-salvar" role="status">Este navegador não deixa salvar: ao fechar a página, o progresso se perde.</p>' : ''}</div>`,
   mesa: () => {
-    if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram.</p>${RP.carreira.edicaoHTML(S, M.fechamento(S))}${recordeHTML()}<button type="button" class="forte grande" data-a="reabrir">Reabrir a edição ${S.edicao}</button><p>Os erros são sorteados de novo. O aviso continua valendo.</p><button type="button" data-a="reiniciar">Recomeçar do zero</button></div>`; }
+    if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram.</p>${RP.carreira.edicaoHTML(S, M.fechamento(S))}${recordeHTML()}${RP.carreira.podeReabrir(S) ? `<button type="button" class="forte grande" data-a="reabrir">Reabrir a edição ${S.edicao}</button><p>Só dá para reabrir uma vez. Os erros são sorteados de novo e o aviso continua valendo.</p>` : '<p>Esta edição já tinha sido reaberta.</p>'}<button type="button" data-a="reiniciar">Recomeçar do zero</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = !M.temMais(S);
     if (tudo) anotaRecorde();
     const envelope = (c, i) => {

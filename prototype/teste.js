@@ -312,6 +312,7 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   nada(); M.fechamento(F, () => .5); assert(M.proximaEdicao(F)); nada(); M.fechamento(F, () => .5); assert(M.faliu(F)); assert(!K.ganhos(F, F.notas[2]).length);
   const nota1 = F.notas[1], memoria = JSON.stringify(F.memoria);
   assert(K.reabrir(F)); assert.equal(F.edicao, 2); assert.equal(F.aviso, 1); assert.equal(F.reimpressoes, 1); assert.notEqual(F.semente, 5); assert.deepEqual(F.casos, {}); assert(!F.notas[2]); assert.equal(F.notas[1], nota1); assert.equal(JSON.stringify(F.memoria), memoria); assert.equal(F.historico.length, 3);
+  { const G = JSON.parse(JSON.stringify(F)); for (const c of M.lista()) { M.abrirCaso(G, c.id); M.publicar(G); } M.fechamento(G, () => .5); assert(M.faliu(G)); assert(!K.podeReabrir(G) && !K.reabrir(G), 'uma reabertura por edição'); }
   resolve(F); const v = M.fechamento(F, () => .5); assert(!M.faliu(F)); assert(K.ganhos(F, v).includes('volta')); assert(M.proximaEdicao(F));
   // Nota salva antes da carreira não quebra o balanço nem a leitura
   assert.equal(K.edicaoHTML(F, { valor: 5, pegos: 1, total: 2 }), ''); assert.deepEqual(K.ganhos(F, { valor: 9, pegos: 9, total: 9 }), []);
