@@ -343,6 +343,11 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
 { const velha = { v: 7, fase: 'caso', atual: 'punho', edicao: 3, semente: 5, notas: { 2: { valor: 7 }, 3: { valor: 3 } }, memoria: {}, historico: [], casos: { punho: { edits: {} } } };
   const n = M.migrar(velha); assert.equal(n.edicao, 3); assert.deepEqual(n.casos, {}); assert.equal(n.fase, 'mesa'); assert.deepEqual(Object.keys(n.notas), ['2']); assert.equal(M.migrar(n), n);
   const primeira = { ...velha, edicao: 1 }; assert(M.migrar(primeira).casos.punho); }
+// Temporada ou edição já fechada atravessa a troca de conteúdo sem voltar atrás
+{ const casos = Object.fromEntries(M.lista().map((c) => [c.id, { edits: {}, chat: [], resultado: { total: 1 } }]));
+  const fim = { v: 7, fase: 'temporada', edicao: 5, semente: 5, notas: { 5: { valor: 7 } }, memoria: {}, historico: [], casos };
+  const n = M.migrar(fim); assert.equal(n.fase, 'temporada'); assert.deepEqual([Object.keys(n.notas), Object.keys(n.casos).length], [['5'], 3]);
+  n.casos.punho.edits['99-1'] = { estado: {} }; M.sanear(n); assert.equal(Object.keys(n.casos).length, 3); assert.deepEqual(n.casos.punho.edits, {}); assert(n.casos.punho.resultado); }
 // Jeitos de pedir: faz o pedido certo, não inventa com figura de linguagem e sabe o que é "isso"
 { const ver = (id, q, frases) => { const S = M.novo(), s = M.abrirCaso(S, id); M.abrirQuadro(S, q); for (const f of frases) M.enviar(S, f); return s.edits[q]?.estado || {}; };
   assert.equal(ver('cozinha', '1-1', ['ele é um leão']).ideia, undefined);

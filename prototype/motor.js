@@ -77,7 +77,8 @@ function migrar(d) {
   if (!d || !d.casos) return null;
   if (d.v === 7) {
     if (d.conteudo === CONTEUDO) return d;
-    if (!(d.edicao > 1) || !Object.keys(d.casos).length) return { ...d, conteudo: CONTEUDO };
+    // Edição já fechada não tem o que recomeçar: fica a nota, a falência ou o balanço da temporada como estavam.
+    if (!(d.edicao > 1) || !Object.keys(d.casos).length || (d.notas?.[d.edicao] && fechada(d))) return { ...d, conteudo: CONTEUDO };
     const notas = { ...d.notas };
     delete notas[d.edicao];
     return { ...d, conteudo: CONTEUDO, notas, casos: {}, atual: null, capa: null, historico: (d.historico || []).filter((h) => h.edicao < d.edicao), fase: d.fase === 'capa' ? 'capa' : 'mesa' };
@@ -102,7 +103,12 @@ function sanear(S) {
       const q = caso(S, id).quadros;
       inteiro = [s.foco, ...Object.keys(s.edits), ...s.chat.map((m) => m.quadro), ...(s.resultado?.cartas || []).map((k) => k.quadro)].every((x) => !x || q[x]);
     }
-    if (!inteiro) delete S.casos[id];
+    if (inteiro) continue;
+    // De uma edição já fechada fica o resultado, senão ela reabriria com a nota já dada e sem como avançar.
+    if (RP.casos[id] && s?.resultado && S.notas[S.edicao]) {
+      S.casos[id] = { ...s, edits: {}, chat: [], foco: null, resultado: { ...s.resultado, cartas: [] } };
+      if (S.fase === 'caso' && S.atual === id) S.fase = 'mesa';
+    } else delete S.casos[id];
   }
   if (S.fase === 'caso' && !S.casos[S.atual]) S.fase = 'mesa';
   return S;
