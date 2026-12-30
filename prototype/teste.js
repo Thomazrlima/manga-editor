@@ -370,6 +370,7 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
     ['faz ele assustado', 'cara', ['surpresa', 'riso', 'calma'], 'riso', 'surpresa'], ['quem tem o vidro é o outro', 'dono', ['daigo', 'tora', 'carne'], 'tora', 'daigo'],
     ['abaixa um pouco a chama', 'fogo', ['baixo', 'alto', 'aceso'], 'alto', 'baixo'], ['enxuga essas lágrimas', 'cara', ['choro', 'calma', 'riso'], 'choro', 'calma'],
     ['some com a outra faca', 'faca', ['duas', 'cabo', 'colher'], 'duas', 'cabo'], ['vira a oku pra gente', 'vista', ['frente', 'perfil', 'costas'], 'costas', 'frente'],
+    ['não pode ter barulho', 'som', ['enorme', 'sem', 'com'], 'com', 'sem'],
     ['o tora fica na esquerda', 'dono', ['daigo', 'tora', 'carne'], 'daigo', ''], ['o tora não consegue atacar assim', 'pose', ['ataca', 'encarada', 'joelhos'], 'ataca', '']])
     assert.equal(le(frase, assunto, valores, atual), vai, frase); }
 // Papo não vira pedido

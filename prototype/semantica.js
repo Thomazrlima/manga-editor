@@ -122,7 +122,7 @@ function chave(op) {
   return [op.id, op.id];
 }
 
-const NEGA = /\b(enxug\w+|para com|some com|sumir com|nada de|limp[ae] (?=(a |essa )?(nevoa|neblina))|nao|nao pode (estar|ser|ficar)|sem|nem|nunca|jamais|tira|tire|tirar|remove|remova|remover|para de|parar de|pare de|deixa de (estar|ser|ficar)|menos|chega de|em vez de|ao inves de)\b/;
+const NEGA = /\b(engol\w+|enxug\w+|para com|some com|sumir com|nada de|limp[ae] (?=(a |essa )?(nevoa|neblina))|nao|nao pode (estar|ser|ficar)|sem|nem|nunca|jamais|tira|tire|tirar|remove|remova|remover|para de|parar de|pare de|deixa de (estar|ser|ficar)|menos|chega de|em vez de|ao inves de)\b/;
 const QUEIXA = /\bnao (era|deveria|devia|tinha|seria|e para|e|pode)\b|\bera para\b|\b(deveria|devia|tinha que|tem que|precisa|podia|poderia)\b|\bpor que (?=\w)|\bcade\b|\bfalt(a|ou|ando)\b/;
 const RUIM = /\b(errad[oa]|estranh[oa]|esquisit[oa]|ruim|fei[oa]|nao faz sentido|nao combina|nao bate|incomoda|problema|absurdo|nada a ver)\b/;
 const ELOGIO = /\b(gostei|adorei|amei|otimo|otima|lindo|linda|perfeit[oa]|ficou (bom|boa)|esta (bom|boa|certo|certa|otimo)|show|massa|incrivel)\b/;
@@ -151,7 +151,7 @@ const MENOS = /\b(demais|muit[oa]s?|diminu\w+|abaix\w+|menos|reduz\w*)\b/;
 // Devolve { fazer: [opções], duvida: assunto, ausente: assunto, proibiu, queixa, elogio }.
 function entender(texto, ops, assunto) {
   // "Tá no cara errado": ali o cara é gente, não a expressão.
-  const t = corrige(limpa(texto)).replace(/\b(no|o|do|pro|outro) cara (?=errad|cert)|\boutro cara\b/g, (m) => m.replace('cara', 'lutador')), presentes = [...new Set(ops.map((o) => o.k[0]))];
+  const t = corrige(limpa(texto)).replace(/\bnao (pode|deve|devia|deveria) (ter|haver)\b/g, 'sem').replace(/\b(no|o|do|pro|outro) cara (?=errad|cert)|\boutro cara\b/g, (m) => m.replace('cara', 'lutador')), presentes = [...new Set(ops.map((o) => o.k[0]))];
   const queixa = QUEIXA.test(t) || RUIM.test(t);
   const res = { fazer: [], duvida: null, ausente: null, proibiu: false, queixa, elogio: ELOGIO.test(t) && !queixa, pergunta: queixa || t.includes('?') };
   const cortes = t.split(/[.;!?\n,]+|\bmas\b|\bporem\b|\be (?=tira|tem|deixa|poe|bota|coloca|faz|muda|troca|acende|apaga|quero|com |sem |[oa]s? (?!outr)|um |uma )/).map((x) => x.trim()).filter(Boolean);
