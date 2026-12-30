@@ -124,9 +124,13 @@ function dePerfil(f, cab, expr) {
 function combinar(semente, eixos, quantos, vale = () => true, min = 2) {
   let h = 0; for (const ch of semente) h = (h * 131 + ch.charCodeAt(0)) >>> 0;
   const um = (l) => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return l[(h >>> 16) % l.length]; };
-  const feitos = [];
-  for (let t = 0; feitos.length < quantos && t < quantos * 400; t++) {
-    const v = eixos.map(um);
+  const feitos = [], vistas = new Set(), todas = eixos.reduce((n, l) => n * l.length, 1);
+  // Combinação já sorteada não entra depois (as aceitas só crescem): não se confere de novo, e esgotadas todas, para.
+  // Sem isso a abertura do jogo gastava a maior parte do tempo repetindo a mesma conta.
+  for (let t = 0; feitos.length < quantos && vistas.size < todas && t < quantos * 400; t++) {
+    const v = eixos.map(um), chave = v.join();
+    if (vistas.has(chave)) continue;
+    vistas.add(chave);
     if (!vale(v) || feitos.some((f) => f.filter((x, i) => x !== v[i]).length < min)) continue;
     feitos.push(v);
   }

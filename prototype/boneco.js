@@ -344,10 +344,12 @@ for (const [nome, linha] of Object.entries(FAMILIAS)) {
   const [S, O, B, X, T] = linha.split('|').map((c) => c.split(' '));
   let h = 0; for (const ch of nome) h = (h * 131 + ch.charCodeAt(0)) >>> 0;
   const um = (l) => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return l[(h >>> 16) % l.length]; };
-  const feitas = [];
+  const feitas = [], vistas = new Set(), todas = S.length * O.length * B.length;
   // Só entra quem muda pelo menos duas peças grandes (sobrancelha, olho, boca) em relação às outras.
-  for (let t = 0; feitas.length < POR_FAMILIA && t < 6000; t++) {
-    const s = um(S), o = um(O), b = um(B), x = um(X), tomba = Number(um(T));
+  for (let t = 0; feitas.length < POR_FAMILIA && vistas.size < todas && t < 6000; t++) {
+    const s = um(S), o = um(O), b = um(B), x = um(X), tomba = Number(um(T)), chave = `${s} ${o} ${b}`;
+    if (vistas.has(chave)) continue;
+    vistas.add(chave);
     if (feitas.some((f) => (f.s === s) + (f.o[0] === o) + (f.b === b) >= 2)) continue;
     feitas.push(r(s, o, b, x === '-' ? [] : [x], 0, tomba));
   }
@@ -534,10 +536,12 @@ for (const [acao, linha] of Object.entries(ACOES)) {
   const [I, F1, T, P1, ar, maos] = linha.split('|').map((c) => c.split(' '));
   let h = 0; for (const ch of acao) h = (h * 131 + ch.charCodeAt(0)) >>> 0;
   const um = (l) => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return l[(h >>> 16) % l.length]; };
-  const feitos = [];
+  const feitos = [], vistas = new Set(), todas = I.length * F1.length * T.length * P1.length;
   // Cada corpo muda pelo menos duas peças (tronco, braço da frente, braço de trás, pernas) em relação aos outros.
-  for (let t = 0; feitos.length < PESSOAIS && t < 9000; t++) {
-    const v = [um(I), um(F1), um(T), um(P1)];
+  for (let t = 0; feitos.length < PESSOAIS && vistas.size < todas && t < 9000; t++) {
+    const v = [um(I), um(F1), um(T), um(P1)], chave = v.join();
+    if (vistas.has(chave)) continue; // já conferida: o resultado não mudaria
+    vistas.add(chave);
     if (feitos.some((f) => f.filter((x, i) => x === v[i]).length >= 3)) continue;
     // Mão não tapa o rosto nem atravessa o chão.
     const p = montarPose(Number(v[0]), BR[v[1]], BR[v[2]], PE[v[3]], Number(ar[0]));
