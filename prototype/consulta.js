@@ -13,7 +13,7 @@ const minima = () => `<p class="minima">Nota mínima desta edição: <b>${String
 
 function memoHTML() {
   const e = S().edicao, m = R.memo(e), de = e <= M.EDICOES ? ` de ${M.EDICOES}` : '';
-  return `<div class="folha-caderno" role="dialog" aria-modal="true" aria-label="Bilhete da edição ${e}"><p class="selo-ed">Edição ${e}${de}</p><h2>${esc(m.titulo)}</h2><p>${esc(m.recado)}</p><ul class="regras">${m.regras.map(([nome, texto]) => regra({ nome, texto }, true)).join('')}</ul>${minima()}<button type="button" class="forte grande" data-c="entendi">Entendi</button></div>`;
+  return `<div class="folha-caderno" role="dialog" aria-modal="true" aria-label="Bilhete da edição ${e}"><p class="selo-ed">Edição ${e}${de}</p><h2>${esc(m.titulo)}</h2><p>${esc(m.recado)}</p><ul class="regras">${m.regras.map(([nome, texto]) => regra({ nome, texto }, true)).join('')}</ul>${minima()}${e === 1 ? '<p>Abaixo dela, a revista leva um aviso. Na segunda vez, fecha.</p>' : ''}<button type="button" class="forte grande" data-c="entendi">Entendi</button></div>`;
 }
 function serieHTML(id) {
   const s = S(), b = R.biblia(s, id), antes = s.antes?.[id] || [];

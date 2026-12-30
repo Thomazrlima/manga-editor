@@ -315,7 +315,7 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   resolve(F); const v = M.fechamento(F, () => .5); assert(!M.faliu(F)); assert(K.ganhos(F, v).includes('volta')); assert(M.proximaEdicao(F));
   // Nota salva antes da carreira não quebra o balanço nem a leitura
   assert.equal(K.edicaoHTML(F, { valor: 5, pegos: 1, total: 2 }), ''); assert.deepEqual(K.ganhos(F, { valor: 9, pegos: 9, total: 9 }), []);
-  assert(!/NaN|undefined/.test(K.balancoHTML(F) + K.edicaoHTML(F, v) + K.mesaHTML(F)));
+  assert(!/NaN|undefined/.test(K.balancoHTML(F) + K.edicaoHTML(F, v)));
   console.log('Carreira: certo.'); }
 // Justiça: o conserto de todo erro muda o desenho ou a fala, o par de tempo/nocaute fecha o capítulo emendado,
 // quem não tem o vidro não recebe peça que desenha o vidro no Daigo, e todas as peças novas saem em alguma semente

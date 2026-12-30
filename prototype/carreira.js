@@ -87,7 +87,6 @@ function edicaoHTML(S, n) {
 }
 // O carimbo do capítulo, no placar.
 const capituloHTML = (S, r) => r.limpo ? `<p class="limpo">★ Capítulo limpo${sequencia(S.historico) > 1 ? ` · ${sequencia(S.historico)} seguidos` : ''}</p>` : '';
-const mesaHTML = (S) => { const n = sequencia(S.historico); return n > 1 ? `<p class="minima">★ ${n} capítulos limpos seguidos</p>` : ''; };
 // O balanço: a temporada somada e a coleção de carimbos.
 function balancoHTML(S) {
   const notas = Object.values(S.notas || {}).filter((n) => n.leitura), tipos = {};
@@ -97,5 +96,5 @@ function balancoHTML(S) {
     <h3>Carimbos ${CARIMBOS.filter((k) => tem[k.id]).length} de ${CARIMBOS.length}</h3><ul class="carimbos">${CARIMBOS.map((k) => `<li class="${tem[k.id] ? 'tem' : ''}"><b>${tem[k.id] ? '★' : '☆'} ${k.nome}</b><span>${k.como}</span></li>`).join('')}</ul></section>`;
 }
 
-RP.carreira = { TIPOS, tipoDe, limpo, sequencia, melhorSequencia, bonus, leitura, CARIMBOS, ganhos, reabrir, edicaoHTML, capituloHTML, mesaHTML, balancoHTML };
+RP.carreira = { TIPOS, tipoDe, limpo, sequencia, melhorSequencia, bonus, leitura, CARIMBOS, ganhos, reabrir, edicaoHTML, capituloHTML, balancoHTML };
 })();
