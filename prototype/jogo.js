@@ -149,7 +149,7 @@ function atualizaLivro(virada, refeito) {
 }
 function virou() {
   S.virou = true; $('.avancar')?.classList.remove('chama-botao');
-  premissa = false; $('.premissa')?.remove();
+  premissa = false; $('.premissa')?.remove(); lembraAbertos();
   som('folha'); salvar(); agendaGuia();
 }
 function virar(passo) {
@@ -654,9 +654,16 @@ function desenha() {
   RP.consulta?.depois();
 }
 RP.jogo = { estado: () => S, salvar };
+// A fala de chegada e o "Anteriormente" abertos ficam anotados no capítulo: recarregar não os perde.
+function lembraAbertos() {
+  const e = S.fase === 'caso' && E(); if (!e) return;
+  if (!!e.verEco === (modal === 'eco') && !!e.verFala === premissa) return;
+  e.verEco = modal === 'eco'; e.verFala = premissa; salvar();
+}
 // O autor entrega o envelope em cima da página; some ao tocar, e o retrato no topo traz de volta.
 function desenhaPremissa() {
   $('.premissa')?.remove();
+  lembraAbertos();
   const area = $('.area');
   if (!premissa || !area || E()?.resultado) return;
   const c = C();
@@ -664,7 +671,7 @@ function desenhaPremissa() {
 }
 function fechaPremissa() {
   if (!$('.premissa')) return;
-  premissa = false; $('.premissa').remove();
+  premissa = false; $('.premissa').remove(); lembraAbertos();
   // A fala cobria o cantinho: só agora faz sentido levantá-lo.
   if (S.fase === 'caso' && !C().oculto) agendaDobra();
 }
@@ -687,6 +694,7 @@ function publicarHTML() {
 }
 function desenhaModal() {
   const m = $('#modal');
+  lembraAbertos();
   m.hidden = !modal;
   m.innerHTML = modal === 'publicar' ? publicarHTML()
     : modal === 'pista' ? pistaHTML()
@@ -941,7 +949,7 @@ document.addEventListener('touchend', (ev) => {
   if (solta() && ev.cancelable) ev.preventDefault();
 });
 document.addEventListener('touchcancel', () => { descida = null; if (arrasto) { arrasto.dx = 0; solta(); } });
-largo.addEventListener('change', () => { modal = null; fechaEspia(); arrasto = null; desenha(); recuaHistorico(); marcaHistorico(); });
+largo.addEventListener('change', () => { const caderno = RP.consulta?.caderno(); fechaEspia(); arrasto = null; desenha(); if (caderno) RP.consulta.reabre(); recuaHistorico(); marcaHistorico(); });
 
 document.body.insertAdjacentHTML('afterbegin', arte.DEFS);
 function retomar(d) {
@@ -951,8 +959,10 @@ function retomar(d) {
     const novo = M.novo();
     S = M.sanear({ ...novo, ...d });
   }
+  const e = S.fase === 'caso' && S.casos[S.atual];
+  if (e && !e.resultado) { modal = e.verEco && (S.antes?.[S.atual] || S.ecos?.[S.atual]?.length) ? 'eco' : null; premissa = !!e.verFala; }
   // Último recurso: se nem assim a tela monta, começa de novo (o recorde fica à parte).
-  try { desenha(); } catch (erro) { console.warn('partida salva descartada', erro); S = M.novo(); modal = null; desenha(); }
+  try { desenha(); } catch (erro) { console.warn('partida salva descartada', erro); S = M.novo(); modal = null; premissa = false; desenha(); }
   // Depois de recarregar, o histórico pode estar mais fundo que a tela.
   const sobra = (history.state?.n || 0) - nivel();
   if (sobra > 0) history.go(-sobra); else marcaHistorico();

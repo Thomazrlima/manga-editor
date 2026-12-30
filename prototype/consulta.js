@@ -57,5 +57,5 @@ document.addEventListener('keydown', (ev) => {
 // O "voltar" do aparelho é tratado em jogo.js: fecha o caderno sem sair do capítulo.
 const caderno = () => el?.dataset.tipo === 'consulta';
 
-RP.consulta = { botao, depois, caderno, fecha: () => { if (caderno()) fecha(); } };
+RP.consulta = { botao, depois, caderno, fecha: () => { if (caderno()) fecha(); }, reabre: () => mostra('consulta') };
 })();
