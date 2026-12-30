@@ -92,6 +92,9 @@ const CONVERSA = {
     duvidou: ['Rin: É o que está no quadro. Saku: quer que mude?', 'Saku: olha bem! Rin: e diga se é para alterar.', 'Rin: O desenho responde. Saku: mas eu mudo se quiser.', 'Saku: foi assim que eu fiz. Rin: algum problema?']
   }
 };
+CONVERSA.farol.papo = ['Ah, é? Me conta depois, com chá. E o quadro, mudo alguma coisa?', 'Entendo. Quer que isso vá para o desenho? Se quiser, pede.', 'Gosto quando você conversa. Mas não vou mexer sem você pedir.'];
+CONVERSA.punho.papo = ['Legal. E o quadro? Mexo ou não mexo?', 'Depois você conta. Agora fala do desenho.', 'Hm. Se quiser isso no quadro, manda desenhar.'];
+CONVERSA.cozinha.papo = ['Saku: sério? Rin: foco. Mudamos algo no quadro?', 'Rin: Anotado, mas não é pedido, certo? Saku: se for, eu desenho!', 'Saku: conta mais! Rin: depois do fechamento.'];
 for (const id in CONVERSA) Object.assign(C[id].autor.voz, CONVERSA[id]);
 // Mais jeitos de dizer a mesma coisa; o jogo sorteia sem repetir até gastar a lista.
 const MAIS = {

@@ -72,6 +72,8 @@ function interpretar(texto, ctx = {}) {
   const aspas = texto.match(/["“](.+?)["”]/);
   if (aspas && ctx.fala !== undefined) return { fala: aspas[1] };
   if (SEMPEDIDO.test(sem(texto))) return null;
+  // Conversa fiada ("eu amo gatos", "meu cachorro morreu") não manda desenhar nada.
+  if (/^\s*(eu (amo|adoro|odeio|tenho|vi|sou|li)|meu|minha|ontem|amanh[ãa])(\s|$)/i.test(texto)) return null;
   for (const parte of texto.split(/[,.;!?\n]+|\bmas\b|\bporém\b|\bem vez\b/i)) {
     const x = trecho(parte); if (!x.c.length) continue;
     const { tem, acao, neg, coisa } = x, tira = acao === 'remover' || acao === 'desligar' || neg;

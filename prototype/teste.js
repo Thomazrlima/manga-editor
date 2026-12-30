@@ -356,3 +356,5 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(ver('punho', '2-3', ['o tora nao tem punho de vidro']).dono, 'daigo');
   assert.deepEqual(ver('punho', '2-1', ['tira o barulho e as linhas']), { som: false, linhas: false });
   assert.equal(ver('cozinha', '1-2', ['quero ela sorrindo e com um gato']).ideia, 'animal'); }
+// Papo não vira pedido
+{ const S = M.novo(), s = M.abrirCaso(S, 'farol'); M.abrirQuadro(S, '1-2'); for (const f of ['eu amo gatos', 'meu cachorro morreu', 'a chuva lá fora ta forte', 'ele parece triste', 'oi tudo bem', 'como você está?']) M.enviar(S, f); assert.deepEqual(s.edits, {}); }

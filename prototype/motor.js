@@ -443,6 +443,9 @@ function enviar(S, texto) {
   if (/\b(muda|mude|troca|troque|escreve|reescreve|reescreva)\w* (a |o |essa |esse )?(fala|texto|dialogo|balao)/.test(t)) return responde(c, s, 'fala_nao', 'As falas eu não reescrevo.', 'serio');
   // "Ela tá chorando?": pergunta sobre o desenho não é ordem.
   if (/\?\s*$/.test(texto) && /^(e )?((ela|ele|isso|essa \w+|esse \w+|o \w+|a \w+) )?(esta|ta|e|tem|continua) /.test(t) && !/\b(nao|cade|por que|pq|devia|deveria|era|seria|sem|pode|podia|da pra)\b/.test(t)) return responde(c, s, 'duvidou', 'Olha o quadro. Quer que eu mude?', 'serio');
+  // Papo sobre o mundo lá fora, ou impressão ("ele parece triste"), não é ordem.
+  if (/^(eu (amo|adoro|odeio|tenho|vi|sou|li)|meu|minha|ontem|amanha)\b|\bla fora\b/.test(t) && !/\b(poe|bota|coloca|faz|deixa|tira|muda|desenha|quero)\b/.test(t)) return responde(c, s, 'papo', 'Hm. E o quadro, muda alguma coisa?', 'sorriso');
+  if (/^((ela|ele|isso|essa \w+|esse \w+|[oa] \w+) )?parece\w* /.test(t) && !/ (um|uma) /.test(t)) return responde(c, s, 'duvidou', 'Olha o quadro. Quer que eu mude?', 'serio');
   // "Tira isso", "não gostei, tira": sem assunto na frase, é o do que o autor perguntou ou a última mexida.
   const solto = /^((nao )?(gostei|curti|quero)( disso| nao)?[, ]+)?(tira|tire|remove|remova|some com|apaga|apague)( (isso|ele|ela|esse negocio|essa coisa|ai|dai|logo|por favor))*[.! ]*$/.test(t);
   let dito = texto;
