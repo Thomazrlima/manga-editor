@@ -371,7 +371,7 @@ function atualizaChat() {
   $('.pergunta', chat).textContent = prova && qid && !provaPronta() ? 'É este o erro? Toque numa carta para consertar.'
     : explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor de quem desenha na próxima edição.'
     : qid && abaGrupo === 'Inventar' ? '🎲 Inventar é aposta: se combinar com a história, a nota e as vendas sobem; se não, caem.' : '';
-  const rotulo = $('header small', chat); if (rotulo && !prova) rotulo.textContent = `${c.autor.rotulo ? c.autor.rotulo + ' · ' : ''}clima ${['péssimo', 'tenso', 'morno', 'normal', 'bom', 'ótimo'][e.paciencia] || 'normal'}`;
+  const rotulo = $('header small', chat); if (rotulo && !prova) rotulo.innerHTML = `${c.autor.rotulo ? `<span>${esc(c.autor.rotulo)}</span>` : ''}<span>clima ${['péssimo', 'tenso', 'morno', 'normal', 'bom', 'ótimo'][e.paciencia] || 'normal'}</span>`;
   chat.classList.toggle('sem-foco', !qid);
   chat.classList.toggle('prova', !!prova);
   const sig = qid ? S.atual + qid + JSON.stringify(e.edits[qid] || {}) : '';
@@ -589,7 +589,7 @@ const TELAS = {
       const fala = saldo > 0 ? 'Quero você no próximo arco.' : saldo < 0 ? 'Acho que vou procurar outra revista.' : 'Foi puxado. Mas a gente fecha.';
       return `<li><span class="quem">${c.autor.retrato(saldo > 0 ? 'sorriso' : saldo < 0 ? 'triste' : 'neutro')}</span><div><b>${esc(c.serie)}</b><p>“${fala}”</p><span class="selos">${h.map((x) => `<em class="selo p${x.passo}">${x.edicao}${x.capa ? ' ★' : ''}</em>`).join('')}</span></div></li>`;
     }).join('');
-    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).slice(-6).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10 · ${milhar(vendidos(n))} exemplares</span>`).join('')}<span>Total vendido: <b>${milhar(Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0))}</b></span>${recordeHTML(true)}</p><ul>${linhas}</ul>${RP.carreira.balancoHTML(S)}<div class="botoes"><button type="button" class="forte grande" data-a="plantao">${S.plantao ? 'Voltar à redação' : 'Seguir como chefe ➜'}</button><button type="button" data-a="reiniciar">Nova temporada</button></div></div>`;
+    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).slice(-6).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10 · ${milhar(vendidos(n))} exemplares</span>`).join('')}<span class="total">Total vendido: <b>${milhar(Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0))}</b></span>${recordeHTML(true)}</p><ul>${linhas}</ul>${RP.carreira.balancoHTML(S)}<div class="botoes"><button type="button" class="forte grande" data-a="plantao">${S.plantao ? 'Voltar à redação' : 'Seguir como chefe ➜'}</button><button type="button" data-a="reiniciar">Nova temporada</button></div></div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -638,10 +638,10 @@ function banca() {
   const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: misturar(DO_AUTOR[r.passo], r.semente)[0] }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
-    ${placarHTML(c, e, r)}
+    <div class="mural-lado">${placarHTML(c, e, r)}
     ${apostaHTML(r.aposta)}
-    ${M.temMais(S) ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
-    ${posts.map(postHTML).join('')}</div>
+    ${M.temMais(S) ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}</div>
+    <div class="mural-posts">${posts.map(postHTML).join('')}</div></div>
     <div class="botoes"><button type="button" data-a="reler">Ver impresso</button><button type="button" class="forte grande" data-a="mesa">Voltar à mesa</button></div></div>`;
 }
 

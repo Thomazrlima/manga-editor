@@ -9,7 +9,7 @@ let el = null, aba = 'regras';
 const botao = () => '<button type="button" class="redondo caderno" data-c="abrir" aria-label="Regras e bíblia da série"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q4-2 9 1q5-3 9-1v14q-4-2-9 1q-5-3-9-1zM12 6v14"/></svg></button>';
 const lista = (l) => `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const regra = (r, nova) => `<li${nova ? ' class="nova"' : ''}><b>${esc(r.nome)}</b>${nova ? '<em>nova</em>' : ''}<p>${esc(r.texto)}</p></li>`;
-const minima = () => `<p class="minima">Nota mínima desta edição: <b>${String(M.minima(S())).replace('.', ',')}</b></p>`;
+const minima = () => `<p class="minima">Nota mínima desta edição: <b>${M.minima(S()).toFixed(1).replace('.', ',')}</b></p>`;
 
 function memoHTML() {
   const e = S().edicao, m = R.memo(e), de = e <= M.EDICOES ? ` de ${M.EDICOES}` : '';
