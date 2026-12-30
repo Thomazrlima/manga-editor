@@ -21,8 +21,8 @@ const A = {
   nivel: { nome: 'a tigela', alvo: r('tigela|sopa|caldo|prato|cumbuca|comida|ramen|comer|bebeu|comeu'), v: {
     transbordando: r('transbord\\w*'), quase: r('restinho|um gole|quase nada'),
     metade: r('metade|meio cheia|quase (vazia|cheia)|um pouco'),
-    vazia: r('vazi\\w*|esvazi\\w*|sem (a )?sopa|sem nada|comeu tudo|bebeu tudo|acabou|terminou|ja (comeu|bebeu)'),
-    cheia: r('chei[ao]|ench\\w+|com sopa|sopa na tigela') } },
+    vazia: r('tomou tudo|(tira|tire|tirar)\\w* (a |o )?(sopa|comida|caldo)|ainda (tem|esta com) (a )?(sopa|comida|caldo)|vazi\\w*|esvazi\\w*|sem (a )?sopa|sem nada|comeu tudo|bebeu tudo|acabou|terminou|ja (comeu|bebeu)'),
+    cheia: r('(poe|ponha|bota|bote|coloca|coloque) (mais )?(a |o )?(comida|sopa|caldo)|(falt\\w+|cade) (o |a )?(caldo|sopa|comida)|chei[ao]|ench\\w+|com sopa|sopa na tigela') } },
   cara: { nome: 'a expressão', alvo: r('cara\\b|rosto|expressao|feicao|semblante|olhar|boca'), v: {
     encanto: r('encantad\\w+|olhos brilhando'), cansaco: r('cansad\\w+|exaust\\w+|com sono'), vergonha: r('vergonha|envergonhad\\w+|corad\\w+|timid\\w+'), duvida: r('desconfiad\\w+|em duvida|confus\\w+'),
     choro: r('chor\\w+|lagrima|triste\\w*'), raiva: r('raiva|brav\\w+|furios\\w+|irritad\\w+|zangad\\w+|puto|puta'),
@@ -62,7 +62,7 @@ const A = {
   fala: { nome: 'a fala', alvo: r('fala\\b|falas|balao|texto|frase|dialogo|legenda|escrito'), v: {
     sem: r('sem (a )?(fala|balao|texto|frase|legenda)|(tira|tire|tirar|remove|apaga|corta)\\w* (a |o |essa |esse )?(fala|balao|texto|frase|legenda)|calad[oa]|em silencio|silencio') , outra: r('(troca|muda)\\w* (a )?(fala|frase)') } },
   dono: { nome: 'o punho de vidro', alvo: r('vidro|punho|mao\\b|braco|soco|cristal'), v: {
-    carne: r('mao de carne|mao normal|sem (o )?vidro|tira\\w* (o )?vidro|de carne'), tora: r('tora|grandao|loiro|gigante dele'), daigo: r('daigo|magro|moreno|protagonista|de vidro|cristal|(devolve|cade|falta)\\w* (o )?(punho de )?vidro') } },
+    carne: r('mao de carne|mao normal|sem (o )?vidro|tira\\w* (o )?vidro|de carne'), tora: r('tora|grandao|loiro|gigante dele'), daigo: r('daigo|magro|moreno|protagonista|de vidro|cristal|(devolve|cade|falt)\\w* (o )?(punho de )?vidro|vidro (sumiu|faltou)|sumiu o vidro') } },
   pose: { nome: 'o Tora', alvo: r('tora|grandao|grandalhao|gigante|loiro|pose|braco'), v: {
     encarada: r('encar\\w+'), bloqueio: r('defend\\w+|bloque\\w+'), joelhos: r('joelh\\w+|ajoelh\\w+'), chute: r('chut\\w+'), corrida: r('corre\\w*|corra\\b'), rugido: r('ruge|rugi\\w+|gritando'),
     caindo: r('cai\\w*|caindo|caiu|derrub\\w+|nocaute|no chao|pro chao|para o chao|apanhou|tomb\\w+|perdeu'), comemora: r('comemor\\w+|vitoria|ganhou|venceu|braco\\w* para cima'), ataca: r('atac\\w+|salt\\w+|pul[ao]\\w*|bate\\w*|(da|dar|solta\\w*|manda\\w*) um golpe') } },
@@ -127,7 +127,7 @@ const ELOGIO = /\b(gostei|adorei|amei|otimo|otima|lindo|linda|perfeit[oa]|ficou 
 const DEMAIS = /\bdemais\b|\bmuito\b.*\bpara\b/;
 
 // O contrário natural de um valor, quando existe: reclamar de um é pedir o outro.
-const OPOSTOS = { faca: { lamina: 'cabo', cabo: 'lamina' }, lua: { cheia: 'minguante', minguante: 'cheia' }, fogo: { apagado: 'aceso', aceso: 'apagado' }, hora: { dia: 'noite', noite: 'dia' }, farol: { apagado: 'aceso', aceso: 'apagado' }, barba: { sem: 'com', com: 'sem' } };
+const OPOSTOS = { nivel: { cheia: 'vazia', vazia: 'cheia' }, faca: { lamina: 'cabo', cabo: 'lamina' }, lua: { cheia: 'minguante', minguante: 'cheia' }, fogo: { apagado: 'aceso', aceso: 'apagado' }, hora: { dia: 'noite', noite: 'dia' }, farol: { apagado: 'aceso', aceso: 'apagado' }, barba: { sem: 'com', com: 'sem' } };
 const VOCABULARIO = ('sorrindo chorando chorar assustado apagado apagar acende acender noite minguante crescente tigela vazia cheia vidro comemora caindo chuva chovendo barba lamina mancha caderno '
   + 'expressao sombra onomatopeia linhas perfil costas apontando monstro fantasma explosao brilho sombrio lembranca entardecer tempestade neblina raiva triste feliz surpresa vergonha panela caldo joelhos colher').split(' ');
 function quase(a, b) {
@@ -188,7 +188,7 @@ function entender(texto, ops, assunto) {
       let quer = null;
       if (trocado) quer = trocado;
       else if (jaE && !res.elogio && (negado || NEGA.test(antes) || MENOS.test(parte)) && !/\bnao pode\b/.test(antes)) quer = descanso, res.pergunta = true;
-      else if (queixa) quer = NEGA.test(antes.replace(QUEIXA, '')) || /\bnao pode\b/.test(antes) ? null : alvo || (jaE ? descanso : contrario);
+      else if (queixa) quer = NEGA.test(antes.replace(QUEIXA, '')) || (/\bnao pode\b/.test(antes) && !(jaE && a !== 'pose')) ? null : alvo || (jaE ? descanso : contrario);
       else if (/\bnao (esquenta|ferve|cozinha|funciona|da para|faz sentido)\b/.test(parte) && contrario) quer = contrario, res.pergunta = true;
       else if (descreve && descanso) quer = descanso, res.pergunta = true;
       else if (negado) {
