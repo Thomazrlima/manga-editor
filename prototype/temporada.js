@@ -242,7 +242,7 @@ const CAMERAS = [[1.08, .35, .55], [1.14, .65, .45], [1.18, .5, .4], [1.1, .5, .
 const SEM_CAMERA = (id, peca) => (id === 'punho' && ['1-3', 'R', 'P'].includes(peca.base)) || (id === 'farol' && !!peca.muda.gente);
 
 // Cada quadro de passagem ganha também outro canto do mesmo lugar. Nada disto é conferido pelos erros.
-const CANTOS = { sala: ['b', 'c', 'd'], feixe: ['perto', 'longe', 'baixo'], porta: ['', 'b'], escada: ['b', 'n'], liso: ['b', 'c', ''], lente: ['', 'b'], cais: ['poste', 'barco', ''], rocha: ['mare', ''] };
+const CANTOS = { sala: ['b', 'c', 'd'], feixe: ['perto', 'longe', 'baixo'], porta: ['', 'b'], escada: ['b', ''], liso: ['b', 'c', ''], lente: ['', 'b'], cais: ['poste', 'barco', ''], rocha: ['mare', ''] };
 const CANTOS_SALA = ['', 'b', 'c', 'd'];
 const FUNDOS = {
   cozinha: { quadros: ['1-2', '2-1', '2-2', '2-3', '3-1', '3-3'], nomes: ['potes', 'plantas', 'azulejo', 'cortina', 'lampioes', 'conchas'] },
