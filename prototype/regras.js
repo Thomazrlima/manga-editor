@@ -42,9 +42,8 @@ function biblia(S, id) {
   const fatos = [...(trocou ? ['Daigo é o magro. Tora é o loiro grande, e agora o punho de vidro é dele.', BASICO.punho[1]] : BASICO[id] || []), ...(S.edicao > 1 && T ? T.fatos(id, S.edicao) : [])];
   const impresso = [];
   if (S.edicao > 1 && T) impresso.push(...T.canon(id, RP.motor.caso(S, id).canon || m));
-  // Só as últimas cinco: no plantão a lista não pode virar uma parede.
-  for (const h of (S.historico || []).filter((h) => h.caso === id && h.edicao < S.edicao).slice(-5)) impresso.push(`Edição ${h.edicao}: saiu ${h.passo > 0 ? 'sem falhas' : h.passo < 0 ? 'cheio de problemas' : 'com deslizes'}.`);
-  impresso.push(...(S.ecos?.[id] || []));
+  // Só o que é da história: humor do autor e placar de edições passadas não ajudam a conferir um quadro.
+  impresso.push(...(S.ecos?.[id] || []).filter((l) => !/(o|ao) autor\b|ele volta com/.test(l)));
   return { fatos, impresso };
 }
 
