@@ -95,7 +95,7 @@ const COMENTARIOS = [
   [['Kenta', '{x}!!! MELHOR COISA DO ANO.'], ['Mei', 'Já fiz desenho de fã com {x}. Não largo mais.'], ['Kiyo', 'Todo mundo na escola só fala disso: {x}.'], ['Haru', 'Comprei dois exemplares por causa disso: {x}!'], ['Dona Fumi', 'Até eu me arrepiei com {x}. Na minha idade!'], ['Nina', '{x} merecia a capa. Que ideia.']]
 ];
 const EXTRAS = [['Sr. Ueda', 'Uma novidade, vá lá. Várias, já é bagunça.'], ['Nina', 'Apareceu coisa demais nesse número. Fiquei tonta.'], ['Haru', 'Calma! Mais uma invenção? Não deu tempo de gostar da primeira.'], ['Dona Fumi', 'Era bicho, era barulho, era tudo junto.']];
-const frase = (t, k) => t.replaceAll('{x}', NOMES[k] || 'aquilo').replace(/^./, (l) => l.toUpperCase());
+const frase = (t, k) => t.replaceAll('{x}', NOMES[k] || 'aquilo').replace(/(^|[.!?] )(\p{Ll})/gu, (_, a, l) => a + l.toUpperCase());
 // Duas cartas sobre a aposta, de leitores diferentes; a mesma partida repete as mesmas.
 function cartas(S, a) {
   const l = COMENTARIOS[a.saida], n = l.length, i = Math.floor(acaso(S.semente, S.edicao, S.atual, a.k, 'carta') * n);

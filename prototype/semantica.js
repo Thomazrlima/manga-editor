@@ -78,7 +78,7 @@ const A = {
     mostrar: r('(quero )?ver o (punho|soco)|desenh\\w+ o soco|nao da (para )?ver|mostr\\w+ (o )?soco|clare\\w+|tira\\w* o preto|desenh\\w+ o soco'), preto: r('tudo preto|todo preto|preto|escur\\w+') } },
   rachas: { nome: 'as rachaduras', alvo: r('rachadura|rachad|trinca|racha\\b'), v: {
     1: r('(?<!mais )uma\\b|1\\b|so uma'), 2: r('duas|2\\b|dois'), 3: r('tres|3\\b') } },
-  revelar: { nome: 'quem está na porta', alvo: r('porta|quem\\b|pessoa|mao\\b|rosto'), v: {
+  revelar: { nome: 'a porta', alvo: r('porta|quem\\b|pessoa|mao\\b|rosto'), v: {
     rosto: r('mostr\\w+ (o rosto|a cara|quem)|rosto|a cara'), mao: r('so a mao|esconde\\w*|batente') } },
   lado: { nome: 'os lados', alvo: r('lados?\\b|espelhad'), v: {
     lado: r('(troc\\w+|invert\\w+|vir[ae]\\w*|mud\\w+) (o |os |de )?lados?|lado (errado|certo|contrario|trocado)|(do )?outro lado|ao contrario|invertid\\w+') } },

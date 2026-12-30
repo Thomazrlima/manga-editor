@@ -22,7 +22,7 @@ C.farol.autor.voz = {
   ofensa: ['...Entendi. Vou fingir que li outra coisa.', 'Isso machuca, sabia? Passei a noite nisso.'],
   desculpa: ['Tudo bem. Vamos voltar ao desenho.'],
   boiou: ['Não peguei a ideia. Me conta como você vê o quadro?', 'Hum. Disse isso olhando para qual pedaço?', 'Fiquei na dúvida do que é para desenhar.'],
-  qual: ['{x}... o que você sente que falta ali?', 'Fala de {x}? Me diz como você imagina.'],
+  qual: ['{x}... o que você sente que falta ali?', 'Sobre {x}: me diz como você imagina.'],
   nao_tem: ['Não desenhei {x} neste quadro. Pode ser outra coisa.', 'Aqui não tem {x}, chefe.'],
   ja: ['Já está assim. Olha com calma.'],
   ajuda: ['Pede do seu jeito: cara, gesto, céu, lugar... ou alguma invenção, se quiser me assustar.'],
@@ -67,15 +67,15 @@ C.cozinha.autor.voz = {
   estilo: ['Rin: Era a única linha que eu não escrevi, e você mexeu. Saku: ...eu gostava dela.', 'Saku: tirei. Rin: que conste que foi a pedido.'],
   desfez: ['Saku: voltou! Rin: ufa.', 'Rin: Restaurado. Saku: como se nada.'],
   opina: ['Rin: Repare sempre nos objetos. Saku: e na boquinha.', 'Saku: eu gosto quando dá fome. Rin: eu, quando faz sentido.', 'Rin: A fala e o desenho têm que contar a mesma coisa. Saku: ou brigar bonito.'],
-  elogio: ['Saku: ele elogiou! Rin: eu ouvi.', 'Rin: Obrigada. Saku: fala mais devagar pra eu curtir.'],
+  elogio: ['Saku: ganhamos elogio! Rin: eu ouvi.', 'Rin: Obrigada. Saku: fala mais devagar pra eu curtir.'],
   ofensa: ['Saku: ai. Rin: isso foi desnecessário.', 'Rin: Vou fingir que foi uma nota técnica. Saku: ...não foi.'],
   desculpa: ['Rin: Aceito. Saku: eu já tinha aceitado.'],
   boiou: ['Saku: hein? Rin: poderia reformular, chefe?', 'Rin: Não compreendi o pedido. Saku: nem eu, e olha que tentei.', 'Saku: é pra desenhar o quê? Rin: também gostaria de saber.'],
   qual: ['Rin: Sobre {x}: o que exatamente? Saku: é, conta!', 'Saku: {x}! Que que tem? Rin: seja específico.'],
-  nao_tem: ['Rin: Não há {x} neste quadro. Saku: procurei até atrás da panela.', 'Saku: cadê {x}? Rin: não aqui.'],
+  nao_tem: ['Rin: Neste quadro não há {x}. Saku: procurei até atrás da panela.', 'Saku: cadê {x}? Rin: não aqui.'],
   ja: ['Rin: Já está assim. Saku: olha de novo!'],
   ajuda: ['Saku: cara, clima, panela, lua... pode inventar também! Rin: com moderação.'],
-  dica: 'Rin: Como o senhor tem sido atencioso, uma confidência. Saku: a gente está com uma pulga:'
+  dica: 'Rin: Já que a chefia anda tão atenciosa, uma confidência. Saku: a gente está com uma pulga atrás da orelha:'
 };
 
 const CONVERSA = {
@@ -405,7 +405,7 @@ const MAIS = {
   "boiou": [
    "Saku: entendi metade. Rin: eu, um terço.",
    "Rin: Pode dar um exemplo? Saku: ou apontar!",
-   "Saku: hum? Rin: ele quis dizer... não sei.",
+   "Saku: hum? Rin: a ideia seria... não sei.",
    "Rin: O pedido está ambíguo. Saku: ou seja: hã?"
   ],
   "qual": [
@@ -416,7 +416,7 @@ const MAIS = {
   "nao_tem": [
    "Rin: Este quadro não tem {x}. Saku: juro que olhei.",
    "Saku: {x}? aqui não. Rin: confirmo.",
-   "Rin: {x} não consta. Saku: nem escondido."
+   "Rin: Não consta {x} aqui. Saku: nem escondido."
   ],
   "ja": [
    "Saku: já tá! Rin: confira.",
@@ -463,6 +463,29 @@ const PUXA = {
 };
 for (const id in PUXA) Object.assign(C[id].autor.voz, PUXA[id]);
 for (const id in MAIS) for (const l in MAIS[id]) C[id].autor.voz[l] = [...(C[id].autor.voz[l] || []), ...MAIS[id][l]];
+// Mais variação no que se repete: já está, fica, falas, ajuda.
+const EXTRA = {
+  farol: {
+    ja: ['Esse pedido o quadro já atende, chefe.', 'Olha de perto: já está do jeito que você falou.', 'Já fiz assim de primeira.'],
+    fica: ['Certo, não encosto.', 'Deixo como está, então.', 'Tudo bem. Gostava dele assim.'],
+    fala_nao: ['Texto é texto, chefe. Eu mexo no desenho.'],
+    ajuda: ['Diz o que incomoda: a luz, o céu, a cara, o lugar. O resto é comigo.'],
+    boiou: ['Essa eu não entendi. Diz o que você quer ver no quadro?']
+  },
+  punho: {
+    ja: ['Já tá no quadro, chefe.', 'Tá assim, ó. Olha.', 'Isso já foi.'],
+    fica: ['Não mexo em nada.', 'Tá. Fica do meu jeito.', 'Ótimo, menos serviço.'],
+    fala_nao: ['Texto não. Traço, sim.'],
+    ajuda: ['Diz o que tá errado: a pose, o vidro, a cara, o som. Eu risco.'],
+    compara: ['Modo de dizer, né? Deixei quieto.']
+  },
+  cozinha: {
+    ja: ['Rin: Já consta assim. Saku: desde o rascunho!', 'Saku: tá feito já! Rin: repare.'],
+    fica: ['Saku: então fica! Rin: registrado.', 'Rin: Nenhuma alteração. Saku: folga!'],
+    fala_nao: ['Saku: texto é território da Rin. Rin: e hoje não abro.'],
+    ajuda: ['Rin: Diga o objeto e o que há de errado. Saku: ou só a cara que quer ver!']
+  }
+};
 // Invenção é aposta: o ânimo diz o encaixe (alto, médio, baixo), o motivo diz por quê.
 const APOSTA = {
   farol: {
@@ -509,4 +532,5 @@ const APOSTA = {
   }
 };
 for (const id in APOSTA) Object.assign(C[id].autor.voz, APOSTA[id]);
+for (const id in EXTRA) for (const l in EXTRA[id]) C[id].autor.voz[l] = [...C[id].autor.voz[l], ...EXTRA[id][l]];
 })();

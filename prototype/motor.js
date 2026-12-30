@@ -56,7 +56,9 @@ function caso(S, id) {
     const novo = { ...base, ...(RP.temporada ? RP.temporada.capitulo(base, mem, S.edicao, S.semente) : base.continuacao(mem, S.edicao)) };
     const t = clima && base.tom?.[clima], postura = clima;
     // `chegada` é a fala curta para o balão sobre a página: com humor, é ele que aparece.
-    if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: t.saudacao, saudacao: `${t.saudacao} ${novo.autor.saudacao}` };
+    // Quem já abriu com "chefe" não repete o "chefe" na segunda frase.
+    const segue = !t ? '' : /chefe/i.test(t.saudacao) ? novo.autor.saudacao.replace(/^Chefe[,!]\s*/, '').replace(/, chefe(?=[.!?])/g, '').replace(/^./, (l) => l.toUpperCase()) : novo.autor.saudacao;
+    if (t) novo.autor = { ...novo.autor, ...t, postura, chegada: t.saudacao, saudacao: `${t.saudacao} ${segue}` };
     const extras = ENQUADRES.filter((o) => o.de <= S.edicao).map((o) => ({ ...o, enq: true }));
     novo.quadros = Object.fromEntries(Object.entries(novo.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...extras.filter((x) => !q.opcoes.some((o) => o.id === x.id))] }]));
     feitos.set(chave, novo);
@@ -292,7 +294,7 @@ function fala(c, s, lista, propria) {
   s.voltas[lista] = [...saidas, i];
   return l[i];
 }
-const responde = (c, s, lista, padrao, humor, troca) => { const t = fala(c, s, lista) || padrao; diz(s, troca ? encaixar(t, troca).replace(/^./, (l) => l.toUpperCase()) : t, humor); };
+const responde = (c, s, lista, padrao, humor, troca) => { const t = fala(c, s, lista) || padrao; diz(s, troca ? encaixar(t, troca).replace(/(^|Saku: |Rin: |[.!?] )(\p{Ll})/gu, (_, a, l) => a + l.toUpperCase()) : t, humor); };
 // "em {x}" com "a faca" vira "na faca", e assim por diante.
 const JUNTA = { em: 'n', de: 'd', por: 'pel' };
 const encaixar = (t, x) => t.replace(/\b(em|de|por) \{x\}/i, (tudo, p) => (/^[oa]s? /.test(x) ? (p[0] === p[0].toUpperCase() ? JUNTA[p.toLowerCase()].replace(/^./, (l) => l.toUpperCase()) : JUNTA[p.toLowerCase()]) + x : tudo.replace('{x}', x))).replace('{x}', x);
