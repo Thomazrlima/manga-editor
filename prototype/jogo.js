@@ -127,10 +127,13 @@ function atualizaLivro(virada, refeito) {
   const livro = $('#livro'); if (!livro) return;
   const e = E(), v = visiveis(), ps = paginas(C());
   livro.style.setProperty('--n', v.length);
+  // No computador não há quadro ampliado: a marca do que mudou vai na própria página.
+  const antigo = refeito && largo.matches && $(`[data-q="${refeito}"]`, livro), velho = antigo && $(':scope > svg:not([class])', antigo), falas = antigo ? [...antigo.querySelectorAll('.balao')].map((b) => b.textContent) : [];
   livro.innerHTML = livroHTML();
   livro.classList.remove('vira-esq', 'vira-dir');
   if (virada) { void livro.offsetWidth; livro.classList.add(virada > 0 ? 'vira-dir' : 'vira-esq'); }
   if (refeito) $(`[data-q="${refeito}"]`, livro)?.classList.add('refeito');
+  if (velho) marcaMudanca(velho, $(`[data-q="${refeito}"] > svg:not([class])`, livro), falas);
   const r = $('#regua'); if (r) r.value = ps.indexOf(v[0]);
   const n = $('#pagnum'); if (n) n.textContent = `${v.join('–')} / ${ps.length}`;
   const ant = $('.barra [data-a=ant]'), prox = $('.barra [data-a=prox]');
@@ -542,7 +545,8 @@ document.addEventListener('click', (ev) => {
     const b = document.elementFromPoint(x, y)?.closest('[data-a],[data-q],[data-c]');
     if (!b) return;
     const duplo = antes && timeStamp - antes.t < 350 && Math.hypot(x - antes.x, y - antes.y) < 30;
-    if (!duplo || b.dataset.a && b.dataset.a === antes.acao) b.click();
+    // Com detail 1: detail 0 é como o teclado clica, e o foco pularia.
+    if (!duplo || b.dataset.a && b.dataset.a === antes.acao) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));
   });
 }, true);
 const vai = (tipo = 'frente') => anima(tipo, () => { desenha(); window.scrollTo(0, 0); });
