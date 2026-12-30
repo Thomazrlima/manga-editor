@@ -467,7 +467,7 @@ const TELAS = {
       const fala = saldo > 0 ? 'Quero você no próximo arco.' : saldo < 0 ? 'Acho que vou procurar outra revista.' : 'Foi puxado. Mas a gente fecha.';
       return `<li><span class="quem">${c.autor.retrato(saldo > 0 ? 'sorriso' : saldo < 0 ? 'triste' : 'neutro')}</span><div><b>${esc(c.serie)}</b><p>“${fala}”</p><span class="selos">${h.map((x) => `<em class="selo p${x.passo}">${x.edicao}${x.capa ? ' ★' : ''}</em>`).join('')}</span></div></li>`;
     }).join('');
-    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10</span>`).join('')}</p><ul>${linhas}</ul><button type="button" class="forte grande" data-a="reiniciar">Nova temporada</button></div>`;
+    return `<div class="temporada"><span class="carimbao p${nota[1]}">${nota[0]}</span><p class="notas">${Object.entries(S.notas || {}).map(([e, n]) => `<span>Edição ${e}: <b>${numero(n.valor)}</b> de 10 · ${milhar(vendidos(n))} exemplares</span>`).join('')}<span>Total vendido: <b>${milhar(Object.values(S.notas || {}).reduce((t, n) => t + vendidos(n), 0))}</b></span></p><ul>${linhas}</ul><button type="button" class="forte grande" data-a="reiniciar">Nova temporada</button></div>`;
   },
   caso: () => {
     const e = E(), c = C();
@@ -516,11 +516,22 @@ function banca() {
   const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: misturar(DO_AUTOR[r.passo], r.semente)[0] }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
+    ${apostaHTML(r.aposta)}
     ${S.edicao < M.EDICOES ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
     ${posts.map(postHTML).join('')}</div>
     <div class="botoes"><button type="button" data-a="reler">Ver impresso</button><button type="button" class="forte grande" data-a="mesa">Mesa</button></div></div>`;
 }
 
+// A aposta em palavras, para o jogador aprender o que encaixa. Sem números.
+function apostaHTML(a) {
+  if (!a) return '';
+  const V = RP.vendas, linha = (rotulo, v) => `<div><dt>${rotulo}</dt><dd>${esc(v)}</dd></div>`;
+  const volta = S.edicao < M.EDICOES ? (a.saida >= 2 ? 'Volta no próximo capítulo. ' : 'Não volta no próximo capítulo. ') : '';
+  return `<section class="aposta s${a.saida}" aria-label="Sua aposta"><h3>🎲 Sua aposta</h3><dl>${linha('O que entrou', `${V.frase('{x}', a.k)} (${nomeCurto(a.quadro)})`)}${linha('Encaixe', V.ENCAIXES[a.nivel])}${linha('Como foi', V.SAIDAS[a.saida])}</dl>
+    <p>${volta}${a.extras ? 'As outras invenções só atrapalharam: uma por capítulo basta.' : ''}</p></section>`;
+}
+const milhar = (v) => v.toLocaleString('pt-BR');
+const vendidos = (n) => n.vendas ?? RP.vendas.exemplares(n.valor);
 const media = () => { const n = Object.values(S.notas || {}); return n.length ? n.reduce((a, x) => a + x.valor, 0) / n.length : 0; };
 const numero = (v) => v.toFixed(1).replace('.', ',');
 const sinal = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + numero(Math.abs(v));
@@ -531,8 +542,8 @@ function notaHTML(n) {
   const linha = (rotulo, v, classe = '') => `<li class="${classe}"><span>${rotulo}</span><b>${v}</b></li>`;
   const erros = n.erros ?? 1 + 8 * n.pegos / n.total;
   const series = (n.series || []).map((x) => linha(`${esc(x.serie)}${x.vezes > 1 ? ' <em>★ capa (vale 2×)</em>' : ''}`, `${x.pegos} de ${x.total}`, 'serie')).join('');
-  const porque = (v) => (n.detalhes || []).filter((d) => d.valor * v > 0).map((d) => `<li class="voz">${esc(leitor(d.leitor).arroba)}: “${esc(d.texto)}”</li>`).join('');
-  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="titulinho">Nota da edição</p><p class="valor"><b>${numero(n.valor)}</b><span>de 10</span>${rumo}</p><div class="regua-nota" aria-hidden="true"><i style="width:${n.valor * 10}%"></i></div><h3>${frase}</h3><ul>${series}${linha(`Erros pegos: ${n.pegos} de ${n.total}`, numero(erros), 'soma')}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) + porque(n.extra) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${n.dicas ? linha('Pistas usadas', sinal(n.dicas)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul></section>`;
+  const porque = (v, aposta = false) => (n.detalhes || []).filter((d) => !d.aposta === !aposta && d.valor * v > 0).map((d) => `<li class="voz">${esc(leitor(d.leitor).arroba)}: “${esc(d.texto)}”</li>`).join('');
+  return `<section class="boletim t${tom}" aria-label="Nota da edição"><p class="titulinho">Nota da edição</p><p class="valor"><b>${numero(n.valor)}</b><span>de 10</span>${rumo}</p><div class="regua-nota" aria-hidden="true"><i style="width:${n.valor * 10}%"></i></div><h3>${frase}</h3><ul>${series}${linha(`Erros pegos: ${n.pegos} de ${n.total}`, numero(erros), 'soma')}${n.extra ? linha('Seus acréscimos', sinal(n.extra)) + porque(n.extra) : ''}${n.aposta ? linha('Suas apostas', sinal(n.aposta)) + porque(n.aposta, true) : ''}${n.ruins ? linha('Mexidas ruins', sinal(n.ruins)) : ''}${n.semMotivo ? linha(`Mexidas sem motivo: ${n.soltas}`, `−${Math.abs(n.semMotivo).toFixed(2).replace('.', ',')}`) : ''}${n.dicas ? linha('Pistas usadas', sinal(n.dicas)) : ''}${linha('Humor da banca', sinal(n.sorte))}</ul><ul class="tiragem">${linha('Exemplares vendidos', milhar(vendidos(n)), 'soma-v')}${n.acumulado > n.vendas ? linha('Total até aqui', milhar(n.acumulado)) : ''}</ul></section>`;
 }
 const ecoHTML = (titulo, linhas) => linhas.length ? `<div class="eco"><h3>↪ ${titulo}</h3><ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '';
 const botaoSom = () => `<button type="button" class="redondo" data-a="mudo" aria-pressed="${mudo}" aria-label="${mudo ? 'Ligar o som' : 'Desligar o som'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${mudo ? '<path d="M15 9l6 6M21 9l-6 6"/>' : '<path d="M15 9q3 3 0 6M18 6q5 6 0 12"/>'}</svg></button>`;

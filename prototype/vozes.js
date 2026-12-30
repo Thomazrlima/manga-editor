@@ -448,4 +448,50 @@ const PUXA = {
 };
 for (const id in PUXA) Object.assign(C[id].autor.voz, PUXA[id]);
 for (const id in MAIS) for (const l in MAIS[id]) C[id].autor.voz[l] = [...(C[id].autor.voz[l] || []), ...MAIS[id][l]];
+// Invenção é aposta: o ânimo diz o encaixe (alto, médio, baixo), o motivo diz por quê.
+const APOSTA = {
+  farol: {
+    aposta_alto: ['Sabe que isso cabe aqui?', 'Essa eu desenho com vontade.', 'Acho que o leitor vai acreditar.'],
+    aposta_medio: ['Pode dar certo. Pode não dar.', 'Desenhei, mas é cara ou coroa.', 'Fiquei no meio do caminho com essa.'],
+    aposta_baixo: ['Fiz, mas acho que vão estranhar.', 'Está aí, com o coração apertado.', 'Não vejo isso dando certo.'],
+    motivo_kaiju: ['Um monstro engole o mistério: ninguém repara mais na culpa.', 'Este farol é sobre gente calada, não sobre bicho gigante.'],
+    motivo_animal: ['Um gato em farol não briga com nada, mas também não conta nada.', 'Bichinho é carinho; a história está pedindo outra coisa, ou não.'],
+    motivo_fantasma: ['Uma história de culpa aceita fantasma: é o Shun que ninguém esquece.', 'Fantasma combina com quem não consegue falar do que aconteceu.'],
+    motivo_maquina: ['Robô num farol velho desmancha a época inteira.', 'Metal e engrenagem não têm lugar nessa lembrança.'],
+    motivo_desastre: ['O mar é quase um personagem aqui; uma onda fala por ele.', 'Foi o mar que levou o barco. Ele voltar faz sentido.'],
+    motivo_explosao: ['Explosão grita, e este capítulo sussurra.', 'O drama mora no silêncio; um estouro apaga tudo.'],
+    palco_tema: ['E o assunto do capítulo puxa para isso.', 'Ainda por cima, é o tema desta edição.'],
+    palco_acao: ['Neste quadro já tem movimento, então aguenta.', 'O quadro é agitado: a entrada fica mais natural.'],
+    palco_estilo: ['Só que este quadro é o mais delicado: aqui pesa contra.', 'Logo no quadro que vive do silêncio...']
+  },
+  punho: {
+    aposta_alto: ['HA! Isso aqui é a nossa cara.', 'Agora sim. Aposto nisso.', 'Vai pegar. Sinto no braço.'],
+    aposta_medio: ['Meio a meio.', 'Pode colar. Pode não.', 'Fiz. Sorte pra nós.'],
+    aposta_baixo: ['Fiz. Vão torcer o nariz.', 'Isso aí não bate.', 'Contra a minha vontade.'],
+    motivo_kaiju: ['Luta boa aguenta um bicho grande pra socar.', 'Adversário maior nunca é demais.'],
+    motivo_animal: ['Bichinho corta a pancadaria no meio.', 'Ninguém quer soco do lado de um filhote.'],
+    motivo_fantasma: ['Fantasma não leva soco. Sem contato, sem luta.', 'Assombração esfria o sangue da briga.'],
+    motivo_maquina: ['Robô é pancada de metal. O leitor de luta compra.', 'Máquina apanha e revida: serve.'],
+    motivo_desastre: ['Onda na piscina seca... pode ser golpe, pode ser piada.', 'Água não luta. Mas faz barulho.'],
+    motivo_explosao: ['Punho de vidro e explosão nasceram um pro outro.', 'Estouro é o que o leitor de luta quer ver.'],
+    palco_tema: ['E o capítulo tá pedindo exatamente isso.', 'Ainda casa com o nome do capítulo.'],
+    palco_acao: ['Quadro de porrada ajuda.', 'No meio da ação entra liso.'],
+    palco_estilo: ['Mas no meu quadro preto? Estraga.', 'Justo no quadro parado. Aí não.']
+  },
+  cozinha: {
+    aposta_alto: ['Saku: essa eu quero muito! Rin: com base, concordo.', 'Rin: Boa aposta. Saku: ótima!', 'Saku: vai dar certo! Rin: provavelmente.'],
+    aposta_medio: ['Rin: Cinquenta por cento. Saku: eu torço pelos outros cinquenta.', 'Saku: hmm, pode ser. Rin: pode não ser.', 'Rin: Não sei prever. Saku: nem eu.'],
+    aposta_baixo: ['Rin: Sou contra, e registrei. Saku: desenhei suando.', 'Saku: fiz... Rin: não vão gostar.', 'Rin: Temo pelas vendas. Saku: eu pelo desenho.'],
+    motivo_kaiju: ['Rin: Um monstro numa cozinha pequena apaga a comida. Saku: não cabe nem na folha.', 'Saku: ele é maior que o balcão! Rin: e maior que a história.'],
+    motivo_animal: ['Saku: bicho e comida quentinha, é perfeito! Rin: conforto puxa conforto.', 'Rin: Um animal no balcão reforça o aconchego. Saku: e pede petisco!'],
+    motivo_fantasma: ['Rin: É uma história de saudade; uma presença cabe nela. Saku: a mãe, né...', 'Saku: alguém que volta pra jantar. Rin: a série é sobre isso.'],
+    motivo_maquina: ['Rin: Máquina quebra o calor de comida feita à mão. Saku: ele nem come!', 'Saku: robô na panela velha? Rin: destoa.'],
+    motivo_desastre: ['Rin: Água apaga o fogo e a calma juntos. Saku: meu caldo!', 'Saku: a onda leva a tigela! Rin: e o leitor junto.'],
+    motivo_explosao: ['Rin: Este é um mangá de sentar e comer. Saku: não de voar pelos ares.', 'Saku: explodiu a cozinha?! Rin: e o clima.'],
+    palco_tema: ['Rin: E a lua deste capítulo ajuda.', 'Saku: e combina com o momento da história!'],
+    palco_acao: ['Saku: e aqui tem panela e mão se mexendo, entra bem.', 'Rin: Num quadro movimentado, a surpresa passa melhor.'],
+    palco_estilo: ['Rin: Mas neste quadro não: ele vive do vazio.', 'Saku: logo aqui, no quadro quietinho?']
+  }
+};
+for (const id in APOSTA) Object.assign(C[id].autor.voz, APOSTA[id]);
 })();

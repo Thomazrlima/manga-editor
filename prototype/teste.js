@@ -1,6 +1,6 @@
 // node prototype/teste.js
 const fs = require('node:fs'), path = require('node:path');
-for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js', 'boneco.js']) require('./' + f);
+for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'vendas.js', 'motor.js', 'boneco.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
 require('./vozes.js'); require('./regras.js'); require('./temporada.js');
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
@@ -151,7 +151,7 @@ for (const [caso, q] of [['prova', '1-1'], ['cozinha', '1-3']]) { const S = M.no
   M.enviar(S, 'por quê?'); assert.match(s.chat.at(-1).texto, /a mãe manchou/); }
 // Pedido fora da história: ele diz que não vê sentido e faz, sem perguntar; conserto nunca leva esse aviso
 for (const c of M.lista()) { const S = M.novo(), s = M.abrirCaso(S, c.id), d = M.caso(S, c.id), qid = Object.keys(d.quadros)[0], falas = [...c.autor.voz.estranho, ...c.autor.voz.estranho_bom];
-  M.abrirQuadro(S, qid); M.escolher(S, d.quadros[qid].opcoes.findIndex((o) => o.id === 'inv_fantasma')); assert.equal(s.edits[qid].estado.ideia, 'fantasma'); assert(s.chat.some((m) => falas.includes(m.texto)), c.id + ' estranho');
+  M.abrirQuadro(S, qid); M.escolher(S, d.quadros[qid].opcoes.findIndex((o) => o.id === 'inv_fantasma')); assert.equal(s.edits[qid].estado.ideia, 'fantasma'); assert(c.autor.voz['aposta_' + globalThis.RP.vendas.encaixe(d, c.id, qid, 'fantasma').nivel].some((t) => s.chat.some((m) => m.texto?.startsWith(t))), c.id + ' reação à invenção');
   for (const er of d.erros) for (const o of d.quadros[er.quadro].opcoes) if (er.certo({ ...d.quadros[er.quadro].estado, ...o.muda }, o.fala ?? d.quadros[er.quadro].fala) && !/^(inv|cen)_/.test(o.id)) {
     s.edits = {}; M.abrirQuadro(S, er.quadro); const n = s.chat.length; M.escolher(S, d.quadros[er.quadro].opcoes.indexOf(o)); assert(!s.chat.slice(n).some((m) => falas.includes(m.texto)), `${c.id} ${er.quadro} ${o.id}: conserto chamado de sem sentido`); } }
 // Variações novas também se pedem por escrito
@@ -199,6 +199,53 @@ for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo b
 { const R = globalThis.RP.regras, S = M.novo(); S.semente = 3;
   for (const c of M.lista()) assert(R.biblia(S, c.id).fatos.length);
   for (const e of [2, 3, 4, 5]) { S.edicao = e; for (const c of M.lista()) { S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0, raspou: false, semSombra: false, dono: 'daigo' }; assert(R.biblia(S, c.id).impresso.length, `${c.id} ed${e}: bíblia sem o que já saiu`); } assert(R.minima(e) > R.minima(e - 1)); assert(R.regrasAte(e).length > R.regrasAte(e - 1).length); }
+}
+// Apostas e vendas
+{ const V = globalThis.RP.vendas;
+  for (const F in V.CHANCES) assert.equal(V.CHANCES[F].reduce((a, b) => a + b), 100, F);
+  // Cada autor sabe dizer o ânimo, o motivo de cada invenção e o peso do tema e do quadro
+  for (const c of M.lista()) for (const k of ['aposta_alto', 'aposta_medio', 'aposta_baixo', 'palco_tema', 'palco_acao', 'palco_estilo', 'motivo_kaiju', 'motivo_animal', 'motivo_fantasma', 'motivo_maquina', 'motivo_desastre', 'motivo_explosao']) assert(c.autor.voz[k]?.length >= 2, `${c.id} voz ${k}`);
+  // Os quadros de ação listados existem
+  const enc = (id, qid, k) => V.encaixe(casos[id], id, qid, k).F;
+  assert.equal(enc('farol', '1-1', 'kaiju'), -2); assert.equal(enc('farol', '4-2', 'fantasma'), 2); assert.equal(enc('farol', '6-3', 'fantasma'), 1); assert.equal(enc('cozinha', '1-1', 'animal'), 2); assert.equal(enc('punho', '2-1', 'explosao'), 2);
+  const jogar = (semente, caso, postos, extra = () => {}) => { const S = M.novo(); S.semente = semente; const s = M.abrirCaso(S, caso); for (const [q, k] of postos) { M.abrirQuadro(S, q); M.escolher(S, M.caso(S, caso).quadros[q].opcoes.findIndex((o) => o.id === 'inv_' + k)); } extra(S, s); return [S, M.publicar(S)]; };
+  // Só invenção sorteia
+  assert.equal(jogar(1, 'punho', [], (S) => { M.abrirQuadro(S, '1-1'); M.enviar(S, 'deixa sombrio'); })[1].aposta, null);
+  // A semente manda: desfazer, repetir ou trocar de ordem não muda o sorteio
+  const a = jogar(7, 'punho', [['1-1', 'kaiju']])[1].aposta;
+  assert.deepEqual(jogar(7, 'punho', [['1-1', 'kaiju']], (S) => { M.desfazer(S); M.escolher(S, M.caso(S, 'punho').quadros['1-1'].opcoes.findIndex((o) => o.id === 'inv_kaiju')); })[1].aposta, a);
+  assert.deepEqual(jogar(7, 'punho', [['2-1', 'animal'], ['1-1', 'kaiju']])[1].aposta.k, 'kaiju', 'vale a primeira na ordem dos quadros');
+  // Em muitas sementes saem os quatro desfechos, e melhor encaixe nunca piora o mesmo sorteio
+  const vistos = new Set(); for (let n = 1; n < 200; n++) { vistos.add(jogar(n, 'punho', [['1-1', 'kaiju']])[1].aposta.saida); for (let F = -2; F < 2; F++) assert(V.saida(F + 1, n / 200) >= V.saida(F, n / 200)); }
+  assert.equal(vistos.size, 4);
+  // Só o que deu certo volta; o que deu errado fica para trás
+  for (let n = 1; n < 60; n++) { const [, r] = jogar(n, 'farol', [['1-1', 'kaiju']]); assert.deepEqual(r.memoria.ideias, r.aposta.saida >= 2 ? ['kaiju'] : []); assert(r.cartas.filter((k) => k.quadro === '1-1').length >= 2); }
+  // Cada invenção a mais pesa 0,2 na nota e 3% nas vendas; dois erros passando cortam o ganho pela metade
+  let n = 1; while (jogar(n, 'punho', [['1-1', 'kaiju']])[1].aposta.saida < 2) n++;
+  const um = jogar(n, 'punho', [['1-1', 'kaiju']])[1].aposta, dois = jogar(n, 'punho', [['1-1', 'kaiju'], ['2-1', 'animal']])[1].aposta;
+  assert.equal(dois.extras, 1); assert(Math.abs(um.nota - dois.nota - .2) < 1e-9 && Math.abs(um.vendas - dois.vendas - .03) < 1e-9);
+  assert.equal(um.nota, [-1, -.4, .4, 1][um.saida] / 2);
+  // Limites da edição
+  const cap = (nota, vendas, capa) => ({ aposta: { nota, vendas }, capa });
+  assert.deepEqual(V.edicao([cap(1, .15), cap(1, .15), cap(1, .15, true)], 9, 9), { nota: 1.5, fator: 1.6 });
+  assert.deepEqual(V.edicao([cap(-1.4, -.18), cap(-1.4, -.18, true), cap(-1, -.12)], 9, 9), { nota: -2, fator: .6 });
+  assert.equal(V.edicao([cap(1, .15, true)], 9, 9).fator, 1.3);
+  assert.equal(V.edicao([cap(1, .15)], 2, 9).nota, 0, 'menos de um terço: sem ganho'); assert.equal(V.edicao([cap(1, .15)], 3, 9).nota, 1);
+  // Clima: invenção nunca sobe (nem rende a confidência); desencaixada desce
+  { const [, s] = (() => { const S = M.novo(), s = M.abrirCaso(S, 'punho'); s.paciencia = M.MAXIMO - 1; M.abrirQuadro(S, '1-1'); M.enviar(S, 'coloca um monstro'); M.enviar(S, 'poe uma explosao'); return [S, s]; })(); assert.equal(s.paciencia, M.MAXIMO - 1); assert(!s.confidencia); }
+  { const S = M.novo(), s = M.abrirCaso(S, 'farol'); M.abrirQuadro(S, '1-1'); M.enviar(S, 'coloca um robo'); assert.equal(s.paciencia, M.PACIENCIA - 1); }
+  // Mexer sem motivo em quadro certo: 0,15 cada, até 2; erro, pedido do autor e invenção não contam
+  { const soltas = (fazer) => jogar(3, 'punho', [], fazer)[1].soltas;
+    assert.equal(soltas((S) => { M.abrirQuadro(S, '1-1'); M.enviar(S, 'deixa sombrio'); }), 1);
+    assert.equal(soltas((S) => { M.abrirQuadro(S, '2-3'); M.enviar(S, 'deixa sombrio'); }), 0, 'quadro com erro');
+    assert.equal(jogar(3, 'punho', [['1-1', 'kaiju']])[1].soltas, 0, 'invenção');
+    const S = M.novo(); for (const c of M.lista()) { const s = M.abrirCaso(S, c.id), erros = c.erros.map((e) => e.quadro); for (const q in c.quadros) if (!erros.includes(q) && q !== c.estilo.quadro) s.edits[q] = { estado: { atmosfera: 'chuva' } }; M.publicar(S); }
+    const f = M.fechamento(S, () => .5); assert.equal(f.semMotivo, -2); assert(f.soltas > 13); }
+  // Vendas: (2000 + 1200 × nota) × fator, somadas entre edições, com sorte presa à semente
+  { const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } const f = M.fechamento(S);
+    assert.equal(f.vendas, Math.round(2000 + 1200 * f.valor)); assert.equal(f.acumulado, f.vendas);
+    delete S.notas[1]; assert.equal(M.fechamento(S).sorte, f.sorte); S.notas[1] = { valor: 9 }; assert(M.proximaEdicao(S)); assert(S.semente);
+    for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); } const g = M.fechamento(S); assert.equal(g.acumulado, g.vendas + Math.round(2000 + 1200 * 9)); }
 }
 // Frases por quadro (corpus.js)
 { const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }

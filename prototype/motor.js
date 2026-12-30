@@ -66,7 +66,7 @@ function caso(S, id) {
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
 function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
-const novo = () => ({ v: 7, semente: Math.floor(Math.random() * 1e9), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
+const novo = () => ({ v: 7, semente: RP.vendas.novaSemente(), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) {
   S.atual = id;
   if (!S.casos[id]) {
@@ -120,11 +120,12 @@ function degraus(S) {
 const custoPistas = (s) => (s.pistas || []).length * PRECO[3] + (s.pistas2 || []).filter((q) => !(s.pistas || []).includes(q)).length * PRECO[2];
 // A nota da edição: pesa o que você pegou, o que estragou, o que acrescentou e um pouco de sorte.
 const NOTA_MINIMA = 3;
-function fechamento(S, sorteio = Math.random) {
+function fechamento(S, sorteio = () => RP.vendas.acaso(S.semente, S.edicao, 'sorte')) {
   if (!fechada(S)) return null;
   S.notas = S.notas || {};
   if (S.notas[S.edicao]) return S.notas[S.edicao];
-  let total = 0, pegos = 0, peso = 0, acertos = 0, estragos = 0, acrescimos = 0, pistas = 0;
+  let total = 0, pegos = 0, peso = 0, acertos = 0, estragos = 0, acrescimos = 0, pistas = 0, soltas = 0;
+  const apostas = [];
   // Uma fileira por série e, para o que o editor acrescentou, quem reparou e no quê.
   const series = [], detalhes = [];
   for (const c of lista()) {
@@ -133,19 +134,20 @@ function fechamento(S, sorteio = Math.random) {
     // O capítulo da capa conta duas vezes.
     const vezes = r.capa ? 2 : 1; peso += r.total * vezes; acertos += (r.total - r.restantes) * vezes; estragos += r.estragos; pistas += custoPistas(S.casos[c.id]);
     series.push({ id: c.id, serie: c.serie, pegos: r.total - r.restantes, total: r.total, vezes });
-    // Final ousado agrada; um elemento novo só agrada se combinar com a série.
+    // Final ousado agrada. A aposta e as mexidas sem motivo têm linha própria.
     acrescimos += .5 * (m.ousou || []).length;
     if ((m.ousou || []).length) detalhes.push({ leitor: 'Kiyo', texto: `A virada em ${c.serie} me pegou.`, valor: .5 * m.ousou.length });
-    for (const k of new Set(m.ideias || [])) {
-      const bom = (c.combina || []).includes(k), nome = NOMES_IDEIA[k] || 'Aquilo';
-      acrescimos += bom ? .5 : -.5;
-      detalhes.push({ leitor: bom ? 'Kenta' : 'Dona Fumi', texto: `${nome} ${bom ? 'caiu como uma luva em' : 'não combina com'} ${c.serie}.`, valor: bom ? .5 : -.5 });
-    }
+    soltas += r.soltas || 0;
+    apostas.push({ aposta: r.aposta, capa: r.capa, serie: c.serie });
   }
   const limite = (v, a, b) => Math.max(a, Math.min(b, v)), um = (v) => Math.round(v * 10) / 10;
   const erros = um(1 + 8 * acertos / peso), extra = um(limite(acrescimos, -1.5, 1.5)), ruins = um(-.7 * estragos) || 0, sorte = um(sorteio() - .5), dicas = um(-pistas) || 0;
   const anterior = S.notas[S.edicao - 1]?.valor;
-  return (S.notas[S.edicao] = { valor: um(limite(erros + extra + ruins + dicas + sorte, 0, 10)), pegos, total, erros, extra, ruins, dicas, sorte, anterior, series, detalhes });
+  const conta = RP.vendas.edicao(apostas, pegos, total), aposta = um(conta.nota) || 0, semMotivo = -Math.min(2, Math.round(15 * soltas) / 100) || 0;
+  for (const x of apostas) if (x.aposta) detalhes.push({ leitor: x.aposta.nota > 0 ? 'Kenta' : 'Dona Fumi', texto: `${RP.vendas.frase('{x}', x.aposta.k)} em ${x.serie}: ${RP.vendas.SAIDAS[x.aposta.saida].toLowerCase()}.`, valor: x.aposta.nota, aposta: true });
+  const valor = um(limite(erros + extra + ruins + dicas + aposta + semMotivo + sorte, 0, 10)), vendas = RP.vendas.exemplares(valor, conta.fator);
+  const acumulado = Object.entries(S.notas).reduce((n, [ed, x]) => n + (Number(ed) < S.edicao ? x.vendas ?? RP.vendas.exemplares(x.valor) : 0), vendas);
+  return (S.notas[S.edicao] = { valor, pegos, total, erros, extra, ruins, dicas, aposta, soltas, semMotivo, sorte, vendas, acumulado, anterior, series, detalhes });
 }
 // Com a nota muito baixa no fim de uma edição, a revista vai à falência.
 // A nota mínima sobe a cada edição (regras.js). Na primeira vez abaixo dela vem o aviso; na segunda, a revista fecha.
@@ -323,6 +325,7 @@ const ESTRANHO = { ideia: true, cenario: true, lua: ['duas', 'vermelha', 'nova']
 function pedir(c, s, qid, op) {
   const estilo = mexeEstilo(c, qid, Object.keys(op.muda), op.fala !== undefined);
   gravar(s, qid, juntar(c, qid, s.edits[qid], op));
+  if (op.muda.ideia && !c.oculto) return inventou(c, s, qid, op.muda.ideia);
   const pedido = c.pedeEnquadre, [assunto, valor] = RP.semantica.chave(op), gosto = c.autor.voz?.gosto(assunto, valor) || 0;
   if (pedido && pedido.quadro === qid && pedido.id === op.id) { sente(c, s, qid + ':pedido', 1); diz(s, pedido.obrigado, 'sorriso'); }
   else if (estilo) { sente(c, s, qid + ':estilo', s.primeiro ? 0 : -2); responde(c, s, 'estilo', c.estilo.defesa, 'triste'); }
@@ -337,6 +340,15 @@ function pedir(c, s, qid, op) {
     if (especial) diz(s, especial, gosto < 0 ? 'triste' : gosto > 0 ? 'sorriso' : 'neutro');
     else responde(c, s, farto ? 'farto' : gosto > 0 ? 'amou' : gosto < 0 ? 'odiou' : 'topou', c.autor.refiz, farto ? 'serio' : gosto > 0 ? 'sorriso' : gosto < 0 ? 'triste' : 'neutro');
   }
+  foto(s, 'ela', qid);
+  confidencia(c, s);
+}
+// Invenção é aposta: o autor diz na hora se acha que encaixa. Nunca sobe o clima (senão render dica de graça).
+function inventou(c, s, qid, k) {
+  const e = RP.vendas.encaixe(c, c.id, qid, k);
+  sente(c, s, 'ideia:' + k, e.F < 0 ? -1 : 0);
+  if (s.paciencia <= 0) responde(c, s, 'farto', c.autor.refiz, 'serio');
+  else diz(s, RP.vendas.reacao(c, c.id, qid, k, (lista) => fala(c, s, lista)) || c.autor.ideia, e.F > 0 ? 'sorriso' : e.F < 0 ? 'triste' : 'serio');
   foto(s, 'ela', qid);
   confidencia(c, s);
 }
@@ -452,7 +464,8 @@ function publicar(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.resultado) return s.resultado;
   const cartas = [], carta = ([leitor, texto], quadro, tipo) => cartas.push({ leitor, texto, quadro, tipo });
-  let restantes = 0, estragos = 0;
+  let restantes = 0, estragos = 0, soltas = 0;
+  const pedidoEnq = c.pedeEnquadre && ENQUADRES.find((o) => o.id === c.pedeEnquadre.id).muda.enquadra;
   const mem = { erradas: [], ousou: [], ideias: [], estilo: false };
   for (const er of c.erros) {
     const m = montar(c, er.quadro, s.edits[er.quadro]), bom = er.certo(m.estado, m.fala);
@@ -466,7 +479,14 @@ function publicar(S) {
     if (mexeEstilo(c, qid, Object.keys(e.estado || {}), e.fala !== undefined)) { mem.estilo = true; if (!s.primeiro) estragos++; carta(c.estilo.ruim, qid, 'ruim'); }
     else if (quebrou) { estragos++; carta(quebrou.quebra, qid, 'ruim'); }
     else if (ousou) mem.ousou.push(qid), carta(ousou.ousada, qid, 'bom');
-    if (m.estado.ideia) mem.ideias.push(m.estado.ideia), carta(['Dona Fumi', 'De onde saiu aquilo? Meu neto amou. Eu não.'], qid, 'misto');
+    else if (RP.vendas.semMotivo(c, qid, e, pedidoEnq)) soltas++;
+  }
+  // A aposta: só o que deu certo volta no capítulo seguinte.
+  const aposta = RP.vendas.apurar(S, c, s.edits, restantes);
+  if (aposta) {
+    for (const x of RP.vendas.cartas(S, aposta)) carta(x, aposta.quadro, aposta.saida >= 2 ? 'bom' : 'ruim');
+    if (aposta.extras) carta(RP.vendas.extra(S, aposta), aposta.quadro, 'ruim');
+    if (aposta.saida >= 2) mem.ideias.push(aposta.k);
   }
   const fim = c.estilo && s.edits[c.estilo.quadro];
   // O enquadramento que o autor pediu ganha um comentário próprio e não conta como enfeite.
@@ -486,7 +506,7 @@ function publicar(S) {
   const capa = S.capa === S.atual;
   // O histórico guarda uma linha por capítulo publicado.
   S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa }];
-  s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, aposta, soltas, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
 RP.motor = { PACIENCIA, MAXIMO, EDICOES, minima, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
