@@ -38,7 +38,7 @@ function cozinha() {
     desenhar: (b, e, W, H) => C.desenhar(b, e, W, H),
     abre: 'Outra noite.', capa: (w) => p('1-1'),
     capitulos: { 4: ['Capítulo 10: A casa cheia', 'Rin: Arco novo, chefe. Primeiro: agora vale tudo o que já saiu.'], 5: ['Capítulo 11: A receita da mãe', 'Rin: Este tem lembrança. Saku: e a mãe aparece, quase.'] },
-    comentos: ['Saku: este saiu de uma vez.', 'Rin: olhe com calma.', 'Saku: a mão estava leve.', 'Rin: ritmo de cozinha: devagar.', 'Saku: gostei deste.', 'Rin: sem comentários. Ainda.'],
+    comentos: ['Saku: este saiu de uma vez.', 'Rin: olhe com calma.', 'Saku: a mão estava leve.', 'Rin: ritmo de cozinha: devagar.', 'Saku: gostei deste.', 'Rin: sem comentários. Ainda.', 'Saku: a tinta secou agorinha.', 'Rin: quadro de respirar.', 'Saku: esse eu defendo.', 'Rin: não defende tanto.', 'Saku: dá fome só de olhar.', 'Rin: a composição é minha. Saku: o charme é meu.', 'Saku: cuidado, está quente.', 'Rin: gosto do silêncio aqui.', 'Saku: fiz cantarolando.', 'Rin: ele desafinava.'],
     erros: [
       erro('lua', 2, 'lua', [p('1-1')], (w) => p('4-4', { lua: outra(w) }), (e, f, w) => e.lua === w.lua, 'a lua da janela', ['Kiyo', 'A mesma lua do começo ao fim. Senti a noite inteira.'], ['Kiyo', 'A lua trocou de fase no meio da noite?']),
       erro('fogo', 2, 'fogo', [p('2-2')], (w, r) => p('3-1', { fogo: um([false, 'alto'], r) }), (e) => e.fogo === 'baixo', 'o fogo debaixo da panela', ['Mei', 'O fogo baixinho até o fim. Aconchego.'], ['Mei', 'O fogo mudou sozinho de uma página para outra.']),
@@ -68,7 +68,7 @@ function cozinha() {
       erro('oferenda', 2, 'nivel', [], () => p('3-2', { nivel: 'vazia' }, 'Esta é a sua, mãe.', 'Hana'), (e) => e.nivel === 'vazia', '', ['Sr. Ueda', 'A tigela vazia para a mãe. Respeito.'], ['Sr. Ueda', 'Encheram a oferenda. Perdeu o sentido.'], { fato: 'A tigela oferecida à mãe vai vazia.', defesa: 'Saku: é oferenda, vai vazia mesmo. Rin: está na bíblia. ...Mudamos.' }),
       erro('finados', 2, 'par', [], () => p('4-3', { par: 'tres' }, 'Noite de Finados.'), (e) => e.par === 'tres', '', ['Nina', 'Três pares nos Finados. Que detalhe.'], ['Nina', 'Cadê o terceiro par dos Finados?'], { fato: 'Na noite de Finados a Hana põe três pares de hashi.', defesa: 'Rin: três pares é costume de Finados. Saku: está anotado... mas mudei.' })
     ],
-    enche: [['cara:hana', p('1-2')], ['cara:visitante', p('2-3')], ['cara:visitante', p('3-4')], ['cara:visitante', p('3-3')], ['cara:hana', p('1-2', { cara: 'sorriso' })], ['lua', p('1-1')], ['fogo', p('2-2')], ['mancha', p('1-3')], ['cara:visitante', p('2-3', { cara: 'surpresa' })], ['par', p('4-3')]]
+    enche: [['cara:hana', p('1-2')], ['cara:visitante', p('2-3')], ['cara:visitante', p('3-4')], ['cara:visitante', p('3-3')], ['cara:hana', p('1-2', { cara: 'sorriso' })], ['lua', p('1-1')], ['fogo', p('2-2')], ['mancha', p('1-3')], ['cara:visitante', p('2-3', { cara: 'surpresa' })], ['par', p('4-3')], ['cara:visitante', p('2-3', { cara: 'sorriso' })], ['cara:visitante', p('3-4', { cara: 'sorriso' })], ['fogo', p('3-1')], ['sombra', p('4-4')], ['faca', p('2-1')], ['cara:hana', p('1-2', { cara: 'surpresa' })]]
   };
 }
 
@@ -87,7 +87,7 @@ function punho() {
     desenhar: (b, e, W, H) => (closes[b] ? perto.desenhar(closes[b], e, W, H) : C.desenhar(b, e, W, H)),
     abre: 'Outra luta.', capa: () => p('1-1'),
     capitulos: { 4: ['Capítulo 15: Outro vidro', 'Arco novo. Vale o que já saiu, chefe. Confere.'], 5: ['Capítulo 16: Antes do vidro', 'Tem passado neste. Presta atenção na moldura.'] },
-    comentos: ['Traço rápido. De propósito.', 'Aqui o chão tem que tremer.', 'Conta junto comigo.', 'Sem conversa: olha.', 'Esse me custou a noite.', 'Peso no preto.'],
+    comentos: ['Traço rápido. De propósito.', 'Aqui o chão tem que tremer.', 'Conta junto comigo.', 'Sem conversa: olha.', 'Esse me custou a noite.', 'Peso no preto.', 'Senti o golpe desenhando.', 'Não pisca nesse.', 'Fiz de uma vez, sem rascunho.', 'Olha o espaço em volta.', 'Esse grita sozinho.', 'Gastei tinta aqui.', 'Calma antes da pancada.', 'Vira rápido pra ver.', 'Esse é pra pregar na parede.', 'Tá vivo, né?'],
     erros: [
       erro('rachas', 2, 'rachas', [p('R', { rachas: 2 })], () => p('P', { rachas: 1 }), (e) => e.rachas >= 2, 'quantas rachaduras o vidro tem', ['Kiyo', 'As rachaduras só aumentam. Que aflição boa.'], ['Kiyo', 'Uma rachadura se curou sozinha?']),
       erro('joelho', 2, 'pose', [p('3-1', { pose: 'joelhos.2' }, 'O joelho dele quebrou.')], () => p('4-1', { pose: 'ataca' }), (e) => ['joelhos.2', 'joelhos', 'caindo'].includes(e.pose), 'o estado das pernas do Tora', ['Kenta', 'Sem joelho e sem pulo. Coerente.'], ['Kenta', 'Quebrou o joelho e já está voando?']),
@@ -114,7 +114,7 @@ function punho() {
       erro('doi', 2, 'cara:tora', [], () => p('1-3', { cara: 'sorriso' }, 'O golpe doeu.'), (e) => e.cara === 'sorriso', '', ['Kiyo', 'Doeu e ele riu. Que personagem.'], ['Kiyo', 'O riso de dor do Tora sumiu.'], { fato: 'Quando dói, o Tora sorri. É assim que ele esconde.', defesa: 'Ele ri quando dói. É o personagem. ...Fiz o que pediu.' }),
       erro('breu', 2, 'preto', [], () => p('4-3'), (e) => !!e.preto, '', ['Sr. Ueda', 'O preto antes da pancada. Fechei os olhos.'], ['Sr. Ueda', 'Sem o preto, o golpe veio sem susto.'], { fato: 'Um quadro todo preto antes do golpe é marca do Goro.', defesa: 'O preto é meu. É o olho fechando. ...Tirei.' })
     ],
-    enche: [['cara:tora', p('1-3')], ['cara:daigo', p('3-3')], ['linhas', p('2-2')], ['dono', p('1-1')], ['cara:daigo', p('4-2')], ['pose', p('4-1')], ['som', p('2-1')], ['dono', p('R', { rachas: 1 })]]
+    enche: [['cara:tora', p('1-3')], ['cara:daigo', p('3-3')], ['linhas', p('2-2')], ['dono', p('1-1')], ['cara:daigo', p('4-2')], ['pose', p('4-1')], ['som', p('2-1')], ['dono', p('R', { rachas: 1 })], ['', p('5-1')], ['cara:daigo', p('5-3')], ['dono', p('3-2')], ['dono', p('1-2')], ['pose', p('3-1')], ['som', p('4-4')]]
   };
 }
 
@@ -138,7 +138,7 @@ function farol() {
     },
     abre: 'Outra noite.', capa: () => q('abertura', null, { ceu: 'noite' }),
     capitulos: { 4: ['Capítulo 7: A segunda chave', 'Chefe, arco novo. Os leitores lembram de tudo, e eu também.'], 5: ['Capítulo 8: A avó do sal', 'Este vai e volta no tempo. Cuida das molduras comigo?'] },
-    comentos: ['Desenhei o silêncio deste.', 'Repare na luz.', 'Este me deu trabalho.', 'O mar estava difícil.', 'Gosto de como ficou quieto.', 'Sem pressa aqui.'],
+    comentos: ['Desenhei o silêncio deste.', 'Repare na luz.', 'Este me deu trabalho.', 'O mar estava difícil.', 'Gosto de como ficou quieto.', 'Sem pressa aqui.', 'Ouça o vento neste.', 'Apaguei três vezes.', 'Há sal no canto da página.', 'Este é curto de propósito.', 'Pensei na minha avó.', 'A linha do horizonte demorou.', 'Pode olhar devagar.', 'Deixei um vazio ali.', 'Este quase ficou de fora.', 'A luz é quem fala.'],
     erros: [
       erro('janela', 2, 'hora', [q('sala', [sh()])], () => q('salaDia', [oku()]), (e) => e.cena === 'sala', 'a hora na janela', ['Mei', 'A noite inteira naquela sala. Senti.'], ['Mei', 'Amanheceu de uma página para outra?']),
       erro('chuva', 2, 'hora', [q('salaChuva', [sh('triste')])], () => q('sala', [sh('serio', .4)]), (e) => e.cena === 'salaChuva' || e.atmosfera === 'chuva', 'o que acontece lá fora', ['Kiyo', 'A chuva não deu trégua.'], ['Kiyo', 'A chuva parou e voltou? Ninguém falou nada.']),
@@ -164,7 +164,7 @@ function farol() {
       erro('sorriso', 2, 'cara:shiho', [], () => q('sala', [sh('sorriso')], {}, 'Ele não volta mais.', 'Shiho'), (e) => e.gente[0][3] === 'sorriso', '', ['Mei', 'Ela sorri quando vai chorar. Acabou comigo.'], ['Mei', 'O sorriso triste dela sumiu.'], { fato: 'A Shiho sorri quando está para chorar.', defesa: 'Ela sorri antes de chorar. É dela. ...Mudei.' }),
       erro('costas', 2, 'vista', [], (w) => q('sala', [te(w, 'serio', 'costas')], {}, 'Não fui eu.', 'Tetsu'), (e) => e.gente[0][5] === 'costas', '', ['Kenta', 'De costas: está mentindo!'], ['Kenta', 'Ele virou de frente e a pista da mentira se foi.'], { fato: 'Quando alguém mente, a Natsume desenha de costas.', defesa: 'De costas é porque ele mente. Está na bíblia... virei.' })
     ],
-    enche: [['', q('lente')], ['', q('prateleira')], ['cara:shiho', q('escada', [sh('serio', .28, 'perfil')])], ['cara:shiho', q('trama', [sh('serio', .4)])], ['ceu', q('rocha', null, { ceu: 'noite', obj: 'luva' })], ['cara:oku', q('sala', [oku('triste')])], ['barba', (w) => q('porta', [te(w)])], ['luz', q('feixe')]]
+    enche: [['', q('lente')], ['', q('prateleira')], ['cara:shiho', q('escada', [sh('serio', .28, 'perfil')])], ['cara:shiho', q('trama', [sh('serio', .4)])], ['ceu', q('rocha', null, { ceu: 'noite', obj: 'luva' })], ['cara:oku', q('sala', [oku('triste')])], ['barba', (w) => q('porta', [te(w)])], ['luz', q('feixe')], ['cara:oku', q('porta', [oku('serio', .4)])], ['cara:shiho', q('liso', [sh('serio', .5, 'perfil', 'queixo')])], ['cara:shiho', q('porta', [sh('triste', .6)])], ['cara:oku', q('escada', [oku('triste', .62)])]]
   };
 }
 
@@ -222,17 +222,17 @@ const FALAS = {
   cozinha: {
     'cara:hana': ['Senta. Já sai.', 'Hoje o caldo pediu calma.', 'Minha mãe fazia assim.', 'Devagar, que queima a língua.', 'Quer mais cebolinha?', 'Pode contar, eu escuto.', 'Amanhã eu abro de novo.'],
     'cara:visitante': ['Que cheiro bom.', 'Faz tempo que não como assim.', 'Posso ficar mais um pouco?', 'Lembra a comida de casa.', 'Não tenho como pagar em moeda.', 'Obrigado por deixar a porta aberta.', 'Você cozinha para todo mundo?'],
-    '': ['A casa range baixinho.', 'Na rua de baixo, ninguém passa.', 'O balcão guarda marcas antigas.', 'O vapor embaça o vidro.', 'O caderno da mãe mora na prateleira.', 'Mais um prato, mais uma história.', 'A vizinhança finge que não vê.']
+    '': ['A casa range baixinho.', 'Na rua de baixo, ninguém passa.', 'O balcão guarda marcas antigas.', 'O vapor embaça o vidro.', 'O caderno da mãe mora na prateleira.', 'Mais um prato, mais uma história.', 'A vizinhança finge que não vê.', 'A chaleira avisa.', 'Uma cadeira range.', 'O relógio da parede atrasa.', 'Sobrou tempero no ar.', 'A cortina mal se mexe.', 'Aqui ninguém tem pressa.']
   },
   punho: {
     'cara:tora': ['Vem!', 'É só isso?', 'Eu não recuo.', 'Levanta a guarda, garoto.', 'Já derrubei maiores.', 'Fala menos.', 'Mais um assalto.'],
     'cara:daigo': ['Respira, Daigo…', 'Ainda dá.', 'Eu vim até aqui.', 'Um golpe de cada vez.', 'Não olha para a plateia.', 'O treino não foi à toa.', 'Desta vez eu fico de pé.'],
-    '': ['A arena inteira prende o ar.', 'Ninguém senta.', 'O chão guarda cada passo.', 'O juiz nem pisca.', 'Alguém grita o nome errado.', 'As apostas param.', 'O gongo ainda vibra.']
+    '': ['A arena inteira prende o ar.', 'Ninguém senta.', 'O chão guarda cada passo.', 'O juiz nem pisca.', 'Alguém grita o nome errado.', 'As apostas param.', 'O gongo ainda vibra.', 'Cheiro de ginásio velho.', 'Uma toalha voa.', 'O relógio parece parado.', 'Alguém fecha os olhos.', 'O eco demora a sumir.', 'Lá fora, fila na porta.']
   },
   farol: {
     'cara:shiho': ['Ele passava por aqui.', 'Ninguém me contou tudo.', 'Vou olhar mais uma vez.', 'A casa fala baixo.', 'Guardei o que ele deixou.', 'Alguém sabe de alguma coisa.', 'Não vou desistir dele.'],
     'cara:oku': ['Deixe as coisas como estão.', 'O sal cobra o que leva.', 'Coma alguma coisa, menina.', 'Já vi esse mar levar gente.', 'Perguntas não acendem lâmpada.', 'Seu avô dizia o mesmo.', 'Há portas que rangem por aviso.'],
-    '': ['A ilha tem um só caminho.', 'As tábuas guardam passos.', 'No porto, ninguém comenta.', 'O sal entra por toda fresta.', 'A lista de nomes continua curta.', 'Os barcos esperam amarrados.', 'Há uma página a menos no diário.']
+    '': ['A ilha tem um só caminho.', 'As tábuas guardam passos.', 'No porto, ninguém comenta.', 'O sal entra por toda fresta.', 'A lista de nomes continua curta.', 'Os barcos esperam amarrados.', 'Há uma página a menos no diário.', 'A corda bate no mastro.', 'Toda janela dá para o mesmo lado.', 'A escada conta os degraus.', 'Uma gaveta ficou entreaberta.', 'O silêncio pesa mais que a rede.', 'As pedras não esquecem.']
   }
 };
 const QUEM = { 'cara:hana': 'Hana', 'cara:visitante': 'Visitante', 'cara:tora': 'Tora', 'cara:daigo': 'Daigo', 'cara:shiho': 'Shiho', 'cara:oku': 'Oku' };
