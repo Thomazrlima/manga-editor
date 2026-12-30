@@ -269,7 +269,7 @@ let chatCaso = null, mostradas = 0, digitando = null;
 function montaChat() {
   const c = C();
   chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; cardapioSig = ''; clearTimeout(digitando); digitando = null; calar();
-  chat.innerHTML = `<div class="em-foco"><div class="topo-foco">${c.oculto ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}<nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar à página</button></div><div class="palco"><div class="foco-arte"></div></div></div>
+  chat.innerHTML = `<div class="em-foco"><div class="topo-foco">${c.oculto ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}<nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar<span class="resto"> à página</span></button></div><div class="palco"><div class="foco-arte"></div></div></div>
     <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><p class="pergunta"></p><div class="grupos"></div><div class="opcoes"></div><div class="rapidas"></div>
@@ -599,7 +599,7 @@ const TELAS = {
         <button type="button" class="avancar${S.virou ? '' : ' chama-botao'}" data-a="prox" aria-label="Próxima página">◀ Próxima</button>
         <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
         <button type="button" class="anterior" data-a="ant" aria-label="Página anterior">Volta ▶</button>
-        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pedir uma pista">🔍</button><button type="button" class="publicar" data-a="publicar">Publicar</button>'}
+        ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pedir uma pista">🔍<span class="rot">Pista</span></button><button type="button" class="publicar" data-a="publicar">Publicar</button>'}
       </nav>`;
     return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${c.oculto ? '' : '<p class="dica-vez" id="dica" hidden></p>'}${barra || '<div class="barra prova-barra"><p class="dica-prova">Tem um erro nesta página. Toque nele.</p></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
