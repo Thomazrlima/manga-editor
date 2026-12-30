@@ -368,6 +368,8 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
     ['nada de fogo alto aqui', 'fogo', ['baixo', 'alto', 'apagado'], 'alto', 'baixo'], ['a lâmpada não enfraquece', 'farol', ['fraco', 'aceso', 'apagado'], 'fraco', 'aceso'],
     ['a oku nunca dá as costas', 'vista', ['frente', 'perfil', 'costas'], 'costas', 'frente'], ['ele não deixa resto', 'nivel', ['vazia', 'cheia', 'metade'], 'metade', 'vazia'],
     ['faz ele assustado', 'cara', ['surpresa', 'riso', 'calma'], 'riso', 'surpresa'], ['quem tem o vidro é o outro', 'dono', ['daigo', 'tora', 'carne'], 'tora', 'daigo'],
+    ['abaixa um pouco a chama', 'fogo', ['baixo', 'alto', 'aceso'], 'alto', 'baixo'], ['enxuga essas lágrimas', 'cara', ['choro', 'calma', 'riso'], 'choro', 'calma'],
+    ['some com a outra faca', 'faca', ['duas', 'cabo', 'colher'], 'duas', 'cabo'], ['vira a oku pra gente', 'vista', ['frente', 'perfil', 'costas'], 'costas', 'frente'],
     ['o tora fica na esquerda', 'dono', ['daigo', 'tora', 'carne'], 'daigo', ''], ['o tora não consegue atacar assim', 'pose', ['ataca', 'encarada', 'joelhos'], 'ataca', '']])
     assert.equal(le(frase, assunto, valores, atual), vai, frase); }
 // Papo não vira pedido

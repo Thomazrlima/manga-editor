@@ -14,14 +14,14 @@ const A = {
     sem: r('sem (a )?faca|(guarda|guarde|tira|tire|tirar|remove|remova|some com|esconde)\\w* (a |essa )?faca|larga\\w* (a )?faca|nenhuma faca|faca nenhuma|(nao precisa|nao devia|nao deveria|nao era para) (de |estar com |ter )(a |uma )?faca'),
     cabo: r('(so|apenas) (tem )?uma faca|uma faca so|pelo cabo|no cabo|madeira|perder o dedo|se cortar|segur\\w+ (a faca )?(direito|certo|corretamente|do jeito certo)|lado certo|vira\\w* (a |essa )?faca|inverte\\w* (a |essa )?faca|arruma a mao .{0,14}faca|segur\\w+ (a |essa )?(faca )?errad\\w+|virada errad\\w+|cortar o dedo|vai (se )?cortar|se machucar|(muda|troca)\\w* a pegada|lamina .{0,10}na mao|jeito (que|de) .{0,14}segur\\w+|cabeca para baixo|dedos? .{0,14}na lamina|esta (segurando|pegando) .{0,14}(pela|na) lamina|mao .{0,8}(esta )?na lamina|cabo'),
     lamina: r('pela lamina|na lamina|pelo fio|pela ponta|lamina') } },
-  fogo: { nome: 'o fogo', alvo: r('fogo|chama|fogao|caldo|panela|ferv'), v: {
-    baixo: r('baixinh\\w+|fogo (baix\\w+|frac\\w+)|(a)?baix\\w+ o fogo|(diminu|reduz)\\w* o fogo|menos fogo'), alto: r('fogo (esta |muito )?(alto|forte)|aument\\w+ o fogo|mais fogo|labareda'),
+  fogo: { nome: 'o fogo', alvo: r('fogo|fogareu|chama|fogao|caldo|panela|ferv'), v: {
+    baixo: r('a?baix\\w+ .{0,14}(fogo|chama)|(fogo|chama)\\b.{0,20}\\b(baix|fraquinh)\\w+|chama mais baix\\w+|baixinh\\w+|fogo (baix\\w+|frac\\w+)|(a)?baix\\w+ o fogo|(diminu|reduz)\\w* o fogo|menos fogo'), alto: r('fogareu|fogo (esta |muito )?(alto|forte)|aument\\w+ o fogo|mais fogo|labareda'),
     apagado: r('(corta|para)\\w* (com )?o fogo|fogo pode parar|apag\\w*|fogao desligado|deslig\\w*|sem fogo|sem chama|fri[oa]\\b|gelad\\w+|nao esquenta'),
     aceso: r('taca\\w* fogo|nao (to |estou )?ve\\w+ (a )?chama|acend\\w*|aces[oa]|lig[ua]\\w*|com fogo|com chama|esquent\\w*|ferv\\w+') } },
   nivel: { nome: 'a tigela', alvo: r('tigela|sopa|caldo|prato|cumbuca|comida|ramen|comer|bebeu|comeu'), v: {
     transbordando: r('transbord\\w*|derram\\w+|vaze\\b|vazand\\w+'), quase: r('restinho|um gole|um golinho|quase nada'),
     metade: r('metade|meia (tigela|sopa|cumbuca)|meio cheia|quase (vazia|cheia)|(?<!mais )um pouco'),
-    vazia: r('(nao|nunca) (\\w+ )?deix\\w+ (nada de )?resto|sem resto|(tigela|prato) .{0,20}limp[oa]\\b|raspad[oa] (a |o )?(tigela|prato)|raspou (a |o )?(tigela|prato)|nao sobrou nada|ja jantou|(tigela|prato) limpinh\\w+|limpou o prato|comida (ja )?acabou|sem sopa nenhuma|tomou tudo|(tira|tire|tirar)\\w* (a |o )?(sopa|comida|caldo)|ainda (tem|esta com) (a )?(sopa|comida|caldo)|vazi\\w*|esvazi\\w*|sem (a )?sopa|sem nada|comeu tudo|bebeu tudo|acabou|terminou|ja (comeu|bebeu)'),
+    vazia: r('rasp[ae] (a |o )?(tigela|prato)|(nao|nunca) (\\w+ )?deix\\w+ (nada de )?resto|sem resto|(tigela|prato) .{0,20}limp[oa]\\b|raspad[oa] (a |o )?(tigela|prato)|raspou (a |o )?(tigela|prato)|nao sobrou nada|ja jantou|(tigela|prato) limpinh\\w+|limpou o prato|comida (ja )?acabou|sem sopa nenhuma|tomou tudo|(tira|tire|tirar)\\w* (a |o )?(sopa|comida|caldo)|ainda (tem|esta com) (a )?(sopa|comida|caldo)|vazi\\w*|esvazi\\w*|sem (a )?sopa|sem nada|comeu tudo|bebeu tudo|acabou|terminou|ja (comeu|bebeu)'),
     cheia: r('(tigela|prato) (esta )?precisa(ndo)? de \\w+|serve\\w* (mais|outra)|mais um pouco|complet\\w+ (a |o )?(tigela|prato|cumbuca)|bota mais\\b|cade (o |a )?(ramen|caldo|sopa|comida)|mais (comida|sopa|caldo|ramen)|(poe|ponha|bota|bote|coloca|coloque) (mais )?(a |o )?(comida|sopa|caldo)|(falt\\w+|cade) (o |a )?(caldo|sopa|comida)|chei[ao]|ench\\w+|com sopa|sopa na tigela') } },
   cara: { nome: 'a expressão', alvo: r('lingua\\b|cara\\b|rosto|expressao|feicao|semblante|olhar|boca|olhos\\b|olhinhos'), v: {
     encanto: r('encantad\\w+|maravilhad\\w+|olh\\w+ brilhando'), cansaco: r('bocej\\w+|acabad[oa]|esgotad[oa]|cansad\\w+|exaust\\w+|com sono|de sono|sonolent\\w+'), vergonha: r('vergonha|envergonhad\\w+|corad\\w+|corar|timid\\w+|sem graca'), duvida: r('nao (esta )?entendendo|com duvida|desconfiad\\w+|em duvida|confus\\w+|pe atras|nao acredit\\w+'),
@@ -30,10 +30,10 @@ const A = {
     riso: r('sorri\\w*|risada|gargalhad\\w+|feliz|alegre|rindo|gargalh\\w+|ri\\b|contente|animad\\w+'), surpresa: r('(cara )?de uau|leva\\w* (um )?susto|queixo caido|cara de susto|boquiabert\\w+|surpres\\w+|espant\\w+|chocad\\w+|olhos? arregalad\\w+'), medo: r('aterroriz\\w+|medao|tremer|tremendo|terror nos olhos|medo|assust\\w+|apavorad\\w+|pavor|susto|desesperad\\w+|se borrando'),
     calma: r('sem careta|cara exagerada|tranquil\\w+|serena?o?\\b|calm\\w+|seri[ao]\\b|neutr\\w+|normal|sem expressao|inexpressiv\\w+'),
     dor: r('com dor|de dor|sentindo dor|tem que doer|doendo|machucad\\w+'), orgulho: r('orgulh\\w+|confiante|se achando|convencid\\w+|marrent\\w+'), aberta: r('boca aberta') } },
-  gesto: { nome: 'o gesto', alvo: r('gesticul\\w+|gesto|maos?\\b|bracos?\\b|tapa\\w* a boca|acen\\w+'), v: {
-    aponta: r('apont\\w+'), peito: r('no peito|no coracao'), queixo: r('no queixo|pensando|pensativ\\w+'), boca: r('na boca|tapa\\w* a boca'), erguida: r('levant\\w+ a mao|mao (erguida|levantada|para cima)|acen\\w+'), parado: r('gesticulando demais|mao parada|(tira|tire|tirar|remove)\\w* (o |esse )?gesto|(abaix|baix)\\w+ (a |o )?(mao|braco)|bracos? parados?|maos? paradas?|sem gesto') } },
+  gesto: { nome: 'o gesto', alvo: r('dedo\\b|gesticul\\w+|gesto|maos?\\b|bracos?\\b|tapa\\w* a boca|acen\\w+'), v: {
+    aponta: r('apont\\w+'), peito: r('no peito|no coracao'), queixo: r('no queixo|pensando|pensativ\\w+'), boca: r('na boca|tapa\\w* a boca'), erguida: r('levant\\w+ a mao|mao (erguida|levantada|para cima)|acen\\w+'), parado: r('(guard[ae]|abaix[ae])\\w* (es[sz]e |o )?dedo|gesticulando demais|mao parada|(tira|tire|tirar|remove)\\w* (o |esse )?gesto|(abaix|baix)\\w+ (a |o )?(mao|braco)|bracos? parados?|maos? paradas?|sem gesto') } },
   vista: { nome: 'a posição', alvo: r('posicao|de lado|de frente|de costas|de perfil|virad\\w+|perfil|costas'), v: {
-    perfil: r('de perfil|de lado'), costas: r('de costas|as costas'), frente: r('de frente'), virar: r('outro lado|vira\\w* (ela|ele)\\b') } },
+    perfil: r('de perfil|de lado'), costas: r('de costas|as costas'), frente: r('de frente|(vira\\w*|olh\\w+) .{0,12}para (a )?gente'), virar: r('outro lado|vira\\w* (ela|ele)\\b') } },
   atmosfera: { nome: 'o clima', alvo: r('clima|atmosfera'), v: { chuva: r('chuvos\\w+|faz chover'), brilho: r('brilhinh\\w+|estrelinhas?'), sombrio: r('terror|assustador|dark|ar pesado|pesadao|sinistr\\w+') } },
   cenario: { nome: 'o cenário', alvo: r('cenario|fundo|lugar'), v: { liso: r('fundo branco|sem (o )?fundo|(tira|tire|remove)\\w* (o |esse )?fundo') } },
   lua: { nome: 'a lua', alvo: r('lua\\b|luar'), v: {
@@ -59,7 +59,7 @@ const A = {
     noite: r('noite|madrugada|noturn\\w+|anoitec\\w+|escur\\w+|lua\\b'), dia: r('de dia|dia\\b|sol\\b|ensolarad\\w+|amanhec\\w+|manha\\b|clar[oa]\\b|clare\\w+') } },
   farol: { nome: 'o farol', alvo: r('farol|luz|lampada|lanterna|feixe'), v: {
     fraco: r('enfraquec\\w*|(luz|feixe)\\b.{0,20}\\bfra(c|qu)\\w+|fraquinh\\w+|(diminu|reduz|abaix)\\w* a luz'), vermelho: r('vermelh\\w+'),
-    apagado: r('mata (essa |a )?luz|nada de luz|apag\\w*|deslig\\w*|sem (a )?luz|escur\\w+'), aceso: r('aument\\w+ a luz|(luz|feixe)\\b.{0,14}mais forte|deixa\\w* (mais )?forte|ilumin\\w+|acend\\w*|aces[oa]|lig[ua]\\w*|brilhar|com (a )?luz') } },
+    apagado: r('mata (essa |a )?luz|nada de luz|apag\\w*|deslig\\w*|sem (a )?luz|escur\\w+'), aceso: r('(farol|luz|feixe) (\\w+ )?(forte|inteir[oa])|aument\\w+ a luz|(luz|feixe)\\b.{0,14}mais forte|deixa\\w* (mais )?forte|ilumin\\w+|acend\\w*|aces[oa]|lig[ua]\\w*|brilhar|com (a )?luz') } },
   fala: { nome: 'a fala', alvo: r('baloes|mudo\\b|fala\\b|falas|balao|texto|frase|dialogo|legenda|escrito|falando|falar\\b|cala a boca'), v: {
     sem: r('sem (a )?(fala|balao|texto|frase|legenda)|(tira|tire|tirar|remove|apaga|corta)\\w* (a |o |essa |esse )?(fala|balao|texto|frase|legenda)|calad[oa]|sem baloes|deixa mudo|apaga a frase|em silencio|silencio|cala a boca|ninguem (\\w+ )?falar|falando demais|(dialogo|texto|balao|fala) (esta )?sobrando') , outra: r('(troca|muda)\\w* (a )?(fala|frase)') } },
   dono: { nome: 'o punho de vidro', alvo: r('vidro|punho|mao\\b|braco|soco|cristal'), v: {
@@ -67,11 +67,11 @@ const A = {
   pose: { nome: 'o Tora', alvo: r('(a|essa|da|na|de) guarda\\b|tora|grandao|grandalhao|gigante|loiro|pose|braco'), v: {
     encarada: r('encar\\w+|parado olhando|so olh\\w+|fica olhando'), bloqueio: r('(a|essa|da|na|de) guarda\\b|defend\\w+|bloque\\w+'), joelhos: r('joelh\\w+|ajoelh\\w+'), chute: r('chut\\w+'), corrida: r('corre\\w*|corra\\b'), rugido: r('ruge|rugi\\w+|gritando'),
     caindo: r('caido|cai\\w*|caindo|caiu|derrub\\w+|nocaute|no chao|pro chao|para o chao|apanhou|tomb\\w+|perdeu'), comemora: r('comemor\\w+|vitoria|ganhou|venceu|braco\\w* para cima'), ataca: r('atac\\w+|pra cima|para cima d[oe]|(partir|parte|vai|ir) para cima|(da|dar) um soco|salt\\w+|pul[ao]\\w*|bate\\w*|(da|dar|solta\\w*|manda\\w*) um golpe') } },
-  linhas: { nome: 'as linhas de ação', alvo: r('linha|movimento|velocidade|riscos?\\b'), v: {
+  linhas: { nome: 'as linhas de ação', alvo: r('linha|traco|movimento|velocidade|riscos?\\b'), v: {
     muitas: r('enche de (risco|linha)\\w*|linhas demais|muit\\w+ linhas?|mais linhas|exager\\w+'),
-    sem: r('chega de (risco|linha)|menos (risco|linha)\\w*|sem (as )?linha|(tira|tire|tirar|remove)\\w* (as |essas )?linha|(deixa|fica)\\w* (\\w+ )?parad[oa]\\b'), com: r('da movimento|linhas de acao|(muito|tudo|ta|esta) parad[oa]|com (as )?linha|mais movimento|velocidade|(poe|bota|coloca)\\w* (as )?linha') } },
-  som: { nome: 'a onomatopeia', alvo: r('silenci\\w+ o quadro|crac\\b|onomatopeia|barulho|som\\b|letra\\w* grande|efeitos? sonoros?|essas letras|boom'), v: {
-    sem: r('sem efeitos? sonoros?|silenci\\w+|sem (o )?(som|barulho|onomatopeia)|(tira|tire|tirar|remove|apaga|some com)\\w* (o |a |esse |essa |essas |as |muito )?(som|barulho|onomatopeia|boom|crac|letras|efeito sonoro)|nao quero (\\w+ )?(som|barulho|onomatopeia|efeito sonoro)|mud[oa]\\b'),
+    sem: r('limpa\\w* (esse |essa |o |os )?(traco|risco\\w*)|chega de (risco|linha)|menos (risco|linha)\\w*|sem (as )?linha|(tira|tire|tirar|remove)\\w* (as |essas )?linha|(deixa|fica)\\w* (\\w+ )?parad[oa]\\b'), com: r('da movimento|linhas de acao|(muito|tudo|ta|esta) parad[oa]|com (as )?linha|mais movimento|velocidade|(poe|bota|coloca)\\w* (as )?linha') } },
+  som: { nome: 'a onomatopeia', alvo: r('silenci\\w+ o quadro|crac\\b|estrondo|onomatopeia|barulho|som\\b|letra\\w* grande|efeitos? sonoros?|essas letras|boom'), v: {
+    sem: r('sem efeitos? sonoros?|silenci\\w+|sem (o )?(som|barulho|onomatopeia)|(tira|tire|tirar|remove|apaga|some com)\\w* (o |a |esse |essa |essas |as |muito )?(som|barulho|onomatopeia|boom|crac|estrondo|letras|efeito sonoro)|nao quero (\\w+ )?(som|barulho|onomatopeia|efeito sonoro)|mud[oa]\\b'),
     fraco: r('(som|barulho) (fraco|baixo|menor)|(som|barulho) .{0,14}(grande|alto) demais|ploc|barulhinho'), enorme: r('(som|barulho) (enorme|maior|mais alto)|aument\\w+ o (som|barulho)|boom|estrondo'),
     com: r('com (o )?(som|barulho|onomatopeia)|(poe|bota|coloca)\\w* (o |um |a )?(som|barulho|onomatopeia|efeito sonoro)|(cade|falt\\w+) (o |um )?(som|barulho)') } },
   preto: { nome: 'o quadro preto', alvo: r('preto|quadro|ver o (punho|soco)'), v: {
@@ -122,7 +122,7 @@ function chave(op) {
   return [op.id, op.id];
 }
 
-const NEGA = /\b(nada de|limp[ae] (?=(a |essa )?(nevoa|neblina))|nao|nao pode (estar|ser|ficar)|sem|nem|nunca|jamais|tira|tire|tirar|remove|remova|remover|para de|parar de|pare de|deixa de (estar|ser|ficar)|menos|chega de|em vez de|ao inves de)\b/;
+const NEGA = /\b(enxug\w+|para com|some com|sumir com|nada de|limp[ae] (?=(a |essa )?(nevoa|neblina))|nao|nao pode (estar|ser|ficar)|sem|nem|nunca|jamais|tira|tire|tirar|remove|remova|remover|para de|parar de|pare de|deixa de (estar|ser|ficar)|menos|chega de|em vez de|ao inves de)\b/;
 const QUEIXA = /\bnao (era|deveria|devia|tinha|seria|e para|e|pode)\b|\bera para\b|\b(deveria|devia|tinha que|tem que|precisa|podia|poderia)\b|\bpor que (?=\w)|\bcade\b|\bfalt(a|ou|ando)\b/;
 const RUIM = /\b(errad[oa]|estranh[oa]|esquisit[oa]|ruim|fei[oa]|nao faz sentido|nao combina|nao bate|incomoda|problema|absurdo|nada a ver)\b/;
 const ELOGIO = /\b(gostei|adorei|amei|otimo|otima|lindo|linda|perfeit[oa]|ficou (bom|boa)|esta (bom|boa|certo|certa|otimo)|show|massa|incrivel)\b/;
