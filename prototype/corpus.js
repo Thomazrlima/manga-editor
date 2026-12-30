@@ -47,6 +47,12 @@ const CORPUS = [
   ['cozinha', '4-2', 'o visitante já terminou de comer', 'vazia|?nivel'], ['cozinha', '4-4', 'faltou a sombra dele', '-|?sombra'], ['cozinha', '1-2', 'ela não pode estar triste aqui', '?cara|-'],
   ['farol', '1-1', 'a história se passa de madrugada', 'noite|?hora'], ['farol', '5-3', 'o velho perdeu a barba no meio do caminho', 'combarba|?barba'], ['farol', '5-3', 'volta a barba dele pfv', 'combarba|?barba'],
   ['punho', '5-2', 'o grandalhão precisa ir pro chão', 'caindo'], ['punho', '5-2', 'quem apanhou foi o tora, ele ta de pé?', 'caindo|?pose'], ['punho', '3-4', 'esse braço era pra ser de cristal', 'daigo|?dono']
+,
+  // Jeitos de pedir que já deram errado
+  ['prova', '1-2', 'a mina vai cortar o dedo', 'cabo'], ['prova', '1-2', 'guarda essa faca', 'semfaca'], ['cozinha', '3-1', 'taca fogo nisso', 'aceso'],
+  ['cozinha', '1-2', 'deixa ela em prantos', 'chora'], ['cozinha', '1-2', 'faz ela gargalhar', 'sorri'], ['cozinha', '1-1', 'some com essa lua', 'semlua'],
+  ['cozinha', '4-3', 'tira os hashi', 'nenhum'], ['cozinha', '4-2', 'ele limpou o prato', 'vazia'], ['punho', '2-3', 'o tora não tem punho de vidro', 'daigo'],
+  ['punho', '2-1', 'silencia o quadro', 'semsom'], ['farol', '1-2', 'eu amo gatos', '-'], ['farol', '1-2', 'ele é um leão', '-']
 ];
 const erros = [];
 for (const [caso, quadro, frase, esperado] of CORPUS) {
