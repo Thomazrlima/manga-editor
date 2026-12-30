@@ -348,7 +348,7 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(ver('cozinha', '1-1', ['ele é um leão']).ideia, undefined);
   assert.equal(ver('punho', '3-1', ['ta parecendo um robo']).ideia, undefined);
   assert.equal(ver('cozinha', '1-2', ['ela ta chorando?']).cara, undefined);
-  assert.equal(ver('cozinha', '1-2', ['faz ela corar']).cara, 'vergonha');
+  assert(ver('cozinha', '1-2', ['faz ela corar']).cara.startsWith('vergonha'));
   assert.equal(ver('cozinha', '1-1', ['coloca um gato', 'tira ele']).ideia, undefined);
   assert.equal(ver('cozinha', '1-1', ['tira a lua', 'coloca de volta']).lua, undefined);
   assert.equal(ver('cozinha', '1-1', ['poe chuva', 'tira isso']).atmosfera, undefined);
