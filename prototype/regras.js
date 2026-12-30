@@ -14,7 +14,7 @@ const MEMOS = [
     regras: [['A bíblia manda', 'Os fatos da série e o que já foi impresso em edições anteriores valem para sempre, mesmo sem ninguém falar deles no quadro.']] },
   { titulo: 'Padrão da revista', recado: 'Recebemos cartas. Duas regras novas.',
     regras: [['Lados não trocam', 'O que é do lado direito continua do lado direito: no corpo e no cenário. Um desenho espelhado sem motivo é erro.'],
-      ['Lâmina', 'Uma lâmina nunca aponta para o leitor (de ponta, para a beirada de baixo).']] },
+      ['Lâmina', 'A faca nunca fica de ponta, virada para a beirada de baixo da página, onde está o leitor.']] },
   { titulo: 'Lembranças', recado: 'Última novidade, prometo. Agora é tudo junto.',
     regras: [['Moldura de lembrança', 'Do “Anos atrás” até o “Hoje”, todo quadro leva o clima Lembrança, inclusive os que não têm legenda.']] }
 ];

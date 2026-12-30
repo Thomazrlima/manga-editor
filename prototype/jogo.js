@@ -589,7 +589,7 @@ const vendidos = (n) => n.vendas ?? RP.vendas.exemplares(n.valor);
 // Quantos erros do capítulo foram pegos, e quais quadros saíram impressos com erro.
 function placarHTML(c, e, r) {
   const fora = c.erros.filter((er) => { const m = M.montar(c, er.quadro, e.edits[er.quadro]); return !er.certo(m.estado, m.fala); });
-  return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<span>${nomeCurto(er.quadro)}</span></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
+  return `<section class="placar" aria-label="Placar do capítulo"><h3>Você pegou ${r.total - fora.length} de ${r.total}</h3>${fora.length ? `<p>${fora.length > 1 ? 'Passaram' : 'Passou'} para a gráfica:</p><ul>${fora.map((er) => `<li>${quadro(c, er.quadro, e.edits[er.quadro], { marca: false })}<div><b>${nomeCurto(er.quadro)}</b>${er.dica ? `<span>${esc(er.dica.replace(/^Olhe (.*), com a bíblia e as regras na mão\./, 'Contrariava a bíblia ou as regras: $1.'))}</span>` : ''}</div></li>`).join('')}</ul>` : '<p>Nenhum erro passou.</p>'}${r.estragos ? `<p>E ${r.estragos} mudança${r.estragos > 1 ? 's' : ''} sua${r.estragos > 1 ? 's' : ''} estragou o que estava certo.</p>` : ''}</section>`;
 }
 const media = () => { const n = Object.values(S.notas || {}); return n.length ? n.reduce((a, x) => a + x.valor, 0) / n.length : 0; };
 const numero = (v) => v.toFixed(1).replace('.', ',');

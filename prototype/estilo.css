@@ -571,8 +571,9 @@ button.premissa .fecha{flex:none;align-self:flex-start;font-weight:700;border:2p
 .placar{margin:10px;border:2px solid var(--i);background:var(--p);padding:8px 10px}
 .placar h3{margin:0;font-size:18px}
 .placar p{margin:4px 0;font:600 13px var(--k)}
-.placar ul{align-items:flex-end;display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:6px 0 0;padding:0}
-.placar li{width:104px;text-align:center;font:700 12px var(--k)}
+.placar ul{display:grid;gap:8px;list-style:none;margin:6px 0 0;padding:0}
+.placar li{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:center;font:600 13px/1.35 var(--k)}
+.placar li b,.placar li span{display:block}
 .placar li .quadro{width:100%;aspect-ratio:var(--ar);container-type:inline-size}
 .placar li .balao{display:none}
 /* Em retrato alto, as duas fileiras de cartas cabem inteiras. */
