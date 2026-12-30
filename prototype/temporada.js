@@ -241,6 +241,20 @@ const CAMERAS = [[1.08, .35, .55], [1.14, .65, .45], [1.18, .5, .4], [1.1, .5, .
 // Desenhos que já são close (ou de gente perto da borda) não se aproximam mais.
 const SEM_CAMERA = (id, peca) => (id === 'punho' && ['1-3', 'R', 'P'].includes(peca.base)) || (id === 'farol' && !!peca.muda.gente);
 
+// Cada quadro de passagem ganha também outro canto do mesmo lugar. Nada disto é conferido pelos erros.
+const CANTOS = { sala: ['b', 'c', 'd'], feixe: ['perto', 'longe', 'baixo'], porta: ['', 'b'], escada: ['b', 'n'], liso: ['b', 'c', ''], lente: ['', 'b'], cais: ['poste', 'barco', ''], rocha: ['mare', ''] };
+const CANTOS_SALA = ['', 'b', 'c', 'd'];
+const FUNDOS = {
+  cozinha: { quadros: ['1-2', '2-1', '2-2', '2-3', '3-1', '3-3'], nomes: ['potes', 'plantas', 'azulejo', 'cortina', 'lampioes', 'conchas'] },
+  punho: { quadros: ['1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2', '4-4'], nomes: ['publico', 'borda', 'azulejo'] }
+};
+function outroCanto(id, peca, vez) {
+  const f = FUNDOS[id];
+  if (f) return f.quadros.includes(peca.base) ? { ...peca, muda: { ...peca.muda, fundo: f.nomes[vez % f.nomes.length] } } : peca;
+  const lista = CANTOS[peca.muda.cena], v = lista?.[vez % lista.length];
+  return v ? { ...peca, muda: { ...peca.muda, v } } : peca;
+}
+
 // Espalha os grupos pelas páginas: o que vem antes fica em página anterior; a lembrança fica inteira e emendada.
 function espalha(soltos, grupos, lembrancas, r) {
   const fila = embaralha(soltos, r);
@@ -269,20 +283,21 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   const { r } = sorte, lados = edicao >= 4, soltos = [], grupos = [], lembrancas = [], erros = [], falsos = [];
   const usados = new Set([...sorte.erros, ...sorte.aqui, ...sorte.falsos].map((x) => x.k));
   const falas = {}, cameras = embaralha(CAMERAS, r);
-  let vez = 0;
+  let vez = 0, canto = CAMERAS.indexOf(cameras[0]);
   // Quadro sem fala ganha, quase sempre, uma que ainda não apareceu no capítulo (inclusive os de erro, para o silêncio não entregar nada).
   const comVoz = (a, k) => {
     const peca = { ...vale(a, w, r) }, voz = QUEM[k] ? k : '', lista = (falas[voz] = falas[voz] || embaralha(FALAS[S.id][voz], r));
     if (!peca.fala.length && r() < .75 && lista.length) peca.fala = [[QUEM[k] || 'Narração', lista.pop(), QUEM[k] || S.id === 'farol' ? 'te' : 'be']];
     // O desenho precisa saber que há legenda embaixo, para não pôr onomatopeia nem joelho atrás dela.
-    if (S.id === 'punho' && peca.fala.some((f) => f[2][0] === 'b')) peca.muda = { ...peca.muda, legenda: true };
+    if (S.id !== 'farol' && peca.fala.some((f) => f[2][0] === 'b')) peca.muda = { ...peca.muda, legenda: true };
     return peca;
   };
   const item = (x, falso) => {
-    const certo = (e, f) => x.certo(e, f, w);
-    const antes = x.antes.map((a) => quadroDe(S, w, comVoz(a, x.k), [certo], { lados }));
-    const alvo = quadroDe(S, w, comVoz(x.alvo, x.k), [certo], { lados, errado: !falso, ...(falso ? { quebra: x.ruim, defesa: x.defesa } : {}) });
-    const depois = x.depois.map((a) => quadroDe(S, w, comVoz(a, x.k), [], { lados }));
+    const certo = (e, f) => x.certo(e, f, w), canto_ = CANTOS_SALA[canto++ % CANTOS_SALA.length];
+    const naSala = (peca) => (canto_ && /^sala/.test(peca.muda.cena || '') ? { ...peca, muda: { ...peca.muda, v: canto_ } } : peca);
+    const antes = x.antes.map((a) => quadroDe(S, w, naSala(comVoz(a, x.k)), [certo], { lados }));
+    const alvo = quadroDe(S, w, naSala(comVoz(x.alvo, x.k)), [certo], { lados, errado: !falso, ...(falso ? { quebra: x.ruim, defesa: x.defesa } : {}) });
+    const depois = x.depois.map((a) => quadroDe(S, w, naSala(comVoz(a, x.k)), [], { lados }));
     (falso ? falsos : erros).push({ x, alvo, antes: antes[0], certo });
     if (x.r === 5 || depois.length) lembrancas.push([...antes, alvo, ...depois]);
     else if (antes.length) grupos.push([antes[0], alvo]);
@@ -293,7 +308,7 @@ function paginas(S, sorte, w, edicao, pagina, comeco) {
   sorte.falsos.forEach((x) => item(x, true));
   const enche = embaralha(S.enche.filter(([k]) => !usados.has(k)), r);
   // Os quadros de passagem também ganham um enquadramento próprio.
-  const novo = ([k, a]) => { const peca = comVoz(a, k); return quadroDe(S, w, SEM_CAMERA(S.id, peca) ? peca : { ...peca, camera: cameras[vez++ % cameras.length] }, w.barba === undefined ? [] : [(e) => !e.gente || RP.caso.semBarba(e) !== w.barba], { lados }); };
+  const novo = ([k, a]) => { const peca = outroCanto(S.id, comVoz(a, k), canto++); return quadroDe(S, w, SEM_CAMERA(S.id, peca) ? peca : { ...peca, camera: cameras[vez++ % cameras.length] }, w.barba === undefined ? [] : [(e) => !e.gente || RP.caso.semBarba(e) !== w.barba], { lados }); };
   const total = () => soltos.length + grupos.length * 2 + lembrancas.reduce((n, g) => n + g.length, 0) + (comeco ? 1 : 0);
   soltos.push(...enche.splice(0, 3).map(novo));
   while (total() % 3 && enche.length) soltos.push(novo(enche.shift()));

@@ -144,7 +144,7 @@ const DESENHOS = {
   '1-2': (W, H, e) => parede(W, H, '#fbe6c0') + G(W * .5, H * .52, escala(W, H, 140, 220), atuar('hana', e.cara, '1-2', false)) + mao(W * .36, H * .86, escala(W, H, 170, 260)) + mao(W * .64, H * .86, escala(W, H, 170, 260)) + L(`M${n(W * .36)},${n(H * .86)}q${n(W * .14)},${n(H * .08)} ${n(W * .28)},0`, 4, CR),
   '1-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + G(W * .5, H * .55, escala(W, H, 200, 210), F('M-86,-70Q-40,-82 0,-68Q40,-82 86,-70V70Q40,58 0,72Q-40,58 -86,70Z', CR, 2.6) + L('M0,-68V72', 2) + rep(6, (i) => L(`M-70,${-46 + i * 17}q28,-6 56,0M14,${-46 + i * 17}q28,-6 56,0`, 2, T, .6)) + (e.mancha === 'tinta' ? F('M16,-18c14,-14 40,-8 36,12c22,2 18,30 -4,24c-4,22 -36,20 -32,0c-20,0 -20,-30 0,-36Z', '#2f4a9c', 0, .85) : e.mancha === 'rasgo' ? F('M86,-12L40,-2L52,14L22,22L48,30L30,46L86,52Z', CB, 2) : e.mancha === 'desenho' ? L('M22,18q4,-30 26,-20l8,-12l4,16q14,14 -4,28q-20,12 -34,-12M34,8v4M50,8v4M40,20q6,6 12,0', 2.6, '#8a4b32') : e.mancha ? F('M14,-10c10,-24 48,-18 46,6c18,8 6,34 -12,26c-8,20 -40,12 -34,-6c-18,-4 -16,-24 0,-26Z', '#b9772f', 0, .75) + L('M20,4c4,-18 32,-16 34,0c8,12 -6,24 -18,14', 1.6, '#8a4b32') : '')),
   '2-1': (W, H, e) => { const s = escala(W, H, 340, 230); return parede(W, H, '#fbe6c0') + G(W * .7, H * .42, s * 1.1, atuar('hana', e.cara, '2-1', false)) + madeira(W, H * .66, H) + R(W * .1, H * .72, W * .64, H * .16, '#dcae74', 2.4, 10) + rep(5, (i) => E(W * .2 + i * 9 * s, H * .76 + (i % 2) * 5, 10 * s, 6 * s, FO, 1.4)) + G(W * .42, H * .62, s * 1.15, faca(e.faca)) + (!['sem', 'colher'].includes(e.faca) ? onoma('toc toc', W * .16, H * .56, Math.max(14, 28 * s)) : ''); },
-  '2-2': (W, H, e) => R(0, 0, W, H, '#f4cf8a') + bolhas(W, H, CB) + G(W * .5, H * .62, escala(W, H, 215, 215), panela(e.fogo)) + onoma('blop blop', W * .5, H * .93, Math.min(22, W / 7)),
+  '2-2': (W, H, e) => R(0, 0, W, H, '#f4cf8a') + bolhas(W, H, CB) + G(W * .5, H * .62, escala(W, H, 215, 215), panela(e.fogo)) + onoma('blop blop', e.legenda ? Math.max(W * .22, 46) : W * .5, H * (e.legenda ? .14 : .93), Math.min(22, W / 7)),
   '2-3': (W, H, e) => R(0, 0, W, H, CB) + bolhas(W, H, AM) + R(W * .18, H * .08, W * .64, H, AZ2, 3, 8) + L(rep(20, (i) => `M${n(W * .2 + (i * 29) % (W * .6))},${n(H * .1 + (i * 47) % (H * .8))}l-4,16`), 1.6, '#a9d8e8', .8) + G(W * .5, H * .54, escala(W, H, 170, 230), atuar('visita', e.cara, '2-3')),
   '3-1': (W, H, e) => R(0, 0, W, H, e.fogo === 'alto' ? '#f4b27a' : e.fogo ? '#f6d596' : '#cfd3d8') + bolhas(W, H, e.fogo ? CB : AZ) + G(W * .5, H * .62, escala(W, H, 230, 200), panela(e.fogo)) + onoma('blop blop', Math.max(W * .2, 46), H * .46, Math.min(24, W / 8)),
   '3-2': (W, H, e) => balcao(W, H) + G(W * .5, H * .64, escala(W, H, 210, 220), tigela(e.nivel)) + mao(W * .12, H * .72, escala(W, H, 200, 220)) + mao(W * .88, H * .72, escala(W, H, 200, 220)),
@@ -207,7 +207,11 @@ const quadros = {
     ...LUA.map((o) => o.muda.lua === 'cheia' ? o : { ...o, quebra: QUEBRA.lua }), op('calar', 'Sem fala', {}, ['tira a fala', 'sem fala', 'silencio'], { fala: [] })
   ] }
 };
-const desenhar = (id, estado, W, H) => svg(W, H, DESENHOS[id](W, H, estado) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+// estado.fundo: nos quadros de passagem, outro canto da mesma cozinha atrás de quem está em cena.
+const desenhar = (id, estado, W, H) => {
+  let x; CEN = FUNDOS[estado.fundo] || null; try { x = DESENHOS[id](W, H, estado); } finally { CEN = null; }
+  return svg(W, H, x + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+};
 // ---------- Capítulos 8 e 9: o mesmo balcão em outro dia. Nada aqui é lua, faca, tigela ou hashi, para não virar pista.
 const FUNDOS = {
   potes: (W, H) => R(0, H * .2, W, 7, '#a8653f', 1.8) + rep(Math.ceil(W / 46), (i) => { const h = 18 + (i * 11) % 15; return R(8 + i * 46, H * .2 - h, 24, h, [FO, CB, AZ][i % 3], 1.8, 5) + R(12 + i * 46, H * .2 - h - 5, 16, 6, '#a8653f', 1.4, 2); }),
@@ -223,7 +227,7 @@ const DIAS = {
   8: { cores: { [CR]: '#e4f1e4', '#fbe6c0': '#d6ebe2', [CB]: '#8f9f86', [AM]: '#cfe3d0', '#f6d596': '#cfe6da', [PELE]: '#fde0c4', '#f4cf8a': '#c4dccb', [AZ2]: '#4b6a78' }, luz: ['#fff3c4', .1],
     q: { '1-2': ['', [1.12, .5, .6]], '1-3': ['plantas', [1.15, .5, .45]], '2-1': ['azulejo', [1.14, .5, .62], 1], '2-2': ['chuva', [1.1, .4, .55]], '3-1': ['azulejo', [1.14, .55, .55]], '3-2': ['', [1.25, .5, .45]], '3-3': ['potes', [1.18, .5, .42]], '4-1': ['potes', [1.12, .5, .55], 1], '4-2': ['plantas', [1.18, .5, .55]], '4-3': ['conchas', [1.14, .5, .6], 1] } },
   9: { cores: { [CR]: '#f3dcd8', '#fbe6c0': '#eccfc6', [CB]: '#9a6a78', [AM]: '#e8b8a0', '#f6d596': '#e6b9ac', '#f4cf8a': '#d9a08c', '#cfd3d8': '#b9b3c8', [AZ2]: '#2b2a55' }, luz: ['#5a2a6e', .14],
-    q: { '1-2': ['lampioes', [1.14, .5, .5]], '1-3': ['chuva', [1.16, .5, .45]], '2-1': ['cortina', [1.22, .5, .6]], '2-2': ['', [1.22, .5, .55], 1], '2-3': ['potes', [1.18, .3, .65]], '3-1': ['cortina', [1.1, .45, .58]], '3-2': ['conchas', [1.12, .5, .55]], '3-3': ['', [1.45, .7, .5]], '4-1': ['', [1.5, .35, .45]], '4-2': ['lampioes', [1.14, .5, .55]], '4-3': ['', [1.14, .5, .5], 1], '5-1': ['conchas', [1.2, .5, .6]], '5-2': ['cortina', [1.2, .5, .6], 1], '5-3': ['potes', [1.25, .5, .45]] } }
+    q: { '1-2': ['lampioes', [1.14, .5, .5]], '1-3': ['chuva', [1.16, .5, .45]], '2-1': ['cortina', [1.22, .5, .6]], '2-2': ['', [1.22, .5, .55], 1], '2-3': ['potes', [1.18, .3, .65]], '3-1': ['cortina', [1.1, .45, .58]], '3-2': ['conchas', [1.12, .5, .55]], '3-3': ['', [1.12, .55, .6]], '4-1': ['', [1.2, .56, .45]], '4-2': ['lampioes', [1.14, .5, .55]], '4-3': ['', [1.14, .5, .5], 1], '5-1': ['conchas', [1.2, .5, .6]], '5-2': ['cortina', [1.2, .5, .6], 1], '5-3': ['potes', [1.25, .5, .45]] } }
 };
 // Aberturas próprias. A lua continua grande e à vista: é o que se mexe nelas.
 const ABERTURAS = {

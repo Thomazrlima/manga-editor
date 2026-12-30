@@ -132,7 +132,7 @@ const janela = (x, y, w, h, vb, x2) => `<svg x="${n(x)}" y="${n(y)}" width="${n(
 const arranque = (d) => R(-70, -90, 150, 120, W0) + L('M-70,12H80', 4) + L('M-40,30L-26,12M4,30L10,12M52,30L40,12', 2, K, .5) + B.membro([44, -86], [22, -46], [-12, -26], [26, 19, 14, 3], d.calca, d.meia ?? d.pele, d.tomCalca, d.tomMeia ?? d.tom, 3) + `<g transform="translate(-8,-24) rotate(42) scale(1.35)">${F('M-9,-13L8,-13L10,-7Q25,-6 27,5L-11,6Z', d.bota, 3)}${L('M-9,-8H8', 4, d.faixa)}${L('M-9,6H26', 3, W0)}</g>` + poeira(-30, 14, .55) + L('M-58,-52H-30M-62,-36H-38M-56,-20H-42M30,2H60', 3.5);
 
 const DESENHOS = {
-  '1-1': (W, H) => { const s = Math.min(H / 345, W / 400); return (e) => piscina(W, H) + publico(W, H * .5) + chao(W * .74, H * .95, 62 * s) + chao(W * .27, H * .95, 84 * s) + G(W * .74, H * .95, s, lutador('daigo', { pose: 'encarada', cara: 'firme.4', esc: 1.1, vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .27, H * .95, s, lutador('tora', { pose: 'encarada', cara: 'deboche.3', vidro: e.dono === 'tora' && e.vidro })) + (e.nomes ? nome(W * .87, H * .08, 'DAIGO', s * .85, e.dono === 'daigo' && e.vidro) + nome(W * .13, H * .08, 'TORA', s * .85, e.dono === 'tora' && e.vidro) : ''); },
+  '1-1': (W, H) => { const s = Math.min(H / 345, W / 400); return (e) => piscina(W, H) + publico(W, H * .5) + chao(W * .74, H * .95, 62 * s) + chao(W * .27, H * .95, 84 * s) + G(W * .74, H * .95, s, lutador('daigo', { pose: 'encarada', cara: 'firme.4', esc: 1.1, vidro: e.dono === 'daigo' && e.vidro, rachas: 0 }), ' scale(-1,1)') + G(W * .27, H * .95, s, lutador('tora', { pose: 'encarada', cara: 'deboche.3', vidro: e.dono === 'tora' && e.vidro })) + (e.nomes ? nome(W - Math.max(W * .13, 35 * Math.max(.8, s * 1.275)), H * .08, 'DAIGO', s * .85, e.dono === 'daigo' && e.vidro) + nome(Math.max(W * .13, 35 * Math.max(.8, s * 1.275)), H * .08, 'TORA', s * .85, e.dono === 'tora' && e.vidro) : ''); },
   '1-2': (W, H) => (e) => close(W, H, e, 1, 'baixo'),
   '1-3': (W, H) => (e) => olhos(W, H, 'tora', e.cara),
   // De lado, em disparada; a janela mostra o pé que dá o arranque.
@@ -267,7 +267,18 @@ function frente(id, e, W, H) {
   return (['2-3', '3-1'].includes(id) ? poeira(W * .3, H * .99, s) + poeira(W * .8, H * 1.01, s * .7) : '') + (luta && e.linhas !== false ? riscos(W, H) : '') + (e.linhas === 'muitas' ? riscos(W, H) + velozes(W, H) : '') + tinta(W, H) +
     (typeof e.som === 'string' ? onoma(e.som, W * .5, H * .3, e.som === 'ploc' ? Math.min(14, W / 16) : Math.min(72, W / 4), -10, K) : '');
 }
-const desenhar = (id, estado, W, H) => (QUADRO = id) && svg(W, H, DESENHOS[id](W, H)(estado) + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+// estado.fundo: nos quadros de passagem, a arena aparece atrás da luta (entra logo depois da cor de fundo).
+const ARENA = {
+  publico: (W, H) => publico(W, H * .5),
+  azulejo: (W, H) => `<g opacity=".4">` + azulejos(W, H * .7) + L(rep(Math.ceil(W / 34) + 1, (i) => `M${i * 34},0V${n(H * .7)}`) + rep(Math.ceil(H * .7 / 26), (j) => `M0,${j * 26}H${W}`), 1.6, K, .5) + '</g>',
+  borda: (W, H) => L(`M${n(W * .08)},0V${n(H * .7)}M${n(W * .2)},0V${n(H * .7)}` + rep(6, (i) => `M${n(W * .08)},${n(H * .1 + i * H * .11)}H${n(W * .2)}`), 4, K, .55) + R(W * .82, H * .05, W * .12, H * .65, W0, 3) + rep(4, (i) => R(W * .82, H * .1 + i * H * .15, W * .12, H * .07, V)) + L(`M0,${n(H * .7)}H${W}`, 4, K, .5)
+};
+const desenhar = (id, estado, W, H) => {
+  QUADRO = id;
+  let x = DESENHOS[id](W, H)(estado);
+  if (ARENA[estado.fundo]) x = x.replace(/<rect [^>]*\/>/, (m) => m + ARENA[estado.fundo](W, H));
+  return svg(W, H, x + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
+};
 
 // ---------- Capítulos 13 e 14: revanche à noite, sob refletores; a última luta ao pôr do sol, com chuva de papel.
 const refletores = (W, H) => R(0, 0, W, H * .56, '#1c2350') .replace('/>', ' opacity=".78"/>') + [.14, .86].map((p) => F(`M${n(W * p)},${n(H * .05)}L${n(W * (p - .2))},${n(H * .9)}H${n(W * (p + .2))}Z`, '#fff3c4', 0, .28) + R(W * p - 12, H * .02, 24, 12, '#fff3c4', 2.4)).join('');

@@ -206,8 +206,8 @@ function atuar(q, [id, x, s, expr = 'neutro', vira, vista, gesto]) {
   const [fam, lugares] = ATUA[expr] || ATUA.neutro, l = lugares.split(' ');
   let h = 7; for (const ch of `${q.alt}${typeof id === 'string' ? id : 'x'}${expr}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const rostos = Object.keys(EXP_N).filter((k) => k.startsWith(fam + '.'));
-  // Mão com um dedo só lê como apontar (há um autor que nunca aponta): fica fora do sorteio.
-  const aponta = ([lugar, forma]) => lugar !== 'nada' && forma === 'aponta';
+  // Um dedo lê como apontar (há um autor que nunca aponta) e dois dedos lêem como “paz e amor” no meio do choro: ficam fora do sorteio.
+  const aponta = ([lugar, forma]) => lugar !== 'nada' && (forma === 'aponta' || forma === 'paz');
   const gestos = Object.keys(GESTOS_N).filter((k) => l.includes(GESTOS_N[k].d[0]) && l.includes(GESTOS_N[k].e[0]) && !aponta(GESTOS_N[k].d) && !aponta(GESTOS_N[k].e));
   return [id, x, s, rostos[h % rostos.length], vira, vista, gesto || (vista === 'costas' || !gestos.length ? undefined : gestos[(h >>> 5) % gestos.length])];
 }
@@ -257,14 +257,14 @@ const mar = (y, W, H, c1 = '#4f9a93', c2 = '#2d6b73') => R(0, y, W, H - y, c1) +
 const rocha = (x, y, s, c = '#7d7f98') => G(x, y, s, F('M-70,40L-56,-4L-24,-22L2,-10L26,-30L58,-6L74,40Z', c, 2.8) + F('M26,-30L58,-6L74,40L34,40L14,4Z', '#5a5c78') + L('M-24,-22L-12,8L-28,40M2,-10L-12,8', 1.8));
 const torre = (x, y, s, acesa) => G(x, y, s, F('M-22,0L-14,-104H14L22,0Z', P, 3) + F('M6,-104H14L22,0H10Z', '#c9d6de') + F('M-20,-26H20L18.5,-48H-18.5ZM-17,-70H17L15.5,-92H-15.5Z', '#34486b') + R(-20, -112, 40, 9, I) + R(-13, -136, 26, 24, acesa ? Y : '#34486b', 3) + L('M-4,-136V-112M5,-136V-112', 1.8) + F('M-20,-136Q0,-164 20,-136Z', I) + L('M0,-158v-12', 3) + R(-5, -16, 10, 16, I, 0, 1, 4) + (acesa ? C(0, -124, 26, Y, 0, .35) : ''));
 const pedraria = (W, H, c = '#e6dcc9') => R(0, 0, W, H, c) + rep(Math.ceil(H / 26), (j) => rep(Math.ceil(W / 58) + 1, (i) => R(i * 58 - (j % 2) * 29, j * 26, 58, 26, 'none', 0, 1) + L(`M${i * 58 - (j % 2) * 29},${j * 26}v26h58`, 1.2, I, .28)));
-const janela = (x, y, w, h, ceu = g('gNoite')) => R(x - 6, y - 6, w + 12, h + 12, '#8a6a52', 2.8, 1, 4) + R(x, y, w, h, ceu, 2) + C(x + w * .72, y + h * .25, h * .09, Y) + rep(6, (i) => C(x + 8 + (i * 29) % (w - 14), y + 8 + (i * 37) % (h - 14), 1.1, P)) + L(`M${x + w / 2},${y}v${h}M${x},${y + h / 2}h${w}`, 4, '#8a6a52');
+const janela = (x, y, w, h, ceu = g('gNoite')) => R(x - 6, y - 6, w + 12, h + 12, '#8a6a52', 2.8, 1, 4) + R(x, y, w, h, ceu, 2) + C(x + w * .72, y + h * .25, h * .09, Y) + rep(6, (i) => C(Math.round(x + 4 + acaso(i + 7) * (w - 8)), Math.round(y + 4 + acaso(i + 31) * (h - 8)), 1.1, P)) + L(`M${x + w / 2},${y}v${h}M${x},${y + h / 2}h${w}`, 4, '#8a6a52');
 const vinheta = (W, H, o = .28) => R(0, 0, W, H, g('gVinheta'), 0, o);
 const chuva = (W, H) => L(rep(46, (i) => `M${(i * 53) % (W + 30)},${(i * 71) % H}l-7,22`), 1.3, P, .55);
 const sal = (x, y, n) => rep(n, (i) => { const a = i * 2.4, r = 10 + i * 4.8, s = 6 + (i * 5) % 7; return `<g transform="translate(${x + Math.cos(a) * r},${y + Math.sin(a) * r}) rotate(${i * 37})">` + F(`M${-s},${-s * .5}L0,${-s}L${s},${-s * .5}V${s * .6}L0,${s}L${-s},${s * .5}Z`, P, 1.8) + F(`M0,${-s * .05}L${s},${-s * .5}V${s * .6}L0,${s}Z`, '#cfe0ea') + '</g>'; });
 const memoria = (W, H) => R(0, 0, W, H, '#3d5a8a', 0, .28) + rep(2, (i) => R(5 + i * 4, 5 + i * 4, W - 10 - i * 8, H - 10 - i * 8, 'none', 0, 1) + `<rect x="${5 + i * 4}" y="${5 + i * 4}" width="${W - 10 - i * 8}" height="${H - 10 - i * 8}" rx="14" fill="none" stroke="${P}" stroke-width="${2 - i}" opacity=".7"/>`);
 const CENAS = {
   abertura: (W, H) => R(0, 0, W, H, g('gDia')) + C(W * .24, H * .34, 26, P, 0, .9) + nuvem(W * .18, H * .2, .9) + nuvem(W * .52, H * .34, .6, P, .85) + gaivota(W * .42, H * .16, 1) + gaivota(W * .5, H * .22, .7) + mar(H * .62, W, H) + rocha(W * .84, H * .82, 1.25) + torre(W * .8, H * .73, 1.02, false) + rocha(W * .99, H * .9, .8) + rocha(W * .62, H * .94, .55) + L(`M${W * .5},${H * .9}q14,-8 28,0q12,-7 24,0`, 3, P),
-  escada: (W, H) => pedraria(W, H) + janela(W * .76, H * .12, 40, 52, g('gDia')) + F(`M${W * .79},${H * .4}L${W * .5},${H}H${W * .7}L${W * .9},${H * .4}Z`, Y, 0, .35) + rep(7, (i) => R(W * .38 + i * W * .095, H - 20 - i * 21, W, 9, '#b08a68', 2.4) + R(W * .38 + i * W * .095 + 3, H - 11 - i * 21, W, 13, '#7a5c48', 2)) + L(`M${W * .34},${H - 46}L${W + 10},${H - 200}`, 7) + L(rep(6, (i) => `M${W * .42 + i * W * .11},${H - 20 - i * 24}v-34`), 3) + vinheta(W, H),
+  escada: (W, H, ceu = g('gDia')) => pedraria(W, H) + janela(W * .76, H * .12, 40, 52, ceu) + F(`M${W * .79},${H * .4}L${W * .5},${H}H${W * .7}L${W * .9},${H * .4}Z`, Y, 0, .35) + rep(7, (i) => R(W * .38 + i * W * .095, H - 20 - i * 21, W, 9, '#b08a68', 2.4) + R(W * .38 + i * W * .095 + 3, H - 11 - i * 21, W, 13, '#7a5c48', 2)) + L(`M${W * .34},${H - 46}L${W + 10},${H - 200}`, 7) + L(rep(6, (i) => `M${W * .42 + i * W * .11},${H - 20 - i * 24}v-34`), 3) + vinheta(W, H),
   lente: (W, H) => R(0, 0, W, H, g('gNoite')) + estrelas(W, H, 30) + G(W * .5, H * .54, H / 190, E(0, 0, 70, 92, g('gVidro'), 3.4) + rep(9, (i) => L(`M-${Math.sqrt(1 - ((i - 4) / 5) ** 2) * 70},${(i - 4) * 18}Q0,${(i - 4) * 18 + 8} ${Math.sqrt(1 - ((i - 4) / 5) ** 2) * 70},${(i - 4) * 18}`, 1.8, I, .55)) + [44, 24].map((r) => E(0, 0, r, r * 1.2, 'none', 2.2)).join('') + L('M-46,-52Q-62,-20 -56,20', 7, P, .8) + R(-84, 86, 168, 20, '#b7904a', 3, 1, 4) + R(-84, -106, 168, 18, '#b7904a', 3, 1, 4) + L('M-76,-88V86M76,-88V86', 6, '#8a6a36') + sal(0, 6, 15)),
   sala: (W, H) => pedraria(W, H) + janela(W * .11, H * .14, W * .24, H * .48) + F(`M${W * .11},${H * .62}L0,${H}H${W * .42}L${W * .35},${H * .62}Z`, '#9bb7d6', 0, .25) + R(0, H * .84, W, H * .16, '#8a6a52', 2.6) + vinheta(W, H),
   salaDia: (W, H) => { const x = W * .07, y = H * .07, w = W * .42, h = H * .62, sx = x + w * .5, sy = y + h * .42, r = h * .2; return pedraria(W, H, '#ffe7a8') + R(x - 7, y - 7, w + 14, h + 14, '#8a6a52', 3, 1, 4) + R(x, y, w, h, '#8fd8f2', 2) + rep(12, (i) => { const k = i * .5236; return L(`M${sx + Math.cos(k) * r * 1.3},${sy + Math.sin(k) * r * 1.3}L${sx + Math.cos(k) * r * 1.9},${sy + Math.sin(k) * r * 1.9}`, 5, '#ff9d1c'); }) + C(sx, sy, r, '#ffd21f', 3) + L(`M${x + w / 2},${y}v${h}`, 3, '#8a6a52', .7) + F(`M${x},${y + h + 7}L0,${H}H${W * .66}L${x + w},${y + h + 7}Z`, '#fff1b0', 0, .85) + R(0, H * .87, W, H * .13, '#c99c6e', 2.6); },
@@ -317,7 +317,8 @@ const SALAS = {
     R(0, H * .83, W, H * .17, '#7a5c48', 2.6) + L(rep(4, (i) => `M0,${H * .87 + i * H * .045}H${W}`), 1.4, I, .4) + vinheta(W, H),
   // Parede de tábuas, janela em arco, corda enrolada e capa no gancho.
   c: (W, H, dia) => R(0, 0, W, H, dia ? '#e8b97c' : '#9c8578') + L(rep(10, (i) => `M0,${i * H / 9}H${W}`), 1.8, I, .4) + L(rep(14, (i) => `M${(i * 89) % W},${(i % 9) * H / 9}v${H / 9}`), 1.6, I, .35) +
-    luzDoChao(W, H, W * .09, W * .2, dia) + vidraca(W * .09, H * .1, W * .2, H * .56, dia, 'arco') +
+    // No quadro estreito a janela não encolhe: é nela que se vê se é dia ou noite.
+    luzDoChao(W, H, W * .09, Math.max(W * .2, Math.min(56, W * .34)), dia) + vidraca(W * .09, H * .1, Math.max(W * .2, Math.min(56, W * .34)), H * .56, dia, 'arco') +
     C(W * .87, H * .24, 4, I) + L(`M${W * .87},${H * .24}l-10,16`, 2) + [20, 14, 8].map((r) => E(W * .87 - 10, H * .24 + 34, r, r * 1.15, 'none', 0) + `<ellipse cx="${W * .87 - 10}" cy="${H * .24 + 34}" rx="${r}" ry="${r * 1.15}" fill="none" stroke="#c9a66b" stroke-width="4.5"/>`).join('') +
     R(0, H * .86, W, H * .14, '#6b4d3b', 2.6) + vinheta(W, H),
   // Reboco, janela larga de cortinas e a mesa com o lampião (aceso só de noite).
@@ -351,6 +352,20 @@ Object.assign(CENAS, {
   rocha_longe: (W, H) => CENAS.rocha(W, H) + G(W * .14, H * .345, H / 420, torre(0, 0, 1, false)) + nuvem(W * .62, H * .14, .8) + gaivota(W * .45, H * .2, 1),
   cais_poste: (W, H) => CENAS.cais(W, H) + G(W * .86, H * .78, H / 210, L('M0,0V-108h-24', 6, '#5d4535') + C(-24, -92, 24, Y, 0, .3) + R(-33, -106, 18, 24, Y, 2.6, 1, 5)),
   cais_barco: (W, H) => CENAS.cais(W, H) + G(W * .2, H * .72, H / 230, F('M-46,0H46L32,20H-32Z', '#c9835f', 3) + L('M0,0V-52', 3) + F('M0,-50L30,-8H0Z', P, 2))
+});
+
+// Mais cantos para os quadros de passagem: os mesmos lugares, sem mudar a hora nem o que há de importante.
+const rede = (W, H) => L(rep(Math.ceil((W + H) / 26), (i) => `M${i * 26},0l${-H * .5},${H * .5}M${i * 26 - H * .5},0l${H * .5},${H * .5}`), 1.4, I, .3) + L(`M0,${H * .5}q${W * .25},16 ${W * .5},0t${W * .5},0`, 3, '#8a6a52') + [.12, .46, .84].map((p, i) => C(W * p, H * .53 + (i % 2) * 7, 9, i % 2 ? '#c9835f' : '#8fa8a2', 2.4)).join('');
+Object.assign(CENAS, {
+  // Porta em arco numa parede de tábuas, com um lampião pendurado.
+  porta_b: (W, H) => R(0, 0, W, H, '#9c8578') + L(rep(Math.ceil(W / 28), (i) => `M${i * 28},0V${H}`), 1.8, I, .35) + F(`M${W * .5 - 72},${H}V70Q${W * .5},-24 ${W * .5 + 72},70V${H}Z`, '#6b4d3b', 3) + F(`M${W * .5 - 58},${H}V74Q${W * .5},-2 ${W * .5 + 58},74V${H}Z`, g('gNoite'), 2.6) + L(`M${W * .12},0v${H * .2}`, 2.4) + C(W * .12, H * .27, 20, Y, 0, .3) + R(W * .12 - 9, H * .2, 18, 26, Y, 2.4, 1, 6) + vinheta(W, H),
+  // A escada vista mais de perto, subindo para o outro lado.
+  escada_b: (W, H) => pedraria(W, H, '#d9d2c4') + C(W * .8, H * .24, H * .13 + 5, '#8a6a52', 2.8) + C(W * .8, H * .24, H * .13, g('gNoite'), 2) + C(W * .8 + H * .03, H * .21, H * .03, Y) + rep(7, (i) => R(W * .62 - i * W * .1, H - 20 - i * 23, W * .2, 10, '#b08a68', 2.4) + R(W * .62 - i * W * .1 + 3, H - 10 - i * 23, W * .2, H, '#7a5c48', 2)) + L(`M${W * .9},${H - 50}L${-10},${H - 220}`, 7) + vinheta(W, H),
+  escada_n: (W, H) => CENAS.escada(W, H, g('gNoite')),
+  liso_b: (W, H) => R(0, 0, W, H, g('gCalmo')) + rede(W, H),
+  liso_c: (W, H) => R(0, 0, W, H, g('gCalmo')) + L(rep(Math.ceil(H / 24), (j) => `M0,${j * 24}H${W}`) + rep(12, (i) => `M${(i * 83) % W},${(i % 6) * 24}v24`), 1.6, I, .3),
+  // A lente de muito perto, um pouco de lado.
+  lente_b: (W, H) => `<g transform="translate(${W * .62},${H * .5}) rotate(14) scale(1.55) translate(${-W * .5},${-H * .54})">` + CENAS.lente(W, H) + '</g>'
 });
 
 // ---------- Objetos soltos
