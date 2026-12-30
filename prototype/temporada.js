@@ -196,6 +196,85 @@ function farol() {
   };
 }
 
+// O que estava errado e o que consertaria, dito no placar depois de publicar (por série e id da peça).
+const EXPLICA = {
+  cozinha: {
+    lua: 'A lua mudou durante a mesma noite. Vale a que apareceu primeiro.',
+    fogo: 'O fogo mudou sem ninguém mexer. Tinha que continuar baixo.',
+    tigela: 'A tigela já tinha sido esvaziada e voltou com sopa. Tinha que seguir vazia.',
+    faca: 'Hana trocou o que tinha na mão no meio do corte. Era a faca, pelo cabo.',
+    hashi: 'O número ou o jeito dos hashi mudou de um quadro para o outro. Vale o primeiro.',
+    sombra: 'A sombra na parede mudou de forma. Vale a que já estava lá.',
+    pagina: 'A mancha do caderno mudou sozinha. Vale a mancha de sempre.',
+    limpo: 'A mancha da mãe nunca sai do caderno. Faltava ela na página.',
+    alto: 'O caldo das nove luas nunca vê fogo alto. Cabia fogo baixo.',
+    lagrima: 'A Hana não chora cozinhando. Bastava outra cara.',
+    resto: 'O visitante nunca deixa nada na tigela. Tinha que voltar vazia.',
+    duas: 'A Hana só tem uma faca, a que foi da mãe. A segunda tinha que sair.',
+    pares: 'O número de hashi contraria o que já saiu impresso. Veja a bíblia e repita o combinado.',
+    cadeira: 'A sombra da cadeira contraria o que já saiu impresso. Veja a bíblia e repita o combinado.',
+    semlua: 'Nas nove noites sempre há lua na janela. Faltava a lua.',
+    transborda: 'A Hana nunca deixa a tigela transbordar. Cabia cheia na medida.',
+    azar: 'Os hashi estavam cruzados, e nesta casa isso chama azar. Vale o arranjo de sempre.',
+    folha: 'A ponta do lenço da Hana sai sempre do lado direito de quem lê. O desenho veio espelhado.',
+    ponta: 'Faca de ponta, virada para o leitor, é proibida na revista.',
+    memoria: 'A lembrança vai do “Anos atrás” ao “Hoje”. Este quadro também precisava do clima Lembrança.',
+    borbulha: 'A Hana fala em borbulhar com o fogão apagado. Bastava acender o fogo.',
+    borda: '“Cheia até a borda”, e a tigela está vazia. Bastava enchê-la.',
+    luar: 'A fala sobre a lua não bate com a lua da janela. As duas tinham que concordar.',
+    mansinho: '“Fogo baixinho” com labareda alta. Cabia fogo baixo.',
+    susto: 'O visitante fala em susto de sabor com cara tranquila. Cabia cara de surpresa.'
+  },
+  punho: {
+    rachas: 'O vidro perdeu uma rachadura. Rachadura não se conserta sozinha.',
+    joelho: 'O joelho do Tora tinha quebrado, e ele logo aparece atacando. Cabia o Tora no chão.',
+    troca: 'O punho de vidro pulou de um lutador para o outro. Tinha que ficar no mesmo braço.',
+    nocaute: 'O Tora tinha apagado e já aparece comemorando. Tinha que continuar caído.',
+    nua: 'O vidro sumiu bem na hora do golpe. Ele só some se estourar.',
+    dono: 'O vidro está com o lutador errado. A bíblia diz de quem ele é.',
+    carne: 'O vidro virou mão de carne sem estourar. Faltava o punho de vidro.',
+    choro: 'O Tora não chora em luta. Bastava outra cara.',
+    riso: 'O Daigo não sorri antes de a luta acabar. Cabia cara séria.',
+    festa: 'O Tora nunca comemora. Cabia outra pose.',
+    linhas: 'O Goro nunca enche o quadro de linhas. Bastava limpar o traço.',
+    ploc: 'O punho de vidro só faz CRAC ou silêncio. O outro barulho tinha que sair.',
+    estourou: 'O vidro tinha estourado e reaparece inteiro. Dali em diante é mão de carne.',
+    defende: 'O Tora nunca se defende. Cabia um ataque ou outra pose.',
+    deboche: 'O Daigo nunca debocha do adversário. Bastava outra cara.',
+    espelho: 'No close de frente, o braço de vidro vem do lado esquerdo de quem lê. Estava trocado.',
+    cantos: 'Na arena, o Tora fica à esquerda e o Daigo à direita. Os dois tinham trocado de canto.',
+    memoria: 'A lembrança vai do “Anos atrás” ao “Hoje”. Este quadro também precisava do clima Lembrança.',
+    aguenta: 'Alguém diz que o vidro aguenta, mas o desenho mostra mão de carne. Faltava o vidro.',
+    caiu: '“O gigante caiu”, mas ele aparece comemorando. Tinha que estar caindo.',
+    calado: '“Nem um som” com uma onomatopeia desenhada. Ela tinha que sair.',
+    furia: 'A legenda diz que o Tora está furioso, e o olhar não mostra. Cabia cara de raiva.',
+    pavor: 'Daigo diz que está com medo e sorri. Cabia cara de susto.'
+  },
+  farol: {
+    janela: 'A janela virou dia um minuto depois de ser noite. Tinha que continuar de noite.',
+    chuva: 'A chuva sumiu um minuto depois. Tinha que continuar chovendo.',
+    escuro: 'O farol tinha apagado e reaparece aceso um minuto depois. Tinha que seguir apagado.',
+    ceu: 'O temporal sumiu um minuto depois. O céu tinha que continuar de tempestade.',
+    luto2: 'O feixe vermelho de luto voltou a branco um minuto depois. Tinha que seguir vermelho.',
+    rosto: 'O Tetsu mudou de barba entre uma página e outra. Vale a cara de antes.',
+    barba: 'O Tetsu está diferente do que saiu impresso. Vale a barba (ou a falta dela) da bíblia.',
+    oku: 'A Oku não sorri desde o naufrágio. Cabia outra cara.',
+    mar: 'A Shiho nunca sorri diante do mar. Cabia outra cara.',
+    nevoa: 'Não há névoa na ilha há vinte anos. O céu tinha que ser outro.',
+    fraca: 'A lâmpada não enfraquece: ou brilha inteira, ou se apaga.',
+    dedo: 'O Tetsu não aponta para ninguém. Cabia outro gesto.',
+    mao: 'O Tetsu nunca levanta a mão dentro de casa. Cabia a mão baixa.',
+    encara: 'A Oku nunca dá as costas. Ela tinha que encarar.',
+    farol: 'Visto do mar, o farol fica do lado direito da página. Estava espelhado.',
+    memoria: 'A lembrança vai do “Anos atrás” ao “Hoje”. Este quadro também precisava do clima Lembrança.',
+    manha: '“Já amanheceu”, com a janela de noite. Cabia a janela de dia.',
+    temporal: 'A narração anuncia um temporal com o céu limpo. Faltava a tempestade.',
+    rubra: 'A fala diz que a luz ficou vermelha, e o feixe está branco. Faltava o vermelho.',
+    pavor: 'A Shiho diz que está apavorada e sorri. Cabia cara de medo.',
+    apagou: 'A lâmpada “morreu” na fala, mas o farol segue aceso. Tinha que estar apagado.'
+  }
+};
+
 const MONTAGEM = { cozinha, punho, farol };
 const series = {};
 const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
@@ -412,7 +491,7 @@ function capitulo(base, mem, edicao, semente) {
   });
   for (const e of feito.erros) {
     const alvo = feito.de.get(e.alvo), antes = e.antes && feito.de.get(e.antes);
-    erros.push({ quadro: alvo.id, certo: e.certo, ok: e.x.ok, ruim: e.x.ruim, peca: e.x.id, cruzado: e.x.r > 1, dica: e.x.fim ? `Compare com o quadro logo antes: ${e.x.dica}.` : e.x.depois.length ? `Leia as legendas em volta: ${e.x.dica}.` : antes ? `Compare com a página ${num(antes.id)}: ${e.x.dica}.` : `Olhe ${e.x.dica}${e.x.r > 2 ? ', com a bíblia e as regras na mão' : ''}.` });
+    erros.push({ quadro: alvo.id, certo: e.certo, ok: e.x.ok, ruim: e.x.ruim, peca: e.x.id, explica: e.x.explica || EXPLICA[base.id]?.[e.x.id], cruzado: e.x.r > 1, dica: e.x.fim ? `Compare com o quadro logo antes: ${e.x.dica}.` : e.x.depois.length ? `Leia as legendas em volta: ${e.x.dica}.` : antes ? `Compare com a página ${num(antes.id)}: ${e.x.dica}.` : `Olhe ${e.x.dica}${e.x.r > 2 ? ', com a bíblia e as regras na mão' : ''}.` });
   }
   erros.sort((a, b) => num(a.quadro) - num(b.quadro) || a.quadro.localeCompare(b.quadro));
   const pegadinhas = feito.falsos.map((f) => ({ quadro: feito.de.get(f.alvo).id, ok: f.x.ok, certo: f.certo, peca: f.x.id }));
@@ -453,5 +532,5 @@ function canon(id, c = {}) {
   return [];
 }
 
-RP.temporada = { PLANO, FALAS, capitulo, fatos, canon, sorteio };
+RP.temporada = { PLANO, EXPLICA, FALAS, capitulo, fatos, canon, sorteio };
 })();

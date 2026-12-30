@@ -288,11 +288,11 @@ function terceiro(mem) {
     desenhar: (id, estado, W, H) => outroDia(9, BASE[id], id, estado, W, H),
     autor: { ...RP.casos.cozinha.autor, saudacao: mem.passo > 0 ? 'Rin: Último capítulo. Os detalhes são o final. Saku: obrigado por tudo.' : 'Rin: Capítulo 9. Primeiro, repare nos objetos.' },
     erros: [
-      { quadro: '1-2', dica: 'Ouça o que ela diz sobre o caderno e olhe a página.', certo: (e, fala) => e.mancha === true || !fala.some((f) => /mancha/i.test(f[1])), ok: ['Kenta', 'A mancha ficou. Ela não teve coragem.'], ruim: ['Kenta', '“A mancha, eu deixei” e a página está limpa?'] },
-      { quadro: '2-2', dica: 'Conte o que está no balcão enquanto ela fala.', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] },
-      { quadro: '3-1', dica: 'Ela fala de cebolinha. E as mãos dela?', certo: (e, fala) => e.faca === 'cabo' || !fala.some((f) => /cebolinha/i.test(f[1])), ok: ['Mei', 'Ouvi o último corte.'], ruim: ['Mei', 'Ela vai cortar a cebolinha com o quê?'] },
-      { quadro: '4-3', dica: 'A narração conta uma emoção. O rosto concorda?', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'As lágrimas no último gole...'], ruim: ['Kiyo', '“Chorou” sorrindo assim?'] },
-      { quadro: '5-2', dica: 'Ela diz que não sobrou nada. Confere a tigela.', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /gota/i.test(f[1])), ok: ['Mei', 'Ela finalmente comeu. Que alívio.'], ruim: ['Mei', '“Nem uma gota” e a tigela cheia?'] }
+      { quadro: '1-2', dica: 'Ouça o que ela diz sobre o caderno e olhe a página.', explica: 'A fala diz que a mancha ficou, mas a página está limpa. A mancha tem que aparecer.', certo: (e, fala) => e.mancha === true || !fala.some((f) => /mancha/i.test(f[1])), ok: ['Kenta', 'A mancha ficou. Ela não teve coragem.'], ruim: ['Kenta', '“A mancha, eu deixei” e a página está limpa?'] },
+      { quadro: '2-2', dica: 'Conte o que está no balcão enquanto ela fala.', explica: 'Ela diz que hoje é só o par dela, mas há dois pares. Bastava deixar um.', certo: (e, fala) => !e.par || !fala.some((f) => /s[oó] o meu/i.test(f[1])), ok: ['Kiyo', 'Um par só. Chorei.'], ruim: ['Kiyo', '“Só o meu” com dois pares na mesa?'] },
+      { quadro: '3-1', dica: 'Ela fala de cebolinha. E as mãos dela?', explica: 'Ela fala em cortar cebolinha sem faca na mão. Faltava a faca, segura pelo cabo.', certo: (e, fala) => e.faca === 'cabo' || !fala.some((f) => /cebolinha/i.test(f[1])), ok: ['Mei', 'Ouvi o último corte.'], ruim: ['Mei', 'Ela vai cortar a cebolinha com o quê?'] },
+      { quadro: '4-3', dica: 'A narração conta uma emoção. O rosto concorda?', explica: 'A narração diz que o visitante chorou, mas ele sorri. O rosto tinha que chorar.', certo: (e, fala) => e.cara === 'chorando' || !fala.some((f) => /chorou/i.test(f[1])), ok: ['Kiyo', 'As lágrimas no último gole...'], ruim: ['Kiyo', '“Chorou” sorrindo assim?'] },
+      { quadro: '5-2', dica: 'Ela diz que não sobrou nada. Confere a tigela.', explica: '“Nem sobrou uma gota”, e a tigela está cheia. Tinha que estar vazia.', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /gota/i.test(f[1])), ok: ['Mei', 'Ela finalmente comeu. Que alívio.'], ruim: ['Mei', '“Nem uma gota” e a tigela cheia?'] }
     ]
   };
 }
@@ -322,10 +322,10 @@ function continuacao(mem, edicao) {
     desenhar: (id, estado, W, H) => outroDia(8, BASE[id], id, estado, W, H),
     autor: { ...RP.casos.cozinha.autor, saudacao: semSombra ? 'Rin: Tiraram a sombra. O capítulo 8 é sobre a falta dela. Saku: ...é.' : cheia ? 'Rin: A tigela voltou cheia na revista, então virou história. Saku: capítulo 8.' : mem.passo > 0 ? 'Saku: esgotou! Rin: Primeiro, obrigada. Segundo, capítulo 8.' : 'Rin: Capítulo 8. Primeiro, leia com calma.' },
     erros: [
-      { quadro: '2-1', dica: 'Ela promete uma coisa sobre a tigela. Cumpriu?', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
-      { quadro: '2-2', dica: 'Olhe o céu dessa janela enquanto lê a narração.', certo: (e) => ['minguante', 'sem'].includes(e.lua), ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] },
-      { quadro: '3-1', dica: 'A fala é sobre o caldo. E o fogão?', certo: (e, fala) => e.fogo || !fala.some((f) => /fervendo/i.test(f[1])), ok: ['Mei', 'O caldo borbulhando, que vontade.'], ruim: ['Mei', '“Já está fervendo” com o fogo apagado?'] },
-      { quadro: '4-3', dica: 'Ele diz que acabou. A louça concorda?', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /acabou/i.test(f[1])), ok: ['Kenta', 'Raspou a tigela. Que capítulo.'], ruim: ['Kenta', '“Acabou tudinho” com a tigela cheia?'] }
+      { quadro: '2-1', dica: 'Ela promete uma coisa sobre a tigela. Cumpriu?', explica: 'Hana promete a tigela bem cheia e serve uma vazia. Bastava enchê-la.', certo: (e, fala) => e.nivel === 'cheia' || !fala.some((f) => /cheia/i.test(f[1])), ok: ['Kenta', 'Aquela tigela transbordando me matou.'], ruim: ['Kenta', '“Bem cheia” e a tigela vazia?'] },
+      { quadro: '2-2', dica: 'Olhe o céu dessa janela enquanto lê a narração.', explica: 'A narração diz que a lua minguou, mas a janela mostra lua cheia. Cabia a minguante.', certo: (e) => ['minguante', 'sem'].includes(e.lua), ok: ['Kiyo', 'A lua sumindo junto... entendi tudo.'], ruim: ['Kiyo', '“A lua tinha minguado” e ela está redonda na janela.'] },
+      { quadro: '3-1', dica: 'A fala é sobre o caldo. E o fogão?', explica: 'Ela diz que o caldo ferve com o fogo apagado. O fogo tinha que estar aceso.', certo: (e, fala) => e.fogo || !fala.some((f) => /fervendo/i.test(f[1])), ok: ['Mei', 'O caldo borbulhando, que vontade.'], ruim: ['Mei', '“Já está fervendo” com o fogo apagado?'] },
+      { quadro: '4-3', dica: 'Ele diz que acabou. A louça concorda?', explica: '“Acabou tudinho”, com a tigela ainda cheia. A tigela tinha que estar vazia.', certo: (e, fala) => e.nivel === 'vazia' || !fala.some((f) => /acabou/i.test(f[1])), ok: ['Kenta', 'Raspou a tigela. Que capítulo.'], ruim: ['Kenta', '“Acabou tudinho” com a tigela cheia?'] }
     ]
   };
 }
@@ -354,7 +354,7 @@ RP.casos.prova = {
     '1-3': q('cheio', 'A panela no fogo', 'O caldo de três dias. Não mexam no tempo.', { fogo: true }, [['fogo', FOGO]])
   },
   desenhar: (id, estado, W, H) => desenhar(PROVA[id], estado, W, H),
-  erros: [{ quadro: '1-2', dica: 'Olhe por onde ela segura a faca.', certo: (e) => e.faca === 'cabo', ok: ['Kenta', 'Agora sim, pelo cabo! Já quero o capítulo inteiro.'], ruim: ['Kenta', 'Ela está segurando a faca pela LÂMINA e sorrindo!'] }]
+  erros: [{ quadro: '1-2', dica: 'Olhe por onde ela segura a faca.', explica: 'Hana segura a faca pela lâmina. O certo é pelo cabo.', certo: (e) => e.faca === 'cabo', ok: ['Kenta', 'Agora sim, pelo cabo! Já quero o capítulo inteiro.'], ruim: ['Kenta', 'Ela está segurando a faca pela LÂMINA e sorrindo!'] }]
 };
 RP.casos.cozinha = {
   continuacao,
@@ -375,9 +375,9 @@ RP.casos.cozinha = {
   capa: () => svg(320, 250, R(0, 0, 320, 250, AZ2) + bolhas(320, 250, AZ) + lua(236, 62, 40, 'cheia') + rep(3, (i) => lanterna(38 + i * 52, 40 + (i % 2) * 14)) + G(100, 128, 1.05, atuar('hana', 'sorriso', '1-1')) + madeira(320, 186, 250) + G(220, 176, .7, tigela('cheia'))),
   quadros, desenhar, catalogo: { EXP: EXP_S, GESTOS: GESTOS_S, pessoa },
   erros: [
-    { quadro: '3-1', dica: 'Fiquei pensando no que faz esse caldo ferver.', certo: (e) => e.fogo, ok: ['Mei', 'O caldo subindo me deu fome de verdade.'], ruim: ['Mei', 'Fervendo com o fogo apagado? É mágica?'] },
-    { quadro: '3-2', dica: 'Releia o que a Hana diz ao servir e olhe o que ela serve.', certo: (e) => e.nivel !== 'vazia', ok: ['Mei', 'A tigela fumegando na mão dela. Que fome.'], ruim: ['Kenta', '“Cuidado, está quente” numa tigela VAZIA?'] },
-    { quadro: '4-2', dica: 'Acompanhe a tigela: o que aconteceu com a sopa?', certo: (e) => e.nivel === 'vazia', ok: ['Kiyo', 'A tigela vazia disse tudo.'], ruim: ['Kiyo', 'Ele acabou de beber tudo e a tigela volta cheia!'] }
+    { quadro: '3-1', dica: 'Fiquei pensando no que faz esse caldo ferver.', explica: 'O caldo borbulha com o fogão apagado. Bastava acender o fogo.', certo: (e) => e.fogo, ok: ['Mei', 'O caldo subindo me deu fome de verdade.'], ruim: ['Mei', 'Fervendo com o fogo apagado? É mágica?'] },
+    { quadro: '3-2', dica: 'Releia o que a Hana diz ao servir e olhe o que ela serve.', explica: 'Hana avisa que está quente, mas a tigela está vazia. Faltava o caldo.', certo: (e) => e.nivel !== 'vazia', ok: ['Mei', 'A tigela fumegando na mão dela. Que fome.'], ruim: ['Kenta', '“Cuidado, está quente” numa tigela VAZIA?'] },
+    { quadro: '4-2', dica: 'Acompanhe a tigela: o que aconteceu com a sopa?', explica: 'O visitante acabou de beber tudo e a tigela volta cheia. Tinha que voltar vazia.', certo: (e) => e.nivel === 'vazia', ok: ['Kiyo', 'A tigela vazia disse tudo.'], ruim: ['Kiyo', 'Ele acabou de beber tudo e a tigela volta cheia!'] }
   ],
   estilo: { quadro: '4-4', defesa: 'Rin: Não é erro. Ninguém está na cadeira, e a sombra está. É a única linha que não escrevi. Mexer mesmo?', ok: ['Sr. Ueda', 'Voltei duas vezes para a sombra. Depois liguei para a minha mãe.'], ruim: ['Sr. Ueda', 'Uma cadeira é só uma cadeira. Faltou alguém ali.'] }
 };

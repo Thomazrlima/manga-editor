@@ -388,3 +388,10 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.deepEqual([S.fase, S.edicao, S.capa, Object.keys(S.casos)], ['mesa', 3, null, ['farol']]); assert.deepEqual([S.historico, S.notas], [[], {}]);
   S.fase = 'caso'; S.atual = 'cozinha'; assert.equal(M.sanear(S).fase, 'mesa'); }
 console.log('Partida estragada: certo.');
+// Todo erro, escrito à mão ou sorteado, explica no placar o que estava errado
+{ const { temporada: T } = globalThis.RP, curta = (er, onde) => assert(typeof er.explica === 'string' && er.explica.length >= 25 && er.explica.length <= 130, `${onde}: sem explicação curta (${er.explica})`);
+  for (const c of [...M.lista(), casos.prova]) for (const er of c.erros) curta(er, `${c.id} ${er.quadro}`);
+  for (const c of M.lista()) for (const e of [2, 3]) for (const er of c.continuacao({ erradas: [], ousou: [], ideias: [], passo: 0 }, e).erros) curta(er, `${c.id} ed${e} ${er.quadro}`);
+  for (let semente = 1; semente <= 60; semente++) for (const c of M.lista()) for (const e of [2, 3, 4, 5]) { const S = M.novo(); S.semente = semente; S.edicao = e; S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0 };
+    for (const er of M.caso(S, c.id).erros) curta(er, `${c.id} ed${e} ${er.peca || er.quadro}`); }
+  console.log('Explicações: certo.'); }

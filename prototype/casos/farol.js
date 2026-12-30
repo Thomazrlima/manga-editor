@@ -86,7 +86,7 @@ quadros['5-4'].opcoes = [
 quadros['4-3'].opcoes.push({ id: 'mentira', rotulo: 'Fala: “Mas não apagou.”', muda: {}, fala: [['Tetsu', 'Mas não apagou.', 'td']], palavras: ['mas nao apagou', 'ele mente', 'mentiu'], ousada: ['Kiyo', 'Então quem apagou a luz?! Preciso do próximo.'], resposta: 'Então o farol ficou aceso... e alguém está mentindo. Ousado. Gostei:', humor: 'sorriso' });
 quadros['6-3'].opcoes.unshift({ id: 'perto', rotulo: 'Chegar perto', muda: { zoom: [2.1, .5, .62] }, palavras: ['chega perto', 'chegar perto', 'aproxim', 'maior', 'close', 'zoom'] });
 quadros['6-3'].porque = 'Ela está pequena porque é assim que se sente. Se eu chegar perto, vira discurso.';
-const er = (quadro, certo, ok, ruim, dica) => ({ quadro, certo, ok, ruim, dica });
+const er = (quadro, certo, ok, ruim, dica, explica) => ({ quadro, certo, ok, ruim, dica, explica });
 // Capítulo 5: o que saiu impresso vale. Se o Tetsu saiu sem barba, ele raspou.
 // Capítulo 6: os erros agora são de detalhe (uma cara que não combina com a fala).
 function terceiro(mem) {
@@ -115,11 +115,11 @@ function terceiro(mem) {
     eco: () => [],
     saudacao: mem.estilo ? 'Último do arco. Desta vez confia em mim.' : mem.passo > 0 ? 'Fim do arco, chefe. Lê com calma, os detalhes importam.' : 'Capítulo 6. Os leitores estão de olho em tudo.',
     erros: [
-      er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?'], 'A narração diz como ela passou a noite. O rosto mostra?'),
-      er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!'], 'Compare o Tetsu com ele mesmo, páginas antes.'),
-      er('3-2', (e, fala) => e.cena === 'sala' || !fala.some((f) => /noite/i.test(f[1])), ['Mei', 'A noite não acabava nunca.'], ['Mei', '“Noite fechada” com o sol na janela?'], 'Confere a janela contra o que a narração diz.'),
-      er('4-3', (e, fala) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]) || !fala.some((f) => /chorou/i.test(f[1])), ['Mei', 'A Shiho chorando me quebrou.'], ['Mei', '“Chorou em silêncio” sorrindo?'], 'Leia a narração e olhe a Shiho.'),
-      er('5-1', (e, fala) => e.ceu === 'noite' || !fala.some((f) => /anoiteceu/i.test(f[1])), ['Kiyo', 'O mar da abertura, agora de noite. Que fecho.'], ['Kiyo', '“Anoiteceu” com o sol brilhando?'], 'A narração fala da hora. E o céu?')
+      er('2-1', (e) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]), ['Mei', 'Chorei junto com a velha.'], ['Mei', '“Chorou a noite inteira” e ela está sorrindo?'], 'A narração diz como ela passou a noite. O rosto mostra?', 'Oku chorou a noite inteira, mas sorri. O rosto tinha que ser triste ou chorando.'),
+      er('2-2', (e) => K.semBarba(e) === raspou, ['Kenta', 'O Tetsu inteiro até o fim.'], ['Kenta', 'O pescador mudou de cara de novo!'], 'Compare o Tetsu com ele mesmo, páginas antes.', 'O Tetsu mudou de barba no meio do capítulo. Ele tinha que ficar como nas páginas antes.'),
+      er('3-2', (e, fala) => e.cena === 'sala' || !fala.some((f) => /noite/i.test(f[1])), ['Mei', 'A noite não acabava nunca.'], ['Mei', '“Noite fechada” com o sol na janela?'], 'Confere a janela contra o que a narração diz.', 'A narração diz “noite fechada”, com sol na janela. Cabia a janela de noite.'),
+      er('4-3', (e, fala) => ['chorando', 'triste'].includes(e.gente?.[0]?.[3]) || !fala.some((f) => /chorou/i.test(f[1])), ['Mei', 'A Shiho chorando me quebrou.'], ['Mei', '“Chorou em silêncio” sorrindo?'], 'Leia a narração e olhe a Shiho.', 'Shiho chorou em silêncio, mas sorri. O rosto tinha que chorar.'),
+      er('5-1', (e, fala) => e.ceu === 'noite' || !fala.some((f) => /anoiteceu/i.test(f[1])), ['Kiyo', 'O mar da abertura, agora de noite. Que fecho.'], ['Kiyo', '“Anoiteceu” com o sol brilhando?'], 'A narração fala da hora. E o céu?', '“Anoiteceu”, mas o céu é de dia. O mar tinha que estar de noite.')
     ]
   });
 }
@@ -167,10 +167,10 @@ function continuacao(mem, edicao) {
     eco: (m) => m.erradas.includes('2-1') ? [raspou ? 'A barba do Tetsu voltou na revista: agora é a barba que vale.' : 'O Tetsu saiu sem barba: agora ele raspou.'] : [],
     saudacao: mem.estilo ? 'Capítulo 5. Ainda estou chateada com o que fizeram na confissão.' : mentira ? 'Chefe! Todo mundo quer saber quem mentiu. Fiz o capítulo 5 em cima disso.' : raspou ? 'Capítulo 5. O Tetsu agora não tem barba, né... saiu impresso.' : mem.passo > 0 ? 'Esgotou! Trouxe o capítulo 5 voando.' : 'Capítulo 5. Desta vez olha com carinho.',
     erros: [
-      er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!'], 'Compare o Tetsu com o quadro anterior dele.'),
-      er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?'], 'A narração fala da lâmpada. O quadro obedece?'),
-      er('3-2', (e, fala) => e.gente?.[0]?.[3] === 'assustado' || !fala.some((f) => /apavorada/i.test(f[1])), ['Mei', 'O medo dela subiu a escada comigo.'], ['Mei', '“Apavorada” com esse sorriso?'], 'A narração diz o que ela sentia. O rosto concorda?'),
-      er('4-3', (e, fala) => e.cena === 'sala' || !fala.some((f) => /meia-noite/i.test(f[1])), ['Kiyo', 'Ela acordada de madrugada, pensando. Senti.'], ['Kiyo', '“Meia-noite” com esse sol todo?'], 'Confere a hora na narração e a luz na janela.')
+      er('2-1', (e) => K.semBarba(e) === raspou, ['Kenta', 'É o mesmo Tetsu do começo ao fim.'], ['Kenta', raspou ? 'Ele não tinha raspado? A barba voltou em uma página!' : 'Cadê a barba dele outra vez?!'], 'Compare o Tetsu com o quadro anterior dele.', 'O Tetsu mudou de barba de um quadro para o outro. Vale a cara que ele tinha antes.'),
+      er('2-2', (e, fala) => e.cena === 'apagado' || !fala.some((f) => /apagou/i.test(f[1])), ['Kiyo', 'O escuro daquele quadro me pegou.'], ['Kiyo', '“A lâmpada apagou” e ela está acesa?'], 'A narração fala da lâmpada. O quadro obedece?', 'A narração diz que a lâmpada apagou, e o farol segue aceso. Tinha que estar apagado.'),
+      er('3-2', (e, fala) => e.gente?.[0]?.[3] === 'assustado' || !fala.some((f) => /apavorada/i.test(f[1])), ['Mei', 'O medo dela subiu a escada comigo.'], ['Mei', '“Apavorada” com esse sorriso?'], 'A narração diz o que ela sentia. O rosto concorda?', 'Shiho está apavorada, mas sorri. Cabia cara de medo.'),
+      er('4-3', (e, fala) => e.cena === 'sala' || !fala.some((f) => /meia-noite/i.test(f[1])), ['Kiyo', 'Ela acordada de madrugada, pensando. Senti.'], ['Kiyo', '“Meia-noite” com esse sol todo?'], 'Confere a hora na narração e a luz na janela.', 'Passava da meia-noite, com sol na janela. Cabia a janela de noite.')
     ]
   });
 }
@@ -201,9 +201,9 @@ RP.casos.farol = {
   quadros,
   desenhar: (id, estado, W, H) => { const svg = A().quadro({ ...QS[id], ...comEspaco(QS[id], estado), ...(estado.ideia ? { escala: .66 } : {}), dim: [W, H] }); return POR_CIMA[id] ? svg.replace(/<\/svg>$/, () => POR_CIMA[id](W, H) + '</svg>') : svg; },
   erros: [
-    er('4-3', (e, fala) => e.cena === 'apagado' || fala.some((f) => f[1] === 'Mas não apagou.'), ['Kiyo', 'Aquele quadro do farol me deu um arrepio.'], ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!'], 'Ouça o que o Tetsu diz sobre aquela noite. O mar concorda?'),
-    er('5-3', (e) => !K.semBarba(e), ['Kenta', 'A parte do lenço desceu redonda.'], ['Kenta', 'Quem é esse cara novo de gorro?'], 'Compare o Tetsu de um quadro com o de outro.'),
-    er('6-4', (e) => e.cena === 'sala', ['Mei', 'A noite inteira no farol. Não respirei.'], ['Mei', 'Que sol é esse no meio da noite?'], 'Confere a hora do dia. Há quanto tempo estão nessa sala?')
+    er('4-3', (e, fala) => e.cena === 'apagado' || fala.some((f) => f[1] === 'Mas não apagou.'), ['Kiyo', 'Aquele quadro do farol me deu um arrepio.'], ['Kiyo', 'Ele disse que apagou e o farol está aceso bem na minha frente!'], 'Ouça o que o Tetsu diz sobre aquela noite. O mar concorda?', 'O Tetsu diz que o farol apagou, mas o feixe continua aceso. Tinha que estar apagado.'),
+    er('5-3', (e) => !K.semBarba(e), ['Kenta', 'A parte do lenço desceu redonda.'], ['Kenta', 'Quem é esse cara novo de gorro?'], 'Compare o Tetsu de um quadro com o de outro.', 'O Tetsu perdeu a barba de um quadro para outro. Faltava a barba dele.'),
+    er('6-4', (e) => e.cena === 'sala', ['Mei', 'A noite inteira no farol. Não respirei.'], ['Mei', 'Que sol é esse no meio da noite?'], 'Confere a hora do dia. Há quanto tempo estão nessa sala?', 'A conversa é de uma só noite, e a janela mostra sol. Cabia a noite.')
   ],
   estilo: { quadro: '6-3', defesa: 'Não é erro. Ela está pequena de propósito: é vergonha. Quer mesmo mexer?', ok: ['Sr. Ueda', 'A velha pequenininha confessando... fiquei um tempo parado ali.'], ruim: ['Sr. Ueda', 'A confissão passou voando. Cadê o peso?'] }
 };
