@@ -78,6 +78,21 @@ C.cozinha.autor.voz = {
   dica: 'Rin: Como o senhor tem sido atencioso, uma confidência. Saku: a gente está com uma pulga:'
 };
 
+const CONVERSA = {
+  farol: {
+    compara: ['Parece mesmo, né? Deixei como está. Se quiser que eu desenhe de verdade, pede.', 'Força de expressão, imagino. Não vou desenhar bicho nenhum sem ordem.', 'Também vejo isso, um pouco. Fica no traço, do jeito que está.', 'Gostei da comparação. Guardo para a narração que eu nunca escrevo.'],
+    duvidou: ['Olha com calma e me diz você. Quer que eu mude?', 'É o que está no papel. Mudo alguma coisa?', 'Pergunta ou pedido? Se for pedido, fala que eu faço.', 'Eu desenhei assim. Se incomodou, a gente mexe.']
+  },
+  punho: {
+    compara: ['Ha! Parece mesmo. Fica assim.', 'É força de expressão, né? Não mexi.', 'Se quiser o bicho de verdade, manda desenhar.', 'Boa comparação. Vou usar no título de um golpe.'],
+    duvidou: ['Tá vendo aí. Quer mudar?', 'É o que tá no papel. Mexo?', 'Pergunta ou ordem? Fala.', 'Olha o quadro, chefe. Não gostou, manda.']
+  },
+  cozinha: {
+    compara: ['Saku: parece, né? Rin: é uma metáfora, não mexa.', 'Rin: Entendo como figura de linguagem. Saku: que pena, eu ia desenhar!', 'Saku: hihi, verdade. Rin: fica como está.', 'Rin: Comparação anotada. Saku: desenho só se pedir!'],
+    duvidou: ['Rin: É o que está no quadro. Saku: quer que mude?', 'Saku: olha bem! Rin: e diga se é para alterar.', 'Rin: O desenho responde. Saku: mas eu mudo se quiser.', 'Saku: foi assim que eu fiz. Rin: algum problema?']
+  }
+};
+for (const id in CONVERSA) Object.assign(C[id].autor.voz, CONVERSA[id]);
 // Mais jeitos de dizer a mesma coisa; o jogo sorteia sem repetir até gastar a lista.
 const MAIS = {
  "farol": {

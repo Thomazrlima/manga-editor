@@ -61,7 +61,9 @@ function trecho(s) {
   const tem = (k) => c.includes(k), tipo = (k) => c.find((x) => LEX[x][0] === k), acao = tipo('acao');
   let coisa = tipo('coisa'); const vago = coisa === 'criatura' && !tem('grande');
   if (coisa === 'criatura' || coisa === 'bichogrande' || (coisa === 'animal' && tem('grande'))) coisa = 'kaiju';
-  const compara = /\b(é|parece|parecia|lembra|era|seria)\b/.test(s.toLowerCase());
+  // "Ele é um leão", "parece um robô", "que fera": figura de linguagem, não pedido de desenho.
+  const baixo = s.toLowerCase(), compara = /(^|\s)(é|parece|parecia|parecendo|lembra|era|seria|virou)(\s|$)/.test(baixo)
+    || /\b(ele|ela|cara|menina|menino|velho|velha|mina|moço|moça|daigo|tora) e (um|uma)\b/.test(baixo) || /^\s*(que|mas que)\s+\S+[\s!.]*$/.test(baixo);
   return { c, tem, acao, coisa, vago, neg, expr: tipo('expr'), alvo: c.filter((x) => LEX[x][0] === 'alvo'), compara, nega: neg };
 }
 // Lê a anotação escrita num quadro. ctx: {gente, fala, janela, farol, barba}.

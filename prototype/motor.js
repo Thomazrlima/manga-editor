@@ -427,7 +427,10 @@ function enviar(S, texto) {
     if (r.fazer.length) pedir(c, s, qid, r.fazer[0].op);
     return;
   }
-  if (/desfaz|como (estava|era antes)|original/.test(t)) { if (/desfaz/.test(t)) voltar(s, qid); else gravar(s, qid, {}); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
+  const temEdicao = !!s.edits[qid];
+  // "Traz de volta", "coloca de volta", "volta ela": desfaz o último passo, se houve um.
+  const volta = temEdicao && /^(nao,? )?(volta|volte|traz|traga|devolve|coloca|coloque|poe|bota)( (ela|ele|isso|de volta|atras))*( de volta)?[.! ]*$/.test(t) && /volta|devolve/.test(t);
+  if (volta || (/desfaz|como (estava|era antes)|original/.test(t) && (temEdicao || !/barba|lua|fogo|faca|luz|vidro|sombra|mancha/.test(t)))) { if (/desfaz/.test(t) || volta) voltar(s, qid); else gravar(s, qid, {}); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return variar(c, s, 'oi', c.autor.oi || 'Oi, chefe. O que achou desse quadro?', 'sorriso');
   if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return responde(c, s, 'ajuda', 'Pede do seu jeito.', 'sorriso');
   if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return c.quadros[qid].porque ? diz(s, c.quadros[qid].porque, 'serio') : variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
@@ -436,9 +439,24 @@ function enviar(S, texto) {
   if (/\b(desculp\w+|foi mal|perdao)\b/.test(t)) { if (s.julgou?.[qid + ':ofensa']) sente(c, s, qid + ':desculpa', 1); return responde(c, s, 'desculpa', 'Tudo bem.', 'sorriso'); }
   if (/o que (voce|vc|tu) (acha|pensa|sugere|faria)|(voce|vc|tu) acha|sua opiniao|me (ajuda|diz o que)/.test(t)) return responde(c, s, 'opina', c.autor.porque, 'neutro');
   if (/\b(muda|mude|troca|troque|escreve|reescreve|reescreva)\w* (a |o |essa |esse )?(fala|texto|dialogo|balao)/.test(t)) return responde(c, s, 'fala_nao', 'As falas eu não reescrevo.', 'serio');
-  const r = Sm.entender(texto, lidas, s.assunto);
+  // "Ela tá chorando?": pergunta sobre o desenho não é ordem.
+  if (/\?\s*$/.test(texto) && /^(e )?((ela|ele|isso|essa \w+|esse \w+|o \w+|a \w+) )?(esta|ta|e|tem|continua) /.test(t) && !/\b(nao|cade|por que|pq|devia|deveria|era|seria|sem|pode|podia|da pra)\b/.test(t)) return responde(c, s, 'duvidou', 'Olha o quadro. Quer que eu mude?', 'serio');
+  // "Tira isso", "não gostei, tira": sem assunto na frase, é o do que o autor perguntou ou a última mexida.
+  const solto = /^((nao )?(gostei|curti|quero)( disso| nao)?[, ]+)?(tira|tire|remove|remova|some com|apaga|apague)( (isso|ele|ela|esse negocio|essa coisa|ai|dai|logo|por favor))*[.! ]*$/.test(t);
+  let dito = texto;
+  if (solto && s.assunto) dito = `tira ${Sm.nome(s.assunto)}`;
+  else if (solto && temEdicao) { if (s.edits[qid].estado?.ideia) return ideia(c, s, qid, null); voltar(s, qid); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
+  const r = Sm.entender(dito, lidas, s.assunto);
   s.assunto = null;
-  if (r.fazer.length) { for (const f of r.fazer) pedir(c, s, qid, f.op); return; }
+  if (r.fazer.length) {
+    for (const f of r.fazer) pedir(c, s, qid, f.op);
+    // Dois pedidos numa frase: a invenção que veio junto também entra, e o que ficou vago o autor pergunta.
+    const pedacos = texto.split(/ e |[,.;]/i), junto = pedacos.length > 1 && pedacos.filter((p) => /^\s*(com|um|uma|poe|põe|coloca|bota|desenha|quero|mete|joga) /i.test(p)).map((p) => RP.interpretar?.(p, {})).find((p) => p?.ideia);
+    if (junto) ideia(c, s, qid, junto.ideia);
+    else if (r.ausente) responde(c, s, 'nao_tem', 'Aqui não tem {x}.', 'serio', Sm.nome(r.ausente).replace(/^[oa]s? /, ''));
+    else if (r.duvida && !r.jaEsta) { s.assunto = r.duvida; responde(c, s, 'qual', 'O que tem {x}?', 'neutro', Sm.nome(r.duvida)); }
+    return;
+  }
   if (r.duvida) {
     s.assunto = r.duvida;
     return r.jaEsta ? responde(c, s, 'ja', 'Já está assim.', 'serio') : responde(c, s, 'qual', 'O que tem {x}?', 'neutro', Sm.nome(r.duvida));
@@ -448,6 +466,7 @@ function enviar(S, texto) {
   if (r.elogio) { sente(c, s, qid + ':elogio', 1); variar(c, s, 'elogio', c.autor.voz ? null : c.autor.gostei, 'sorriso'); return confidencia(c, s); }
   const p = RP.interpretar && RP.interpretar(texto, {});
   if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
+  if (/(^| )(parece|parecendo|que) |^(ele|ela|o \w+|a \w+|esse \w+|essa \w+) e (um|uma) /.test(t) && RP.interpretar?.(`desenha ${texto}`, {})?.ideia) return responde(c, s, 'compara', 'Força de expressão, né? Deixei como está.', 'sorriso');
   // Não entendeu, ou não tem aquilo aqui: responde como gente, sem entregar o cardápio.
   if (r.ausente) return responde(c, s, 'nao_tem', 'Aqui não tem {x}.', 'serio', Sm.nome(r.ausente).replace(/^[oa]s? /, ''));
   if (/sorri|\bchor|raiva|bravo|brava|assust|triste|feliz|vergonha|\brosto\b|\bcara\b/.test(t) && !lidas.some((o) => o.k[0] === 'cara')) return responde(c, s, 'nao_tem', 'Aqui não dá para mudar {x}.', 'serio', 'cara para mudar');
