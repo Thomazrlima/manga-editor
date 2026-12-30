@@ -498,7 +498,7 @@ const TELAS = {
     <p class="lema"><span>Leia.</span> <span>Toque.</span> <span>Publique.</span></p>
     <button type="button" class="forte grande" data-a="comecar">${Object.keys(S.casos).length ? 'Continuar' : 'Começar'}</button>${recordeHTML()}</div>`,
   mesa: () => {
-    if (M.faliu(S)) { salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais erros antes de publicar.</p><button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
+    if (M.faliu(S)) { anotaRecorde(); salvar(); return `<div class="fechou"><span class="carimbao">Faliu</span>${notaHTML(M.fechamento(S))}<h2>A revista foi à falência.</h2><p>Os leitores largaram. Pegue mais erros antes de publicar.</p>${recordeHTML()}<button type="button" class="forte grande" data-a="reiniciar">Recomeçar</button></div>`; }
     const l = M.lista().map((c) => M.caso(S, c.id)), tudo = M.fechada(S), ultima = !M.temMais(S);
     if (tudo) anotaRecorde();
     const envelope = (c, i) => {
