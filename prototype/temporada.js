@@ -512,7 +512,7 @@ function capitulo(base, mem, edicao, semente) {
   const comum = { canon, quadros, erros, pegadinhas, desenhar };
   if (mao) return { ...mao, ...comum };
   return {
-    ...comum, capitulo: nomeCap, temaAposta, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
+    ...comum, ...(S.id === 'farol' ? { capa: () => RP.arte.quadro({ cena: 'abertura', ceu: 'noite', dim: [320, 250] }) } : {}), capitulo: nomeCap, temaAposta, estilo: null, eco: () => [], autor: { ...base.autor, saudacao },
     pedeEnquadre: edicao === 4
       ? { quadro: '1-1', id: 'cinza', fala: 'Abre em preto e branco? Quero o leitor entrando devagar.', obrigado: 'Isso. Olha:', post: ['Sr. Ueda', 'A abertura sem cor me segurou.'] }
       : PEDIDOS[(edicao - 5) % PEDIDOS.length]

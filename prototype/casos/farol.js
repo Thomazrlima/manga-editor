@@ -138,6 +138,8 @@ function capituloDe(Q, mem, erradas, raspou, { capitulo, canon, saudacao, erros,
   }
   return {
     capitulo, canon, quadros, erros, eco, pedeEnquadre, estilo: null,
+    // Os capítulos seguintes abrem de noite: a capa acompanha, com o farol aceso.
+    capa: () => A().quadro({ cena: 'abertura', ceu: 'noite', dim: [320, 250] }),
     desenhar: (id, estado, W, H) => A().quadro({ ...Q[id], ...comEspaco(Q[id], estado), escala: .62, dim: [W, H] }),
     autor: { ...RP.casos.farol.autor, saudacao }
   };

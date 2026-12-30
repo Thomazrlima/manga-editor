@@ -408,7 +408,7 @@ function estrela(n, a, b) { return 'M' + Array.from({ length: n * 2 }, (_, i) =>
 const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
 // Anoitece uma cena de dia: véu azul, lua no lugar do sol e estrelas.
 // Nas pedras o horizonte é alto: a lua sobe e encolhe, para não boiar no mar.
-const anoitecer = (W, H, alta) => { const x = W * .24, y = H * (alta ? .14 : .34), r = alta ? Math.min(27, H * .1) : 27; return R(0, 0, W, H, '#141a3c', 0, .62) + estrelas(W, H * (alta ? .3 : .55), 26) + C(x, y, r, Y, 2) + C(x + r * .4, y - r * .3, r * .81, '#2a3157'); };
+const anoitecer = (W, H, alta) => { const x = W * .24, y = H * (alta ? .14 : .34), r = alta ? Math.min(27, H * .1) : 27; return R(0, 0, W, H, '#141a3c', 0, .62) + estrelas(W, H * (alta ? .3 : .55), 26) + F(`M${x + r * .35},${y - r * .94}A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35}A${r * .84},${r * .84} 0 0 1 ${x + r * .35},${y - r * .94}Z`, Y, 2); };
 function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
   const gente = (q.gente || []).map((p) => atuar(q, p)).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
