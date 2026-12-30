@@ -801,7 +801,18 @@ const ACOES = {
   proxima: () => { if (M.proximaEdicao(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   reabrir: () => { if (RP.carreira.reabrir(S)) { chatCaso = null; aberta = false; som('carimbo'); vai(); } },
   // Quem recomeça pode pular a prova.
-  reiniciar: () => { S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); recuaHistorico(); },
+  // Apagar o progresso pede dois toques no mesmo botão: o primeiro só troca o texto, e ele volta sozinho.
+  reiniciar: (_, b) => {
+    const armado = Number(b.dataset.armado);
+    if (!armado) {
+      const antes = b.textContent;
+      b.dataset.armado = performance.now(); b.textContent = 'Apagar o progresso? Toque de novo';
+      setTimeout(() => { delete b.dataset.armado; b.textContent = antes; }, 5000);
+      return void som('alerta');
+    }
+    if (performance.now() - armado < 500) return; // toque duplo não confirma sozinho
+    S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); recuaHistorico();
+  },
   mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };
 
@@ -834,7 +845,7 @@ document.addEventListener('click', (ev) => {
   }
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
   ev.preventDefault();
-  ACOES[b.dataset.a](b.dataset.v);
+  ACOES[b.dataset.a](b.dataset.v, b);
   marcaHistorico();
 });
 function aproxima(de) {
@@ -897,6 +908,8 @@ document.addEventListener('input', (ev) => {
   if (visiveis()[0] !== antes) { som('toque'); atualizaLivro(); salvar(); }
 });
 document.addEventListener('keydown', (ev) => {
+  // Enter segurado não confirma o "apagar o progresso".
+  if (ev.repeat && ev.target.dataset?.a === 'reiniciar') return ev.preventDefault();
   if (ev.key === 'Escape' && $('#espia')) return fechaEspia();
   // No PC, o primeiro Esc só solta o quadro; o segundo volta à mesa.
   if (ev.key === 'Escape' && !modal && largo.matches && S.fase === 'caso' && E().foco && !E().resultado) return fechaConversa();
