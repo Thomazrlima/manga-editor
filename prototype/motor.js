@@ -66,11 +66,20 @@ function caso(S, id) {
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
 const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
 function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
-const novo = () => ({ v: 7, semente: RP.vendas.novaSemente(), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
+// Sobe quando os capítulos sorteados mudam: uma edição pela metade recomeça, porque as mexidas cairiam em outros quadros.
+const CONTEUDO = 2;
+const novo = () => ({ v: 7, conteudo: CONTEUDO, semente: RP.vendas.novaSemente(), fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 // Partida salva pela versão anterior: fica o que já foi publicado (edição, notas, memória); a edição em andamento recomeça,
 // porque os capítulos mudaram.
 function migrar(d) {
-  if (!d || !d.casos || d.v === 7) return d?.v === 7 ? d : null;
+  if (!d || !d.casos) return null;
+  if (d.v === 7) {
+    if (d.conteudo === CONTEUDO) return d;
+    if (!(d.edicao > 1) || !Object.keys(d.casos).length) return { ...d, conteudo: CONTEUDO };
+    const notas = { ...d.notas };
+    delete notas[d.edicao];
+    return { ...d, conteudo: CONTEUDO, notas, casos: {}, atual: null, capa: null, historico: (d.historico || []).filter((h) => h.edicao < d.edicao), fase: d.fase === 'capa' ? 'capa' : 'mesa' };
+  }
   if (d.v !== 6) return null;
   const novo_ = novo(), edicao = d.edicao || 1, notas = { ...d.notas };
   delete notas[edicao];

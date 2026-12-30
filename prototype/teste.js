@@ -317,3 +317,29 @@ console.log(`Frases: ${certas} de ${frases.length}.`);
   assert.equal(K.edicaoHTML(F, { valor: 5, pegos: 1, total: 2 }), ''); assert.deepEqual(K.ganhos(F, { valor: 9, pegos: 9, total: 9 }), []);
   assert(!/NaN|undefined/.test(K.balancoHTML(F) + K.edicaoHTML(F, v) + K.mesaHTML(F)));
   console.log('Carreira: certo.'); }
+// Justiça: o conserto de todo erro muda o desenho ou a fala, o par de tempo/nocaute fecha o capítulo emendado,
+// quem não tem o vidro não recebe peça que desenha o vidro no Daigo, e todas as peças novas saem em alguma semente
+{ const FIM = ['janela', 'chuva', 'escuro', 'ceu', 'luto2', 'joelho', 'nocaute', 'estourou'], saiu = new Set();
+  for (let semente = 1; semente <= 250; semente++) for (const c of M.lista()) for (const edicao of [2, 3, 4, 5, 8]) {
+    const dono = semente % 2 ? 'daigo' : 'tora', S = M.novo(); S.semente = semente; S.edicao = edicao;
+    S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0, raspou: !(semente % 3), semSombra: !(semente % 3), dono };
+    const d = M.caso(S, c.id), ids = Object.keys(d.quadros), onde = `semente ${semente} ${c.id} ed${edicao}`;
+    assert.equal(d.erros.length, globalThis.RP.temporada.PLANO[Math.min(edicao, 5)].total, onde);
+    for (const x of [...d.erros, ...d.pegadinhas]) saiu.add(c.id + ':' + x.peca);
+    if (c.id === 'punho' && d.canon.dono === 'tora') assert(![...d.erros, ...d.pegadinhas].some((x) => ['espelho', 'linhas', 'antes'].includes(x.peca)), onde + ': vidro no Daigo com o dono Tora');
+    for (const er of d.erros) {
+      if (FIM.includes(er.peca)) { assert.equal(er.quadro, ids.at(-1), onde + `: ${er.peca} não fecha o capítulo`); assert.match(er.dica, /quadro logo antes/, onde); }
+      if (semente > 40 || !er.peca) continue;
+      const q = d.quadros[er.quadro], dim = [320, 200];
+      const muda = [...q.opcoes, { muda: { atmosfera: 'lembranca' } }].filter((o) => !o.quebra && !o.ousada && o.fala === undefined && er.certo({ ...q.estado, ...o.muda }, q.fala));
+      for (const o of muda) assert.notEqual(M.desenho(d, er.quadro, { estado: o.muda }, dim).svg, M.desenho(d, er.quadro, {}, dim).svg, `${onde}: consertar ${er.peca} não muda o desenho`);
+    }
+  }
+  for (const id of ['cozinha:semlua', 'cozinha:transborda', 'cozinha:azar', 'cozinha:luar', 'cozinha:mansinho', 'cozinha:doce', 'cozinha:descanso', 'punho:estourou', 'punho:defende', 'punho:deboche', 'punho:cantos', 'punho:calado', 'punho:furia', 'punho:finta', 'punho:reverencia', 'punho:seco', 'farol:luto2', 'farol:mao', 'farol:encara', 'farol:temporal', 'farol:rubra', 'farol:repouso', 'farol:vapor']) assert(saiu.has(id), id + ' nunca sai');
+  // Com o vidro passado ao Tora, a bíblia não diz mais que é do Daigo
+  const S = M.novo(); S.edicao = 3; S.memoria.punho = { erradas: [], ousou: [], ideias: [], passo: 0, dono: 'tora' };
+  assert(!globalThis.RP.regras.biblia(S, 'punho').fatos.some((f) => /Daigo é o magro, com o punho/.test(f))); }
+// Partida de antes dos capítulos novos: a edição pela metade recomeça, o resto fica
+{ const velha = { v: 7, fase: 'caso', atual: 'punho', edicao: 3, semente: 5, notas: { 2: { valor: 7 }, 3: { valor: 3 } }, memoria: {}, historico: [], casos: { punho: { edits: {} } } };
+  const n = M.migrar(velha); assert.equal(n.edicao, 3); assert.deepEqual(n.casos, {}); assert.equal(n.fase, 'mesa'); assert.deepEqual(Object.keys(n.notas), ['2']); assert.equal(M.migrar(n), n);
+  const primeira = { ...velha, edicao: 1 }; assert(M.migrar(primeira).casos.punho); }
