@@ -463,7 +463,8 @@ function preparaChat() {
 // Toda ação da conversa passa por aqui: chama o motor, anima a resposta e redesenha o quadro.
 function falar(fn, efeito = 'toque') {
   const e = E();
-  if (digitando) revelar();
+  // A resposta anterior é entregue já, junto com o desenho dela (digitando um pedido atrás do outro).
+  if (digitando) { revelar(); atualizaLivro(); if (S.atual === 'prova') provaBarra(); }
   const qid = e.foco, antes = JSON.stringify(e.edits), pac = e.paciencia;
   fn(); salvar(); som(efeito);
   revelar(() => {
@@ -633,6 +634,8 @@ function desenha() {
   const lendo = S.fase === 'caso' && !E().resultado, prova = S.fase === 'caso' && C().oculto;
   topo.innerHTML = `${S.fase === 'caso' ? '<button type="button" class="redondo" data-a="voltar" aria-label="Voltar à mesa">‹</button>' : ''}${S.fase === 'caso' ? `<b class="marca">${esc(C().serie)}${lendo && !prova ? '<small id="meta"></small>' : ''}</b>` : marca}${lendo && !prova ? `<button type="button" class="redondo quem" data-a="premissa" aria-label="Reler a fala do autor">${C().autor.retrato('neutro')}</button>` : ''}${prova && lendo ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}${RP.consulta && (S.fase === 'mesa' || (lendo && !prova)) ? RP.consulta.botao() : ''}${botaoSom()}`;
   if (chat.isConnected) chat.remove();
+  // Saindo do capítulo, a resposta que ainda estava "digitando" não chega mais: o capítulo pode nem existir.
+  if (S.fase !== 'caso') { clearTimeout(digitando); digitando = null; calar(); chat.classList.remove('ocupado'); }
   $('#tela').innerHTML = TELAS[S.fase]();
   if (S.fase === 'caso' && $('#livro')) {
     atualizaLivro();
