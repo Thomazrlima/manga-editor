@@ -659,8 +659,6 @@ body[data-fase=mesa]{overflow-x:clip}
   #gaveta .conversa:has(#texto:focus) footer{flex:none}
 }
 @media(max-width:500px) and (max-height:520px){#gaveta .escrevendo .grupos{display:none}}
-/* A tela de falência também deixa o botão ao alcance. */
-@media(orientation:portrait) and (max-width:899px){.fechou>button{position:sticky;bottom:10px;z-index:5}}
 /* O quadro em foco ganha altura: sobrava espaço vazio na conversa. */
 @media(orientation:portrait) and (max-height:620px) and (max-width:899px){#gaveta .conversa:not(.sem-foco) .painel{height:63%}}
 @media(orientation:portrait) and (min-height:621px) and (max-height:700px) and (max-width:899px){#gaveta .conversa:not(.sem-foco) .painel{height:64%}}
