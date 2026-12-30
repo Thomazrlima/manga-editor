@@ -279,6 +279,23 @@ const CENAS = {
   rocha: (W, H) => R(0, 0, W, H, g('gDia')) + mar(H * .34, W, H) + F(`M-10,${H}V${H * .64}L${W * .16},${H * .5}L${W * .42},${H * .44}L${W * .66},${H * .54}L${W * .84},${H * .48}L${W + 10},${H * .66}V${H}Z`, '#8b8da6', 3) + F(`M${W * .66},${H * .54}L${W * .84},${H * .48}L${W + 10},${H * .66}V${H}H${W * .72}Z`, '#6a6c88') + L(`M${W * .16},${H * .5}l14,40l-18,50M${W * .42},${H * .44}l-4,34`, 2)
 };
 
+// Variações de céu e de cenário: parecidas entre si, para a escolha pedir atenção.
+const veu = (W, H, c, o) => R(0, 0, W, H, c, 0, o);
+const nevoa = (W, H) => veu(W, H, P, .4) + rep(6, (i) => E((i * 71) % W, H * (.3 + (i % 3) * .2), W * .3, 14, P, 0, .5));
+const CEUS = {
+  entardecer: (W, H) => veu(W, H, '#ff8a3d', .38) + C(W * .2, H * .58, 22, '#ffd27a', 0, .9),
+  amanhecer: (W, H) => veu(W, H, '#ffb7c9', .34) + C(W * .5, H * .6, 24, Y, 0, .9),
+  tempestade: (W, H) => veu(W, H, '#1c2340', .42) + chuva(W, H) + L(`M${W * .3},0l-12,30h15l-18,38`, 3, Y, .95),
+  nevoa
+};
+Object.assign(CENAS, {
+  salaTarde: (W, H) => CENAS.salaDia(W, H) + veu(W, H, '#ff8a3d', .32),
+  salaChuva: (W, H) => CENAS.sala(W, H) + chuva(W, H),
+  salaNevoa: (W, H) => CENAS.sala(W, H) + nevoa(W, H),
+  feixeFraco: (W, H) => CENAS.feixe(W, H) + veu(W, H, '#10152b', .45),
+  feixeVermelho: (W, H) => CENAS.feixe(W, H) + veu(W, H, '#d8323c', .3)
+});
+
 // ---------- Objetos soltos
 const OBJ = {
   dedo: (W, H) => G(W * .5, H * .56, 1.05, mao.aponta()),
@@ -311,7 +328,7 @@ function quadro(q) {
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
   const gente = (q.gente || []).map((p) => atuar(q, p)).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
-  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
+  return `<svg viewBox="${W * (cx - .5 / z)} ${H * (cy - .5 / z)} ${W / z} ${H / z}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(CENAS[q.cena] || CENAS.liso)(W, H)}${q.ceu === 'noite' ? anoitecer(W, H) : ''}${CEUS[q.ceu] ? CEUS[q.ceu](W, H) : ''}${q.ideia ? `<g transform="translate(${W * .56},${H}) scale(${q.escala || 1}) translate(${-W * .56},${-H})">${IDEIAS[q.ideia](W, H)}</g>` : ''}${gente}${q.obj ? OBJ[q.obj](W, H) : ''}</svg>`;
 }
 // Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
 const ideia = (chave, W, H) => IDEIAS[chave] ? `<g transform="translate(${W * .5},${H}) scale(.42) translate(${-W * .56},${-H})">${IDEIAS[chave](W, H)}</g>` : '';

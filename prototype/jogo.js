@@ -14,6 +14,7 @@ let aberta = false; // conversa por cima do mangá (celular)
 let modal = null;
 let premissa = false; // fala de abertura do autor por cima da página
 let abaEnq = false, abaGrupo = null, maisOpcoes = false, escrevendo = false; // rodapé da conversa
+let explicaClima = '';
 const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
 const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
@@ -339,10 +340,14 @@ function atualizaChat() {
     cara.innerHTML = c.autor.retrato(humor).replace(/<\/svg>$/, () => (c.bocas || []).map(([x, y, quem]) => `<ellipse class="labio${quem ? ' de-' + quem.toLowerCase() : ''}" cx="${x}" cy="${y}" rx="8" ry="7"/>`).join('') + '</svg>') + climaHTML(c.autor.postura);
   }
   const p = $('.paciencia', chat);
-  const max = e.max || M.PACIENCIA;
+  const max = M.MAXIMO;
   p.hidden = !!prova;
   p.innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < e.paciencia ? '' : 'gasta'}"></i>`).join('');
-  p.setAttribute('aria-label', `Paciência: ${e.paciencia} de ${max}`);
+  p.setAttribute('aria-label', `Clima com o autor: ${e.paciencia} de ${max}`);
+  p.title = 'Clima com o autor';
+  if (!prova && !S.sabeDoClima && e.paciencia !== e.max) { S.sabeDoClima = true; explicaClima = `${S.atual}:${e.chat.length}`; }
+  $('.pergunta', chat).textContent = explicaClima === `${S.atual}:${e.chat.length}` ? 'As barras são o clima com o autor. Elas pesam no humor dele na próxima edição.' : '';
+  const rotulo = $('header small', chat); if (rotulo && !prova) rotulo.textContent = `${c.autor.rotulo ? c.autor.rotulo + ' · ' : ''}clima ${['péssimo', 'tenso', 'morno', 'normal', 'bom', 'ótimo'][e.paciencia] || 'normal'}`;
   chat.classList.toggle('sem-foco', !qid);
   chat.classList.toggle('prova', !!prova);
   const sig = qid ? S.atual + qid + JSON.stringify(e.edits[qid] || {}) : '';
@@ -355,23 +360,19 @@ function atualizaChat() {
   const ops = $('.opcoes', chat), rap = $('.rapidas', chat);
   const todas = qid ? M.opcoes(S, qid) : [], temEnq = todas.some((o) => o.enq);
   if (!temEnq) abaEnq = false;
-  $('.pergunta', chat).innerHTML = !qid ? '' : e.duvida ? 'Confirma?' : e.paciencia <= 0 ? 'O autor cansou. Publique quando quiser.' : '';
   const pronto = prova && provaPronta();
   if (pronto) {
     ops.innerHTML = '<div class="duvida"><button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button></div>';
-    rap.innerHTML = '';
-  } else if (e.duvida) {
-    ops.innerHTML = `<div class="duvida"><button type="button" data-a="insistir" data-v="0">${e.duvida.pergunta ? 'Não, deixa' : 'Deixa como está'}</button><button type="button" class="vermelho" data-a="insistir" data-v="1">${e.duvida.pergunta ? 'Isso, faz' : 'Faz assim mesmo'}</button></div>`;
     rap.innerHTML = '';
   } else {
     const dim = qid && dimDe(c, qid);
     const tijolo = (o) => {
       const d = M.desenho(c, qid, o.edit, dim), mudaFala = o.edit.fala !== undefined;
-      return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
+      return `<button type="button" class="opcao" data-a="escolher" data-v="${o.i}"><span class="mini" style="--ar:${dim[0] / dim[1]}">${d.svg.replace('xMidYMid slice', 'xMidYMid meet')}${mudaFala ? `<span class="mini-fala">${d.fala.length ? esc(d.fala.at(-1)[1]) : '—'}</span>` : ''}</span><span class="rotulo">${esc(o.rotulo)}</span></button>`;
     };
     let daAba = todas.filter((o) => o.enq === abaEnq), abas = '';
     // Muita opção se divide em abas por assunto; poucas ficam todas juntas.
-    const grupos = ['Cena', 'Cara', 'Gesto', 'Posição', 'Clima'].filter((g) => daAba.some((o) => o.grupo === g));
+    const grupos = ['Cena', 'Cara', 'Gesto', 'Posição', 'Cenário', 'Clima', 'Inventar'].filter((g) => daAba.some((o) => o.grupo === g));
     if (!abaEnq && daAba.length > 6 && grupos.length > 1) {
       const atual = grupos.includes(abaGrupo) ? abaGrupo : grupos[0];
       abas = `<div class="abas" role="tablist">${grupos.map((g) => `<button type="button" role="tab" data-a="grupo" data-v="${g}" aria-selected="${g === atual}">${g}</button>`).join('')}</div>`;
@@ -386,10 +387,9 @@ function atualizaChat() {
     rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="Escrever um pedido">✎</button>` : '';
   }
   chat.classList.toggle('escrevendo', escrevendo);
-  $('.barra [data-a=publicar]')?.classList.toggle('pronto', e.paciencia <= 0 && !e.duvida);
-  $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
+    $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
 }
-const provaPronta = () => !E().duvida && !Object.values(E().edits).some((e) => e.estado?.ideia) && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
+const provaPronta = () => !Object.values(E().edits).some((e) => e.estado?.ideia) && C().erros.every((er) => { const m = M.montar(C(), er.quadro, E().edits[er.quadro]); return er.certo(m.estado, m.fala); });
 function poeChat() {
   const lado = $('#lado');
   if (largo.matches && lado) lado.append(chat);
@@ -412,8 +412,8 @@ function falar(fn, efeito = 'toque') {
   fn(); salvar(); som(efeito);
   revelar(() => {
     const mudouArte = antes !== JSON.stringify(e.edits);
-    som(e.duvida ? 'alerta' : 'balao');
-    if (e.duvida || e.paciencia < pac) vibra([20, 40, 20]);
+    som(e.paciencia < pac ? 'alerta' : 'balao');
+    if (e.paciencia < pac) vibra([20, 40, 20]);
     // O risquinho gasto cai do medidor junto com a fala.
     if (e.paciencia < pac) $('.paciencia', chat).children[e.paciencia]?.classList.add('caiu');
     if (mudouArte) { som('lapis'); atualizaLivro(0, qid); if (S.atual === 'prova' && provaPronta()) provaBarra(); }
@@ -475,16 +475,16 @@ const TELAS = {
     const barra = c.oculto ? '' : `<nav class="barra" aria-label="Páginas">
         <button type="button" class="avancar${S.virou ? '' : ' chama-botao'}" data-a="prox" aria-label="Próxima página">◀ Próxima</button>
         <label class="trilho"><input id="regua" type="range" min="0" max="${n - 1}" dir="rtl" aria-label="Página"><output id="pagnum"></output></label>
-        <button type="button" class="redondo" data-a="ant" aria-label="Página anterior">▶</button>
+        <button type="button" class="anterior" data-a="ant" aria-label="Página anterior">Volta ▶</button>
         ${e.resultado ? '<button type="button" class="forte" data-a="banca">Voltar</button>' : '<button type="button" class="pista" data-a="pista" aria-label="Pedir uma pista">🔍</button><button type="button" class="publicar" data-a="publicar">Publicar</button>'}
       </nav>`;
-    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${barra || '<div class="barra prova-barra"></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
+    return `<div class="leitura"><div class="mangá"><div class="area"><div class="livro" id="livro"></div></div>${barra || '<div class="barra prova-barra"><p class="dica-prova">Tem um erro nesta página. Toque nele.</p></div>'}</div>${largo.matches && !e.resultado ? '<aside id="lado"></aside>' : ''}</div>`;
   }
 };
 // Na prova, consertado o erro, aparece o carimbo grande.
 function provaBarra() {
   const b = $('.prova-barra'); if (!b) return;
-  b.innerHTML = provaPronta() ? '<button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button>' : '';
+  b.innerHTML = provaPronta() ? '<button type="button" class="vermelho grande carimbo-prova" data-a="carimbar">Publicar</button>' : '<p class="dica-prova">Tem um erro nesta página. Toque nele.</p>';
 }
 // Um só post de leitor: o ciclo inteiro numa tela.
 function provaFim() {
@@ -495,12 +495,10 @@ function provaFim() {
 }
 // Depois de publicar: o que os leitores postam. Rede inventada, no jeito de um mural claro.
 const LEITORES = { Kenta: ['@kenta_le_tudo', '#3f7f74'], Kiyo: ['@kiyo.manga', '#7b5ea7'], Mei: ['@meizinha', '#d9668b'], 'Sr. Ueda': ['@ueda1952', '#8a6a52'], 'Dona Fumi': ['@fumi_avo', '#c47a2c'], Haru: ['@haru_haru', '#2f6db5'], Nina: ['@nina_capista', '#a5455a'] };
-const PAPO = {
-  1: [['Haru', 'Acabou de sair e já reli duas vezes. Que capítulo.'], ['Nina', 'Comprei a última da banca. Desculpa aí.']],
-  0: [['Haru', 'Capítulo ok. Espero mais do próximo.'], ['Nina', 'Li no ônibus. Deu pro gasto.']],
-  '-1': [['Haru', 'Gente... alguém revisou isso antes de imprimir?'], ['Nina', 'Deixei na banca. Semana que vem eu vejo.']]
-};
-const DO_AUTOR = { 1: 'Obrigado por lerem. E obrigado a quem revisou. 🙏', 0: 'Obrigado por lerem. Dá para fazer melhor.', '-1': 'Vi os comentários. Preciso conversar com a redação...' };
+const PAPO = {"1": [["Haru", "Acabou de sair e já reli duas vezes. Que capítulo."], ["Nina", "Comprei a última da banca. Desculpa aí."], ["Haru", "Fila na banca hoje. Valeu cada minuto."], ["Nina", "Emprestei pra turma toda. Não me devolveram."], ["Dona Fumi", "Meu neto leu em voz alta pra mim. Lindo."], ["Haru", "Melhor número do ano, podem anotar."], ["Nina", "Desenhei a capa no caderno. Ficou torta, mas com amor."], ["Sr. Ueda", "Há tempos eu não via a revista tão bem cuidada."]], "0": [["Haru", "Capítulo ok. Espero mais do próximo."], ["Nina", "Li no ônibus. Deu pro gasto."], ["Haru", "Teve momento bom e momento \"hum\"."], ["Nina", "Folheei comendo. Não me engasguei nem me emocionei."], ["Dona Fumi", "Passou o tempo do chá. Está bem."], ["Haru", "Vou dar mais uma chance semana que vem."], ["Nina", "Nota: tá indo."], ["Sr. Ueda", "Cumpre o que promete, sem brilho."]], "-1": [["Haru", "Gente... alguém revisou isso antes de imprimir?"], ["Nina", "Deixei na banca. Semana que vem eu vejo."], ["Haru", "Voltei três páginas achando que o erro era meu."], ["Nina", "Usei de apoio de copo. Desculpa."], ["Dona Fumi", "Quero meu dinheiro de volta e um chá."], ["Haru", "O grupo aqui só fala dos erros. Triste."], ["Nina", "Pulei pro final. Nem assim."], ["Sr. Ueda", "Escreverei uma carta formal."]]};
+const DO_AUTOR = {"1": ["Obrigado por lerem. E obrigado a quem revisou. 🙏", "Vocês são demais. Volto com tinta nova.", "Li cada comentário sorrindo. Obrigado!", "Esse número foi feito a muitas mãos. Valeu."], "0": ["Obrigado por lerem. Dá para fazer melhor.", "Anotei tudo. O próximo vem mais caprichado.", "Valeu pela companhia. Sigo ajustando.", "Nem bom nem ruim. Vou brigar por mais."], "-1": ["Vi os comentários. Preciso conversar com a redação...", "Desculpem. Esse não saiu como eu queria.", "Li tudo. Vou dormir e tentar de novo.", "Prometo cuidar melhor do próximo."]};
+// Embaralha com uma semente fixa: redesenhar o mural não troca os comentários.
+const misturar = (l, n) => l.map((x, i) => [Math.sin(n * 997 + i * 131) % 1, x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
 const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONES = ['M4 5h16v11H9l-5 4z', 'M7 7h11v8M7 17h-1V9M15 4l3 3-3 3M9 14l-3 3 3 3', 'M12 20S4 15 4 9.5A4 4 0 0 1 12 7a4 4 0 0 1 8 2.5C20 15 12 20 12 20z'];
 function postHTML({ nome, arroba, avatar, texto, imagem, autor }, i) {
@@ -510,10 +508,11 @@ function postHTML({ nome, arroba, avatar, texto, imagem, autor }, i) {
 function leitor(nome) { const [arroba, cor] = LEITORES[nome] || ['@leitor', '#536471']; return { nome, arroba, avatar: `<span class="avatar" style="background:${cor}">${esc(nome.replace(/^(Sr\.|Sra\.|Dona|Seu)\s+/, '')[0])}</span>` }; }
 function banca() {
   const c = C(), e = E(), r = e.resultado;
-  const dosLeitores = r.cartas.map((k) => ({ ...leitor(k.leitor), texto: k.texto.replace(/^["“]+(.*)["”]+$/, '$1'), imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }));
-  const papo = PAPO[r.passo].map(([nome, texto]) => ({ ...leitor(nome), texto: `${texto} ${c.tag}` }));
+  const dosLeitores = r.cartas.map((k) => ({ ...leitor(k.leitor), texto: [k.enfeite?.[0], k.texto.replace(/^["“]+(.*)["”]+$/, '$1'), k.enfeite?.[1]].filter(Boolean).join(' '), imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }));
+  r.semente = r.semente || Math.random() + .01;
+  const papo = misturar(PAPO[r.passo], r.semente).slice(0, 3).map(([nome, texto]) => ({ ...leitor(nome), texto: `${texto} ${c.tag}` }));
   // O que o editor fez vem primeiro; o elogio genérico, depois.
-  const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: DO_AUTOR[r.passo] }];
+  const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: misturar(DO_AUTOR[r.passo], r.semente)[0] }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
     ${S.edicao < M.EDICOES ? ecoHTML('No próximo capítulo', M.ecos(c, r.memoria)) : ''}
@@ -564,7 +563,7 @@ function desenhaPremissa() {
   const area = $('.area');
   if (!premissa || !area || E()?.resultado) return;
   const c = C();
-  area.insertAdjacentHTML('beforeend', `<button type="button" class="premissa" aria-label="${esc(c.autor.chegada || c.autor.saudacao)} Toque para fechar."><span class="quem m-${c.autor.postura}">${retratoHTML(c, caraDe(c))}</span><span class="fala">${esc(c.autor.chegada || c.autor.saudacao)}</span></button>`);
+  area.insertAdjacentHTML('beforeend', `<button type="button" class="premissa" aria-label="${esc(c.autor.chegada || c.autor.saudacao)} Toque para fechar."><span class="quem m-${c.autor.postura}">${retratoHTML(c, caraDe(c))}</span><span class="fala">${esc(c.autor.chegada || c.autor.saudacao)}</span><span class="fecha" aria-hidden="true">✕</span></button>`);
 }
 function fechaPremissa() {
   if (!$('.premissa')) return;
@@ -660,7 +659,6 @@ const ACOES = {
   escrever: () => { escrevendo = !escrevendo; atualizaChat(); if (escrevendo) $('#texto', chat).focus(); },
   prox: () => virar(1), ant: () => virar(-1),
   escolher: (i) => falar(() => M.escolher(S, Number(i)), 'lapis'),
-  insistir: (v) => falar(() => M.insistir(S, v === '1')),
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
   pista: () => { modal = 'pista'; som('folha'); anima('modal', desenhaModal); },
   degrau: (v) => {

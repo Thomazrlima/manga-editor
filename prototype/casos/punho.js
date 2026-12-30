@@ -132,7 +132,7 @@ const DESENHOS = {
   '1-2': (W, H) => (e) => close(W, H, e, 1, 'baixo'),
   '1-3': (W, H) => (e) => olhos(W, H, 'tora', e.cara),
   // De lado, em disparada; a janela mostra o pé que dá o arranque.
-  '2-1': (W, H) => (e) => { const s = Math.min(H / 215, W / 270); return R(0, 0, W, H, RS) + (e.linhas ? velozes(W, H) : pontos(W, H, H * .5)) + G(W * .54, H * .98, s, lutador('daigo', { pose: 'corrida.8', cara: 'grito.2', esc: 1.15, vista: 'perfil', incl: 12, vidro: true }), ' rotate(7)') + janela(W * .03, H * .05, W * .31, H * .47, '-54 -62 100 80', arranque(LUT.daigo)) + (e.som ? onoma('DADADA', W * .2, H * .9, Math.min(28, W / 7.5), -8, K) : ''); },
+  '2-1': (W, H) => (e) => { const s = Math.min(H / 215, W / 270); return R(0, 0, W, H, RS) + (e.linhas ? velozes(W, H) : pontos(W, H, H * .5)) + G(W * .54, H * .98, s, lutador('daigo', { pose: 'corrida.8', cara: 'grito.2', esc: 1.15, vista: 'perfil', incl: 12, vidro: true }), ' rotate(7)') + janela(W * .03, H * .05, W * .31, H * .47, '-54 -62 100 80', arranque(LUT.daigo)) + (e.som === true ? onoma('DADADA', W * .2, H * .9, Math.min(28, W / 7.5), -8, K) : ''); },
 
   // Por cima do ombro do Daigo: o direto morre no antebraço do Tora, que nem pisca.
   '2-2': (W, H) => (e) => { const s = Math.min(H / 185, W / 215), tx = W * .66, ty = H * .5 + 124 * s, ix = tx - 16 * s, iy = ty - 116 * s, d = LUT.daigo, k = Math.min(H / 140, W / 200), ox = W * .16, oy = H * .74; return R(0, 0, W, H, W0) + (e.linhas ? foco(W, H, ix, iy, K) : pontos(W, H, H * .3)) + G(tx, ty, s, lutador('tora', { pose: 'apara', vista: 'frente', cara: 'desprezo.5' })) + braco(d, [ox + 30 * k, oy + 20 * k], [ox + 66 * k, oy + 20 * k], [ix - 36 * s, iy + 14 * s], [30 * k, 21 * k, 14 * k, 5]) + ombros('daigo', ox, oy, k, 8) + G(ix - 24 * s, iy + 9 * s, s * .66, vidro(0), ' rotate(72)') + (e.som ? estouro(ix - 4 * s, iy, 17 * s) + G(ix - 30 * s, iy + 11 * s, s * .62, vidro(0), ' rotate(72)') + onoma('TAC!', W * .27, H * .17, Math.min(46, W / 5)) : ''); },
@@ -162,11 +162,11 @@ const DESENHOS = {
       F(`M${n(X(232))},${n(Y(196))}Q${n(X(290))},${n(Y(190))} ${n(X(316))},${n(Y(240))}V${n(Y(290))}H${n(X(196))}Z`, d.camisa, 4) +
       braco(d, [X(236), Y(218)], [X(196), Y(250)], [X(146), Y(182)], [38 * s, 28 * s, 19 * s, 6]) + L(`M${n(X(176))},${n(Y(226))}L${n(X(152))},${n(Y(190))}`, 19 * s, V) +
       mao(X(140), Y(172), 1.05, -34, 'daigo', e.dono === 'daigo' && e.vidro) +
-      cab('daigo', 'esforco.11', 'perfil', X(246), Y(158), 1.6 * s, 14, true) + (e.som ? onoma('CRAC!', X(196), Y(260), Math.min(46, W / 6), -8, K) : ''); },
+      cab('daigo', 'esforco.11', 'perfil', X(246), Y(158), 1.6 * s, 14, true) + (e.som === true ? onoma('CRAC!', X(196), Y(260), Math.min(46, W / 6), -8, K) : ''); },
 
   '5-1': (W, H) => () => { const x = W * .5, y = H * .5, s = Math.min(W, H) / 200; return R(0, 0, W, H, K) + foco(W, H, x, y, W0, 52, .9) + rep(22, (i) => { const a = i * 2.4, r = (26 + (i * 17) % 80) * s; return G(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r, s * (.5 + (i % 4) * .35), F('M-10,-4L4,-14L13,3L-2,10Z', i % 3 ? VID : '#c8f6fb', 3) + L('M-3,-6L5,-9', 2, W0), ` rotate(${i * 49})`); }) + G(x, y, s * .9, vidro(3)) + onoma('PAAAM', W * .5, H * .92, Math.min(46, W / 6), -4, VID); },
   // Comemorando: de baixo, da cintura para cima, queixo no ar.
-  '5-2': (W, H) => (e) => { const s = Math.min(H / 250, W / 160), com = e.pose === 'comemora', cai = e.pose === 'caindo'; return R(0, 0, W, H, RSC) + (com ? foco(W, H, W * .5, H * .45, '#f3b13c', 30, .8) : velozes(W, H, V)) + G(W * .5, H * (cai ? .82 : com ? 1.24 : .98), s * (com ? 1.3 : 1), lutador('tora', { pose: cai ? 'caindo' : com ? 'comemora' : 'mergulho', vista: com ? 'cima' : cai ? 'cima' : 'baixo', incl: com ? -10 : 0, cara: com ? 'riso.7' : cai ? 'apagado.8' : 'furia.12' })) + (cai ? onoma('DOOM', W * .5, H * .93, Math.min(34, W / 4), -4, K) : com ? onoma('É!!', W * .84, H * .22, Math.min(38, W / 5), 8) : ''); },
+  '5-2': (W, H) => (e) => { const s = Math.min(H / 250, W / 160), com = e.pose === 'comemora', cai = e.pose === 'caindo', outra = String(e.pose).includes('.') && e.pose; return R(0, 0, W, H, RSC) + (com ? foco(W, H, W * .5, H * .45, '#f3b13c', 30, .8) : velozes(W, H, V)) + G(W * .5, H * (cai ? .82 : com ? 1.24 : .98), s * (com ? 1.3 : 1), lutador('tora', { pose: cai ? 'caindo' : com ? 'comemora' : outra || 'mergulho', vista: com ? 'cima' : cai ? 'cima' : outra ? 'frente' : 'baixo', incl: com ? -10 : 0, cara: com ? 'riso.7' : cai ? 'apagado.8' : 'furia.12' })) + (cai ? onoma('DOOM', W * .5, H * .93, Math.min(34, W / 4), -4, K) : com ? onoma('É!!', W * .84, H * .22, Math.min(38, W / 5), 8) : ''); },
   // Meio corpo, cabeça baixa sobre o pulso.
   '5-3': (W, H) => (e) => { const s = Math.min(H / 150, W / 150); return piscina(W, H) + publico(W, H * .46) + G(W * .4, H * .42 + 164 * s, s, lutador('daigo', { pose: 'pulso', vista: 'baixo', incl: 16, esc: 1.12, cara: e.cara, quebrado: true })); }
 };
@@ -194,7 +194,10 @@ const PUNHO = (e) => [
 const POSE = () => [
   op('comemora', 'Tora comemora', { pose: 'comemora' }, ['comemor', 'vitoria', 'bracos para cima']),
   op('ataca', 'Tora ataca', { pose: 'ataca' }, ['atac', 'salta', 'pula', 'gira o braco']),
-  op('caindo', 'Tora cai', { pose: 'caindo' }, ['cai', 'derrub', 'nocaute', 'no chao', 'tomba'])
+  op('caindo', 'Tora cai', { pose: 'caindo' }, ['cai', 'derrub', 'nocaute', 'no chao', 'tomba']),
+  op('encara', 'Tora encara', { pose: 'encarada.5' }, ['encar']), op('defende', 'Tora defende', { pose: 'bloqueio.3' }, ['defend', 'bloque']),
+  op('joelhos', 'Tora de joelhos', { pose: 'joelhos.2' }, ['joelho', 'ajoelh']), op('chuta', 'Tora chuta', { pose: 'chute.4' }, ['chut']),
+  op('corre', 'Tora corre', { pose: 'corrida.4' }, ['corre', 'correndo']), op('ruge', 'Tora ruge', { pose: 'rugido.2' }, ['ruge', 'rugido', 'grit'])
 ];
 const CARA = () => [
   op('bravo', 'Com raiva', { cara: 'bravo' }, ['raiva', 'brav', 'furios']),
@@ -206,11 +209,13 @@ const CARA = () => [
 ];
 const LINHAS = () => [
   op('semlinha', 'Sem linhas de ação', { linhas: false }, ['sem linha', 'tira as linhas', 'menos linha']),
-  op('comlinha', 'Com linhas de ação', { linhas: true }, ['com linha', 'velocidade', 'mais movimento'])
+  op('comlinha', 'Com linhas de ação', { linhas: true }, ['com linha', 'velocidade', 'mais movimento']),
+  op('muitalinha', 'Linhas demais', { linhas: 'muitas' }, ['muita linha', 'mais linha', 'exagera'])
 ];
 const SOM = () => [
   op('semsom', 'Sem onomatopeia', { som: false }, ['sem som', 'sem onomatopeia', 'tira o som', 'tira o barulho']),
-  op('comsom', 'Com onomatopeia', { som: true }, ['com som', 'onomatopeia', 'barulho'])
+  op('comsom', 'Com onomatopeia', { som: true }, ['com som', 'onomatopeia', 'barulho']),
+  op('somfraco', 'Som fraquinho', { som: 'ploc' }, ['som fraco', 'ploc', 'barulhinho']), op('somgritado', 'Som enorme', { som: 'BOOOM' }, ['som enorme', 'som maior', 'boom', 'estrondo'])
 ];
 const QUEBRA = {
   punho: ['Kenta', 'Peraí, de quem é o punho de vidro agora?'], pose: ['Mei', 'O grandão está fazendo o quê? Perdi a luta.'],
@@ -255,7 +260,8 @@ const quadros = {
 function frente(id, e, W, H) {
   if (e.preto) return '';
   const s = Math.min(W, H) / 200, luta = ['2-1', '2-2', '2-3', '3-1', '4-4'].includes(id);
-  return (['2-3', '3-1'].includes(id) ? poeira(W * .3, H * .99, s) + poeira(W * .8, H * 1.01, s * .7) : '') + (luta && e.linhas !== false ? riscos(W, H) : '') + tinta(W, H);
+  return (['2-3', '3-1'].includes(id) ? poeira(W * .3, H * .99, s) + poeira(W * .8, H * 1.01, s * .7) : '') + (luta && e.linhas !== false ? riscos(W, H) : '') + (e.linhas === 'muitas' ? riscos(W, H) + velozes(W, H) : '') + tinta(W, H) +
+    (typeof e.som === 'string' ? onoma(e.som, W * .5, H * .3, e.som === 'ploc' ? Math.min(14, W / 16) : Math.min(72, W / 4), -10, K) : '');
 }
 const desenhar = (id, estado, W, H) => (QUADRO = id) && svg(W, H, DESENHOS[id](W, H)(estado) + frente(id, estado, W, H) + (estado.ideia ? RP.arte.ideia(estado.ideia, W, H) : ''));
 

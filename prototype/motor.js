@@ -11,7 +11,8 @@ function liberado(S, id) {
   const l = lista();
   return l.slice(0, l.findIndex((c) => c.id === id)).every((c) => S.casos[c.id]?.resultado);
 }
-const PACIENCIA = 3;
+// `paciencia` é o clima entre editor e autor: começa no meio, sobe e desce conforme o gosto dele. Nunca trava nada.
+const PACIENCIA = 3, MAXIMO = 5;
 
 // Na edição 2, cada autor traz o capítulo seguinte, montado a partir do que você publicou.
 const EDICOES = 3;
@@ -36,14 +37,14 @@ function enquadrar(svg, como) {
 }
 // Como o autor chega: chateado se o capítulo dele foi mal ou se a revista foi mal; animado se o dele esgotou.
 function climaDe(S, mem) {
-  if (mem.passo < 0 || mem.estilo || mem.erradas.length >= 2) return 'receio';
-  if (mem.passo > 0) return 'confia';
+  if (mem.passo < 0 || mem.estilo || mem.erradas.length >= 2 || mem.relacao <= 1) return 'receio';
+  if (mem.passo > 0 || mem.relacao >= 4) return 'confia';
   return S.notas?.[S.edicao - 1]?.valor < 5 ? 'receio' : null;
 }
 const comClima = new WeakMap();
 const vestir = (c) => {
   if (c.oculto) return c;
-  if (!comClima.has(c)) comClima.set(c, { ...c, quadros: Object.fromEntries(Object.entries(c.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...CLIMAS] }])) });
+  if (!comClima.has(c)) comClima.set(c, { ...c, quadros: Object.fromEntries(Object.entries(c.quadros).map(([qid, q]) => [qid, { ...q, opcoes: [...q.opcoes, ...CLIMAS, ...INVENCOES] }])) });
   return comClima.get(c);
 };
 function caso(S, id) {
@@ -62,8 +63,8 @@ function caso(S, id) {
   return vestir(feitos.get(chave));
 }
 // A paciência também lembra: capítulo que esgotou e capa dão folga; mexer no estilo azeda.
-const folego = (mem) => !mem ? PACIENCIA : PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0);
-function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, duvida: null, resultado: null }; }
+const folego = (mem) => !mem ? PACIENCIA : Math.max(1, Math.min(MAXIMO, PACIENCIA + (mem.estilo ? -1 : mem.passo > 0 ? 1 : 0) + (mem.capa ? 1 : 0) + ((mem.relacao ?? 3) >= 4 ? 1 : (mem.relacao ?? 3) <= 1 ? -1 : 0)));
+function novoCaso(c, max) { const clima = c.autor.postura; return { edits: {}, vistos: {}, paciencia: max, max, ...(clima ? { clima } : {}), chat: [{ de: 'ela', texto: c.autor.saudacao, humor: rosto(clima, 'sorriso') }], foco: null, resultado: null }; }
 const novo = () => ({ v: 6, fase: 'capa', atual: null, edicao: 1, capa: null, memoria: {}, historico: [], notas: {}, casos: {} });
 function abrirCaso(S, id) {
   S.atual = id;
@@ -86,6 +87,8 @@ function ecos(c, mem) {
   if (mem.estilo) l.push('Mexeram no quadro de que o autor mais gostava: ele volta com menos paciência.');
   else if (mem.passo > 0) l.push('O capítulo esgotou: o autor volta com mais paciência.');
   if (mem.capa) l.push('Ter saído na capa animou o autor.');
+  if (mem.relacao >= 4) l.push('Vocês se entenderam na revisão: o autor volta de bom humor.');
+  else if (mem.relacao <= 1) l.push('A revisão azedou o clima: o autor volta atravessado.');
   return l;
 }
 // Pista em três degraus: a inquietação do autor (grátis), a página (-0,1) e o quadro (-0,3).
@@ -176,6 +179,8 @@ const ATMOSFERAS = [
 ];
 const CLIMAS = ATMOSFERAS.map(([id, rotulo, palavras]) => ({ id: 'atm_' + id, rotulo, muda: { atmosfera: id }, palavras, atm: true }))
   .concat({ id: 'atm_limpo', rotulo: 'Sem clima', muda: { atmosfera: null }, palavras: ['sem clima', 'sem chuva', 'tira a chuva', 'limpa o clima'], atm: true });
+const INVENCOES = [['animal', 'Um bichinho'], ['fantasma', 'Um fantasma'], ['kaiju', 'Um monstro'], ['maquina', 'Um robô'], ['desastre', 'Uma onda'], ['explosao', 'Explosão']]
+  .map(([k, rotulo]) => ({ id: 'inv_' + k, rotulo, muda: { ideia: k }, palavras: [] }));
 function atmosfera(svg, qual) {
   const m = /viewBox="([^"]+)"/.exec(svg); if (!m) return svg;
   const [x, y, w, h] = m[1].split(' ').map(Number), n = (v) => Math.round(v * 10) / 10, u = Math.min(w, h) / 100;
@@ -209,7 +214,7 @@ function juntar(c, qid, e = {}, op) {
 }
 const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 16777619) >>> 0, 2166136261);
 // As abas da conversa.
-const GRUPOS = { cara: 'Cara', gesto: 'Gesto', vista: 'Posição', atmosfera: 'Clima' };
+const GRUPOS = { cara: 'Cara', gesto: 'Gesto', vista: 'Posição', atmosfera: 'Clima', cenario: 'Cenário', ideia: 'Inventar' };
 const grupoDe = (op) => GRUPOS[RP.semantica.chave(op)[0]] || 'Cena';
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
@@ -217,7 +222,6 @@ function opcoes(S, qid) {
   // Tirar o que foi acrescentado está sempre à mão, mesmo com o autor cansado.
   const k = s.edits[qid]?.estado?.ideia;
   const tirar = k ? [{ i: -1, rotulo: `Tirar ${NOMES_IDEIA[k].toLowerCase()}`, enq: false, edit: juntar(c, qid, s.edits[qid], { muda: { ideia: null } }) }] : [];
-  if (s.paciencia <= 0) return tirar;
   return tirar.concat((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, grupo: grupoDe(op), enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
     // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
@@ -233,100 +237,117 @@ const foto = (s, de, qid) => s.chat.push({ de, quadro: qid, edit: JSON.parse(JSO
 function abrirQuadro(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   if (s.foco === qid) return;
-  s.foco = qid; s.duvida = null; s.assunto = null;
+  s.foco = qid; s.assunto = null;
   foto(s, 'eu', qid);
   // No quadro que pede outro enquadramento, o autor faz o pedido em vez de comentar.
   const pedido = c.pedeEnquadre;
   if (pedido && pedido.quadro === qid && !s.edits[qid]?.estado?.enquadra) return diz(s, pedido.fala);
   // Com o autor chateado ou animado, o comentário do quadro sai com o jeito dele naquele dia.
   const abre = c.autor.abre, i = Object.keys(c.quadros).indexOf(qid);
-  diz(s, abre ? `${abre[i % abre.length]} ${c.quadros[qid].comento}` : c.quadros[qid].comento);
+  s.abertos = s.abertos || {};
+  const jaViu = s.abertos[qid]; s.abertos[qid] = true;
+  if (jaViu && c.autor.voz) return variar(c, s, 'voltando');
+  const comeco = abre ? abre[i % abre.length] : fala(c, s, 'puxa');
+  diz(s, comeco ? `${comeco} ${c.quadros[qid].comento}` : c.quadros[qid].comento);
 }
+// Sorteio: nenhuma fala volta antes de as outras da lista saírem. `propria` é a linha fixa do autor, que entra no bolo.
+function fala(c, s, lista, propria) {
+  const l = [...(c.autor.voz?.[lista] || c.autor.voz?.sobre?.[lista.slice(6)] || [])];
+  if (propria && !l.includes(propria)) l.push(propria);
+  if (!l.length) return null;
+  s.voltas = s.voltas || {};
+  let saidas = s.voltas[lista] || [];
+  if (saidas.length >= l.length) saidas = saidas.slice(-1);
+  const livres = l.map((_, i) => i).filter((i) => !saidas.includes(i)), i = livres[Math.floor(Math.random() * livres.length)] ?? 0;
+  s.voltas[lista] = [...saidas, i];
+  return l[i];
+}
+const responde = (c, s, lista, padrao, humor, troca) => { const t = fala(c, s, lista) || padrao; diz(s, troca ? t.replace('{x}', troca).replace(/^./, (l) => l.toUpperCase()) : t, humor); };
+const variar = (c, s, lista, propria, humor) => diz(s, fala(c, s, lista, propria), humor);
+// Mexe no clima uma vez por assunto em cada quadro, para não dar para encher o medidor repetindo.
+function sente(c, s, chave, quanto) {
+  if (c.oculto || !quanto) return;
+  s.julgou = s.julgou || {}; if (s.julgou[chave]) return;
+  s.julgou[chave] = true; s.paciencia = Math.max(0, Math.min(MAXIMO, s.paciencia + quanto));
+  // Quando os dois se entendem de vez, o autor solta por conta própria o que o incomoda. Uma vez por capítulo.
+  const er = s.paciencia >= MAXIMO && !s.confidencia && c.erros.find((e) => { const m = montar(c, e.quadro, s.edits[e.quadro]); return !e.certo(m.estado, m.fala); });
+  if (er && c.autor.voz) s.confidencia = er.quadro;
+}
+const confidencia = (c, s) => { if (s.confidencia && !s.confiou) { s.confiou = true; diz(s, `${c.autor.voz.dica} ${c.erros.find((e) => e.quadro === s.confidencia).dica}`, 'sorriso'); } };
 function porque(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
-  s.duvida = null; eu(s, 'Por quê?');
-  diz(s, c.quadros[s.foco].porque || c.autor.porque, 'serio');
+  eu(s, 'Por quê?');
+  if (c.quadros[s.foco].porque) return diz(s, c.quadros[s.foco].porque, 'serio');
+  variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
 }
 function gostei(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco) return;
-  s.duvida = null; eu(s, 'Gostei.');
-  diz(s, c.autor.gostei, 'sorriso');
+  eu(s, 'Gostei.');
+  sente(c, s, s.foco + ':elogio', 1);
+  variar(c, s, 'gostei', c.autor.gostei, 'sorriso'); confidencia(c, s);
 }
 // "Deixar assim": anotação do editor no canto do quadro. Não vale ponto nem diz se está certo.
 function deixar(S) {
   const s = S.casos[S.atual]; if (!s.foco) return;
-  s.duvida = null; (s.vistos = s.vistos || {})[s.foco] = true;
+  (s.vistos = s.vistos || {})[s.foco] = true;
 }
 // Cada mensagem pertence ao último quadro aberto antes dela: o fio mostra só o do quadro em foco.
 function fio(chat, qid) {
   let atual = null;
   return chat.map((m) => { if (m.quadro) atual = m.quadro; return !qid || atual === qid; });
 }
-function gravar(s, qid, edit) { if (Object.keys(edit).length) s.edits[qid] = edit; else delete s.edits[qid]; }
-function aplicar(c, s, qid, op, custo) {
-  s.paciencia -= custo;
-  gravar(s, qid, juntar(c, qid, s.edits[qid], op));
-  diz(s, op.resposta || c.autor.refiz, op.humor || 'neutro');
-  foto(s, 'ela', qid);
+function por(s, qid, edit) { if (Object.keys(edit).length) s.edits[qid] = edit; else delete s.edits[qid]; }
+// Cada mudança guarda como estava, para o "Desfaz" voltar um passo de cada vez.
+function gravar(s, qid, edit) {
+  const antes = s.edits[qid] || {};
+  if (!mesmo(antes, edit)) ((s.pilha = s.pilha || {})[qid] = s.pilha[qid] || []).push(antes);
+  por(s, qid, edit);
 }
+const voltar = (s, qid) => por(s, qid, s.pilha?.[qid]?.pop() || {});
 // O que o estilo protege: o que a primeira opção do quadro mexe.
 function mexeEstilo(c, qid, chaves, mudouFala) {
   if (!c.estilo || c.estilo.quadro !== qid) return false;
   const op = c.quadros[qid].opcoes[0], protege = Object.keys(op.muda);
   return chaves.some((k) => protege.includes(k)) || (op.fala !== undefined && mudouFala);
 }
-// Algumas mudanças que não consertam um quadro errado também fazem o autor hesitar, e não custam nada.
-// Sem isso, o "tem certeza?" só apareceria em quadro certo e entregaria a resposta.
-function isca(c, qid, op) {
-  const er = c.erros.find((e) => e.quadro === qid);
-  if (!er || op.quebra || op.ousada || op.enq || op.atm) return false;
-  const atual = montar(c, qid);
-  const erradas = c.quadros[qid].opcoes.filter((o) => {
-    if (o.quebra || o.ousada || o.enq || o.atm) return false;
-    const m = montar(c, qid, juntar(c, qid, {}, o));
-    return !er.certo(m.estado, m.fala) && !(mesmo(m.estado, atual.estado) && mesmo(m.fala, atual.fala));
-  }).sort((a, b) => sorteado(qid + a.rotulo) - sorteado(qid + b.rotulo));
-  return erradas.slice(0, Math.ceil(erradas.length / 2)).includes(op);
-}
-// O aviso não custa nada: a paciência só sai quando o editor insiste.
+// O que foge da história em qualquer quadro: ele avisa que não vê sentido e faz assim mesmo. Nunca inclui um conserto.
+const ESTRANHO = { ideia: true, cenario: true, lua: ['duas', 'vermelha', 'nova'], faca: ['duas', 'colher'], par: ['tres', 'cruzado', 'nenhum'], farol: ['vermelho'], mancha: ['rasgo', 'desenho'], sombra: ['gato', 'duas'] };
+// Pediu, o autor faz. A reação vem do temperamento dele, nunca de o pedido estar certo.
 function pedir(c, s, qid, op) {
-  if (s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
   const estilo = mexeEstilo(c, qid, Object.keys(op.muda), op.fala !== undefined);
-  if (op.quebra || estilo || isca(c, qid, op)) {
-    const custo = c.oculto || (estilo && s.primeiro) || !(op.quebra || estilo) ? 0 : 1;
-    s.duvida = { qid, i: c.quadros[qid].opcoes.indexOf(op), custo };
-    // Mesmas falas para o aviso de verdade e para o outro.
-    return diz(s, estilo ? c.estilo.defesa : op.duvida || (sorteado(qid + op.rotulo) % 3 ? c.autor.duvida : c.autor.estranha || 'Sério? Assim?'), 'assustado');
+  gravar(s, qid, juntar(c, qid, s.edits[qid], op));
+  const pedido = c.pedeEnquadre, [assunto, valor] = RP.semantica.chave(op), gosto = c.autor.voz?.gosto(assunto, valor) || 0;
+  if (pedido && pedido.quadro === qid && pedido.id === op.id) { sente(c, s, qid + ':pedido', 1); diz(s, pedido.obrigado, 'sorriso'); }
+  else if (estilo) { sente(c, s, qid + ':estilo', s.primeiro ? 0 : -2); responde(c, s, 'estilo', c.estilo.defesa, 'triste'); }
+  else if (op.resposta) diz(s, op.resposta, op.humor || 'neutro');
+  else {
+    sente(c, s, `${qid}:${assunto}`, gosto);
+    const farto = s.paciencia <= 0 && !c.oculto;
+    const estranho = !farto && (ESTRANHO[assunto] === true || ESTRANHO[assunto]?.includes(valor));
+    if (estranho) { responde(c, s, gosto > 0 ? 'estranho_bom' : 'estranho', c.autor.refiz, gosto > 0 ? 'sorriso' : gosto < 0 ? 'triste' : 'serio'); foto(s, 'ela', qid); return confidencia(c, s); }
+    const especial = !farto && (s.voltas?.pedidos || 0) % 2 === 0 ? fala(c, s, 'sobre:' + assunto) : null;
+    s.voltas = s.voltas || {}; s.voltas.pedidos = (s.voltas.pedidos || 0) + 1;
+    if (especial) diz(s, especial, gosto < 0 ? 'triste' : gosto > 0 ? 'sorriso' : 'neutro');
+    else responde(c, s, farto ? 'farto' : gosto > 0 ? 'amou' : gosto < 0 ? 'odiou' : 'topou', c.autor.refiz, farto ? 'serio' : gosto > 0 ? 'sorriso' : gosto < 0 ? 'triste' : 'neutro');
   }
-  const pedido = c.pedeEnquadre;
-  aplicar(c, s, qid, pedido && pedido.quadro === qid && pedido.id === op.id ? { ...op, resposta: pedido.obrigado, humor: 'sorriso' } : op, 0);
+  foto(s, 'ela', qid);
+  confidencia(c, s);
 }
 function escolher(S, i) {
   const c = caso(S, S.atual), s = S.casos[S.atual], qid = s.foco, op = qid && c.quadros[qid].opcoes[i];
-  if (qid && i === -1) { s.duvida = null; eu(s, 'Tira isso.'); return ideia(c, s, qid, null); }
+  if (qid && i === -1) { eu(s, 'Tira isso.'); return ideia(c, s, qid, null); }
   if (!op) return;
-  s.duvida = null; eu(s, op.rotulo); pedir(c, s, qid, op);
-}
-function insistir(S, sim) {
-  const c = caso(S, S.atual), s = S.casos[S.atual], d = s.duvida; if (!d) return;
-  s.duvida = null;
-  if (d.ideia !== undefined) { eu(s, sim ? 'Isso, faz.' : 'Não, deixa.'); return sim ? ideia(c, s, d.qid, d.ideia) : diz(s, c.autor.fica || 'Tá, fica como está.', 'sorriso'); }
-  eu(s, d.pergunta ? (sim ? 'Isso, faz.' : 'Não, deixa.') : sim ? 'Faz assim mesmo.' : 'Deixa como está.');
-  if (!sim) return diz(s, d.pergunta ? c.autor.fica || 'Tá, fica como está.' : c.autor.ufa || 'Ufa. Fica como estava.', 'sorriso');
-  const op = c.quadros[d.qid].opcoes[d.i];
-  if (d.pergunta) return pedir(c, s, d.qid, op);
-  aplicar(c, s, d.qid, op, d.custo);
+  eu(s, op.rotulo); pedir(c, s, qid, op);
 }
 function desfazer(S) {
   const c = caso(S, S.atual), s = S.casos[S.atual]; if (!s.foco || !s.edits[s.foco]) return;
-  s.duvida = null; delete s.edits[s.foco]; eu(s, 'Desfaz.'); diz(s, c.autor.voltei || 'Voltei como estava:'); foto(s, 'ela', s.foco);
+  voltar(s, s.foco); eu(s, 'Desfaz.'); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); foto(s, 'ela', s.foco);
 }
-// Ideias do editor (monstro, gato...): custam paciência e voltam na reação dos leitores.
+// Invenções do editor (monstro, gato...): entram na hora, pesam no humor e voltam na reação dos leitores.
 function ideia(c, s, qid, k) {
-  if (k && s.paciencia <= 0) return diz(s, c.autor.cansou, 'serio');
-  if (k && !c.oculto) s.paciencia -= 1;
-  gravar(s, qid, juntar(c, qid, s.edits[qid], { muda: { ideia: k } }));
-  diz(s, k ? c.autor.ideia : c.autor.refiz, k ? 'assustado' : 'neutro'); foto(s, 'ela', qid);
+  if (k) return pedir(c, s, qid, { id: 'inv_' + k, muda: { ideia: k } });
+  gravar(s, qid, juntar(c, qid, s.edits[qid], { muda: { ideia: null } }));
+  responde(c, s, 'desfez', c.autor.refiz, 'neutro'); foto(s, 'ela', qid);
 }
 // Frase sobre o que foi acrescentado ("essa onda tem que sair"): tira, ou pergunta se é para tirar.
 // Devolve o resto do pedido, ou null quando não há mais nada a responder.
@@ -339,10 +360,9 @@ function tiraIdeia(c, s, qid, texto) {
     const sai = /\b(tira|tire|tirar|remov|apaga|apague|sai|sair|saia|some|sumir|fora|sem)\b|\bnao (era|deveria|devia|quero|pedi|tem|pode)/.test(t);
     if (!coisa && !(sai && /\b(isso|essa coisa|esse negocio)\b/.test(t))) continue;
     if (p && p.ideia && p.ideia !== tem) continue;
-    if (sai || p.ideia === null) ideia(c, s, qid, null);
-    else { s.duvida = { qid, ideia: null, pergunta: true }; diz(s, `Quer que eu tire ${NOMES_IDEIA[tem].toLowerCase()}?`); }
+    ideia(c, s, qid, null);
     const resto = partes.filter((_, j) => j !== i).join(' ').trim();
-    return s.duvida || !resto ? null : resto;
+    return resto || null;
   }
   return texto;
 }
@@ -352,59 +372,43 @@ function enviar(S, texto) {
   const t = sem(texto), qid = s.foco;
   // "Não era pra estar de noite?" é reclamação: o "não" ali não proíbe nada.
   const queixa = /\bnao (era|deveria|devia|tinha|seria|e pra|e para)\b|\bera (pra|para)\b|\b(deveria|devia)\b|por ?que nao|^(mas )?(por ?que|pq) (ta|esta|tem) /.test(t);
-  const pergunta = queixa || t.includes('?');
-  if (s.duvida) {
-    if (!pergunta) {
-      if (/^(nao|deixa|esquece|cancela)\b/.test(t)) return insistir(S, false);
-      if (/^(sim|isso|faz|pode|manda|insisto|quero)( fazer| faz)?( assim)?( mesmo)?( assim)?[.!]*$/.test(t.replace(',', ''))) return insistir(S, true);
-    }
-    s.duvida = null;
-  }
   eu(s, texto);
   if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
   const inteiro = texto, resto = tiraIdeia(c, s, qid, texto);
   if (resto === null) return;
+  const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
+  const ops = c.quadros[qid].opcoes || [], lidas = ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: jaEsta(o) }));
   if (resto !== inteiro) {
     // Já tirou o que era para tirar: o que sobrou só conta se ainda mudar alguma coisa.
-    const r = RP.semantica.entender(resto, (c.quadros[qid].opcoes || []).map((o, i) => ({ op: o, i, k: RP.semantica.chave(o), agora: mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {}) })));
+    const r = Sm.entender(resto, lidas);
     if (r.fazer.length) pedir(c, s, qid, r.fazer[0].op);
     return;
   }
-  if (/desfaz|como (estava|era antes)/.test(t)) { delete s.edits[qid]; diz(s, c.autor.voltei || 'Voltei como estava:'); return foto(s, 'ela', qid); }
-  const ops = c.quadros[qid].opcoes || [], lista = () => ops.map((o) => o.rotulo.toLowerCase()).join(', ');
-  if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return diz(s, c.autor.oi || 'Oi, chefe. O que achou desse quadro?', 'sorriso');
-  if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return diz(s, ops.length ? `Dá para: ${lista()}. Ou pede algo seu.` : 'Nesse quadro, pode pedir algo seu.', 'sorriso');
-  if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
-  const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
-  const lidas = ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: jaEsta(o) }));
+  if (/desfaz|como (estava|era antes)|original/.test(t)) { if (/desfaz/.test(t)) voltar(s, qid); else gravar(s, qid, {}); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
+  if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return variar(c, s, 'oi', c.autor.oi || 'Oi, chefe. O que achou desse quadro?', 'sorriso');
+  if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return responde(c, s, 'ajuda', 'Pede do seu jeito.', 'sorriso');
+  if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return c.quadros[qid].porque ? diz(s, c.quadros[qid].porque, 'serio') : variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
+  // Conversa de gente: ofender, pedir desculpa e pedir opinião também contam.
+  if (/\b(lixo|horrivel|pessim[oa]|uma merda|que merda|ridiculo|nao presta|amador)\b/.test(t)) { sente(c, s, qid + ':ofensa', -1); return responde(c, s, 'ofensa', '...', 'triste'); }
+  if (/\b(desculp\w+|foi mal|perdao)\b/.test(t)) { if (s.julgou?.[qid + ':ofensa']) sente(c, s, qid + ':desculpa', 1); return responde(c, s, 'desculpa', 'Tudo bem.', 'sorriso'); }
+  if (/o que (voce|vc|tu) (acha|pensa|sugere|faria)|(voce|vc|tu) acha|sua opiniao|me (ajuda|diz o que)/.test(t)) return responde(c, s, 'opina', c.autor.porque, 'neutro');
+  if (/\b(muda|mude|troca|troque|escreve|reescreve|reescreva)\w* (a |o |essa |esse )?(fala|texto|dialogo|balao)/.test(t)) return responde(c, s, 'fala_nao', 'As falas eu não reescrevo.', 'serio');
   const r = Sm.entender(texto, lidas, s.assunto);
   s.assunto = null;
-  if (r.fazer.length) {
-    // Pergunta não é ordem: confirma antes de mexer, uma coisa de cada vez.
-    if (r.pergunta) { const [f] = r.fazer; s.duvida = { qid, i: f.i, custo: 0, pergunta: true }; return diz(s, `Entendi: quer “${f.op.rotulo.toLowerCase()}”?`, 'neutro'); }
-    for (const f of r.fazer) { pedir(c, s, qid, f.op); if (s.duvida) break; }
-    return;
-  }
+  if (r.fazer.length) { for (const f of r.fazer) pedir(c, s, qid, f.op); return; }
   if (r.duvida) {
-    const escolhas = lidas.filter((o) => o.k[0] === r.duvida && !o.agora).map((o) => o.op.rotulo.toLowerCase());
     s.assunto = r.duvida;
-    if (escolhas.length) return diz(s, `${r.jaEsta ? 'Isso já está assim. ' : ''}Sobre ${Sm.nome(r.duvida)}: ${escolhas.join(', ').replace(/, ([^,]*)$/, ' ou $1')}?`, 'serio');
-    return diz(s, 'Já está assim, chefe. O que mais incomoda?', 'serio');
+    return r.jaEsta ? responde(c, s, 'ja', 'Já está assim.', 'serio') : responde(c, s, 'qual', 'O que tem {x}?', 'neutro', Sm.nome(r.duvida));
   }
-  if (/^(mas )?(por ?que|pq)\b/.test(t)) return diz(s, c.quadros[qid].porque || c.autor.porque, 'serio');
-  if (r.proibiu) return diz(s, c.autor.fica || 'Tá, não mexo.', 'sorriso');
-  if (r.elogio) return diz(s, c.autor.gostei, 'sorriso');
+  if (/^(mas )?(por ?que|pq)\b/.test(t)) return c.quadros[qid].porque ? diz(s, c.quadros[qid].porque, 'serio') : variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
+  if (r.proibiu) return variar(c, s, 'fica', c.autor.fica || 'Tá, não mexo.', 'sorriso');
+  if (r.elogio) { sente(c, s, qid + ':elogio', 1); variar(c, s, 'elogio', c.autor.voz ? null : c.autor.gostei, 'sorriso'); return confidencia(c, s); }
   const p = RP.interpretar && RP.interpretar(texto, {});
-  if (p && p.ideia !== undefined) {
-    if (!p.ideia) return ideia(c, s, qid, null);
-    // Citar uma coisa não é mandar desenhar: confirma antes.
-    s.duvida = { qid, ideia: p.ideia, pergunta: true };
-    return diz(s, `Quer que eu desenhe ${NOMES_IDEIA[p.ideia].replace(/^./, (l) => l.toLowerCase())} nesse quadro?`);
-  }
-  // Não entendeu, ou não tem aquilo aqui: diz sobre o que dá para conversar. Nada vai para o quadro.
-  const assuntos = [...new Set(lidas.map((o) => Sm.nome(o.k[0])))].join(', ').replace(/, ([^,]*)$/, ' e $1');
-  const falta = r.ausente ? `Aqui não tem ${Sm.nome(r.ausente).replace(/^[oa]s? /, '')} para mudar.` : 'Não entendi.';
-  diz(s, ops.length ? `${falta} Neste quadro posso mexer em ${assuntos}. O que te incomoda?` : `${falta} Neste quadro só dá para pôr algo novo: um gato, um monstro, uma tempestade...`, 'serio');
+  if (p && p.ideia !== undefined) return ideia(c, s, qid, p.ideia);
+  // Não entendeu, ou não tem aquilo aqui: responde como gente, sem entregar o cardápio.
+  if (r.ausente) return responde(c, s, 'nao_tem', 'Aqui não tem {x}.', 'serio', Sm.nome(r.ausente).replace(/^[oa]s? /, ''));
+  if (/sorri|\bchor|raiva|bravo|brava|assust|triste|feliz|vergonha|\brosto\b|\bcara\b/.test(t) && !lidas.some((o) => o.k[0] === 'cara')) return responde(c, s, 'nao_tem', 'Aqui não dá para mudar {x}.', 'serio', 'cara para mudar');
+  responde(c, s, 'boiou', 'Não entendi.', 'serio');
 }
 const OPOSTO = { noite: 'dia', dia: 'noite', apagar: 'acender', acender: 'apagar', combarba: 'sembarba', sembarba: 'combarba' };
 // Uma letra trocada, sobrando, faltando ou invertida ainda vale.
@@ -414,18 +418,27 @@ function quase(a, b) {
   const x = a.slice(i), y = b.slice(i);
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
-const ECOS_DE_MEXIDA = {
-  cara: [['Mei', 'Essa cara aqui me disse outra coisa. Fiquei olhando.'], ['Nina', 'A expressão desse quadro mudou o clima.']],
-  calado: [['Sr. Ueda', 'Um quadro sem fala. Li o silêncio.'], ['Nina', 'Ficou quieto aqui, né? Reparei.']],
-  fala: [['Kiyo', 'Essa fala ficou martelando na minha cabeça.'], ['Haru', 'Parei nesse balão.']],
-  enquadra: [['Nina', 'Que enquadramento é esse? Parei para olhar.'], ['Kenta', 'Esse quadro veio diferente. Meu olho travou nele.']],
-  cena: [['Kenta', 'Reparei nesse detalhe aqui.'], ['Mei', 'Esse quadro está diferente do que eu imaginava.']]
-};
+const ECOS_DE_MEXIDA = {"cara": [["Mei", "Essa cara aqui me disse outra coisa. Fiquei olhando."], ["Nina", "A expressão desse quadro mudou o clima."], ["Kiyo", "Que olhar foi esse? Voltei só pra ver."], ["Haru", "Essa carinha virou meu papel de parede."], ["Kenta", "O rosto aqui tá contando uma história à parte."], ["Sr. Ueda", "Uma expressão curiosa. Demorei a virar a página."]], "calado": [["Sr. Ueda", "Um quadro sem fala. Li o silêncio."], ["Nina", "Ficou quieto aqui, né? Reparei."], ["Mei", "Sem balão nenhum. Doeu mais."], ["Kiyo", "O silêncio desse quadro gritou."], ["Haru", "Cadê o texto? Ah, é pra sentir. Entendi."]], "fala": [["Kiyo", "Essa fala ficou martelando na minha cabeça."], ["Haru", "Parei nesse balão."], ["Mei", "Copiei essa frase no caderno."], ["Kenta", "Que frase foi essa?! Preciso de contexto."], ["Sr. Ueda", "O texto deste quadro merece uma releitura."]], "enquadra": [["Nina", "Que enquadramento é esse? Parei para olhar."], ["Kenta", "Esse quadro veio diferente. Meu olho travou nele."], ["Kiyo", "O ângulo disso aqui. Meu Deus."], ["Sr. Ueda", "Composição ousada. Aprecio."], ["Haru", "Parecia cena de filme."]], "cena": [["Kenta", "Reparei nesse detalhe aqui."], ["Mei", "Esse quadro está diferente do que eu imaginava."], ["Nina", "Alguém mais notou esse quadro? Fiquei um tempão."], ["Haru", "Não esperava isso aí no meio."], ["Kiyo", "Tem coisa nesse quadro. Tô montando teoria."], ["Sr. Ueda", "Um detalhe singular. Anotei para reler."], ["Dona Fumi", "No meu tempo não desenhavam assim. Gostei? Não sei."]]};
 function eco(c, qid, e) {
   const est = e.estado || {}, q = c.quadros[qid];
   const cara = 'cara' in est || 'expr' in est || (est.gente && est.gente.some((g, i) => g[3] !== q.estado.gente?.[i]?.[3]));
   const tipo = e.fala !== undefined ? (e.fala.length ? 'fala' : 'calado') : est.enquadra ? 'enquadra' : cara ? 'cara' : 'cena';
-  return ECOS_DE_MEXIDA[tipo][sorteado(c.id + qid) % 2];
+  const l = ECOS_DE_MEXIDA[tipo];
+  return l[Math.floor(Math.random() * l.length)];
+}
+const JEITOS = {
+  Mei: { antes: ['Ai.', 'Gente.', 'Tô aqui processando.', 'Li com o coração na mão.', 'Preciso falar disso.'], bom: ['Chorei um pouco.', 'Que capítulo lindo.', 'Meu dia ficou melhor.', '🥺'], ruim: ['Me tirou da história.', 'Fiquei tão confusa.', 'Poxa...', 'Alguém me explica?'] },
+  Kenta: { antes: ['MANO.', 'Peraí.', 'Olha isso.', 'Não é possível.', 'Parei tudo.'], bom: ['Absurdo de bom!', 'Já quero o próximo!', '🔥🔥', 'Reli três vezes.'], ruim: ['Como deixaram passar?', 'Sério isso?', 'Voltei a página achando que li errado.', 'Alô, redação!'] },
+  Kiyo: { antes: ['Teoria:', 'Não superei.', 'Vocês viram?', 'Fiquei acordado pensando.', 'Sinceramente?'], bom: ['Tô obcecado.', 'Isso vai ter volta, anotem.', 'Obra de arte.'], ruim: ['Quebrou minha teoria inteira.', 'Ou é erro ou é pista.', 'Esperava mais cuidado.'] },
+  'Sr. Ueda': { antes: ['Prezados,', 'Como leitor antigo, registro:', 'Li com atenção.', 'Uma observação.'], bom: ['Meus cumprimentos.', 'Trabalho primoroso.', 'Continuarei assinando.'], ruim: ['Aguardo uma errata.', 'Esperava mais da revista.', 'Lamentável descuido.'] },
+  Nina: { antes: ['Ó.', 'Li no intervalo.', 'Tava de boa lendo, aí:'], bom: ['Curti demais.', 'Valeu a compra.'], ruim: ['Aí desanimei.', 'Hmm.'] },
+  Haru: { antes: ['Primeiro a comentar!', 'Então.', 'Acabei de ler.'], bom: ['Recomendo!', 'Top.'], ruim: ['Estranho, hein.', 'Sei não.'] }
+};
+// Às vezes só o começo, às vezes só o fim, às vezes nada: o mural não soa igual duas vezes.
+function enfeitar(cartas) {
+  const um = (l) => l[Math.floor(Math.random() * l.length)], usados = new Set();
+  const novo = (l) => { const livres = (l || []).filter((x) => !usados.has(x)); if (!livres.length) return ''; const x = um(livres); usados.add(x); return x; };
+  for (const k of cartas) { const j = JEITOS[k.leitor]; if (j) k.enfeite = [Math.random() < .5 ? novo(j.antes) : '', Math.random() < .6 ? novo(j[k.tipo]) : '']; }
 }
 // O resultado só aparece aqui.
 function publicar(S) {
@@ -459,12 +472,13 @@ function publicar(S) {
   for (const qid in s.edits) if (!cartas.some((k) => k.quadro === qid)) carta(eco(c, qid, s.edits[qid]), qid, 'neutro');
   // Primeiro o que o editor fez; o que ficou como estava vem depois.
   cartas.sort((a, b) => Number(!s.edits[a.quadro]) - Number(!s.edits[b.quadro]));
+  enfeitar(cartas);
   const passo = restantes >= 2 || estragos >= 2 ? -1 : restantes === 0 && !estragos ? 1 : 0;
   const capa = S.capa === S.atual;
   // O histórico guarda uma linha por capítulo publicado.
   S.historico = [...(S.historico || []).filter((h) => h.caso !== S.atual || h.edicao !== S.edicao), { caso: S.atual, edicao: S.edicao, passo, capa }];
-  s.resultado = { memoria: { ...mem, passo, capa }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
+  s.resultado = { memoria: { ...mem, passo, capa, relacao: c.oculto ? PACIENCIA : s.paciencia }, capa, cartas, restantes, estragos, total: c.erros.length, passo, veredito: { '-1': 'Encalhou', 0: 'Vendeu o de sempre', 1: 'Esgotou' }[passo] };
   return s.resultado;
 }
-RP.motor = { PACIENCIA, EDICOES, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, insistir, porque, gostei, desfazer, enviar, publicar };
+RP.motor = { PACIENCIA, MAXIMO, EDICOES, sem, lista, liberado, caso, fechada, ecos, pista, degraus, deixar, fio, fechamento, faliu, proximaEdicao, podeCapa, escolherCapa, novo, abrirCaso, abrirQuadro, montar, desenho, opcoes, escolher, porque, gostei, desfazer, enviar, publicar };
 })();

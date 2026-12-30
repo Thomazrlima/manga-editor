@@ -2,6 +2,7 @@
 const fs = require('node:fs'), path = require('node:path');
 for (const f of ['arte.js', 'caso.js', 'interprete.js', 'semantica.js', 'motor.js', 'boneco.js']) require('./' + f);
 for (const f of fs.readdirSync(path.join(__dirname, 'casos')).filter((f) => f.endsWith('.js'))) require('./casos/' + f);
+require('./vozes.js');
 const assert = require('node:assert'); const { motor: M, casos, interpretar } = globalThis.RP;
 const ok = (s, onde) => assert(typeof s === 'string' && s.length > 150 && !/NaN|undefined/.test(s), onde);
 for (const c of M.lista()) {
@@ -27,7 +28,7 @@ for (const c of M.lista()) {
     for (const er of d.erros) assert(er.dica, `${c.id} ed${edicao} ${er.quadro} sem dica`);
     // O enquadramento pedido pelo autor existe, se atende com a opção e rende comentário próprio
     { const P = M.novo(); P.edicao = edicao; P.memoria[c.id] = mem; M.abrirCaso(P, c.id); const pq = d.pedeEnquadre; assert(pq && d.quadros[pq.quadro], `${c.id} ed${edicao} sem pedido`);
-      const i = d.quadros[pq.quadro].opcoes.findIndex((o) => o.id === pq.id); assert(i >= 0); M.abrirQuadro(P, pq.quadro); assert.equal(P.casos[c.id].chat.at(-1).texto, pq.fala); M.escolher(P, i); assert.equal(P.casos[c.id].chat.at(-2).texto, pq.obrigado);
+      const i = d.quadros[pq.quadro].opcoes.findIndex((o) => o.id === pq.id); assert(i >= 0); M.abrirQuadro(P, pq.quadro); assert.equal(P.casos[c.id].chat.at(-1).texto, pq.fala); M.escolher(P, i); assert(P.casos[c.id].chat.some((m) => m.texto === pq.obrigado));
       assert(M.publicar(P).cartas.some((k) => k.texto === pq.post[1])); }
     for (const [id, q] of Object.entries(d.quadros)) { assert(q.comento, `${c.id} ed${edicao} ${id}`); const dim = q.t === 'meio' ? [156, 195] : [320, 200]; for (const e of [{}, ...q.opcoes.map((o) => ({ estado: o.muda }))]) ok(M.desenho(d, id, e, dim).svg, `${c.id} ed${edicao} ${id}`); }
     M.abrirCaso(E, c.id); assert.equal(M.publicar(E).restantes, d.erros.length, `${c.id} ed${edicao} sem mexer`);
@@ -38,12 +39,12 @@ for (const c of M.lista()) {
     }
     const res = M.publicar(E); assert.equal(res.restantes + res.estragos, 0, `${c.id} ed${edicao}`);
   }
-  // Estilo: a autora defende, e insistir custa paciência (a partir do 2º capítulo aberto)
+  // Estilo: o autor faz na hora e reclama; o clima cai (a partir do 2º capítulo aberto)
   const outro = M.lista().find((x) => x.id !== c.id).id;
-  S = M.novo(); M.abrirCaso(S, outro); const s = M.abrirCaso(S, c.id); M.abrirQuadro(S, c.estilo.quadro); M.escolher(S, 0); assert(s.duvida, c.id + ' estilo');
-  assert.equal(s.paciencia, M.PACIENCIA, c.id + ': o aviso não custa'); M.insistir(S, true); assert.equal(s.paciencia, M.PACIENCIA - 1); assert.equal(M.publicar(S).estragos, 1);
+  S = M.novo(); M.abrirCaso(S, outro); const s = M.abrirCaso(S, c.id); M.abrirQuadro(S, c.estilo.quadro); M.escolher(S, 0); assert(s.edits[c.estilo.quadro], c.id + ' estilo sem perguntar');
+  assert.equal(s.paciencia, M.PACIENCIA - 2); assert.equal(M.publicar(S).estragos, 1);
   // No primeiro capítulo, o autor defende e o leitor sente falta, mas não custa paciência nem nota
-  S = M.novo(); const p = M.abrirCaso(S, c.id); M.abrirQuadro(S, c.estilo.quadro); M.escolher(S, 0); assert(p.duvida); M.insistir(S, true);
+  S = M.novo(); const p = M.abrirCaso(S, c.id); M.abrirQuadro(S, c.estilo.quadro); M.escolher(S, 0);
   assert.equal(p.paciencia, M.PACIENCIA); const rp = M.publicar(S); assert.equal(rp.estragos, 0); assert(rp.memoria.estilo); assert(rp.cartas.some((k) => k.texto === c.estilo.ruim[1]));
   // Todo erro tem a inquietação do primeiro degrau da pista
   for (const er of c.erros) assert(er.dica, `${c.id} ${er.quadro} sem dica`);
@@ -62,8 +63,8 @@ for (const c of M.lista()) {
   assert.equal(M.caso(S, 'farol').canon.raspou, false); assert.equal(M.caso(S, 'punho').canon.dono, 'daigo'); joga(); assert(!M.proximaEdicao(S)); assert.equal(S.historico.length, 9); }
 // Texto livre: erro de digitação, ajuda e cumprimento
 { const S = M.novo(); const e = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1');
-  M.enviar(S, 'o que posso fazer?'); assert(/lua cheia/.test(e.chat.at(-1).texto)); M.enviar(S, 'oi'); assert(/Oi/.test(e.chat.at(-1).texto));
-  M.enviar(S, 'deixa minguatne'); assert(e.duvida, 'digitação torta'); }
+  M.enviar(S, 'o que posso fazer?'); assert(M.caso(S, 'cozinha').autor.voz.ajuda.includes(e.chat.at(-1).texto)); M.enviar(S, 'oi'); assert(/Oi/.test(e.chat.at(-1).texto));
+  M.enviar(S, 'deixa minguatne'); assert.equal(e.edits['1-1'].estado.lua, 'minguante', 'digitação torta'); }
 // Nota da edição: tudo errado leva à falência; tudo certo, não
 { const joga = (conserta) => { const S = M.novo(); for (const c of M.lista()) { const s = M.abrirCaso(S, c.id); if (conserta) for (const er of c.erros) { const o = c.quadros[er.quadro].opcoes.find((o) => { const m = M.montar(c, er.quadro, { estado: o.muda, fala: o.fala }); return !o.quebra && er.certo(m.estado, m.fala); }); s.edits[er.quadro] = { estado: o.muda, ...(o.fala !== undefined ? { fala: o.fala } : {}) }; } M.publicar(S); } return S; };
   for (const sorte of [0, .5, .999]) {
@@ -86,13 +87,13 @@ for (const c of M.lista()) for (const [passo, clima] of [[-1, 'receio'], [1, 'co
   assert.equal(s.chat.at(-1).humor, clima === 'receio' ? 'triste' : 'sorriso', c.id + ' rosto');
 }
 { const S = M.novo(); S.edicao = 2; S.memoria.farol = { erradas: [], ousou: [], ideias: [], estilo: false, passo: 0 }; assert(!M.caso(S, 'farol').autor.postura); S.notas[1] = { valor: 4 }; assert.equal(M.caso(S, 'farol').autor.postura, 'receio'); }
-// A frase digitada nunca vai para o quadro; pergunta pede confirmação; "não era pra" não proíbe
+// A frase digitada nunca vai para o quadro; o pedido é feito na hora, sem "tem certeza?"
 { const S = M.novo(); M.abrirCaso(S, 'farol'); const s = S.casos.farol, ult = () => s.chat.at(-1).texto;
   M.abrirQuadro(S, '1-1');
-  M.enviar(S, 'não era pra estar de noite?'); assert(s.duvida?.pergunta, ult()); assert(!s.edits['1-1']); M.insistir(S, true); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
-  M.enviar(S, 'não era pra estar de noite'); M.insistir(S, true); assert(!s.edits['1-1']?.estado?.ceu);
+  M.enviar(S, 'não era pra estar de noite?'); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
+  M.enviar(S, 'não era pra estar de noite'); assert(!s.edits['1-1']?.estado?.ceu);
   M.enviar(S, 'deixa de noite'); assert.equal(s.edits['1-1'].estado.ceu, 'noite');
-  M.desfazer(S); M.enviar(S, 'sei lá, tá estranho isso'); assert(!s.edits['1-1'], 'não pode colar no quadro'); assert(/Não entendi/.test(ult()));
+  M.desfazer(S); M.enviar(S, 'sei lá, tá estranho isso'); assert(!s.edits['1-1'], 'não pode colar no quadro'); assert(!/posso mexer|\?.*, .* ou /.test(ult()), 'não entrega o cardápio');
   M.enviar(S, 'não deixa de noite'); assert(!s.edits['1-1']); }
 // Nas edições seguintes há mais ações, a ordem varia e o que foi impresso volta no "anteriormente"
 { const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); M.publicar(S); }
@@ -109,18 +110,23 @@ for (const c of M.lista()) for (const [passo, clima] of [[-1, 'receio'], [1, 'co
 // A prova de teste: um erro, fora da mesa, e não custa paciência
 { const S = M.novo(); const s = M.abrirCaso(S, 'prova'), c = M.caso(S, 'prova'); assert.equal(c.erros.length, 1); assert(!M.lista().includes(c));
   for (const id in c.quadros) ok(M.desenho(c, id, {}, [320, 180]).svg, 'prova ' + id);
-  M.abrirQuadro(S, '1-3'); M.escolher(S, M.opcoes(S, '1-3')[0].i); M.insistir(S, true); assert.equal(s.paciencia, M.PACIENCIA); delete s.edits['1-3'];
+  M.abrirQuadro(S, '1-3'); M.escolher(S, M.opcoes(S, '1-3')[0].i); delete s.edits['1-3'];
   M.abrirQuadro(S, '1-2'); M.escolher(S, c.quadros['1-2'].opcoes.findIndex((o) => o.id === 'cabo')); const r = M.publicar(S); assert.equal(r.restantes + r.estragos, 0);
   M.abrirCaso(S, 'cozinha'); assert(S.casos.cozinha.primeiro, 'a prova não conta como capítulo'); }
-// O aviso não é detector: alguns quadros errados também fazem o autor hesitar, sem custo
-{ const S = M.novo(); const s = M.abrirCaso(S, 'cozinha'), c = M.caso(S, 'cozinha'); let hesitou = 0;
-  for (const er of c.erros) for (const o of c.quadros[er.quadro].opcoes) {
-    delete s.edits[er.quadro]; s.duvida = null; M.abrirQuadro(S, er.quadro); M.escolher(S, c.quadros[er.quadro].opcoes.indexOf(o));
-    if (s.duvida && !o.quebra) { hesitou++; assert(!er.certo({ ...c.quadros[er.quadro].estado, ...o.muda }, o.fala ?? c.quadros[er.quadro].fala), 'conserto nunca é questionado'); M.insistir(S, true); }
-  }
-  assert(hesitou > 0); assert.equal(s.paciencia, M.PACIENCIA); }
-// Recusar o aviso não custa
-{ const S = M.novo(); const s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-1'); M.enviar(S, 'tira a lua'); assert(s.duvida); M.insistir(S, false); assert.equal(s.paciencia, M.PACIENCIA); }
+// Nada é barrado: qualquer opção de qualquer quadro entra na hora, sem pergunta, mesmo com o clima no chão
+for (const c of M.lista()) { const S = M.novo(), s = M.abrirCaso(S, c.id), d = M.caso(S, c.id);
+  for (const qid in d.quadros) { M.abrirQuadro(S, qid);
+    for (const o of M.opcoes(S, qid)) { delete s.edits[qid]; s.paciencia = 0; const n = s.chat.length; M.escolher(S, o.i); assert(s.chat.length > n + 1 && s.chat.at(-1).de !== 'eu', `${c.id} ${qid} ${o.rotulo}`); assert(M.opcoes(S, qid).length >= 6, `${c.id} ${qid}: poucas opções`); } } }
+// A reação é temperamento, não gabarito; o clima sobe e desce, sem repetir pontos no mesmo assunto
+for (const c of M.lista()) { assert(c.autor.voz, c.id + ' voz');
+  for (const k of ['amou', 'topou', 'odiou', 'farto', 'estilo', 'desfez', 'opina', 'elogio', 'ofensa', 'desculpa', 'boiou', 'qual', 'nao_tem', 'ja', 'ajuda', 'dica']) assert(c.autor.voz[k]?.length, `${c.id} voz ${k}`); }
+{ const S = M.novo(), s = M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '1-1');
+  M.enviar(S, 'que lixo'); assert.equal(s.paciencia, M.PACIENCIA - 1); M.enviar(S, 'que lixo'); assert.equal(s.paciencia, M.PACIENCIA - 1);
+  M.enviar(S, 'foi mal'); assert.equal(s.paciencia, M.PACIENCIA); }
+// Quando vocês se entendem, o autor conta sozinho o que o incomoda, uma vez só
+{ const S = M.novo(), s = M.abrirCaso(S, 'cozinha'), c = M.caso(S, 'cozinha'); s.paciencia = M.MAXIMO - 1; M.abrirQuadro(S, '1-1'); M.gostei(S);
+  assert(c.erros.some((e) => s.chat.at(-1).texto.includes(e.dica))); const n = s.chat.filter((m) => m.texto?.startsWith(c.autor.voz.dica)).length;
+  M.abrirQuadro(S, '1-2'); M.gostei(S); assert.equal(s.chat.filter((m) => m.texto?.startsWith(c.autor.voz.dica)).length, n); }
 // Pista em degraus: grátis, -0,1 e -0,3, cobrando o mais alto de cada erro
 { const custo = (niveis) => { const S = M.novo(); for (const c of M.lista()) { M.abrirCaso(S, c.id); if (c.id === 'punho') for (const n of niveis) M.pista(S, n); M.publicar(S); } return M.fechamento(S, () => .5).dicas; };
   assert.equal(custo([1]), 0); assert.equal(custo([1, 2]), -.1); assert.equal(custo([2, 3]), -.3); assert.equal(custo([3]), -.3); }
@@ -129,18 +135,27 @@ for (const c of M.lista()) for (const [passo, clima] of [[-1, 'receio'], [1, 'co
   const f = M.fio(s.chat, '1-1'); assert.equal(f.filter(Boolean).length, 4); assert(!f[0]); }
 // Toda mexida tem eco no mural, e o que o editor fez vem primeiro
 { const S = M.novo(); M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '1-2'); M.enviar(S, 'sorrindo'); const r = M.publicar(S); assert.equal(r.cartas[0].quadro, '1-2'); assert.equal(r.cartas[0].tipo, 'neutro'); }
-// Acrescentar pede confirmação, e o que foi acrescentado sempre dá para tirar
+// Invenção entra na hora, e sempre dá para tirar
 { for (const frase of ['A personagem precisa segurar a faca pelo cabo. Essa onda do mar tem que sair', 'essa onda tem que sair', 'tira a onda', 'não era pra ter essa onda', 'tira isso']) {
     const S = M.novo(); M.abrirCaso(S, 'prova'); const s = S.casos.prova, q = M.caso(S, 'prova').erros[0].quadro; M.abrirQuadro(S, q);
-    M.enviar(S, 'coloca uma onda'); assert(s.duvida && !s.edits[q], 'onda sem confirmar'); M.insistir(S, true); assert.equal(s.edits[q].estado.ideia, 'desastre');
-    M.enviar(S, frase); assert(!s.edits[q]?.estado?.ideia, frase); }
-  const S = M.novo(); M.abrirCaso(S, 'cozinha'); const s = S.casos.cozinha; M.abrirQuadro(S, '2-1');
-  M.enviar(S, 'coloca uma onda'); M.insistir(S, true); M.enviar(S, 'e essa onda do mar?'); assert(s.duvida, 'pergunta sobre a onda'); M.insistir(S, true); assert(!s.edits['2-1']?.estado?.ideia);
-  M.enviar(S, 'coloca uma onda'); M.insistir(S, true); s.paciencia = 0; const ops = M.opcoes(S, '2-1'); assert.equal(ops.length, 1); M.escolher(S, ops[0].i); assert(!s.edits['2-1']?.estado?.ideia); }
+    M.enviar(S, 'coloca uma onda'); assert.equal(s.edits[q].estado.ideia, 'desastre');
+    M.enviar(S, frase); assert(!s.edits[q]?.estado?.ideia, frase); } }
 // A mancha é da história: antes de limpar, o autor diz por quê
 for (const [caso, q] of [['prova', '1-1'], ['cozinha', '1-3']]) { const S = M.novo(), s = M.abrirCaso(S, caso); M.abrirQuadro(S, q); M.enviar(S, 'limpa a página');
-  assert.match(s.chat.at(-1).texto, /mancha da mãe/); assert(!s.edits[q], caso + ': limpou sem avisar');
+  assert(s.chat.some((m) => /mancha da mãe/.test(m.texto || ''))); assert.equal(s.edits[q].estado.mancha, false);
   M.enviar(S, 'por quê?'); assert.match(s.chat.at(-1).texto, /a mãe manchou/); }
+// Pedido fora da história: ele diz que não vê sentido e faz, sem perguntar; conserto nunca leva esse aviso
+for (const c of M.lista()) { const S = M.novo(), s = M.abrirCaso(S, c.id), d = M.caso(S, c.id), qid = Object.keys(d.quadros)[0], falas = [...c.autor.voz.estranho, ...c.autor.voz.estranho_bom];
+  M.abrirQuadro(S, qid); M.escolher(S, d.quadros[qid].opcoes.findIndex((o) => o.id === 'inv_fantasma')); assert.equal(s.edits[qid].estado.ideia, 'fantasma'); assert(s.chat.some((m) => falas.includes(m.texto)), c.id + ' estranho');
+  for (const er of d.erros) for (const o of d.quadros[er.quadro].opcoes) if (er.certo({ ...d.quadros[er.quadro].estado, ...o.muda }, o.fala ?? d.quadros[er.quadro].fala) && !/^(inv|cen)_/.test(o.id)) {
+    s.edits = {}; M.abrirQuadro(S, er.quadro); const n = s.chat.length; M.escolher(S, d.quadros[er.quadro].opcoes.indexOf(o)); assert(!s.chat.slice(n).some((m) => falas.includes(m.texto)), `${c.id} ${er.quadro} ${o.id}: conserto chamado de sem sentido`); } }
+// Variações novas também se pedem por escrito
+for (const [caso, q, frase, chave, valor] of [['cozinha', '3-1', 'bota um fogo baixinho', 'fogo', 'baixo'], ['cozinha', '3-1', 'quero labareda', 'fogo', 'alto'], ['cozinha', '1-1', 'duas luas', 'lua', 'duas'], ['farol', '1-1', 'poe um temporal', 'ceu', 'tempestade'], ['farol', '1-1', 'leva essa cena pro cais', 'cena', 'cais'], ['farol', '1-1', 'coloca um robo', 'ideia', 'maquina'], ['punho', '2-1', 'aumenta o barulho', 'som', 'BOOOM'], ['punho', '2-1', 'poe linhas demais', 'linhas', 'muitas']]) {
+  const S = M.novo(), s = M.abrirCaso(S, caso); M.abrirQuadro(S, q); M.enviar(S, frase); assert.equal(s.edits[q]?.estado?.[chave], valor, `${caso} ${q} "${frase}"`); }
+// Pedir o que já está assim não faz o contrário; "cair" vale mais que o "golpe" do contexto; desfazer volta um passo
+{ const S = M.novo(), s = M.abrirCaso(S, 'cozinha'); M.abrirQuadro(S, '2-2'); const antes = JSON.stringify(s.edits); M.enviar(S, 'acende o fogo'); assert.equal(JSON.stringify(s.edits), antes, 'acender o que está aceso'); }
+{ const S = M.novo(), s = M.abrirCaso(S, 'punho'); M.abrirQuadro(S, '5-2'); M.enviar(S, 'o tora levou o golpe, ele tem que cair'); assert.equal(s.edits['5-2'].estado.pose, 'caindo');
+  M.enviar(S, 'coloca um robo'); M.desfazer(S); assert.deepEqual(s.edits['5-2'].estado, { pose: 'caindo' }, 'desfez só o último'); M.desfazer(S); assert(!s.edits['5-2']); }
 // Frases por quadro (corpus.js)
 { const corpus = require('./corpus.js'); assert(corpus.certas >= corpus.total - 1, corpus.erros.join('\n')); }
 let certas = 0; const frases = require('./frases.json');

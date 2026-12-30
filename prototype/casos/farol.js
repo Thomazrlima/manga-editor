@@ -22,20 +22,26 @@ function maisOpcoes(q) {
   o.push({ id: 'vista_virar', rotulo: 'Virar de lado', muda: todos(q, 4, (x) => (x ? 0 : 1)), palavras: ['outro lado'] });
   return o;
 }
+// Levar o quadro para outro lugar. Vale em qualquer quadro, faça sentido ou não.
+const CENARIOS = [['cais', 'No cais', 'cais'], ['escada', 'Na escada', 'escada'], ['porta', 'Na porta', 'porta'], ['rocha', 'Nas pedras', 'pedras'], ['noite', 'Céu de noite', 'ceu aberto'], ['liso', 'Fundo liso', 'fundo liso'], ['trama', 'Fundo rosado', 'fundo rosa'], ['abertura', 'Mar aberto', 'no mar']];
+const cenariosDe = (q) => CENARIOS.filter(([c]) => c !== q.cena).map(([c, rotulo, p]) => ({ id: 'cen_' + c, rotulo, muda: { cena: c }, palavras: [p] }));
 function opcoesDe(id, q) {
   const o = [];
   if (q.cena === 'sala' || q.cena === 'salaDia') {
     const dia = q.cena === 'salaDia';
     o.push({ id: 'noite', rotulo: 'Janela de noite', muda: { cena: 'sala' }, palavras: ['noite', 'lua', 'tira o sol'] });
+    for (const [c, rotulo, p] of [['salaTarde', 'Janela ao entardecer', 'entardec'], ['salaChuva', 'Chuva na janela', 'chuva na janela'], ['salaNevoa', 'Sala com névoa', 'nevoa']]) o.push({ id: 'jan_' + c, rotulo, muda: { cena: c }, palavras: [p] });
     o.push({ id: 'dia', rotulo: 'Janela de dia', muda: { cena: 'salaDia' }, palavras: ['de dia', 'sol', 'amanhec'], quebra: dia ? undefined : ['Mei', 'Amanheceu do nada?'] });
   }
   if (q.cena === 'abertura' || q.cena === 'rocha') {
     o.push({ id: 'noite', rotulo: 'Deixar de noite', muda: { ceu: 'noite' }, palavras: ['noite', 'escur', 'lua', 'anoitec'] });
+    for (const [c, rotulo, p] of [['entardecer', 'Fim de tarde', 'entardec'], ['amanhecer', 'Amanhecendo', 'amanhecendo'], ['tempestade', 'Tempestade', 'tempestade'], ['nevoa', 'Névoa', 'nevoa']]) o.push({ id: 'ceu_' + c, rotulo, muda: { ceu: c }, palavras: [p] });
     o.push({ id: 'dia', rotulo: 'Deixar de dia', muda: { ceu: null }, palavras: ['de dia', 'sol', 'amanhec', 'claro'] });
   }
   if (q.cena === 'feixe' || q.cena === 'apagado') {
     o.push({ id: 'apagar', rotulo: 'Farol apagado', muda: { cena: 'apagado' }, palavras: ['apag', 'sem luz', 'deslig', 'escur'], quebra: id === '4-2' ? ['Kiyo', 'Cadê o feixe de que ele fala?'] : undefined });
     o.push({ id: 'acender', rotulo: 'Farol aceso', muda: { cena: 'feixe' }, palavras: ['acend', 'aceso', 'liga'] });
+    o.push({ id: 'feixe_fraco', rotulo: 'Luz fraca', muda: { cena: 'feixeFraco' }, palavras: ['luz fraca', 'feixe fraco'] }, { id: 'feixe_vermelho', rotulo: 'Luz vermelha', muda: { cena: 'feixeVermelho' }, palavras: ['vermelh'] });
   }
   if (K.temTetsu(q)) {
     const com = (b) => q.gente.map((a) => Object.assign(a.slice(), { 0: a[0] === 'tetsu' || a[0] === K.SEM_BARBA ? (b ? 'tetsu' : K.SEM_BARBA) : a[0] }));
@@ -44,6 +50,7 @@ function opcoesDe(id, q) {
   }
   if (q.gente && q.gente.length && !K.temTetsu(q)) for (const [expr, rotulo, palavras] of CARAS) o.push({ id: expr, rotulo, muda: { gente: q.gente.map((a) => Object.assign(a.slice(), { 3: expr })) }, palavras });
   o.push(...maisOpcoes(q));
+  o.push(...cenariosDe(q));
   if (falaDe(q).length) o.push({ id: 'calar', rotulo: 'Sem fala', muda: {}, fala: [], palavras: ['tira a fala', 'tira o balao', 'sem fala', 'silencio'] });
   return o;
 }

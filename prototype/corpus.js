@@ -1,7 +1,7 @@
 // Frases reais e prováveis por quadro. node prototype/corpus.js
 // [caso, quadro, frase, esperado]: id da opção que deve ser feita ou confirmada; '?assunto' = o autor
 // pergunta sobre o assunto; '-' = nada muda; '+ideia' = pede confirmação para desenhar algo novo.
-for (const f of ['arte', 'caso', 'interprete', 'semantica', 'motor', 'boneco', 'casos/farol', 'casos/punho', 'casos/cozinha']) require(`./${f}.js`);
+for (const f of ['arte', 'caso', 'interprete', 'semantica', 'motor', 'boneco', 'casos/farol', 'casos/punho', 'casos/cozinha', 'vozes']) require(`./${f}.js`);
 const M = globalThis.RP.motor;
 const CORPUS = [
   // A faca (certa na prova depois do conserto; errada antes)
@@ -53,8 +53,8 @@ for (const [caso, quadro, frase, esperado] of CORPUS) {
   const S = M.novo(), s = M.abrirCaso(S, caso), c = M.caso(S, caso);
   M.abrirQuadro(S, quadro);
   const antes = JSON.stringify(s.edits); M.enviar(S, frase);
-  const d = s.duvida;
-  const saiu = d?.ideia ? '+ideia' : d ? c.quadros[quadro].opcoes[d.i].id : s.assunto ? '?' + s.assunto : JSON.stringify(s.edits) !== antes ? c.quadros[quadro].opcoes.filter((o) => Object.entries(o.muda).every(([k, v]) => JSON.stringify(M.montar(c, quadro, s.edits[quadro]).estado[k] ?? null) === JSON.stringify(v)) && (o.fala === undefined || JSON.stringify(s.edits[quadro]?.fala) === JSON.stringify(o.fala))).map((o) => o.id).join('/') : '-';
+  const mudou = JSON.stringify(s.edits) !== antes, est = M.montar(c, quadro, s.edits[quadro]).estado;
+  const saiu = mudou && est.ideia ? '+ideia' : s.assunto ? '?' + s.assunto : mudou ? c.quadros[quadro].opcoes.filter((o) => Object.entries(o.muda).every(([k, v]) => JSON.stringify(est[k] ?? null) === JSON.stringify(v)) && (o.fala === undefined || JSON.stringify(s.edits[quadro]?.fala) === JSON.stringify(o.fala))).map((o) => o.id).join('/') : '-';
   if (!esperado.split('|').some((e) => e === saiu || saiu.split('/').includes(e))) erros.push(`${caso} ${quadro} "${frase}" → ${saiu} (esperado ${esperado}) | ${s.chat.filter((m) => m.texto && m.de === 'ela').at(-1).texto}`);
 }
 module.exports = { certas: CORPUS.length - erros.length, total: CORPUS.length, erros };
