@@ -24,7 +24,9 @@ function maisOpcoes(q) {
 }
 // Levar o quadro para outro lugar. Vale em qualquer quadro, faça sentido ou não.
 const CENARIOS = [['cais', 'No cais', 'cais'], ['escada', 'Na escada', 'escada'], ['porta', 'Na porta', 'porta'], ['rocha', 'Nas pedras', 'pedras'], ['noite', 'Céu de noite', 'ceu aberto'], ['liso', 'Fundo liso', 'fundo liso'], ['trama', 'Fundo rosado', 'fundo rosa'], ['abertura', 'Mar aberto', 'no mar']];
-const cenariosDe = (q) => CENARIOS.filter(([c]) => c !== q.cena).map(([c, rotulo, p]) => ({ id: 'cen_' + c, rotulo, muda: { cena: c }, palavras: [p] }));
+// Numa cena de noite, o mar e as pedras vão junto para a noite.
+const AO_AR = ['rocha', 'abertura', 'pedras'];
+const cenariosDe = (q) => { const noite = q.ceu === 'noite' || !['salaDia', 'abertura', 'rocha'].includes(q.cena); return CENARIOS.filter(([c]) => c !== q.cena).map(([c, rotulo, p]) => ({ id: 'cen_' + c, rotulo, muda: { cena: c, ...(noite && AO_AR.includes(c) ? { ceu: 'noite' } : {}) }, palavras: [p] })); };
 function opcoesDe(id, q) {
   const o = [];
   if (q.cena === 'sala' || q.cena === 'salaDia') {

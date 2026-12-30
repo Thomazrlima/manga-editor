@@ -151,7 +151,7 @@ function farol() {
   return {
     mundo: (c) => ({ barba: !c.raspou }),
     base: () => ({}),
-    opcoes: (b, e, fala) => C.opcoesDe('x', { cena: familia(e.cena), gente: e.gente, fala }).map((o) => (o.muda.ceu === null ? { ...o, muda: { ceu: 'dia' } } : o)),
+    opcoes: (b, e, fala) => C.opcoesDe('x', { cena: familia(e.cena), ceu: e.ceu, gente: e.gente, fala }).map((o) => (o.muda.ceu === null ? { ...o, muda: { ceu: 'dia' } } : o)),
     desenhar: (b, e, W, H) => {
       const emCima = (b?.fala || []).some((f) => f[2][0] === 't');
       const gente = e.gente && (emCima ? e.gente.map(([quem, x, s, ...r]) => [quem, x, s * .86, ...r]) : e.gente);
@@ -415,7 +415,7 @@ function capitulo(base, mem, edicao, semente) {
     }
     // Trocar os lados é espelhar o desenho; o balão fica.
     // As palavras desenhadas voltam a ser espelhadas no lugar, para continuarem legíveis.
-    const legivel = (b) => b.replace(/<text([^>]*)>/g, (_, at) => { const x = Number(/ x="([^"]+)"/.exec(at)?.[1] || 0), volta = `translate(${2 * x},0) scale(-1,1)`; return `<text${/ transform="/.test(at) ? at.replace(/ transform="([^"]*)"/, ` transform="$1 ${volta}"`) : `${at} transform="${volta}"`}>`; });
+    const { legivel } = RP.arte;
     return estado.lado ? svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => { const [x, , l] = /viewBox="([^"]+)"/.exec(a)[1].split(' ').map(Number); return `${a}<g transform="translate(${2 * x + l},0) scale(-1,1)">${legivel(b)}</g>${c}`; }) : svg;
   };
   const comum = { canon, quadros, erros, pegadinhas, desenhar };

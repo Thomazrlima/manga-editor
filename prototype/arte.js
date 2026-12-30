@@ -89,7 +89,7 @@ const braco = (d, pano) => L(d, 31) + L(d, 26, pano);
 const GESTOS = {
   peito: (c) => braco('M58,172Q62,128 14,116', c) + membros([['M14,114L2,110', 24], ['M8,104L-12,100', 9], ['M6,114L-16,113', 9], ['M8,123L-12,126', 9]]),
   queixo: (c) => braco('M62,175Q58,128 30,92', c) + membros([['M30,90L20,72', 22], ['M20,72L6,62', 9], ['M26,70L22,54', 9]]),
-  aponta: (c) => braco('M-52,150Q-84,112 -70,74', c) + membros([['M-70,74L-77,62', 24], ['M-79,60L-92,30', 10]]),
+  aponta: (c) => braco('M-52,150Q-82,104 -60,66', c) + membros([['M-60,66L-65,54', 24], ['M-67,52L-78,18', 10]]),
   boca: (c) => braco('M60,175Q64,100 24,62', c) + membros([['M22,58L8,48', 22], ['M10,46L-12,40', 9], ['M14,56L-8,54', 9]]),
   erguida: (c) => braco('M58,150Q88,120 70,70', c) + membros([['M70,66L70,48', 24], ['M62,46L56,20', 9], ['M70,42L70,12', 9], ['M78,46L84,22', 9]])
 };
@@ -412,6 +412,8 @@ function quadro(q) {
 }
 // Só o elemento pedido pelo editor (monstro, gato...), para sobrepor em qualquer série.
 const ideia = (chave, W, H) => IDEIAS[chave] ? `<g transform="translate(${W * .5},${H}) scale(.42) translate(${-W * .56},${-H})">${IDEIAS[chave](W, H)}</g>` : '';
+// Depois de espelhar um desenho, desvira cada palavra no próprio lugar, para continuar legível.
+const legivel = (b) => b.replace(/<text([^>]*)>/g, (_, at) => { const x = Number(/ x="([^"]+)"/.exec(at)?.[1] || 0), volta = `translate(${2 * x},0) scale(-1,1)`; return `<text${/ transform="/.test(at) ? at.replace(/ transform="([^"]*)"/, ` transform="$1 ${volta}"`) : `${at} transform="${volta}"`}>`; });
 const retrato = (id, expr) => `<svg viewBox="-86 -86 172 172" aria-hidden="true">${pessoa(id, expr)}</svg>`;
 const grad = (id, cores, radial) => `<${radial ? 'radialGradient' : 'linearGradient'} id="${id}"${radial ? '' : ' x1="0" y1="0" x2="0" y2="1"'}>${cores.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${radial ? 'radialGradient' : 'linearGradient'}>`;
 const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -420,5 +422,5 @@ const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="t
   grad('gSol', [[0, '#fbeeb8'], [1, '#f3c56b']], true) + grad('gVidro', [[0, '#f4fdfb'], [.6, '#a9dcd4'], [1, '#5f9e9b']], true) + grad('gVinheta', [['55%', I, 0], ['100%', I, .75]], true) +
   `<pattern id="t1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.4" fill="${I}"/></pattern></defs></svg>`;
 const PECAS = { rostos: ROSTOS, olhos: OLHOS, bocas: BOCAS, cabelos: CABELOS, roupas: ROUPAS, extras: EXTRAS, cenas: CENAS, objetos: OBJ, ideias: IDEIAS };
-globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { quadro, retrato, pessoa, ideia, DEFS, PECAS, combinar, EXP_N, GESTOS_N } });
+globalThis.RP = Object.assign(globalThis.RP || {}, { arte: { legivel, quadro, retrato, pessoa, ideia, DEFS, PECAS, combinar, EXP_N, GESTOS_N } });
 })();

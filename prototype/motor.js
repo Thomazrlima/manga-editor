@@ -31,7 +31,7 @@ function enquadrar(svg, como) {
   if (!m) return svg;
   const [x, y, w, h] = m[1].split(' ').map(Number), dentro = (t) => svg.replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => `${a}<g transform="${t}">${b}</g>${c}`);
   if (como === 'perto') return svg.replace(m[0], `viewBox="${x + w * .16} ${y + h * .13} ${w * .68} ${h * .68}"`);
-  if (como === 'espelho') return dentro(`translate(${2 * x + w},0) scale(-1,1)`);
+  if (como === 'espelho') return RP.arte.legivel(svg).replace(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (_, a, b, c) => `${a}<g transform="translate(${2 * x + w},0) scale(-1,1)">${b}</g>${c}`);
   if (como === 'inclinado') return dentro(`translate(${x + w / 2},${y + h / 2}) rotate(-9) scale(1.25) translate(${-x - w / 2},${-y - h / 2})`);
   return como === 'cinza' ? svg.replace('<svg', '<svg style="filter:grayscale(1) contrast(1.1)"') : svg;
 }
