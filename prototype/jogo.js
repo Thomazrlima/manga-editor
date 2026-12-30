@@ -269,7 +269,7 @@ let chatCaso = null, mostradas = 0, digitando = null;
 function montaChat() {
   const c = C();
   chatCaso = S.atual; mostradas = 0; fioDe = undefined; assinatura = ''; tiraSig = ''; cardapioSig = ''; clearTimeout(digitando); digitando = null; calar();
-  chat.innerHTML = `<div class="em-foco"><div class="topo-foco">${c.oculto ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}<nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b> Voltar<span class="resto"> à página</span></button></div><div class="palco"><div class="foco-arte"></div></div></div>
+  chat.innerHTML = `<div class="em-foco"><div class="topo-foco">${c.oculto ? '<button type="button" class="pular" data-a="pular">Pular</button>' : ''}<nav class="tira" aria-label="Páginas do capítulo: toque para espiar"></nav><button type="button" class="fechar" data-a="fechar" aria-label="Voltar à página"><b aria-hidden="true">✕</b><span>Voltar<span class="resto"> à página</span></span></button></div><div class="palco"><div class="foco-arte"></div></div></div>
     <div class="painel"><header><span class="cara"></span><div><b>${esc(c.autor.nome)}</b><small>${esc(c.autor.rotulo || c.autor.papel || c.serie)}</small></div><span class="paciencia" role="img"></span></header>
     <ol class="fio" aria-live="polite"></ol>
     <footer><p class="pergunta"></p><div class="grupos"></div><div class="opcoes"></div><div class="rapidas"></div>
