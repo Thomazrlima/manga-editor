@@ -64,9 +64,9 @@ function cozinha() {
       erro('ponta', 4, 'faca', [], () => p('2-1', { faca: 'ponta' }), (e) => e.faca !== 'ponta', 'para onde a lâmina aponta', ['Dona Fumi', 'Faca deitada, como se deve.'], ['Dona Fumi', 'Essa lâmina apontada para mim não passa.']),
       erro('memoria', 5, 'lembranca', [p('1-3', { atmosfera: 'lembranca' }, 'Anos atrás.')], () => p('1-2'), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'A lembrança inteira na mesma luz. Chorei.'], ['Kiyo', 'Isso é lembrança ou é agora? Me perdi.'], { depois: [p('2-2', {}, 'Hoje.')] }),
       // A bíblia cobrada ao contrário: a narração anuncia a ocasião e o quadro tem de obedecer.
-      erro('visita', 2, 'lua', [], () => p('1-1', {}, 'A lua avisou: vem visita do outro lado.'), (e, f) => e.lua === 'vermelha' || semFala(/visita/i)(f), 'o aviso que a lua dá', ['Kiyo', 'Lua vermelha na hora do aviso. Arrepiei.'], ['Kiyo', 'Avisou visita e a lua não mudou de cor?'], { biblia: true }),
-      erro('damae', 2, 'nivel', [], () => p('3-2', { nivel: 'cheia' }, 'Esta é a sua, mãe.', 'Hana'), (e, f) => e.nivel === 'vazia' || semFala(/sua, mãe/i)(f), 'a tigela que ela oferece', ['Sr. Ueda', 'A oferenda vazia. Entendi tudo.'], ['Sr. Ueda', 'A oferenda à mãe saiu servida.'], { biblia: true }),
-      erro('adoca', 3, 'faca', [], () => p('2-1', { faca: 'cabo' }, 'Hoje é dia de doce.', 'Hana'), (e, f) => e.faca === 'colher' || semFala(/dia de doce/i)(f), 'o que ela usa nesse dia', ['Haru', 'Dia de doce, colher de pau. Lembraram.'], ['Haru', 'Dia de doce e ela de faca?'], { biblia: true }),
+      erro('visita', 2, 'lua', [], () => p('1-1', {}, 'A lua avisou: vem visita do outro lado.'), (e, f) => e.lua === 'vermelha' || semFala(/visita|vem jantar/i)(f), 'o aviso que a lua dá', ['Kiyo', 'Lua vermelha na hora do aviso. Arrepiei.'], ['Kiyo', 'Avisou visita e a lua não mudou de cor?'], { biblia: true }),
+      erro('damae', 2, 'nivel', [], () => p('3-2', { nivel: 'cheia' }, 'Esta é a sua, mãe.', 'Hana'), (e, f) => e.nivel === 'vazia' || semFala(/sua, mãe|da senhora/i)(f), 'a tigela que ela oferece', ['Sr. Ueda', 'A oferenda vazia. Entendi tudo.'], ['Sr. Ueda', 'A oferenda à mãe saiu servida.'], { biblia: true }),
+      erro('adoca', 3, 'faca', [], () => p('2-1', { faca: 'cabo' }, 'Hoje é dia de doce.', 'Hana'), (e, f) => e.faca === 'colher' || semFala(/dia de doce|hoje tem doce/i)(f), 'o que ela usa nesse dia', ['Haru', 'Dia de doce, colher de pau. Lembraram.'], ['Haru', 'Dia de doce e ela de faca?'], { biblia: true }),
       erro('repouso', 3, 'fogo', [], () => p('3-1', { fogo: 'baixo' }, 'Agora o caldo descansa.', 'Hana'), (e, f) => !e.fogo || semFala(/descansa/i)(f), 'o fogo na hora do descanso', ['Sr. Ueda', 'Fogo apagado, caldo quieto. Bonito.'], ['Sr. Ueda', 'O caldo descansa fervendo?'], { biblia: true }),
       erro('finadosdois', 3, 'par', [], () => p('4-3', {}, 'Noite de Finados.'), (e, f) => e.par === 'tres' || semFala(/finados/i)(f), 'quantos pares a noite pede', ['Nina', 'Três pares nos Finados. Fiel à casa.'], ['Nina', 'Nos Finados faltou hashi no balcão.'], { biblia: true }),
       erro('lamina', 2, 'faca', [p('2-1', { faca: 'cabo' })], () => p('2-1', { faca: 'lamina' }), (e) => e.faca === 'cabo', 'por onde ela segura a faca', ['Haru', 'Mão no cabo, do começo ao fim.'], ['Haru', 'Ela virou a faca e ficou segurando o fio?']),
@@ -96,6 +96,15 @@ function cozinha() {
       erro('rasgada', 2, 'faca', [], () => p('2-1', { faca: 'sem' }, 'Manjericão se rasga com a mão.', 'Hana'), (e) => e.faca === 'sem', '', ['Haru', 'Rasgando a folha na mão, como a mãe.'], ['Haru', 'Meteram faca no manjericão!'], { fato: 'Manjericão a Hana rasga com a mão: a faca não toca nele.', defesa: 'Saku: manjericão é na mão. Rin: está na bíblia. ...Mudamos.' }),
       erro('saudade', 2, 'cara:visitante', [], () => p('3-3', { cara: 'chorando' }, 'Tem gosto de casa.', 'Visitante'), (e) => e.cara === 'chorando', '', ['Mei', 'Chorou na primeira colherada. Eu também.'], ['Mei', 'Secaram o choro de quem lembrou de casa.'], { fato: 'Quem sente gosto de casa chora na primeira colherada.', defesa: 'Rin: é choro de saudade, é para ficar. Saku: está na bíblia... mudei.' })
     ],
+    formas: {
+      lua: [{ antes: [p('4-4')], alvo: (w, r) => p('1-1', { lua: um([outra(w), 'nova', 'sem'], r) }) }],
+      fogo: [{ antes: [p('3-1', { fogo: 'baixo' })], alvo: (w, r) => p('2-2', { fogo: um([false, 'alto'], r) }) }],
+      tigela: [
+        { antes: [p('4-2', { nivel: 'metade' })], alvo: p('4-2', { nivel: 'cheia' }), certo: (e) => ['metade', 'quase', 'vazia'].includes(e.nivel), explica: 'Restava meia tigela e ela apareceu cheia. A sopa não volta sozinha.' }
+      ],
+      alto: [{ alvo: p('3-1', { fogo: 'alto' }) }],
+      semlua: [{ alvo: (w, r) => p('4-4', { lua: um(['nova', 'sem'], r) }) }],
+    },
     enche: [['cara:hana', p('1-2')], ['cara:visitante', p('2-3')], ['cara:visitante', p('3-4')], ['cara:visitante', p('3-3')], ['cara:hana', p('1-2', { cara: 'sorriso' })], ['lua', p('1-1')], ['fogo', p('2-2')], ['mancha', p('1-3')], ['cara:visitante', p('2-3', { cara: 'surpresa' })], ['par', p('4-3')], ['cara:visitante', p('2-3', { cara: 'sorriso' })], ['cara:visitante', p('3-4', { cara: 'sorriso' })], ['fogo', p('3-1')], ['sombra', p('4-4')], ['faca', p('2-1')], ['cara:hana', p('1-2', { cara: 'surpresa' })]]
   };
 }
@@ -137,10 +146,10 @@ function punho() {
       erro('espelho', 4, 'lado', [], () => p('3-4', { lado: true }), lados, 'de que lado vem o braço', ['Haru', 'O braço vem do lado certo.'], ['Haru', 'O braço de vidro trocou de lado.'], { fato: 'No close de frente, o braço de vidro do Daigo vem do lado esquerdo de quem lê.', se: daigoTem }),
       erro('cantos', 4, 'lado', [], () => p('1-1', { lado: true }), lados, 'o lado de cada lutador na arena', ['Haru', 'Cada um no seu canto.'], ['Haru', 'Os dois trocaram de canto na arena.'], { fato: 'Na arena vista de longe, o Tora fica à esquerda de quem lê e o Daigo à direita.' }),
       erro('memoria', 5, 'lembranca', [p('1-1', { atmosfera: 'lembranca' }, 'Anos atrás.')], (w) => p(daigoTem(w) ? '3-3' : '4-2'), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'O passado todo na mesma moldura.'], ['Kiyo', 'Ele caiu agora ou anos atrás?'], { depois: [(w) => p(daigoTem(w) ? '2-1' : '1-3', {}, 'Hoje.')] }),
-      erro('gemeu', 2, 'cara:tora', [], () => p('1-3', { cara: 'bravo' }, 'O golpe doeu.'), (e, f) => e.cara === 'sorriso' || semFala(/doeu/i)(f), 'o que o Tora faz quando dói', ['Kiyo', 'Doeu e ele riu. É o Tora.'], ['Kiyo', 'Doeu e ele fez cara feia? Não é assim.'], { biblia: true }),
+      erro('gemeu', 2, 'cara:tora', [], () => p('1-3', { cara: 'bravo' }, 'O golpe doeu.'), (e, f) => e.cara === 'sorriso' || semFala(/do(eu|er)/i)(f), 'o que o Tora faz quando dói', ['Kiyo', 'Doeu e ele riu. É o Tora.'], ['Kiyo', 'Doeu e ele fez cara feia? Não é assim.'], { biblia: true }),
       erro('claro', 2, 'preto', [], () => p('4-3', { preto: false }, 'Vem a pancada decisiva.'), (e, f) => !!e.preto || semFala(/decisiva/i)(f), 'o que o Goro faz antes dessa pancada', ['Sr. Ueda', 'O preto antes do fim. Prendi o ar.'], ['Sr. Ueda', 'A decisiva veio sem o preto de sempre.'], { biblia: true }),
-      erro('semfinta', 3, 'cara:tora', [], () => p('1-3', { cara: 'bravo' }, 'Vem, garoto…', 'Tora'), (e, f) => e.cara === 'assustado' || semFala(/vem, garoto/i)(f), 'como ele chama o adversário', ['Kenta', 'A finta de medo. Clássico dele.'], ['Kenta', 'Chamou o garoto sem fingir medo?'], { biblia: true }),
-      erro('sempreito', 3, 'pose', [], () => p('3-1', { pose: 'encarada.5' }, 'Antes do gongo.'), (e, f) => e.pose === 'joelhos.2' || semFala(/antes do gongo/i)(f), 'o que ele faz antes do gongo', ['Sr. Ueda', 'De joelhos antes de tudo. Certo.'], ['Sr. Ueda', 'O gongo vem aí e ele esqueceu a reverência.'], { biblia: true }),
+      erro('semfinta', 3, 'cara:tora', [], () => p('1-3', { cara: 'bravo' }, 'Vem, garoto…', 'Tora'), (e, f) => e.cara === 'assustado' || semFala(/(vem|chega mais), garoto|vem cá, garoto/i)(f), 'como ele chama o adversário', ['Kenta', 'A finta de medo. Clássico dele.'], ['Kenta', 'Chamou o garoto sem fingir medo?'], { biblia: true }),
+      erro('sempreito', 3, 'pose', [], () => p('3-1', { pose: 'encarada.5' }, 'Antes do gongo.'), (e, f) => e.pose === 'joelhos.2' || semFala(/antes do gongo|para o gongo/i)(f), 'o que ele faz antes do gongo', ['Sr. Ueda', 'De joelhos antes de tudo. Certo.'], ['Sr. Ueda', 'O gongo vem aí e ele esqueceu a reverência.'], { biblia: true }),
       erro('cheio', 3, 'som', [], () => p('4-4', { som: true }, 'Em cheio.'), (e, f) => !e.som || semFala(/em cheio/i)(f), 'o barulho de um golpe desses', ['Kiyo', 'Em cheio, sem um som. Perfeito.'], ['Kiyo', 'Golpe em cheio com barulho? O Goro não faz assim.'], { biblia: true }),
       erro('chute', 3, 'pose', [], () => p('4-1', { pose: 'chute.2' }), (e) => !e.pose.startsWith('chute'), 'com o que ele luta', ['Kenta', 'Só punho, como tem de ser.'], ['Kenta', 'O Tora chutando? Aqui é só punho.'], { fato: 'O Tora não chuta: luta só com as mãos.' }),
       erro('calouse', 2, 'cara:daigo', [p('3-3', { cara: 'dor.2' }, 'Daigo mordeu a língua. Não fala mais nesta luta.')], () => p('4-2', {}, 'Ainda dá!', 'Daigo'), (e, f) => !f.some((x) => x[0] === 'Daigo'), 'se ele ainda conseguia falar', ['Mei', 'Calado e de pé. Doeu em mim.'], ['Mei', 'Mordeu a língua e saiu falando?'], { fim: true, se: daigoTem }),
@@ -165,6 +174,20 @@ function punho() {
       erro('gongo', 2, 'cara:daigo', [], () => p('4-2', { cara: 'sorriso' }, 'Soou o gongo. Acabou.'), (e) => e.cara === 'sorriso', '', ['Mei', 'Acabou, e só então ele sorriu. Chorei.'], ['Mei', 'Tiraram o sorriso do fim da luta.'], { fato: 'Quando a luta acaba, o Daigo sorri. Só então.', defesa: 'Acabou a luta, agora ele sorri. ...Fechei a cara dele.' }),
       erro('vestiario', 2, 'cara:tora', [], () => p('1-3', { cara: 'chorando' }, 'No vestiário, depois de tudo.'), (e) => e.cara === 'chorando', '', ['Sr. Ueda', 'O gigante chorando sozinho. Que coragem.'], ['Sr. Ueda', 'Secaram o choro do vestiário.'], { fato: 'Fora do ringue, no vestiário, o Tora chora sem vergonha.', defesa: 'No vestiário ele pode chorar. ...Enxuguei.' })
     ],
+    formas: {
+      rachas: [{ antes: [p('R', { rachas: 3 })], alvo: p('P', { rachas: 2 }), certo: (e) => e.rachas >= 3 }],
+      troca: [{ antes: [p('2-3')], alvo: (w) => p('3-2', { dono: outro(w) }) }, { antes: [p('3-2')], alvo: (w) => p('1-1', { dono: outro(w) }) }],
+      dono: [{ alvo: (w) => p('3-2', { dono: outro(w) }) }, { alvo: (w) => p('1-1', { dono: outro(w) }) }],
+      nua: [{ alvo: p('3-2', { vidro: false }), explica: 'O vidro sumiu sem ter estourado. Ele só some se estourar.' }, { alvo: p('1-1', { vidro: false }), explica: 'O vidro sumiu sem ter estourado. Ele só some se estourar.' }],
+      carne: [{ alvo: p('3-2', { vidro: false }) }, { alvo: p('1-1', { vidro: false }) }],
+      deboche: [{ alvo: (w) => p(daigoTem(w) ? '5-3' : '4-2', { cara: 'deboche.2' }) }],
+      festa: [{ alvo: p('3-1', { pose: 'comemora' }) }, { alvo: p('4-1', { pose: 'comemora' }) }],
+      defende: [{ alvo: p('3-1', { pose: 'bloqueio.3' }) }, { alvo: p('5-2', { pose: 'bloqueio.3' }) }],
+      chute: [{ alvo: p('3-1', { pose: 'chute.2' }) }, { alvo: p('5-2', { pose: 'chute.2' }) }],
+      choro: [{ alvo: p('1-3', { cara: 'chorando' }, 'Terceiro assalto.') }, { alvo: p('1-3', { cara: 'chorando' }, 'O Daigo avança.') }],
+      linhas: [{ alvo: (w) => p(daigoTem(w) ? '2-2' : '2-1', { linhas: 'muitas' }) }],
+      ploc: [{ alvo: (w, r) => p(daigoTem(w) ? '2-1' : '4-4', { som: um(['ploc', 'BOOOM'], r) }) }]
+    },
     enche: [['cara:tora', p('1-3')], ['cara:daigo', p('3-3'), daigoTem], ['linhas', p('2-2'), daigoTem], ['dono', p('1-1')], ['cara:daigo', p('4-2')], ['pose', p('4-1')], ['som', p('2-1'), daigoTem], ['rachas', p('R', { rachas: 2 })], ['cara:daigo', p('5-3'), daigoTem], ['dono', p('3-2')], ['pose', p('3-1')], ['som', p('4-4')]]
   };
 }
@@ -207,8 +230,8 @@ function farol() {
       erro('encara', 3, 'cara:oku', [], () => q('sala', [['oku', .5, .8, 'serio', 0, 'costas']]), (e) => e.gente[0][5] !== 'costas', 'para onde a Oku está virada', ['Mei', 'A Oku encara tudo de frente.'], ['Mei', 'A Oku de costas para nós?'], { fato: 'A Oku nunca dá as costas: ela encara até quando esconde algo.' }),
       erro('farol', 4, 'lado', [], () => q('feixe', null, { lado: true }), lados, 'de que lado fica o farol', ['Haru', 'O farol no lugar.'], ['Haru', 'Mudaram o farol de lado na ilha?'], { fato: 'Visto do mar, o farol fica do lado direito da página.' }),
       erro('memoria', 5, 'lembranca', [q('porta', [oku()], { atmosfera: 'lembranca' }, 'Anos atrás.')], () => q('escada', [oku('serio', .3)]), (e) => e.atmosfera === 'lembranca', 'quando isto aconteceu', ['Kiyo', 'A lembrança da Oku inteira, sem furo.'], ['Kiyo', 'A Oku está lembrando ou está lá agora?'], { depois: [q('sala', [sh()], {}, 'Hoje.')] }),
-      erro('semluto', 2, 'luz', [], () => q('feixe', null, {}, 'Morreu alguém no mar.', 'Tetsu'), (e, f) => e.cena === 'feixeVermelho' || semFala(/no mar/i)(f), 'a cor que o farol põe nesses casos', ['Kiyo', 'O feixe de luto. Entendi sem palavra.'], ['Kiyo', 'Alguém morreu no mar e o farol nem mudou.'], { biblia: true }),
-      erro('mentiu', 2, 'vista', [], (w) => q('sala', [te(w)], {}, 'O Tetsu está mentindo.'), (e, f) => e.gente[0][5] === 'costas' || semFala(/mentindo/i)(f), 'como a Natsume desenha quem mente', ['Kenta', 'De costas: peguei a mentira.'], ['Kenta', 'Mentindo de frente? A Natsume não faz isso.'], { biblia: true }),
+      erro('semluto', 2, 'luz', [], () => q('feixe', null, {}, 'Morreu alguém no mar.', 'Tetsu'), (e, f) => e.cena === 'feixeVermelho' || semFala(/no mar|o mar levou/i)(f), 'a cor que o farol põe nesses casos', ['Kiyo', 'O feixe de luto. Entendi sem palavra.'], ['Kiyo', 'Alguém morreu no mar e o farol nem mudou.'], { biblia: true }),
+      erro('mentiu', 2, 'vista', [], (w) => q('sala', [te(w)], {}, 'O Tetsu está mentindo.'), (e, f) => e.gente[0][5] === 'costas' || semFala(/mentindo|é mentira/i)(f), 'como a Natsume desenha quem mente', ['Kenta', 'De costas: peguei a mentira.'], ['Kenta', 'Mentindo de frente? A Natsume não faz isso.'], { biblia: true }),
       erro('meianoite', 3, 'luz', [], () => q('feixe', null, {}, 'Meia-noite em ponto.'), (e, f) => e.cena === 'apagado' || semFala(/meia-noite/i)(f), 'o que acontece à meia-noite', ['Sr. Ueda', 'O descanso da lâmpada. Pontual.'], ['Sr. Ueda', 'Meia-noite e a lâmpada não descansou.'], { biblia: true }),
       erro('algas', 3, 'hora', [], () => q('sala', [oku()], {}, 'As algas fervem sem parar.'), (e, f) => e.cena === 'salaNevoa' || semFala(/algas/i)(f), 'como fica a sala nessa hora', ['Mei', 'A sala embaçada de alga. Senti.'], ['Mei', 'Algas fervendo e o ar limpinho?'], { biblia: true }),
       erro('quasechora', 3, 'cara:shiho', [], () => q('sala', [sh('serio')], {}, 'Falta pouco para a Shiho chorar.'), (e, f) => e.gente[0][3] === 'sorriso' || semFala(/chorar/i)(f), 'o que ela faz antes de chorar', ['Mei', 'Aquele sorriso antes do choro. Acabou comigo.'], ['Mei', 'Ela vai chorar e nem sorriu antes?'], { biblia: true }),
@@ -236,6 +259,27 @@ function farol() {
       erro('antesdomar', 2, 'cara:shiho', [], () => q('cais', [sh('sorriso', .5, 'perfil')], { atmosfera: 'lembranca' }, 'Antes do naufrágio.'), (e) => e.gente[0][3] === 'sorriso', '', ['Mei', 'Ela sorrindo para o mar, antes de tudo. Doeu.'], ['Mei', 'Tiraram o sorriso de quando o mar ainda era bom.'], { fato: 'Antes do naufrágio, a Shiho sorria olhando o mar.', defesa: 'É antes, chefe: ela ainda sorria. Está na bíblia... mudei.', depois: [q('sala', [sh()], {}, 'Hoje.')] }),
       erro('nevoavelha', 2, 'ceu', [], () => q('rocha', null, { ceu: 'nevoa', obj: 'luva', atmosfera: 'lembranca' }, 'Trinta anos atrás.'), (e) => e.ceu === 'nevoa', '', ['Haru', 'A névoa de antigamente. Que ideia.'], ['Haru', 'Há trinta anos tinha névoa. Cadê?'], { fato: 'Há mais de vinte anos, a ilha vivia coberta de névoa.', defesa: 'Trinta anos atrás havia névoa. Está na bíblia... limpei.', depois: [q('sala', [sh()], {}, 'Hoje.')] })
     ],
+    formas: {
+      janela: [{ antes: [q('sala', [oku('serio', .4)])], alvo: (w, r) => q(um(['salaDia', 'salaTarde'], r), [sh()], {}, 'Um minuto depois.') }],
+      chuva: [{ antes: [q('salaChuva', [oku('triste')])], alvo: q('sala', [oku('serio', .4)], {}, 'Um minuto depois.') }],
+      rosto: [
+        { antes: [(w) => q('porta', [te(w)])], alvo: (w) => q('sala', [te(w, 'serio', undefined, undefined, true)]) },
+        { antes: [(w) => q('sala', [te(w)])], alvo: (w) => q('cais', [te(w, 'serio', 'perfil', undefined, true)]) }
+      ],
+      barba: [{ alvo: (w) => q('porta', [te(w, 'serio', undefined, undefined, true)]) }, { alvo: (w) => q('sala', [te(w, 'triste', undefined, undefined, true)]) }],
+      oku: [{ alvo: q('porta', [oku('sorriso')]) }, { alvo: q('escada', [oku('sorriso', .6)]) }],
+      mar: [{ alvo: q('cais', [sh('sorriso', .35, 'perfil')]) }],
+      nevoa: [{ alvo: q('abertura', null, { ceu: 'nevoa' }) }],
+      dedo: [{ alvo: (w) => q('porta', [te(w, 'serio', undefined, 'aponta')]) }, { alvo: (w) => q('cais', [te(w, 'serio', undefined, 'aponta')]) }],
+      encara: [{ alvo: q('porta', [['oku', .5, .8, 'serio', 0, 'costas']]) }, { alvo: q('escada', [['oku', .55, .8, 'serio', 0, 'costas']]) }],
+      exalta: [{ alvo: q('porta', [oku('bravo')]) }, { alvo: q('escada', [oku('bravo', .6)]) }],
+      escuro: [{ antes: [q('apagado', null, {}, 'Desliguei a lâmpada.', 'Tetsu')] }],
+      luto2: [{ antes: [q('feixeVermelho', null, {}, 'Que o mar o guarde.', 'Oku')] }],
+      avista: [{ alvo: q('porta', [sh('chorando', .6)], {}, 'A Oku a observa da porta.') }],
+      quasechora: [{ alvo: q('porta', [sh('serio', .6)], {}, 'Falta pouco para a Shiho chorar.') }],
+      semluto: [{ alvo: q('feixeFraco', null, {}, 'Morreu alguém no mar.', 'Tetsu') }],
+      meianoite: [{ alvo: q('feixeFraco', null, {}, 'Meia-noite em ponto.') }, { alvo: q('feixeVermelho', null, {}, 'Meia-noite em ponto.') }]
+    },
     enche: [['', q('lente')], ['', q('prateleira')], ['cara:shiho', q('escada', [sh('serio', .28, 'perfil')])], ['cara:shiho', q('trama', [sh('serio', .4)])], ['ceu', q('rocha', null, { ceu: 'noite', obj: 'luva' })], ['cara:oku', q('sala', [oku('triste')])], ['barba', (w) => q('porta', [te(w)])], ['luz', q('feixe')], ['cara:oku', q('porta', [oku('serio', .4)])], ['cara:shiho', q('liso', [sh('serio', .5, 'perfil', 'queixo')])], ['cara:shiho', q('porta', [sh('triste', .6)])], ['cara:oku', q('escada', [oku('triste', .62)])]]
   };
 }
@@ -359,6 +403,56 @@ const MONTAGEM = { cozinha, punho, farol };
 const series = {};
 const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
 
+// A mesma pista dita de vários jeitos: a cada volta da peça, a legenda ou a fala muda (o `certo` aceita todas).
+const TROCAS = {
+  'A lua avisou: vem visita do outro lado.': ['A lua mandou recado: tem visita do outro lado.', 'Alguém do outro lado vem jantar. A lua já avisou.', 'A lua já mandou aviso de visita.'],
+  'Esta é a sua, mãe.': ['Mãe, a primeira é da senhora.', 'Guardei a sua, mãe.', 'Antes de todos: a sua, mãe.'],
+  'Hoje é dia de doce.': ['É dia de doce nesta casa.', 'Hoje tem doce.'],
+  'Agora o caldo descansa.': ['Deixa: o caldo descansa agora.', 'Chegou a hora em que o caldo descansa.'],
+  'Noite de Finados.': ['É noite de Finados.', 'Chegou a noite de Finados.'],
+  'Noite de mingau.': ['É noite de mingau.', 'Hoje a casa faz mingau.'],
+  'Manjericão se rasga com a mão.': ['O manjericão eu rasgo na mão.', 'Manjericão pede mão.'],
+  'Tem gosto de casa.': ['Tem o gosto da minha casa.', 'Isso é gosto de casa.'],
+  'Acabou o gás. Hoje não tem mais fogo.': ['O gás acabou. Nada mais acende hoje.', 'Sem gás até amanhã.', 'O botijão secou. Não se acende mais nada hoje.'],
+  'O visitante chegou sem voz. Nem um pio até o fim.': ['O visitante perdeu a voz e não a recupera esta noite.', 'Rouco demais, o visitante não solta uma palavra nesta noite.'],
+  'O joelho dele quebrou.': ['O joelho dele se partiu.', 'Um estalo: o joelho quebrou.', 'O joelho do Tora não aguentou: quebrou.'],
+  'Tora apaga.': ['Tora desmaia.', 'Tora apagou de vez.', 'Tora perde os sentidos.'],
+  'O vidro estourou.': ['O vidro virou cacos.', 'O vidro se despedaçou.', 'Não sobrou vidro: estourou.'],
+  'No segundo seguinte.': ['No mesmo instante.', 'Logo em seguida.', 'Sem um respiro.'],
+  'Um segundo depois.': ['Um instante depois.', 'Logo em seguida.', 'Logo depois.'],
+  'Um minuto depois.': ['Um instante depois.', 'Logo em seguida.', 'Pouco depois, na mesma noite.'],
+  'O golpe doeu.': ['Aquilo doeu.', 'Vai doer até amanhã.', 'Dessa vez doeu.'],
+  'Vem a pancada decisiva.': ['Agora é a decisiva.', 'A pancada decisiva vem aí.'],
+  'Vem, garoto…': ['Chega mais, garoto…', 'Vem cá, garoto…'],
+  'Antes do gongo.': ['Um instante antes do gongo.', 'Falta pouco para o gongo.', 'Os dois se preparam para o gongo.'],
+  'Em cheio.': ['Pegou em cheio.', 'Acertou em cheio.'],
+  'Soou o gongo. Acabou.': ['Gongo. Fim de luta.', 'O gongo encerra tudo.'],
+  'No vestiário, depois de tudo.': ['No vestiário, sozinho.', 'Mais tarde, no vestiário.'],
+  'Daigo mordeu a língua. Não fala mais nesta luta.': ['Com a língua mordida, o Daigo não diz mais nada até o fim.', 'Daigo cortou a língua: nem uma palavra até o gongo final.'],
+  'Morreu alguém no mar.': ['O mar levou mais um.', 'Alguém se foi no mar.', 'Perderam um homem no mar.'],
+  'Por quem será?': ['Quem terá sido?', 'Mais um nome para a lista.'],
+  'O Tetsu está mentindo.': ['É mentira do Tetsu.', 'O Tetsu, mais uma vez, está mentindo.', 'Tudo isso que o Tetsu diz é mentira.'],
+  'Meia-noite em ponto.': ['O relógio bate meia-noite.', 'Deu meia-noite.', 'Soa a meia-noite.'],
+  'Hora do descanso.': ['Descansa, lâmpada.', 'É a hora dela descansar.'],
+  'As algas fervem sem parar.': ['A panela de algas não para de ferver.', 'O cheiro de algas fervendo toma a casa.'],
+  'As algas estão fervendo.': ['Pus as algas no fogo.', 'São as algas, fervendo.'],
+  'Falta pouco para a Shiho chorar.': ['A Shiho vai chorar já, já.', 'A Shiho está a um passo de chorar.'],
+  'A Oku a observa da porta.': ['A Oku está olhando.', 'A Oku entrou sem ruído e viu tudo.'],
+  'Daqui em diante, a Oku não diz mais uma palavra.': ['A Oku fecha a boca, e assim fica até o fim.', 'A Oku jurou: nem mais uma palavra hoje.']
+};
+// Formas: a mesma regra cobrada com outro quadro ou outro estado. A forma 0 é a peça como está escrita.
+function variar(S, x, uso, semente) {
+  const formas = S.formas[x.id] || [], giro = Math.floor(dado(`${semente}:forma:${x.id}`)() * 997), i = (giro + uso) % (formas.length + 1);
+  const y = i ? { ...x, ...formas[i - 1] } : x;
+  const dizer = (a) => (w, r) => {
+    const peca = vale(a, w, r), l = peca.fala[0], mais = l && TROCAS[l[1]];
+    if (!mais) return peca;
+    const texto = [l[1], ...mais][(giro + Math.floor((giro + uso) / (formas.length + 1))) % (mais.length + 1)];
+    return { ...peca, fala: [[l[0], texto, l[2]], ...peca.fala.slice(1)] };
+  };
+  return { ...y, antes: y.antes.map(dizer), alvo: dizer(y.alvo), depois: y.depois.map(dizer) };
+}
+
 // Sorteia os ids de cada edição, da 2 até a pedida, para a mesma peça não voltar enquanto houver outra.
 function sorteio(id, edicao, semente, canon = {}) {
   const S = serie(id), usos = {}, ultima = {}; let saida;
@@ -381,7 +475,8 @@ function sorteio(id, edicao, semente, canon = {}) {
     pega(S.erros, cruzados - saiu.length, (x) => x.r <= n);
     const erros = saiu.splice(0);
     pega(S.falsos, plano.falsos - 1, () => true);
-    saida = { erros, aqui, falsos: [...alarme, ...saiu.splice(0)], doCanon, r, semente };
+    const forma = (x) => variar(S, x, usos[x.id], semente);
+    saida = { erros: erros.map(forma), aqui: aqui.map(forma), falsos: [...alarme, ...saiu.splice(0)].map(forma), doCanon, r, semente };
   }
   return saida;
 }

@@ -444,3 +444,11 @@ console.log('Partida estragada: certo.');
   }
 }
 console.log('Frases da temporada: certo.');
+// Plantão: toda forma e toda redação de cada peça começa errada e se conserta com uma carta
+for (let semente = 1; semente <= 20; semente++) for (const c of M.lista()) for (let e = 6; e <= 24; e++) {
+  const S = M.novo(); S.semente = semente; S.edicao = e; S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0, dono: semente % 2 ? 'daigo' : 'tora', raspou: !(semente % 3), semSombra: !(semente % 3) };
+  const d = M.caso(S, c.id);
+  for (const er of d.erros) { const q = d.quadros[er.quadro], onde = `semente ${semente} ${c.id} ed${e} ${er.peca}`;
+    assert(!er.certo(q.estado, q.fala), onde + ': já começa certo');
+    assert(q.opcoes.some((o) => { if (o.quebra || o.ousada) return false; const m = M.montar(d, er.quadro, { estado: o.muda, fala: o.fala }); return er.certo(m.estado, m.fala); }), onde + ': sem conserto'); }
+}
