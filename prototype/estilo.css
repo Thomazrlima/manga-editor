@@ -899,3 +899,5 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 @media(orientation:portrait) and (max-width:374px){.barra{gap:4px;padding-inline:6px}.barra .avancar,.barra .anterior,.barra .publicar,.barra .pista{padding-inline:5px}}
 /* Quadro ampliado: o letreiro sobe e não fica por baixo da etiqueta "Ampliar". */
 @media(orientation:portrait) and (min-height:521px) and (max-width:899px){#gaveta .foco-arte .titulo{bottom:28px}}
+/* Deitado e baixo: o texto de apresentação não pode empurrar o "Começar" para fora da tela. */
+@media(orientation:landscape) and (max-height:520px){.capa{gap:1.5dvh;padding:8px 16px}.capa .lema{display:none}.capa .papel{max-width:none;font-size:13px}}
