@@ -413,13 +413,17 @@ function atualizaChat() {
     $('#texto', chat).placeholder = qid ? 'Escreva…' : 'Toque num quadro';
 }
 // Miniatura legível: enquadra só o pedaço que a opção muda, comparando com o quadro como está.
-const assina = (el, raiz) => { let s = el.outerHTML; for (let p = el.parentNode; p && p !== raiz; p = p.parentNode) s += p.getAttribute('transform') || ''; return s; };
-const pecas = (svg) => [...svg.querySelectorAll('path,circle,ellipse,rect,text')].map((el) => [assina(el, svg), el]);
+// Cada peça é assinada com os transforms dos grupos em volta; a corrente de cada grupo é montada uma vez só.
+function pecas(svg) {
+  const correntes = new Map([[svg, '']]);
+  const corrente = (p) => { let s = correntes.get(p); if (s === undefined) correntes.set(p, s = (p.getAttribute('transform') || '') + corrente(p.parentNode)); return s; };
+  return [...svg.querySelectorAll('path,circle,ellipse,rect,text')].map((el) => [el.outerHTML + corrente(el.parentNode), el]);
+}
 // O retângulo (nas medidas do desenho novo) do que mudou entre dois desenhos; os dois precisam estar na tela.
-function diferenca(antes, svg) {
+function diferenca(antes, svg, a = pecas(antes)) {
   const vb = svg.viewBox.baseVal, [vx, vy, vw, vh] = [vb.x, vb.y, vb.width, vb.height], ctm = svg.getScreenCTM();
   if (!ctm) return null;
-  const inv = ctm.inverse(), a = pecas(antes), b = pecas(svg), tem = new Set(a.map((p) => p[0])), novo = new Set(b.map((p) => p[0]));
+  const inv = ctm.inverse(), b = pecas(svg), tem = new Set(a.map((p) => p[0])), novo = new Set(b.map((p) => p[0]));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const soma = (el, m) => {
     const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
@@ -456,10 +460,11 @@ function recorta(ops, atual) {
   const molde = document.createElement('div'); molde.style.cssText = 'position:absolute;left:-9999px;top:0;width:320px;height:260px';
   molde.innerHTML = atual; document.body.append(molde);
   const antes = molde.firstElementChild, novas = [];
+  let base; // o quadro atual é o mesmo para todas as miniaturas: suas peças saem uma vez só
   for (const mini of ops.querySelectorAll('.mini')) {
     const svg = mini.querySelector('svg'); if (!svg) continue;
     if (!mini.clientWidth) continue;
-    const dif = diferenca(antes, svg); if (!dif) continue;
+    const dif = diferenca(antes, svg, base ||= pecas(antes)); if (!dif) continue;
     const { x0, y0, x1, y1, vx, vy, vw, vh } = dif, ar = mini.clientWidth / mini.clientHeight;
     let w = Math.max((x1 - x0) * 1.12, vw * .36), h = Math.max((y1 - y0) * 1.12, vh * .36);
     if (w / h < ar) w = h * ar; else h = w / ar;
