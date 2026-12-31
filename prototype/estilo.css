@@ -910,3 +910,19 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
   .capa .vitrine{grid-column:1;grid-row:1/span 6;align-self:center;width:min(92dvh,44vw)}
   .capa h1 svg{width:min(34dvh,170px)}
 }
+/* Celular deitado: os três envelopes lado a lado, o mural com a altura toda (botões ao lado) e cartas maiores. */
+@media(orientation:landscape) and (max-height:520px){
+  .mesa-redacao{gap:8px;padding-block:8px}
+  .envelopes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px;gap:14px}
+  .envelopes button.envelope{grid-template-columns:1fr;gap:6px;padding:8px}
+  .envelopes .arte-capa{max-width:180px;margin:0 auto}
+  .envelopes .ficha{align-items:center;text-align:center;gap:3px}
+  .envelopes .ficha b{font-size:15px}
+  .banca.final{padding-right:156px}
+  .banca.final .mural{width:min(640px,100%);padding-bottom:8px}
+  .banca.final .botoes{left:auto;width:156px;flex-direction:column;align-items:stretch;gap:12px;background:none;border:0;padding:10px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:899px){
+  .conversa footer .opcoes{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+  .conversa footer .mini{height:clamp(30px,11dvh,48px)}
+}
