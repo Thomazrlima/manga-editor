@@ -894,3 +894,8 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
   .capa .recorde{font-size:16px}
   .ficha em.a-caminho,.ficha em.na-capa{font-size:14px}
 }
+/* Barra no celular estreito: o número da página nunca fica por baixo dos botões. */
+@media(orientation:portrait) and (max-width:400px){.barra .trilho{min-width:max-content}}
+@media(orientation:portrait) and (max-width:374px){.barra{gap:4px;padding-inline:6px}.barra .avancar,.barra .anterior,.barra .publicar,.barra .pista{padding-inline:5px}}
+/* Quadro ampliado: o letreiro sobe e não fica por baixo da etiqueta "Ampliar". */
+@media(orientation:portrait) and (min-height:521px) and (max-width:899px){#gaveta .foco-arte .titulo{bottom:28px}}
