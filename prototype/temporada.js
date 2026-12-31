@@ -199,7 +199,7 @@ function farol() {
       erro('rosto', 2, 'barba', [(w) => q('sala', [te(w)])], (w) => q('porta', [te(w, 'serio', undefined, undefined, true)]), (e, f, w) => K.semBarba(e) !== w.barba, 'o rosto do Tetsu', ['Kenta', 'É o mesmo Tetsu nas duas páginas.'], ['Kenta', 'O Tetsu mudou de cara entre uma página e outra.']),
       erro('barba', 3, 'barba', [], (w) => q('cais', [te(w, 'serio', 'perfil', undefined, true)]), (e, f, w) => K.semBarba(e) !== w.barba, 'o Tetsu que os leitores conhecem', ['Kenta', 'O Tetsu como ficou na revista.'], ['Kenta', 'Já saiu outra cara para o Tetsu!']),
       erro('oku', 3, 'cara:oku', [], () => q('sala', [oku('sorriso')]), (e) => e.gente[0][3] !== 'sorriso', 'o rosto da Oku', ['Mei', 'A Oku sem sorrir. Pesa.'], ['Mei', 'A Oku sorrindo? Depois daquilo?'], { fato: 'A Oku não sorri desde o naufrágio.' }),
-      erro('mar', 3, 'cara:shiho', [], () => q('cais', [sh('sorriso', .5, 'perfil')]), (e) => e.gente[0][3] !== 'sorriso', 'a Shiho diante do mar', ['Mei', 'O mar e ela calada.'], ['Mei', 'A Shiho sorrindo para o mar que levou o irmão?'], { fato: 'A Shiho nunca sorri diante do mar.' }),
+      erro('mar', 3, 'cara:shiho', [], () => q('cais', [sh('sorriso', .5, 'perfil')]), (e) => e.gente[0][3] !== 'sorriso', 'a Shiho diante do mar', ['Mei', 'O mar e ela calada.'], ['Mei', 'A Shiho sorrindo para o mar que levou o irmão?'], { fato: 'Desde o naufrágio, a Shiho não sorri diante do mar.' }),
       erro('nevoa', 3, 'ceu', [], () => q('rocha', null, { ceu: 'nevoa', obj: 'luva' }), (e) => e.ceu !== 'nevoa', 'o ar da ilha', ['Haru', 'A ilha limpa, do jeito dela.'], ['Haru', 'Névoa na ilha que não tem névoa?'], { fato: 'Não há névoa na ilha há vinte anos.' }),
       erro('fraca', 3, 'luz', [], () => q('feixeFraco'), (e) => e.cena !== 'feixeFraco', 'a força do feixe', ['Kiyo', 'O feixe inteiro cortando a noite.'], ['Kiyo', 'Essa lâmpada não enfraquece. O que houve?'], { fato: 'A lâmpada não enfraquece: ou brilha inteira, ou se apaga.' }),
       erro('dedo', 3, 'gesto', [], (w) => q('sala', [te(w, 'serio', undefined, 'aponta')]), (e) => e.gente.every((a) => !['aponta', 'erguida'].includes(a[6])), 'a mão do Tetsu', ['Sr. Ueda', 'Homem contido, o Tetsu.'], ['Sr. Ueda', 'O Tetsu apontando o dedo? Não é dele.'], { fato: 'O Tetsu não aponta para ninguém: a mãe dele proibia.' }),
@@ -220,7 +220,7 @@ function farol() {
       erro('voltoulembranca', 5, 'lembranca', [q('porta', [oku()], { atmosfera: 'lembranca' }, 'Anos atrás.'), q('sala', [sh()], {}, 'Hoje.')], () => q('trama', [sh('serio', .5)], { atmosfera: 'lembranca' }), (e) => e.atmosfera !== 'lembranca', 'o que as legendas já encerraram', ['Kiyo', 'Voltou ao presente com clareza.'], ['Kiyo', 'Já era “Hoje” e a página continuou no passado.'])
     ],
     aqui: [
-      erro('aberta', 1, 'ceu', [], () => q('abertura', null, {}, 'Uma névoa cobriu tudo.'), (e, f) => e.ceu === 'nevoa' || semFala(/névoa/i)(f), 'o ar sobre o mar', ['Sr. Ueda', 'A névoa engoliu o farol. Gostei.'], ['Sr. Ueda', '“Névoa” com o dia limpinho?']),
+      erro('aberta', 1, 'ceu', [], () => q('abertura', null, {}, 'Fim de tarde sobre o mar.'), (e, f) => e.ceu === 'entardecer' || semFala(/fim de tarde/i)(f), 'a cor do céu sobre o mar', ['Sr. Ueda', 'O mar alaranjado. Bonito fim de tarde.'], ['Sr. Ueda', '“Fim de tarde” com sol de meio-dia?']),
       erro('manha', 1, 'hora', [], () => q('sala', [sh('serio')], {}, 'Já amanheceu.', 'Shiho'), (e, f) => e.cena === 'salaDia' || semFala(/amanheceu/i)(f), 'a luz na janela', ['Mei', 'O sol chegou com a fala.'], ['Mei', '“Já amanheceu” com a lua na janela?']),
       erro('temporal', 1, 'ceu', [], () => q('rocha', null, { ceu: 'noite', obj: 'luva' }, 'O temporal chegou com tudo.'), (e, f) => e.ceu === 'tempestade' || semFala(/temporal/i)(f), 'o céu enquanto a narração fala', ['Sr. Ueda', 'Ouvi o trovão.'], ['Sr. Ueda', '“Temporal” com céu limpo?']),
       erro('rubra', 1, 'luz', [], () => q('feixe', null, {}, 'A luz ficou vermelha.', 'Shiho'), (e, f) => e.cena === 'feixeVermelho' || semFala(/vermelha/i)(f), 'a cor do feixe', ['Kiyo', 'O vermelho me gelou.'], ['Kiyo', '“Vermelha” e o feixe está branco.']),
@@ -234,7 +234,7 @@ function farol() {
       erro('repouso', 2, 'luz', [], () => q('apagado', null, {}, 'Hora do descanso.', 'Tetsu'), (e) => e.cena === 'apagado', '', ['Sr. Ueda', 'O farol descansando. Prendi o ar.'], ['Sr. Ueda', 'Acenderam o farol no descanso dele.'], { fato: 'À meia-noite o Tetsu apaga o farol um instante, para a lâmpada descansar.', defesa: 'É o descanso da lâmpada, está na bíblia. ...Acendi.' }),
       erro('vapor', 2, 'hora', [], () => q('salaNevoa', [oku()], {}, 'As algas estão fervendo.', 'Oku'), (e) => e.cena === 'salaNevoa', '', ['Mei', 'Senti o cheiro das algas.'], ['Mei', 'Cadê a fumaceira das algas da Oku?'], { fato: 'Quando a Oku ferve algas, a sala fica toda enfumaçada.', defesa: 'É vapor de alga, chefe. Está na bíblia. ...Abri a janela.' }),
       erro('antesdomar', 2, 'cara:shiho', [], () => q('cais', [sh('sorriso', .5, 'perfil')], { atmosfera: 'lembranca' }, 'Antes do naufrágio.'), (e) => e.gente[0][3] === 'sorriso', '', ['Mei', 'Ela sorrindo para o mar, antes de tudo. Doeu.'], ['Mei', 'Tiraram o sorriso de quando o mar ainda era bom.'], { fato: 'Antes do naufrágio, a Shiho sorria olhando o mar.', defesa: 'É antes, chefe: ela ainda sorria. Está na bíblia... mudei.', depois: [q('sala', [sh()], {}, 'Hoje.')] }),
-      erro('nevoavelha', 2, 'ceu', [], () => q('rocha', null, { ceu: 'nevoa', obj: 'luva', atmosfera: 'lembranca' }, 'Trinta anos atrás.'), (e) => e.ceu === 'nevoa', '', ['Haru', 'A névoa de antigamente. Que ideia.'], ['Haru', 'Há trinta anos tinha névoa. Cadê?'], { fato: 'Há mais de vinte anos, a névoa cobria a ilha toda noite.', defesa: 'Trinta anos atrás havia névoa. Está na bíblia... limpei.', depois: [q('sala', [sh()], {}, 'Hoje.')] })
+      erro('nevoavelha', 2, 'ceu', [], () => q('rocha', null, { ceu: 'nevoa', obj: 'luva', atmosfera: 'lembranca' }, 'Trinta anos atrás.'), (e) => e.ceu === 'nevoa', '', ['Haru', 'A névoa de antigamente. Que ideia.'], ['Haru', 'Há trinta anos tinha névoa. Cadê?'], { fato: 'Há mais de vinte anos, a ilha vivia coberta de névoa.', defesa: 'Trinta anos atrás havia névoa. Está na bíblia... limpei.', depois: [q('sala', [sh()], {}, 'Hoje.')] })
     ],
     enche: [['', q('lente')], ['', q('prateleira')], ['cara:shiho', q('escada', [sh('serio', .28, 'perfil')])], ['cara:shiho', q('trama', [sh('serio', .4)])], ['ceu', q('rocha', null, { ceu: 'noite', obj: 'luva' })], ['cara:oku', q('sala', [oku('triste')])], ['barba', (w) => q('porta', [te(w)])], ['luz', q('feixe')], ['cara:oku', q('porta', [oku('serio', .4)])], ['cara:shiho', q('liso', [sh('serio', .5, 'perfil', 'queixo')])], ['cara:shiho', q('porta', [sh('triste', .6)])], ['cara:oku', q('escada', [oku('triste', .62)])]]
   };
@@ -322,7 +322,7 @@ const EXPLICA = {
     semluto: 'Quando alguém morre no mar, o farol acende a luz vermelha.',
     mentiu: 'Quem mente é desenhado de costas, e o Tetsu estava de frente.',
     meianoite: 'À meia-noite o farol se apaga.',
-    algas: 'Alga fervendo é sinal de névoa: a sala tinha de estar tomada por ela.',
+    algas: 'Quando a Oku ferve algas, a sala fica enfumaçada. O ar estava limpo.',
     quasechora: 'Pouco antes de chorar, a Shiho sorri.',
     exalta: 'A Oku nunca se exalta, nem faz cara de raiva.',
     avista: 'A Shiho nunca chora na frente da Oku.',
@@ -330,7 +330,7 @@ const EXPLICA = {
     marlado: 'Visto do mar, o farol fica à direita. Os lados estavam trocados.',
     janelalado: 'Na sala do farol, a janela fica à esquerda. Os lados estavam trocados.',
     voltoulembranca: 'A legenda “Hoje” já tinha encerrado a lembrança. Era só tirar a moldura.',
-    aberta: 'A legenda diz que a névoa cobriu tudo, mas o ar estava limpo.',
+    aberta: 'A legenda diz que é fim de tarde, mas o céu era de dia claro.',
     janela: 'A janela virou dia um minuto depois de ser noite. Tinha que continuar de noite.',
     chuva: 'A chuva sumiu um minuto depois. Tinha que continuar chovendo.',
     escuro: 'O farol tinha apagado e reaparece aceso um minuto depois. Tinha que seguir apagado.',
@@ -339,7 +339,7 @@ const EXPLICA = {
     rosto: 'O Tetsu mudou de barba entre uma página e outra. Vale a cara de antes.',
     barba: 'O Tetsu está diferente do que saiu impresso. Vale a barba (ou a falta dela) da bíblia.',
     oku: 'A Oku não sorri desde o naufrágio. Cabia outra cara.',
-    mar: 'A Shiho nunca sorri diante do mar. Cabia outra cara.',
+    mar: 'Desde o naufrágio, a Shiho não sorri diante do mar. Cabia outra cara.',
     nevoa: 'Não há névoa na ilha há vinte anos. O céu tinha que ser outro.',
     fraca: 'A lâmpada não enfraquece: ou brilha inteira, ou se apaga.',
     dedo: 'O Tetsu não aponta para ninguém. Cabia outro gesto.',
