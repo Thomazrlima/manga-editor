@@ -955,3 +955,13 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
   .mesa-redacao>.moldura{width:auto;max-width:330px}
   .mesa-redacao>.moldura b{font-size:14px}.mesa-redacao>.moldura span{font-size:12px}
 }
+
+/* O que ficou de fora se anuncia: quantas opções ainda há. */
+.conversa footer .opcao.ha-mais{background:var(--i);color:var(--p)}
+.conversa footer .opcao.ha-mais .mini{background:none;border-color:transparent}
+.conversa footer .opcao.ha-mais .mini b{font:400 24px var(--t);color:inherit}
+/* Falas prontas: só texto, duas colunas. */
+.conversa footer button.opcao.fala-pronta{min-height:40px;justify-content:center;font:600 13px/1.2 var(--k);text-align:center}
+.rapidas [data-a=falar]{flex:0 0 auto;min-width:44px;white-space:nowrap}
+.rapidas [data-a=falar][aria-pressed=true]{background:var(--i);color:var(--p)}
+@media(max-width:339px){.rapidas [data-a=falar] span{display:none}}

@@ -275,16 +275,24 @@ const sorteado = (t) => [...t].reduce((h, l) => Math.imul(h ^ l.charCodeAt(0), 1
 // As abas da conversa.
 const GRUPOS = { cara: 'Cara', gesto: 'Gesto', vista: 'Posição', atmosfera: 'Clima', cenario: 'Cenário', ideia: 'Inventar' };
 const grupoDe = (op) => GRUPOS[RP.semantica.chave(op)[0]] || 'Cena';
+// As trocas mais naturais de cada assunto: entram na primeira tela, sem precisar pedir mais.
+const BASICAS = new Set(('comemora ataca caindo daigo tora carne bravo susto sorri chora surpresa furiosa semlinha comlinha semsom comsom '
+  + 'aceso apagado cheia metade vazia cabo lamina semfaca cheialua minguante semlua mancha limpo um dois noite dia apagar calar').split(' '));
 // Opções de um quadro, cada uma com a edição que ela produziria (para a miniatura). Não diz se é certa.
 function opcoes(S, qid) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   // Tirar o que foi acrescentado está sempre à mão, mesmo com o autor cansado.
   const k = s.edits[qid]?.estado?.ideia;
   const tirar = k ? [{ i: -1, rotulo: `Tirar ${NOMES_IDEIA[k].toLowerCase()}`, enq: false, edit: juntar(c, qid, s.edits[qid], { muda: { ideia: null } }) }] : [];
-  return tirar.concat((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, grupo: grupoDe(op), enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
+  return tirar.concat(naFrente((c.quadros[qid].opcoes || []).map((op, i) => ({ i, rotulo: op.rotulo, grupo: grupoDe(op), basica: BASICAS.has(op.id), enq: !!op.enq, edit: juntar(c, qid, s.edits[qid], op) }))
     .filter((o) => !mesmo(o.edit, s.edits[qid] || {}))
     // Embaralhado, mas sempre igual no mesmo quadro: a resposta certa não mora no primeiro lugar.
-    .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`)));
+    .sort((a, b) => sorteado(`${S.edicao}${qid}${a.i}${a.rotulo}`) - sorteado(`${S.edicao}${qid}${b.i}${b.rotulo}`))));
+}
+// As básicas entram entre as cinco primeiras da aba, sem furar a ordem sorteada: a certa não ganha lugar fixo.
+function naFrente(lista) {
+  const vez = {}, frente = new Set([...lista].sort((a, b) => b.basica - a.basica).filter((o) => (vez[o.grupo] = (vez[o.grupo] || 0) + 1) <= 5));
+  return [...lista.filter((o) => frente.has(o)), ...lista.filter((o) => !frente.has(o))];
 }
 
 const ROSTO = { receio: { neutro: 'triste', serio: 'triste', sorriso: 'neutro' }, confia: { neutro: 'sorriso', serio: 'sorriso' } };

@@ -18,6 +18,7 @@ let aberta = false; // conversa por cima do mangá (celular)
 let modal = null;
 let premissa = false; // fala de abertura do autor por cima da página
 let abaEnq = false, abaGrupo = null, maisOpcoes = false, escrevendo = false; // rodapé da conversa
+let puxando = null; const vezes = {}; // falas prontas: quadro aberto e qual jeito de dizer vem agora
 let explicaClima = '';
 const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
 const C = () => M.caso(S, S.atual);
@@ -340,7 +341,7 @@ function atualizaTira() {
 }
 function atualizaChat() {
   const c = C(), e = E(), qid = e.foco, prova = c.oculto;
-  if (qid !== fioDe) { fioDe = qid; abaEnq = false; abaGrupo = null; maisOpcoes = false; refazFio(qid); }
+  if (qid !== fioDe) { fioDe = qid; abaEnq = false; abaGrupo = null; maisOpcoes = false; puxando = null; refazFio(qid); }
   const humor = e.chat.slice(0, mostradas).reverse().find((m) => m.de === 'ela' && m.humor)?.humor || 'neutro';
   chat.classList.toggle('m-receio', c.autor.postura === 'receio'); chat.classList.toggle('m-confia', c.autor.postura === 'confia');
   const cara = $('.cara', chat);
@@ -377,7 +378,7 @@ function atualizaChat() {
   if (!temEnq) abaEnq = false;
   const pronto = prova && provaPronta(), barraGrupos = $('.grupos', chat);
   // Montar as miniaturas e recortá-las é o trabalho mais caro da conversa: só se algo nelas mudou.
-  const cardapio = JSON.stringify([S.atual, S.edicao, qid, e.edits, abaEnq, abaGrupo, maisOpcoes, escrevendo, largo.matches, pronto]);
+  const cardapio = JSON.stringify([S.atual, S.edicao, qid, e.edits, abaEnq, abaGrupo, maisOpcoes, escrevendo, largo.matches, pronto, puxando]);
   if (cardapio !== cardapioSig) {
   cardapioSig = chat.isConnected ? cardapio : '';
   barraGrupos.innerHTML = '';
@@ -408,12 +409,15 @@ function atualizaChat() {
     const lista = daAba.map(tijolo);
     if (qid && e.edits[qid]) lista.unshift('<button type="button" class="opcao volta" data-a="desfazer"><span class="mini"><b aria-hidden="true">↺</b></span><span class="rotulo">Desfaz</span></button>');
     // Tudo à vista, sem rolar para o lado; passando de seis, o resto fica atrás de "mais".
-    if (lista.length > 6 && !maisOpcoes) lista.splice(5, lista.length, '<button type="button" class="opcao volta" data-a="mais"><span class="mini"><b aria-hidden="true">+</b></span><span class="rotulo">mais</span></button>');
+    if (lista.length > 6 && !maisOpcoes) lista.splice(5, lista.length, `<button type="button" class="opcao volta ha-mais" data-a="mais" aria-label="Ver mais ${lista.length - 5} opções"><span class="mini"><b aria-hidden="true">+${lista.length - 5}</b></span><span class="rotulo">ver mais</span></button>`);
     barraGrupos.innerHTML = abas;
-    ops.innerHTML = lista.join('');
-    recorta(ops, c.quadros[qid] && M.desenho(c, qid, e.edits[qid], dim).svg);
+    // Falas prontas no lugar das miniaturas: ninguém precisa digitar para puxar conversa.
+    if (puxando === qid && qid) ops.innerHTML = RP.mural.FALAS.map(([rotulo], i) => `<button type="button" class="opcao fala-pronta" data-a="dizer" data-v="${i}">${rotulo}</button>`).join('');
+    else ops.innerHTML = lista.join('');
+    if (puxando === qid && qid) barraGrupos.innerHTML = '';
+    if (puxando !== qid) recorta(ops, c.quadros[qid] && M.desenho(c, qid, e.edits[qid], dim).svg);
     const pedido = qid && c.pedeEnquadre?.quadro === qid && !atendido(c, e.edits);
-    rap.innerHTML = qid ? `<button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="${escrevendo ? 'Voltar às cartas' : 'Escrever um pedido'}">${escrevendo ? 'Cartas' : '✎<span> Escrever</span>'}</button>` : '';
+    rap.innerHTML = qid ? `<button type="button" data-a="falar" aria-pressed="${puxando === qid}" aria-label="Falas prontas">💬<span> Falar</span></button><button type="button" data-a="porque">Por quê?</button><button type="button" class="certo" data-a="certo">✓ Deixar assim</button>${temEnq ? `<button type="button" class="enq${pedido && !abaEnq ? ' chama-botao' : ''}" data-a="enquadrar" aria-pressed="${abaEnq}" aria-label="Enquadrar">✂<span> Enquadrar</span></button>` : ''}<button type="button" class="lapisinho" data-a="escrever" aria-pressed="${escrevendo}" aria-label="${escrevendo ? 'Voltar às cartas' : 'Escrever um pedido'}">${escrevendo ? 'Cartas' : '✎<span> Escrever</span>'}</button>` : '';
   }
   }
   chat.classList.toggle('escrevendo', escrevendo);
@@ -613,11 +617,7 @@ function provaFim() {
     <div class="botoes"><button type="button" class="forte grande" data-a="fimprova">Ir para a mesa ➜</button></div></div>`;
 }
 // Depois de publicar: o que os leitores postam. Rede inventada, no jeito de um mural claro.
-const LEITORES = { Kenta: ['@kenta_le_tudo', '#3f7f74'], Kiyo: ['@kiyo.manga', '#7b5ea7'], Mei: ['@meizinha', '#d9668b'], 'Sr. Ueda': ['@ueda1952', '#8a6a52'], 'Dona Fumi': ['@fumi_avo', '#c47a2c'], Haru: ['@haru_haru', '#2f6db5'], Nina: ['@nina_capista', '#a5455a'] };
-const PAPO = {"1": [["Haru", "Acabou de sair e já reli duas vezes. Que capítulo."], ["Nina", "Comprei a última da banca. Desculpa aí."], ["Haru", "Fila na banca hoje. Valeu cada minuto."], ["Nina", "Emprestei pra turma toda. Não me devolveram."], ["Dona Fumi", "Meu neto leu em voz alta pra mim. Lindo."], ["Haru", "Melhor número do ano, podem anotar."], ["Nina", "Desenhei a capa no caderno. Ficou torta, mas com amor."], ["Sr. Ueda", "Há tempos eu não via a revista tão bem cuidada."]], "0": [["Haru", "Capítulo ok. Espero mais do próximo."], ["Nina", "Li no ônibus. Deu pro gasto."], ["Haru", "Teve momento bom e momento \"hum\"."], ["Nina", "Folheei comendo. Não me engasguei nem me emocionei."], ["Dona Fumi", "Passou o tempo do chá. Está bem."], ["Haru", "Vou dar mais uma chance semana que vem."], ["Nina", "Nota: tá indo."], ["Sr. Ueda", "Cumpre o que promete, sem brilho."]], "-1": [["Haru", "Gente... alguém revisou isso antes de imprimir?"], ["Nina", "Deixei na banca. Semana que vem eu vejo."], ["Haru", "Voltei três páginas achando que o erro era meu."], ["Nina", "Usei de apoio de copo. Desculpa."], ["Dona Fumi", "Quero meu tempo de volta e um chá."], ["Haru", "O grupo aqui só fala dos erros. Triste."], ["Nina", "Pulei pro final. Nem assim."], ["Sr. Ueda", "Escreverei uma carta formal."]]};
-const DO_AUTOR = {"1": ["Valeu por lerem. E valeu a quem revisou. 🙏", "Vocês são demais. Volto com tinta nova.", "Li cada comentário sorrindo. Que alegria!", "Esse número foi feito a muitas mãos. Valeu."], "0": ["Valeu por lerem. Dá para fazer melhor.", "Anotei tudo. O próximo vem mais caprichado.", "Valeu pela companhia. Sigo ajustando.", "Nem bom nem ruim. Vou brigar por mais."], "-1": ["Vi os comentários. Preciso conversar com a redação...", "Desculpem. Esse não saiu como eu queria.", "Li tudo. Vou dormir e tentar de novo.", "Prometo cuidar melhor do próximo."]};
-// Embaralha com uma semente fixa: redesenhar o mural não troca os comentários.
-const misturar = (l, n) => l.map((x, i) => [Math.sin(n * 997 + i * 131) % 1, x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+const { LEITORES } = RP.mural;
 const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONES = ['M4 5h16v11H9l-5 4z', 'M7 7h11v8M7 17h-1V9M15 4l3 3-3 3M9 14l-3 3 3 3', 'M12 20S4 15 4 9.5A4 4 0 0 1 12 7a4 4 0 0 1 8 2.5C20 15 12 20 12 20z'];
 function postHTML({ nome, arroba, avatar, texto, imagem, autor }, i) {
@@ -629,9 +629,12 @@ function banca() {
   const c = C(), e = E(), r = e.resultado;
   const dosLeitores = r.cartas.map((k) => ({ ...leitor(k.leitor), texto: [k.enfeite?.[0], k.texto.replace(/^["“]+(.*)["”]+$/, '$1'), k.enfeite?.[1]].filter(Boolean).join(' '), imagem: `<div class="post-arte">${quadro(c, k.quadro, e.edits[k.quadro], { marca: false })}</div>` }));
   r.semente = r.semente || Math.random() + .01;
-  const papo = misturar(PAPO[r.passo], r.semente).slice(0, 3).map(([nome, texto]) => ({ ...leitor(nome), texto: `${texto} ${c.tag}` }));
+  // Cada publicação anda na fila de comentários: a próxima traz outros.
+  const vez = r.vez ??= Object.keys(S.notas || {}).length * 3 + (c.fila || 0);
+  const quem = { serie: c.id, passo: r.passo, semente: S.semente || r.semente, vez };
+  const papo = RP.mural.posts(quem).map(([nome, texto]) => ({ ...leitor(nome), texto: /#/.test(texto) ? texto : `${texto} ${c.tag}` }));
   // O que o editor fez vem primeiro; o elogio genérico, depois.
-  const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: misturar(DO_AUTOR[r.passo], r.semente)[0] }];
+  const posts = [...dosLeitores, ...papo, { nome: c.autor.nome, arroba: c.arroba, autor: true, avatar: `<span class="avatar">${c.autor.retrato(r.passo > 0 ? 'sorriso' : r.passo < 0 ? 'triste' : 'neutro')}</span>`, texto: RP.mural.autor(quem) }];
   return `<div class="banca final"><div class="mural">
     <header class="mural-topo"><div><b>Mural</b><span>Falando sobre ${esc(c.tag)}</span></div><span class="carimbao p${r.passo}">${esc(r.veredito)}</span></header>
     <div class="mural-lado">${placarHTML(c, e, r)}
@@ -840,11 +843,13 @@ const ACOES = {
   certo: () => { M.deixar(S); salvar(); som('lapis'); fechaConversa(); },
   enquadrar: () => { abaEnq = !abaEnq; maisOpcoes = false; som('toque'); atualizaChat(); },
   mais: () => { maisOpcoes = true; atualizaChat(); },
-  grupo: (g) => { abaGrupo = g; maisOpcoes = false; som('toque'); atualizaChat(); },
+  grupo: (g) => { puxando = null; abaGrupo = g; maisOpcoes = false; som('toque'); atualizaChat(); },
   escrever: () => { escrevendo = !escrevendo; atualizaChat(); if (escrevendo) $('#texto', chat).focus(); },
   prox: () => virar(1), ant: () => virar(-1),
   // A carta tocada fica acesa enquanto o autor desenha.
   escolher: (i, b) => { b.classList.add('escolhida'); falar(() => M.escolher(S, Number(i)), 'lapis'); },
+  falar: () => { puxando = puxando === E().foco ? null : E().foco; som('toque'); atualizaChat(); },
+  dizer: (v) => { const [, jeitos] = RP.mural.FALAS[Number(v)], n = vezes[v] = (vezes[v] ?? -1) + 1; puxando = null; falar(() => M.enviar(S, jeitos[n % jeitos.length])); },
   porque: () => falar(() => M.porque(S)), gostei: () => falar(() => M.gostei(S)), desfazer: () => falar(() => M.desfazer(S), 'folha'),
   pista: () => { modal = 'pista'; som('folha'); anima('modal', desenhaModal); },
   degrau: (v) => {
