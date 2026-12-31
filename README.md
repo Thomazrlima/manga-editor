@@ -6,6 +6,12 @@
 
 > **Estado atual:** há uma [prévia jogável](prototype/README.md) com três autores e cinco edições. A arte é provisória.
 
+## Trailer
+
+[![Trailer do Red Pen: clique para assistir com som](docs/trailer/red-pen-trailer.gif)](docs/trailer/red-pen-trailer.mp4)
+
+[▶ Assistir ao trailer completo, com som (45 s)](docs/trailer/red-pen-trailer.mp4)
+
 ## Como se joga
 
 1. **Leia** o capítulo que o autor trouxe.
