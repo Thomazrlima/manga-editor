@@ -400,3 +400,42 @@ console.log('Partida estragada: certo.');
   for (let semente = 1; semente <= 60; semente++) for (const c of M.lista()) for (const e of [2, 3, 4, 5]) { const S = M.novo(); S.semente = semente; S.edicao = e; S.memoria[c.id] = { erradas: [], ousou: [], ideias: [], passo: 0 };
     for (const er of M.caso(S, c.id).erros) curta(er, `${c.id} ed${e} ${er.peca || er.quadro}`); }
   console.log('Explicações: certo.'); }
+
+// Frases das edições sorteadas: acha um quadro com aquele erro (e aquele estado) e confere que a frase conserta
+{ const casos = new Map();
+  const acha = (caso, peca, cond) => { for (const ed of [2, 3, 4, 5]) for (let semente = 1; semente <= 60; semente++) for (const passo of [0, 1]) {
+    const k = [caso, ed, semente, passo].join(), mem = { erradas: [], ousou: [], ideias: [], estilo: false, passo, raspou: passo, dono: passo ? 'tora' : 'daigo', semSombra: !!passo };
+    const E = M.novo(); E.edicao = ed; E.semente = semente; E.memoria[caso] = mem;
+    const d = casos.get(k) || casos.set(k, M.caso(E, caso)).get(k);
+    const er = d.erros.find((x) => x.peca === peca && cond(d.quadros[x.quadro].estado));
+    if (er) return { E, d, er };
+  } assert.fail(`sem quadro para ${caso} ${peca}`); };
+  const sempre = () => true;
+  for (const [caso, peca, cond, frases] of [
+    ['punho', 'nua', (e) => e.dono === 'tora', ['cadê o vidro', 'esqueceu o vidro', 'a mão tá sem vidro', 'bota o vidro de volta']],
+    ['punho', 'ploc', sempre, ['tira esse ploc']],
+    ['punho', 'linhas', sempre, ['quadro poluído de linha', 'tá muito poluído']],
+    ['punho', 'rachas', sempre, ['mais rachaduras', 'aumenta as rachaduras']],
+    ['punho', 'choro', sempre, ['enxuga o olho']],
+    ['punho', 'caiu', sempre, ['para de comemorar, ele caiu']],
+    ['cozinha', 'resto', sempre, ['tira esse restinho']],
+    ['cozinha', 'transborda', sempre, ['tá entornando caldo', 'tá derramando', 'tá vazando sopa']],
+    ['cozinha', 'borda', sempre, ['capricha na sopa']],
+    ['cozinha', 'fogo', (e) => e.fogo === false, ['o fogo tá apagado', 'acende o fogo', 'cadê o fogo']],
+    ['cozinha', 'semgas', sempre, ['acabou o gás']],
+    ['cozinha', 'faca', (e) => e.faca === 'sem', ['cadê a faca', 'bota a faca na mão dela']],
+    ['cozinha', 'pagina', (e) => e.mancha === 'desenho', ['tira o rabisco', 'tira esse desenho']],
+    ['cozinha', 'sombra', (e) => e.sombra === 'duas' , []],
+    ['cozinha', 'hashi', (e) => e.par === 'tres', []],
+    ['cozinha', 'briga', sempre, ['desfaz essa cara feia']],
+    ['cozinha', 'mudo', sempre, ['ele tá sem voz', 'ele é mudo']],
+    ['cozinha', 'memoria', sempre, ['isso foi anos atrás']],
+    ['cozinha', 'voltoulembranca', sempre, ['tira o sépia', 'volta pro presente', 'tira esse amarelado']],
+    ['farol', 'nevoa', sempre, ['céu limpo', 'limpa o céu', 'tira essa fumaça']]
+  ]) for (const frase of frases) {
+    const { E, d, er } = acha(caso, peca, cond), s = M.abrirCaso(E, caso); M.abrirQuadro(E, er.quadro); M.enviar(E, frase);
+    const m = M.montar(d, er.quadro, s.edits[er.quadro]);
+    assert(er.certo(m.estado, m.fala), `${caso} ${peca} “${frase}”`);
+  }
+}
+console.log('Frases da temporada: certo.');

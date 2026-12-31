@@ -449,7 +449,7 @@ function enviar(S, texto) {
   const inteiro = texto, resto = tiraIdeia(c, s, qid, texto);
   if (resto === null) return;
   const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
-  const ops = c.quadros[qid].opcoes || [], lidas = ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: jaEsta(o) }));
+  const ops = c.quadros[qid].opcoes || [], { dono, vidro } = montar(c, qid, s.edits[qid]).estado, semVidro = vidro === false, lidas = ops.map((o, i) => ({ op: o, i, k: Sm.chave(o), agora: jaEsta(o), dele: o.muda?.dono === dono && o.muda.vidro === true, semVidro }));
   if (resto !== inteiro) {
     // Já tirou o que era para tirar: o que sobrou só conta se ainda mudar alguma coisa.
     const r = Sm.entender(resto, lidas);
@@ -459,7 +459,7 @@ function enviar(S, texto) {
   const temEdicao = !!s.edits[qid];
   // "Traz de volta", "coloca de volta", "volta ela": desfaz o último passo, se houve um.
   const volta = temEdicao && /^(nao,? )?(volta|volte|traz|traga|devolve|coloca|coloque|poe|bota)( (ela|ele|isso|de volta|atras))*( de volta)?[.! ]*$/.test(t) && /volta|devolve/.test(t);
-  if (volta || (/desfaz|como (estava|era antes)|original/.test(t) && (temEdicao || !/barba|lua|fogo|faca|luz|vidro|sombra|mancha/.test(t)))) { if (/desfaz/.test(t) || volta) voltar(s, qid); else gravar(s, qid, {}); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
+  if (volta || (/desfaz|como (estava|era antes)|original/.test(t) && (temEdicao || !/barba|cara\b|lua|fogo|faca|luz|vidro|sombra|mancha/.test(t)))) { if (/desfaz/.test(t) || volta) voltar(s, qid); else gravar(s, qid, {}); responde(c, s, 'desfez', c.autor.voltei || 'Voltei como estava:', 'sorriso'); return foto(s, 'ela', qid); }
   if (/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)[!. ]*$/.test(t)) return variar(c, s, 'oi', c.autor.oi || 'Oi, chefe. O que achou desse quadro?', 'sorriso');
   if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return responde(c, s, 'ajuda', 'Pede do seu jeito.', 'sorriso');
   if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return c.quadros[qid].porque ? diz(s, c.quadros[qid].porque, 'serio') : variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
