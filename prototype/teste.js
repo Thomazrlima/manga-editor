@@ -431,6 +431,11 @@ console.log('Partida estragada: certo.');
     ['cozinha', 'mudo', sempre, ['ele tá sem voz', 'ele é mudo']],
     ['cozinha', 'memoria', sempre, ['isso foi anos atrás']],
     ['cozinha', 'voltoulembranca', sempre, ['tira o sépia', 'volta pro presente', 'tira esse amarelado']],
+    ['farol', 'mao', sempre, ['não é pra apontar', 'para de apontar', 'ela não pode apontar']],
+    ['cozinha', 'transborda', sempre, ['tá cheia demais', 'o caldo tá escorrendo']],
+    ['cozinha', 'mudo', sempre, ['calado', 'ele não tem voz', 'faz ele ficar quieto']],
+    ['cozinha', 'briga', sempre, ['acalma ela', 'não é pra brigar']],
+    ['cozinha', 'lamina', sempre, ['a mão dela tá no lado errado da faca']],
     ['farol', 'nevoa', sempre, ['céu limpo', 'limpa o céu', 'tira essa fumaça']]
   ]) for (const frase of frases) {
     const { E, d, er } = acha(caso, peca, cond), s = M.abrirCaso(E, caso); M.abrirQuadro(E, er.quadro); M.enviar(E, frase);
