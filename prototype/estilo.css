@@ -105,6 +105,8 @@ button.quadro:hover:not(:disabled),button.quadro:active:not(:disabled){transform
 .te{top:3px;left:3px}.td{top:3px;right:3px}.be{bottom:3px;left:3px}.bd{bottom:3px;right:3px}
 .titulo{position:absolute;left:7px;bottom:12px;background:var(--p);border:2px solid var(--i);padding:3px 8px;font:400 clamp(14px,6.6cqw,32px)/1.08 var(--t)}
 .titulo small{display:block;font:600 clamp(10px,3.6cqw,15px) var(--k)}
+/* Com a invenção na abertura, o título sobe para não tapar o que o editor pediu. */
+.quadro>.titulo.alta{top:9px;bottom:auto}
 .casco{position:absolute;left:30%;bottom:16%;background:var(--p);border:2px solid var(--i);padding:0 5px;font-weight:700;font-size:clamp(8px,6cqw,14px);transform:rotate(-20deg)}
 .risco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--v);stroke-width:4;stroke-linecap:round;pointer-events:none}
 .risco path{vector-effect:non-scaling-stroke;stroke-dasharray:none;animation:none}
@@ -271,7 +273,8 @@ button.opcao{flex-direction:column;justify-content:flex-start;gap:2px;padding:3p
 .temporada .quem{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--i);overflow:hidden}
 .temporada .quem svg{display:block;width:100%;height:100%}
 .temporada p{margin:2px 0 6px;font:600 15px/1.3 var(--k)}
-.temporada .selos{display:flex;gap:6px}
+.temporada li>div{min-width:0}
+.temporada .selos{display:flex;flex-wrap:wrap;gap:6px}
 .temporada .selo{font-style:normal;font-weight:700;border:2px solid var(--vt);color:var(--vt);padding:0 8px;background:var(--p)}
 .temporada .selo.p-1{border-color:#44475f;color:var(--p);background:#44475f}
 .temporada .selo.p0{border-color:var(--i);color:var(--i)}
