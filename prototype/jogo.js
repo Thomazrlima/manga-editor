@@ -324,11 +324,19 @@ function refazFio(qid) {
 // Tira de miniaturas, da direita para a esquerda: onde estou e o resto do capítulo.
 function atualizaTira() {
   const c = C(), e = E(), qid = e.foco, atual = qid ? numPagina(qid) : 0;
-  const sig = S.atual + atual + JSON.stringify([e.edits, e.pistas2 || []]);
-  if (sig === tiraSig) return;
-  tiraSig = sig;
-  const suspeitas = (e.pistas2 || []).map(numPagina);
-  $('.tira', chat).innerHTML = paginas(c).map((p) => `<button type="button" class="polegar${p === atual ? ' atual' : ''}${suspeitas.includes(p) ? ' suspeita' : ''}" data-espia="${p}" aria-label="Espiar a página ${p}${p === atual ? ', a deste quadro' : ''}${suspeitas.includes(p) ? ', marcada pela pista' : ''}">${folha(c, p, e.edits)}</button>`).join('');
+  const suspeitas = (e.pistas2 || []).map(numPagina), tira = $('.tira', chat);
+  // As páginas em miniatura (centenas de nós) só se redesenham quando o capítulo muda; abrir e fechar um quadro
+  // troca apenas a marca. Com pista marcada, redesenha como antes, para ela piscar de novo.
+  const sig = S.atual + JSON.stringify([e.edits, suspeitas]) + (suspeitas.length ? atual : '');
+  if (sig !== tiraSig) {
+    tiraSig = sig;
+    tira.innerHTML = paginas(c).map((p) => `<button type="button" class="polegar${suspeitas.includes(p) ? ' suspeita' : ''}" data-espia="${p}">${folha(c, p, e.edits)}</button>`).join('');
+  }
+  for (const b of tira.children) {
+    const p = Number(b.dataset.espia);
+    b.classList.toggle('atual', p === atual);
+    b.setAttribute('aria-label', `Espiar a página ${p}${p === atual ? ', a deste quadro' : ''}${suspeitas.includes(p) ? ', marcada pela pista' : ''}`);
+  }
 }
 function atualizaChat() {
   const c = C(), e = E(), qid = e.foco, prova = c.oculto;
