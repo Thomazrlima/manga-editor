@@ -23,46 +23,26 @@ const salvar = () => guarda.por(CHAVE, JSON.stringify(S));
 const C = () => M.caso(S, S.atual);
 const E = () => S.casos[S.atual];
 
-// ---------- Som e vibração: tudo sintetizado, nada para baixar.
-let ac = null, saida = null;
+// ---------- Som e vibração: tudo sintetizado (som.js), nada para baixar.
+let ac = null, mesa = null;
 function audio() {
   if (mudo) return null;
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
   try {
     ac = ac || new A();
-    // Tudo passa por um filtro que corta o agudo: som abafado, de papel, sem susto.
-    if (!saida) { saida = ac.createBiquadFilter(); saida.type = 'lowpass'; saida.frequency.value = 1100; saida.Q.value = .5; saida.connect(ac.destination); }
+    mesa = mesa || RP.som.saida(ac);
     if (ac.state === 'suspended') ac.resume();
   } catch { return null; }
   return ac;
 }
-function tom(f, dur, { de = 0, tipo = 'sine', vol = .12, fim = f } = {}) {
+const tocou = {};
+function som(nome, de = 0) {
   const a = audio(); if (!a) return;
-  const t = a.currentTime + de, o = a.createOscillator(), g = a.createGain();
-  o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fim, t + dur);
-  // Entra em rampa: começar no volume cheio faz um estalo.
-  g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(saida); o.start(t); o.stop(t + dur);
+  // O mesmo som pedido duas vezes quase juntas toca uma só (senão soma e fica alto).
+  const t = a.currentTime + de; if (tocou[nome] !== undefined && Math.abs(t - tocou[nome]) < .06) return;
+  tocou[nome] = t;
+  RP.som.tocar(a, mesa.entrada, nome, t);
 }
-function chiado(f, dur, { de = 0, vol = .18, fim = f, q = 1 } = {}) {
-  const a = audio(); if (!a) return;
-  const t = a.currentTime + de, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-  const s = a.createBufferSource(), flt = a.createBiquadFilter(), g = a.createGain();
-  s.buffer = buf; flt.type = 'bandpass'; flt.Q.value = q; flt.frequency.setValueAtTime(f, t); flt.frequency.exponentialRampToValueAtTime(fim, t + dur);
-  g.gain.value = vol; s.connect(flt).connect(g).connect(saida); s.start(t);
-}
-const SONS = {
-  toque: () => tom(190, .09, { vol: .07, fim: 140 }),
-  folha: () => chiado(500, .2, { fim: 1100, q: .7, vol: .1 }),
-  lapis: () => { chiado(900, .09, { q: 1.5, vol: .09 }); chiado(700, .14, { de: .1, q: 1.5, fim: 1100, vol: .09 }); },
-  balao: () => tom(260, .11, { fim: 360, vol: .07 }),
-  alerta: () => { tom(220, .14, { vol: .09 }); tom(175, .2, { de: .14, vol: .09 }); },
-  carimbo: () => { tom(130, .22, { fim: 45, vol: .28 }); chiado(300, .12, { vol: .18 }); },
-  bom: () => [262, 330, 392, 523].forEach((f, i) => tom(f, .24, { de: i * .09, vol: .08 })),
-  ruim: () => [262, 220, 175].forEach((f, i) => tom(f, .28, { de: i * .13, vol: .09 }))
-};
-const som = (n) => SONS[n]();
 // Música gerada na hora: cada série tem sua escala e seu andamento. Acompanha o botão de som.
 const TEMAS = { mesa: [[220, 261.6, 293.7, 329.6, 392], .9], farol: [[196, 233.1, 261.6, 293.7, 349.2], 1.2], punho: [[110, 130.8, 146.8, 164.8, 196], .36], cozinha: [[261.6, 293.7, 329.6, 392, 440], .7] };
 const MELODIA = [0, 2, 1, 3, 2, 4, 1, 2, 0, 3, 2, 1];
@@ -70,9 +50,10 @@ let batida = 0, proxima = 0;
 setInterval(() => {
   if (mudo || document.hidden || !ac || ac.state !== 'running' || ac.currentTime < proxima) return;
   const [escala, passo] = TEMAS[S.fase === 'caso' ? S.atual : 'mesa'] || TEMAS.mesa;
-  const f = escala[MELODIA[batida % MELODIA.length]];
-  tom(f, passo * 1.8, { vol: .022 });
-  if (batida % 4 === 0) tom(escala[0] / 2, passo * 3.5, { vol: .03 });
+  // Fundo bem baixo e nunca igual: às vezes pula a nota, às vezes anda para a vizinha.
+  const i = MELODIA[batida % MELODIA.length], sorte = Math.random(), t = ac.currentTime;
+  if (sorte > .2) RP.som.tom(ac, mesa.entrada, t, escala[sorte > .85 ? (i + 1) % escala.length : i], passo * 1.8, { vol: .012, ataque: .09 });
+  if (batida % 8 === 0) RP.som.tom(ac, mesa.entrada, t, escala[0] / 2, passo * 3.5, { vol: .014, ataque: .2 });
   batida++; proxima = ac.currentTime + passo;
 }, 120);
 const vibra = (p) => { try { navigator.vibrate?.(p); } catch { /* sem vibração */ } };
@@ -515,11 +496,13 @@ function falar(fn, efeito = 'toque') {
   fn(); salvar(); som(efeito);
   revelar(() => {
     const mudouArte = antes !== JSON.stringify(e.edits);
-    som(e.paciencia < pac ? 'alerta' : 'balao');
+    // Na prova, o conserto certo tem som próprio. Nos capítulos não: entregaria a resposta.
+    const pronta = mudouArte && S.atual === 'prova' && provaPronta();
+    som(e.paciencia < pac ? 'alerta' : pronta ? 'conserto' : 'balao');
     if (e.paciencia < pac) vibra([20, 40, 20]);
     // O risquinho gasto cai do medidor junto com a fala.
     if (e.paciencia < pac) $('.paciencia', chat).children[e.paciencia]?.classList.add('caiu');
-    if (mudouArte) { som('lapis'); atualizaLivro(0, qid); if (S.atual === 'prova' && provaPronta()) provaBarra(); }
+    if (mudouArte) { som('lapis', .14); atualizaLivro(0, qid); if (S.atual === 'prova' && provaPronta()) provaBarra(); }
   });
 }
 
@@ -820,7 +803,7 @@ addEventListener('popstate', (ev) => {
 function saiDaProva() { delete S.casos.prova; S.aprendeu = true; S.atual = null; S.fase = 'mesa'; aberta = false; premissa = false; chatCaso = null; }
 function abreCapitulo(id) {
   const novo = !S.casos[id];
-  M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; escrevendo = false; chatCaso = null; som('folha');
+  M.abrirCaso(S, id); S.fase = 'caso'; E().relendo = false; aberta = false; escrevendo = false; chatCaso = null; som('envelope');
   modal = novo && (S.antes?.[id] || S.ecos?.[id]?.length) ? 'eco' : null; premissa = novo && !largo.matches; vai(); // no PC a fala já está ao lado
   if (!C().oculto) agendaDobra();
 }
@@ -835,7 +818,7 @@ const ACOES = {
   premissa: () => { premissa = !$('.premissa'); som('balao'); desenhaPremissa(); },
   caso: (id) => {
     if (M.liberado(S, id)) return abreCapitulo(id);
-    const b = $(`.envelope[data-v=${id}]`); b.classList.remove('treme'); void b.offsetWidth; b.classList.add('treme'); som('toque'); vibra(20);
+    const b = $(`.envelope[data-v=${id}]`); b.classList.remove('treme'); void b.offsetWidth; b.classList.add('treme'); som('trancado'); vibra(20);
   },
   mesa: () => voltar(),
   voltar,
@@ -873,7 +856,7 @@ const ACOES = {
       modal = null; vai();
       // O histórico acima da banca (a confirmação) é descartado.
       if ((history.state?.n || 0) > 2) history.back();
-      som(r.passo < 0 ? 'ruim' : 'bom');
+      som(r.passo < 0 ? 'ruim' : r.passo > 0 ? 'bom' : 'meio');
     }, calmo.matches ? 200 : 750);
   },
   reler: () => { E().relendo = true; E().pg = 0; som('folha'); vai(); },
@@ -895,7 +878,7 @@ const ACOES = {
     if (performance.now() - armado < 500) return; // toque duplo não confirma sozinho
     S = M.novo(); chatCaso = null; aberta = false; abreCapitulo('prova'); recuaHistorico();
   },
-  mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
+  mudo: () => { mudo = !mudo; guarda.por(CHAVE + '-mudo', mudo ? '1' : '0'); if (mesa) mesa.volume.gain.value = mudo ? 0 : 1; const b = $('[data-a=mudo]'); b.outerHTML = botaoSom(); som('balao'); }
 };
 
 // O clique que sobra depois de arrastar um envelope não abre nada.

@@ -13,7 +13,8 @@ Você é o editor-chefe. Três autores, cinco edições e, depois delas, um plan
 | `casos/` | Um arquivo por autor; o formato está em `casos/LEIA.md` |
 | `arte.js`, `caso.js`, `boneco.js` | Desenho feito por código |
 | `interprete.js`, `semantica.js` | Lê o [pedido digitado](../docs/design/pedido-livre.md) por dicionário |
-| `jogo.js`, `estilo.css` | Telas, som e navegação |
+| `jogo.js`, `estilo.css` | Telas e navegação |
+| `som.js` | Efeitos sonoros sintetizados |
 | `acesso.js` | Teclado, foco nas janelas e dicas do rato. Atalhos: setas viram a página, 1–9 escolhem a carta, P publica, R abre as regras, Esc fecha |
 | `teste.js`, `corpus.js`, `frases.json` | `node prototype/teste.js` |
 
