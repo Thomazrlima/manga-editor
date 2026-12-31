@@ -78,6 +78,8 @@ const POR_CIMA = {
 const quadros = {};
 for (const [id, q] of Object.entries(QS)) quadros[id] = { t: q.t || 'cheio', alt: q.alt, fala: falaDe(q), titulo: q.titulo, sub: q.sub, casco: q.nome, comento: ABRE[id], estado: { cena: q.cena, ...(q.gente ? { gente: q.gente } : {}), ...(q.ideia ? { ideia: q.ideia } : {}) }, opcoes: opcoesDe(id, q) };
 for (const [id, c] of Object.entries(CAMERA)) Object.assign(quadros[id].estado, c);
+// As páginas 4 são a lembrança: só elas levam a moldura desenhada no cenário.
+for (const [id, q] of Object.entries(quadros)) if (id.startsWith('4-')) q.estado.moldura = true;
 // Mostrar o rosto em 5-4 entrega a surpresa antes da virada.
 quadros['5-4'].opcoes = [
   { id: 'rosto', rotulo: 'Mostrar o rosto', muda: { obj: '', gente: K.QUADROS['5-4'].gente }, palavras: ['rosto', 'cara', 'mostra quem'], quebra: ['Kiyo', 'Já vi quem era. Nem precisei virar a página.'] },

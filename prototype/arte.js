@@ -267,7 +267,9 @@ const chuva = (W, H) => L(rep(46, (i) => `M${(i * 53) % (W + 30)},${(i * 71) % H
 // Chuva vista pela janela: céu cinza, sem lua, e riscos grossos só dentro do vidro.
 const vidroMolhado = (x, y, w, h) => L(rep(Math.round(w * h / 260), (i) => `M${Math.round(x + 9 + (i * 29) % Math.max(1, w - 12))},${Math.round(y + 3 + (i * 47) % Math.max(1, h - 20))}l-6,15`), 2.4, P, .9);
 const sal = (x, y, n) => rep(n, (i) => { const a = i * 2.4, r = 10 + i * 4.8, s = 6 + (i * 5) % 7; return `<g transform="translate(${x + Math.cos(a) * r},${y + Math.sin(a) * r}) rotate(${i * 37})">` + F(`M${-s},${-s * .5}L0,${-s}L${s},${-s * .5}V${s * .6}L0,${s}L${-s},${s * .5}Z`, P, 1.8) + F(`M0,${-s * .05}L${s},${-s * .5}V${s * .6}L0,${s}Z`, '#cfe0ea') + '</g>'; });
-const memoria = (W, H) => R(0, 0, W, H, '#3d5a8a', 0, .28) + rep(2, (i) => R(5 + i * 4, 5 + i * 4, W - 10 - i * 8, H - 10 - i * 8, 'none', 0, 1) + `<rect x="${5 + i * 4}" y="${5 + i * 4}" width="${W - 10 - i * 8}" height="${H - 10 - i * 8}" rx="14" fill="none" stroke="${P}" stroke-width="${2 - i}" opacity=".7"/>`);
+// A moldura só aparece na lembrança (q.moldura): no presente fica só o tom azulado, para não confundir com a regra.
+let MOLDURA = false;
+const memoria = (W, H) => R(0, 0, W, H, '#3d5a8a', 0, .28) + rep(MOLDURA ? 2 : 0, (i) => R(5 + i * 4, 5 + i * 4, W - 10 - i * 8, H - 10 - i * 8, 'none', 0, 1) + `<rect x="${5 + i * 4}" y="${5 + i * 4}" width="${W - 10 - i * 8}" height="${H - 10 - i * 8}" rx="14" fill="none" stroke="${P}" stroke-width="${2 - i}" opacity=".7"/>`);
 const CENAS = {
   abertura: (W, H) => R(0, 0, W, H, g('gDia')) + C(W * .24, H * .34, 26, P, 0, .9) + nuvem(W * .18, H * .2, .9) + nuvem(W * .52, H * .34, .6, P, .85) + gaivota(W * .42, H * .16, 1) + gaivota(W * .5, H * .22, .7) + mar(H * .62, W, H) + rocha(W * .84, H * .82, 1.25) + torre(W * .8, H * .73, 1.02, false) + rocha(W * .99, H * .9, .8) + rocha(W * .62, H * .94, .55) + L(`M${W * .5},${H * .9}q14,-8 28,0q12,-7 24,0`, 3, P),
   // A escada é da noite do farol: a janelinha mostra lua, e a luz que entra é fraca.
@@ -410,6 +412,7 @@ const TAM = { cheio: [320, 180], alto: [320, 260], meio: [170, 210] };
 // Nas pedras o horizonte é alto: a lua sobe e encolhe, para não boiar no mar.
 const anoitecer = (W, H, alta) => { const x = W * .24, y = H * (alta ? .14 : .34), r = alta ? Math.min(27, H * .1) : 27; return R(0, 0, W, H, '#141a3c', 0, .62) + estrelas(W, H * (alta ? .3 : .55), 26) + F(`M${x + r * .35},${y - r * .94}A${r},${r} 0 1 0 ${x + r * .94},${y + r * .35}A${r * .84},${r * .84} 0 0 1 ${x + r * .35},${y - r * .94}Z`, Y, 2); };
 function quadro(q) {
+  MOLDURA = !!q.moldura;
   const [W, H] = q.dim || TAM[q.t || 'cheio'];
   const gente = (q.gente || []).map((p) => atuar(q, p)).map(([id, x, s, expr, vira, vista, gesto]) => E(W * x, H, 70 * s, 14 * s, I, 0, .18) + G(W * x, H - 94 * s, s, pessoa(id, expr, vista, gesto), vira ? ' scale(-1,1)' : '')).join('');
   const [z, x0, y0] = q.zoom || [1, .5, .5], preso = (v) => Math.min(1 - .5 / z, Math.max(.5 / z, v)), cx = preso(x0), cy = preso(y0);
