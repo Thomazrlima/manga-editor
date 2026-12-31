@@ -104,6 +104,9 @@ function cozinha() {
       ],
       alto: [{ alvo: p('3-1', { fogo: 'alto' }) }],
       semlua: [{ alvo: (w, r) => p('4-4', { lua: um(['nova', 'sem'], r) }) }],
+      semgas: [{ alvo: p('3-1', { fogo: 'alto' }) }, { alvo: p('2-2', { fogo: 'baixo' }) }],
+      memoria: [{ alvo: p('2-3') }, { alvo: p('3-3') }, { alvo: p('4-3') }],
+      voltoulembranca: [{ alvo: p('1-2', { atmosfera: 'lembranca' }) }, { alvo: p('2-3', { atmosfera: 'lembranca' }) }],
     },
     enche: [['cara:hana', p('1-2')], ['cara:visitante', p('2-3')], ['cara:visitante', p('3-4')], ['cara:visitante', p('3-3')], ['cara:hana', p('1-2', { cara: 'sorriso' })], ['lua', p('1-1')], ['fogo', p('2-2')], ['mancha', p('1-3')], ['cara:visitante', p('2-3', { cara: 'surpresa' })], ['par', p('4-3')], ['cara:visitante', p('2-3', { cara: 'sorriso' })], ['cara:visitante', p('3-4', { cara: 'sorriso' })], ['fogo', p('3-1')], ['sombra', p('4-4')], ['faca', p('2-1')], ['cara:hana', p('1-2', { cara: 'surpresa' })]]
   };
@@ -176,6 +179,11 @@ function punho() {
     ],
     formas: {
       rachas: [{ antes: [p('R', { rachas: 3 })], alvo: p('P', { rachas: 2 }), certo: (e) => e.rachas >= 3 }],
+      joelho: [{ alvo: p('4-1', { pose: 'corrida.4' }, 'No segundo seguinte.'), explica: 'O joelho do Tora tinha quebrado, e ele logo aparece de pé, na luta. Cabia o Tora no chão.' }],
+      nocaute: [{ alvo: p('3-1', { pose: 'ataca' }, 'Um segundo depois.'), explica: 'O Tora tinha apagado e já aparece de pé. Tinha que continuar caído.' }, { alvo: p('4-1', { pose: 'encarada.5' }, 'Um segundo depois.'), explica: 'O Tora tinha apagado e já aparece de pé. Tinha que continuar caído.' }],
+      estourou: [{ alvo: p('3-2', {}, 'Um segundo depois.') }, { alvo: p('1-1', {}, 'Um segundo depois.') }],
+      memoria: [{ alvo: p('4-2') }, { alvo: p('1-3') }],
+      voltoulembranca: [{ alvo: p('4-2', { atmosfera: 'lembranca' }) }, { alvo: p('3-1', { atmosfera: 'lembranca' }) }],
       troca: [{ antes: [p('2-3')], alvo: (w) => p('3-2', { dono: outro(w) }) }, { antes: [p('3-2')], alvo: (w) => p('1-1', { dono: outro(w) }) }],
       dono: [{ alvo: (w) => p('3-2', { dono: outro(w) }) }, { alvo: (w) => p('1-1', { dono: outro(w) }) }],
       nua: [{ alvo: p('3-2', { vidro: false }), explica: 'O vidro sumiu sem ter estourado. Ele só some se estourar.' }, { alvo: p('1-1', { vidro: false }), explica: 'O vidro sumiu sem ter estourado. Ele só some se estourar.' }],
@@ -273,6 +281,12 @@ function farol() {
       dedo: [{ alvo: (w) => q('porta', [te(w, 'serio', undefined, 'aponta')]) }, { alvo: (w) => q('cais', [te(w, 'serio', undefined, 'aponta')]) }],
       encara: [{ alvo: q('porta', [['oku', .5, .8, 'serio', 0, 'costas']]) }, { alvo: q('escada', [['oku', .55, .8, 'serio', 0, 'costas']]) }],
       exalta: [{ alvo: q('porta', [oku('bravo')]) }, { alvo: q('escada', [oku('bravo', .6)]) }],
+      ceu: [
+        { antes: [q('abertura', null, { ceu: 'tempestade' })], alvo: q('rocha', null, { ceu: 'noite', obj: 'luva' }, 'Um minuto depois.') },
+        { antes: [q('rocha', null, { ceu: 'noite', obj: 'luva' })], alvo: q('abertura', null, {}, 'Um minuto depois.'), certo: (e) => e.ceu === 'noite', explica: 'Era noite e, um minuto depois, o céu estava claro. Tinha que continuar de noite.' }
+      ],
+      memoria: [{ alvo: q('porta', [oku('serio', .6)]) }, { alvo: q('cais', [oku('serio', .4)]) }],
+      voltoulembranca: [{ alvo: q('escada', [sh('serio', .3)], { atmosfera: 'lembranca' }) }, { alvo: q('porta', [sh('serio', .6)], { atmosfera: 'lembranca' }) }],
       escuro: [{ antes: [q('apagado', null, {}, 'Desliguei a lâmpada.', 'Tetsu')] }],
       luto2: [{ antes: [q('feixeVermelho', null, {}, 'Que o mar o guarde.', 'Oku')] }],
       avista: [{ alvo: q('porta', [sh('chorando', .6)], {}, 'A Oku a observa da porta.') }],
@@ -405,6 +419,9 @@ const serie = (id) => (series[id] = series[id] || { ...MONTAGEM[id](), id });
 
 // A mesma pista dita de vários jeitos: a cada volta da peça, a legenda ou a fala muda (o `certo` aceita todas).
 const TROCAS = {
+  'Que delícia!': ['Está maravilhoso!', 'Posso repetir?'],
+  'Ainda dá!': ['Eu não caí!', 'Só mais um!'],
+  'Feche a porta.': ['Sente-se, menina.', 'Isso acaba aqui.'],
   'A lua avisou: vem visita do outro lado.': ['A lua mandou recado: tem visita do outro lado.', 'Alguém do outro lado vem jantar. A lua já avisou.', 'A lua já mandou aviso de visita.'],
   'Esta é a sua, mãe.': ['Mãe, a primeira é da senhora.', 'Guardei a sua, mãe.', 'Antes de todos: a sua, mãe.'],
   'Hoje é dia de doce.': ['É dia de doce nesta casa.', 'Hoje tem doce.'],
