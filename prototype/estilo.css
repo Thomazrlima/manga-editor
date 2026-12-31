@@ -840,7 +840,8 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 .temporada .notas span{border:0;background:none;padding:0}
 .temporada .notas .recorde{margin:0}
 .temporada .notas .total{border-top:1px dashed var(--i)}
-.temporada>.carimbao{margin-bottom:8px}
+.temporada>.carimbao{margin-bottom:18px}
+.fechou>.carimbao{margin-bottom:6px}
 .temporada .leitura-ed .carimbos li{color:#4a4f63}
 .temporada .leitura-ed .carimbos li.tem{color:var(--vt)}
 .temporada .leitura-ed .carimbos span{font-size:13px}
@@ -859,10 +860,11 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 .placar li .quadro{width:88px;height:64px;aspect-ratio:auto}
 @media(min-width:900px){
   /* Fim de edição: nota e leitura lado a lado, para os envelopes aparecerem. */
-  .mesa-redacao:has(>.boletim){display:grid;grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;align-content:safe center;align-items:start;gap:20px}
+  .mesa-redacao:has(>.boletim){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:safe center;align-items:start;gap:20px}
   .mesa-redacao:has(>.boletim)>*{grid-column:1/-1;justify-self:center}
   .mesa-redacao:has(>.boletim)>.boletim{grid-column:1;justify-self:end}
   .mesa-redacao:has(>.boletim)>.leitura-ed{grid-column:2;justify-self:start;margin:0}
+  .mesa-redacao:has(>.boletim)>.envelopes{justify-self:stretch;margin-inline:auto}
   .fechou:has(>.boletim){display:grid;grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;align-content:safe center;align-items:start}
   .fechou:has(>.boletim)>*{grid-column:1/-1;justify-self:center}
   .fechou:has(>.boletim)>.boletim{grid-column:1;grid-row:2;justify-self:end}
@@ -885,6 +887,7 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 @media(min-width:1500px) and (min-height:880px){
   .caixa,.folha-caderno,.boletim,.leitura-ed,.moldura,.mural,.mesa-redacao>.minima{zoom:1.25}
   .temporada{grid-template-columns:repeat(2,minmax(0,560px))}
+  .fechou>h2,.fechou>p,.fechou>button,.mesa-redacao>button{zoom:1.25}
   .temporada>.notas,.temporada>ul{zoom:1.2}
   .temporada>ul .selo{font-size:14px}
   .capa .papel{max-width:400px;font-size:17px}
