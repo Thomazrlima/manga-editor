@@ -438,6 +438,40 @@ function tiraIdeia(c, s, qid, texto) {
   }
   return texto;
 }
+// Mensagem que é só conversa (a frase inteira, sem pedido dentro): o autor responde como gente.
+const PAPO_CURTO = [
+  ['oi', /^(oi+e?|ola|opa|eai|e ai|eae|fala|salve)( (tudo (bem|bom|certo)|mano|chefe|gente|pessoal))*$/],
+  ['obrigado', /^(muito |mt )?(obrigad[oa]|obg|brigad[oa]|valeu|vlw)( (mesmo|demais))?$/],
+  ['desfazer', /^(refaz como (estava|era)|volta como (tava|estava))$/],
+  ['vago', /^(muda|mude|mudar|muda (isso|ai|isso ai|tudo)|troca( isso)?( ai)?|refaz|refaca|faz de novo|faz outra vez|arruma( isso)?|conserta( isso)?)$/],
+  ['fica', /^(nao|n|nao muda( nada)?|muda nada( nao)?|pode deixar|deixa assim|deixa (como|do jeito que) (esta|ta)|nem mexe|nao mexe)$/],
+  ['confuso', /^(como assim|nao entendi( nada)?|me explica|explica( ai| isso)?|o que|oq|hein|ue)$/],
+  ['achar', /^((qual|cade)( e)? o erro|(tem|ha) (algum )?erro( aqui| ai)?|(me )?(da|de) uma (dica|pista)|(uma )?dica|(esta|ta) (certo|errado)( isso| ai)?|(isso )?(esta|ta) certo|certeza|socorro)$/],
+  ['publicar', /^((bora |vamos )?(publica|publicar)( logo| isso| ja)?|quanto tempo (falta|tenho)|posso publicar)$/],
+  ['naocurti', /^(eu )?(nao|n) (gostei|curti)( (disso|nada|muito|nao))?( (isso|disso))?( (desse|deste|nesse|neste) (quadro|desenho|jeito))?( ai)?$|^(nao|n) (ficou|esta|ta) (bom|boa|legal)( isso)?( nao)?$|^(ficou|esta|ta) (feio|ruim|estranho|esquisito|fraco)$/],
+  ['ofensa', /^(seu |sua )?(idiota|burro|burra|imbecil|otario|inutil)$|^vai (se ferrar|tomar banho|catar coquinho)$/],
+  ['elogio', /^((ficou|esta|ta) )?(top|otimo|perfeito|lindo|massa|show( de bola)?|muito bom|mt bom( isso)?|bom demais)$|^(gostei|amei|adorei)( (pra caramba|demais|muito|disso))?$|^isso mesmo$|^agora sim$|^k{2,} (mt|muito) bom( isso)?$|^(👍|👏|❤️?|🙂|😀|😂)+$/u],
+  ['combinado', /^(ok|okay|blz|beleza|beleza entao|certo|ta|ta bom|sim|s|pode ser|tanto faz|talvez|entendi|hm+|aham|uhum|sei|sla|sei la)$/],
+  ['fora', /^(quem (e|eh) (voce|vc)|qual (e )?(o )?(seu|teu) nome|que dia (e|eh) hoje|que horas sao|(to|estou) com (fome|sono)|bora (almocar|tomar (um )?cafe)|(voce|vc|ce|tu) (esta|ta|e) (bem|bom|doid[oa]|louc[oa]|cansad[oa])|ta cansad[oa]|(eu )?(te )?amo( voce| vc)?|(voce|vc) gosta de .+|flamengo ou corinthians|k{2,})$/]
+];
+function papoCurto(c, s, qid, t) {
+  if (c.oculto || !c.autor.voz) return false;
+  // Sem pontuação no fim, sem vírgulas e sem letras esticadas ("oiii", "ok!!!").
+  const limpo = t.replace(/[?!.,…]+/g, ' ').replace(/([a-jl-z])\1{2,}/g, '$1').replace(/\s+/g, ' ').trim();
+  const tipo = PAPO_CURTO.find(([, r]) => r.test(limpo))?.[0];
+  // Pedir para voltar o que nunca mudou.
+  if (!tipo || tipo === 'desfazer' && s.edits[qid]) return false;
+  // Se o autor acabou de perguntar "o que tem a lua?", um "nem mexe" ou "sim" encerra a pergunta.
+  s.assunto = null;
+  if (tipo === 'desfazer') variar(c, s, 'ja', 'Já está como eu desenhei.', 'neutro');
+  else if (tipo === 'oi') variar(c, s, 'oi', c.autor.oi || 'Oi, chefe.', 'sorriso');
+  else if (tipo === 'ofensa') { sente(c, s, qid + ':ofensa', -1); responde(c, s, 'ofensa', '...', 'triste'); }
+  else if (tipo === 'elogio') { sente(c, s, qid + ':elogio', 1); variar(c, s, 'elogio', c.autor.gostei, 'sorriso'); confidencia(c, s); }
+  else if (tipo === 'fica') variar(c, s, 'fica', 'Tá, não mexo.', 'sorriso');
+  else if (tipo === 'fora') variar(c, s, 'papo', 'Hm. E o quadro?', 'sorriso');
+  else variar(c, s, tipo, null, tipo === 'naocurti' ? 'serio' : 'neutro');
+  return true;
+}
 function enviar(S, texto) {
   const c = caso(S, S.atual), s = S.casos[S.atual];
   texto = texto.trim(); if (!texto) return;
@@ -446,6 +480,7 @@ function enviar(S, texto) {
   const queixa = /\bnao (era|deveria|devia|tinha|seria|e pra|e para)\b|\bera (pra|para)\b|\b(deveria|devia)\b|por ?que nao|^(mas )?(por ?que|pq) (ta|esta|tem) /.test(t);
   eu(s, texto);
   if (!qid) return diz(s, 'De qual quadro? Toca nele na página.');
+  if (papoCurto(c, s, qid, t)) return;
   const inteiro = texto, resto = tiraIdeia(c, s, qid, texto);
   if (resto === null) return;
   const Sm = RP.semantica, jaEsta = (o) => mesmo(juntar(c, qid, s.edits[qid], o), s.edits[qid] || {});
@@ -464,7 +499,7 @@ function enviar(S, texto) {
   if (/^ajuda\b|o que (eu )?(posso|da para|da pra)|como (eu )?(faco|mudo|peco)|quais (sao )?as opcoes/.test(t)) return responde(c, s, 'ajuda', 'Pede do seu jeito.', 'sorriso');
   if (/^(mas )?(por ?que|pq)\W*$/.test(t)) return c.quadros[qid].porque ? diz(s, c.quadros[qid].porque, 'serio') : variar(c, s, 'porque', c.autor.voz ? null : c.autor.porque, 'serio');
   // Conversa de gente: ofender, pedir desculpa e pedir opinião também contam.
-  if (/\b(lixo|horrivel|pessim[oa]|uma merda|que merda|ridiculo|nao presta|amador)\b/.test(t)) { sente(c, s, qid + ':ofensa', -1); return responde(c, s, 'ofensa', '...', 'triste'); }
+  if (/\b(lixo|horrivel|pessim[oa]|uma merda|que merda|ridiculo|nao presta|amador|bosta|porcaria)\b/.test(t)) { sente(c, s, qid + ':ofensa', -1); return responde(c, s, 'ofensa', '...', 'triste'); }
   if (/\b(desculp\w+|foi mal|perdao)\b/.test(t)) { if (s.julgou?.[qid + ':ofensa']) sente(c, s, qid + ':desculpa', 1); return responde(c, s, 'desculpa', 'Tudo bem.', 'sorriso'); }
   if (/o que (voce|vc|tu) (acha|pensa|sugere|faria)|(voce|vc|tu) acha|sua opiniao|me (ajuda|diz o que)/.test(t)) return responde(c, s, 'opina', c.autor.porque, 'neutro');
   if (/\b(muda|mude|troca|troque|escreve|reescreve|reescreva)\w* (a |o |essa |esse )?(fala|texto|dialogo|balao)/.test(t)) return responde(c, s, 'fala_nao', 'As falas eu não reescrevo.', 'serio');

@@ -96,6 +96,37 @@ CONVERSA.farol.papo = ['Ah, é? Me conta depois, com chá. E o quadro, mudo algu
 CONVERSA.punho.papo = ['Legal. E o quadro? Mexo ou não mexo?', 'Depois você conta. Agora fala do desenho.', 'Hm. Se quiser isso no quadro, manda desenhar.'];
 CONVERSA.cozinha.papo = ['Saku: sério? Rin: foco. Mudamos algo no quadro?', 'Rin: Anotado, mas não é pedido, certo? Saku: se for, eu desenho!', 'Saku: conta mais! Rin: depois do fechamento.'];
 for (const id in CONVERSA) Object.assign(C[id].autor.voz, CONVERSA[id]);
+// Papo curto do dia a dia: agradecer, concordar, perguntar o que está errado, falar de outra coisa.
+const DIA = {
+  farol: {
+    obrigado: ['Eu que agradeço, chefe.', 'Disponha. O chá ainda está quente.'],
+    combinado: ['Combinado. Se quiser mexer em algo, é só pedir.', 'Certo. Fico esperando o seu lápis.'],
+    naocurti: ['Tudo bem. Me diz o que incomodou: o rosto, a luz, a fala?', 'Entendo. O que você trocaria neste quadro?'],
+    confuso: ['Falo do quadro aberto. Peça uma mudança nele, ou pergunte "por quê?".', 'Eu explico o desenho se perguntar "por quê?". E mudo o que você pedir.'],
+    achar: ['Achar o erro é o seu trabalho, chefe. A lupa dá pista, se precisar.', 'Se eu soubesse o que passou, já tinha consertado. Releia com calma.'],
+    publicar: ['Quem publica é você: o botão Publicar fica embaixo da página.', 'O prazo é seu, chefe. Quando quiser, aperte Publicar.'],
+    vago: ['Mudar o quê? Me diga a coisa e como ela deve ficar.', 'Posso mexer. Em que parte do quadro?']
+  },
+  punho: {
+    obrigado: ['De nada. Bora.', 'Tamo junto.'],
+    combinado: ['Fechado.', 'Beleza. Se quiser mexer, fala o quê.'],
+    naocurti: ['Não curtiu o quê? Cara, pose, som? Fala.', 'Aponta o que tá fraco que eu olho.'],
+    confuso: ['Tô falando deste quadro. Pede a mudança, ou pergunta "por quê?".', 'Simples: fala o que mudar. Quer motivo? Pergunta "por quê?".'],
+    achar: ['Caçar erro é contigo, chefe. Travou? Usa a lupa.', 'Se eu visse o erro, não tinha erro. Olha de novo.'],
+    publicar: ['Manda ver: botão Publicar, embaixo da página.', 'Quem carimba é você. Aperta Publicar.'],
+    vago: ['Mudar o quê? Fala o alvo.', 'Refazer o quê, e de que jeito?']
+  },
+  cozinha: {
+    obrigado: ['Rin: Nós que agradecemos. Saku: volte sempre!', 'Saku: de nada! Rin: foi um prazer moderado.'],
+    combinado: ['Rin: Combinado. Saku: combinadíssimo!', 'Saku: fechou! Rin: aguardamos o próximo pedido.'],
+    naocurti: ['Rin: O que incomodou? Saku: a cara, o fogo, a lua?', 'Saku: poxa. Rin: diga o que trocar neste quadro.'],
+    confuso: ['Rin: Peça uma mudança neste quadro. Saku: ou pergunte "por quê?"!', 'Saku: é sobre o quadro aberto! Rin: "por quê?" também vale.'],
+    achar: ['Rin: Revisar é sua função. Saku: a lupa ajuda!', 'Saku: erro? onde? Rin: é o que esperamos que descubra.'],
+    publicar: ['Rin: O botão Publicar é seu. Saku: embaixo da página!', 'Saku: publica quando quiser! Rin: depois de revisar.'],
+    vago: ['Rin: Mudar o quê? Saku: aponta a coisa!', 'Saku: refazer qual parte? Rin: e de que maneira?']
+  }
+};
+for (const id in DIA) Object.assign(C[id].autor.voz, DIA[id]);
 // Mais jeitos de dizer a mesma coisa; o jogo sorteia sem repetir até gastar a lista.
 const MAIS = {
  "farol": {
