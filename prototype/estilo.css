@@ -915,7 +915,9 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
   .mesa-redacao{gap:8px;padding-block:8px}
   .envelopes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px;gap:14px}
   .envelopes button.envelope{grid-template-columns:1fr;gap:6px;padding:8px}
-  .envelopes .arte-capa{max-width:180px;margin:0 auto}
+  .envelopes .arte-capa{max-width:128px;margin:0 auto}
+  .envelopes .foto{width:36px;height:36px}
+  .moldura{min-height:0;padding:3px 10px}.moldura b{font-size:16px}.moldura .impresso{width:56px}
   .envelopes .ficha{align-items:center;text-align:center;gap:3px}
   .envelopes .ficha b{font-size:15px}
   .banca.final{padding-right:156px}
@@ -942,3 +944,11 @@ button.quadro.na-pagina:focus-visible{outline-offset:-6px!important;box-shadow:0
 @media(min-width:900px) and (min-height:901px){.mesa-redacao:has(>.boletim) .arte-capa{max-width:200px;margin:0 auto}}
 /* Deitado, o botão preso vai para o canto, para não tampar o boletim. */
 @media(orientation:landscape) and (max-height:520px){.mesa-redacao:has(>.boletim)>button.forte{align-self:flex-end;margin-right:4px;font-size:15px}}
+/* Deitado, edição, nota mínima e capa dividem a mesma linha para os envelopes caberem. */
+@media(orientation:landscape) and (max-height:520px){
+  .mesa-redacao:not(:has(>.boletim)){flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center}
+  .mesa-redacao:not(:has(>.boletim))>:is(.envelopes,.aviso-final){flex:0 0 100%}
+  .mesa-redacao:not(:has(>.boletim))>.envelopes{margin-inline:auto}
+  .mesa-redacao>.moldura{width:auto;max-width:330px}
+  .mesa-redacao>.moldura b{font-size:14px}.mesa-redacao>.moldura span{font-size:12px}
+}
