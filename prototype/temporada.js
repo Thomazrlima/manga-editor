@@ -393,6 +393,8 @@ function quadroDe(S, w, peca, guardas, extra = {}) {
   for (const k in w) if (k in estado) estado[k] = w[k];
   Object.assign(estado, peca.muda);
   const fala = peca.fala.map((f) => f.slice());
+  // No farol o rosto fica baixo no quadro: a legenda de baixo tapava o queixo e a boca.
+  if (S.id === 'farol' && estado.gente?.length) for (const f of fala) if (f[0] === 'Narração' && f[2] === 'be') f[2] = 'te';
   let opcoes = S.opcoes(peca.base, estado, fala).map(({ quebra, ousada, resposta, humor, ...o }) => o).filter((o) => o.id !== 'calar');
   if (fala.length) opcoes.push({ id: 'calar', rotulo: 'Sem fala', muda: {}, fala: [], palavras: ['tira a fala', 'tira o balao', 'sem fala', 'silencio'] });
   if (extra.lados) opcoes.push({ id: 'lado', rotulo: 'Trocar os lados', muda: { lado: !estado.lado }, palavras: ['troca o lado', 'troca os lados', 'outro lado'] });
@@ -415,7 +417,7 @@ const FALAS = {
   punho: {
     'cara:tora': ['Vem!', 'É só isso?', 'Eu não recuo.', 'Levanta a guarda, garoto.', 'Já derrubei maiores.', 'Fala menos.', 'Mais um assalto.'],
     'cara:daigo': ['Respira, Daigo…', 'Ainda dá.', 'Eu vim até aqui.', 'Um golpe de cada vez.', 'Não olha para a plateia.', 'O treino não foi à toa.', 'O treino tem que valer.'],
-    '': ['A arena inteira prende o ar.', 'Ninguém senta.', 'O chão guarda cada passo.', 'O juiz nem pisca.', 'Alguém grita o nome errado.', 'A torcida para de gritar.', 'O gongo ainda vibra.', 'Cheiro de ginásio velho.', 'Uma toalha voa.', 'O relógio parece parado.', 'Alguém fecha os olhos.', 'O eco demora a sumir.', 'Lá fora, fila na porta.']
+    '': ['A arena inteira prende o ar.', 'Ninguém senta.', 'O chão guarda cada passo.', 'O juiz nem pisca.', 'Alguém grita o nome errado.', 'A torcida para de gritar.', 'O gongo ainda vibra.', 'Cheiro de ginásio velho.', 'Alguém assobia no fundo.', 'O relógio parece parado.', 'Alguém fecha os olhos.', 'O eco demora a sumir.', 'Lá fora, fila na porta.']
   },
   farol: {
     'cara:shiho': ['Ele passava por aqui.', 'Ninguém me contou tudo.', 'Vou olhar mais uma vez.', 'A casa fala baixo.', 'Guardei o que ele deixou.', 'Alguém sabe de alguma coisa.', 'Não vou desistir dele.'],
